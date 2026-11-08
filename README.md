@@ -1,3 +1,4 @@
+
 # Safra Development Kit — MVP v2
 
 This kit supersedes the earlier full-scope development kit. It is intentionally scoped to the agreed MVP and is designed to guide GitHub Copilot and the development team without mixing future-version features into the first release.
