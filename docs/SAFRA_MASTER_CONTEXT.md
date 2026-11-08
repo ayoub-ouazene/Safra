@@ -44,7 +44,7 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 - New agency profiles start as `unverified`.
 - Unverified agencies are allowed to publish trips.
 - An agency may be manually changed to `verified` by an internal authorized process; there is no automated verification workflow in MVP.
-- UI may distinguish verified and unverified status, but a badge is not a guarantee of safety, service quality, or legal compliance.
+- UI may distinguish verified and unverified status, but manual verification is not a paid trust-badge system and is not a guarantee of safety, service quality, or legal compliance.
 - No agency-document upload/scanning workflow in MVP.
 
 ### 3.3 Trip discovery and detail
@@ -83,7 +83,7 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 - Announcements are one-way: participants cannot send messages or view other participants' identities.
 - Traveler receives reservation status notifications and trip announcements.
 - Agency receives new-request and traveler-cancellation notifications.
-- FCM device tokens are stored server-side; notification records exist independently of push delivery.
+- FCM device tokens are stored server-side; PostgreSQL notification records are authoritative and exist independently of push delivery. An asynchronous worker retries FCM, cleans invalid tokens, and push failures never roll back in-app rows.
 - Promotional push campaigns are not MVP.
 
 ### 3.7 Profile and preferences
@@ -100,6 +100,10 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 - Cached records are account-scoped and cleared on logout/account switch.
 - Do not cache private registration uploads in the local database by default.
 - Clearly show when data is cached/stale and its last synchronization time.
+
+### Files
+
+Cloudinary is the approved object store. FastAPI signs uploads and keeps `CLOUDINARY_API_SECRET` backend-only. Reuse `file_assets.object_key` as the Cloudinary public ID; trip images are public, while reservation attachments are private and served only through authorization-checked signed delivery.
 
 ## 4. MVP scope — excluded
 
@@ -134,11 +138,11 @@ Stores durable multi-user business data: accounts, profiles, agencies, trips, me
 
 ### Files
 
-Image and user-uploaded file bytes belong in an object-storage service. PostgreSQL stores metadata and object keys only. The provider is not yet selected. Private reservation uploads must use authorization-checked access or short-lived signed URLs.
+Image and user-uploaded file bytes belong in Cloudinary. FastAPI issues signed uploads and keeps the Cloudinary secret backend-only. PostgreSQL stores metadata and object keys only; reuse `file_assets.object_key` as the Cloudinary public ID. Trip images are public; reservation attachments are private and require authorization-checked signed delivery.
 
 ## 6. Wilaya catalog decision
 
-The current Figma design and earlier product planning use the 58-wilaya catalog. However, Algeria's Law 26-06, published in Official Journal No. 25 on 5 April 2026, defines 69 wilayas; the law sets a transition period for transfer of responsibilities through 31 December 2026. The implementation must not hard-code the count into the schema. Use a 2-character code field and a replaceable, versioned local JSON catalog. Before launch, the team must explicitly choose and verify the catalog required operationally. Keep a matching backend catalog for request validation. No `wilayas` table is needed in Neon.
+The approved MVP catalog is the historical 58-wilaya list used by the current design. Use matching versioned Flutter and FastAPI JSON catalogs with exactly 58 entries and two-character codes (`mobile/assets/data/wilayas.json` and `backend/reference_data/wilayas.json`). No `wilayas` table is needed in Neon; the schema remains replaceable without lookup tables.
 
 ## 7. Data-model design principles
 
@@ -189,9 +193,9 @@ The current Figma design and earlier product planning use the 58-wilaya catalog.
 ## 11. Open decisions
 
 See `docs/DECISION_REGISTER.md`. Do not silently decide:
-- 58 versus 69 wilaya catalog at launch.
+- The historical 58-wilaya catalog is confirmed; Flutter and FastAPI must use matching versioned catalogs with exactly 58 entries and two-character codes.
 - Email/phone verification and password-reset delivery provider.
-- Object storage provider and upload mechanism.
+- Cloudinary upload transformation/size policy and private attachment delivery details.
 - Exact trip fields, category list, age restrictions and publication rules.
 - Whether traveler cancellation is immediate or requires agency action once confirmed.
 - Whether pending requests can be manually waitlisted before a trip reaches capacity.

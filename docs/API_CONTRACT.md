@@ -21,7 +21,7 @@ Base path: `/api/v1`. All protected routes require bearer access token. JSON is 
 | POST | `/auth/login` | Authenticate with email or phone and password |
 | POST | `/auth/refresh` | Rotate refresh token/session |
 | POST | `/auth/logout` | Revoke current session |
-| POST | `/auth/password/forgot` | Request password reset (delivery provider TBD) |
+| POST | `/auth/password/forgot` | Request password reset (delivery provider remains an open decision) |
 | POST | `/auth/password/reset` | Consume one-time reset token |
 
 Email/phone verification step is pending provider decision. Do not invent OAuth endpoints in MVP.
@@ -33,7 +33,7 @@ Email/phone verification step is pending provider decision. Do not invent OAuth 
 | GET | `/me` | Current account identity and account type |
 | GET | `/me/traveler-profile` | Get traveler profile |
 | PATCH | `/me/traveler-profile` | Update full name and optional home location |
-| GET | `/reference/wilayas` | Optional catalog endpoint only if team decides to serve a versioned static catalog; default is bundled JSON |
+| GET | `/reference/wilayas` | Optional catalog endpoint; default validation uses the bundled versioned 58-entry JSON catalog with two-character codes |
 
 Language/theme/search settings remain local and do not need API endpoints.
 
@@ -84,11 +84,11 @@ The `POST` reservation endpoint is online-only. It must verify form version, com
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/files/presign-upload` | Obtain a short-lived upload authorization for supported object storage (provider TBD) |
+| POST | `/files/presign-upload` | Obtain a short-lived FastAPI-signed Cloudinary upload authorization; secret never reaches Flutter |
 | POST | `/files/complete-upload` | Confirm upload metadata and create `file_assets` row |
 | GET | `/files/{file_id}/access` | Return authorized public URL or short-lived signed URL |
 
-If object storage provider is not ready, implement a local development adapter behind the same service interface. Do not store large binary files directly in PostgreSQL.
+Cloudinary is the MVP object-storage provider. Use signed FastAPI uploads, persist the Cloudinary public ID in existing `file_assets.object_key`, and never store large binary files directly in PostgreSQL. Trip images are public; reservation attachments use authorized signed delivery.
 
 ## Notifications and devices
 

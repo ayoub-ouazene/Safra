@@ -32,7 +32,7 @@ Before coding, read:
 - Published form versions are immutable; a change creates a new version.
 - Reservation submission is idempotent. Confirmation checks capacity in a transaction using a trip-row lock.
 - Create status history and in-app notification in the same transaction as the event; dispatch FCM separately.
-- Store file bytes in object storage, not PostgreSQL; provider is TBD.
+- Store file bytes in Cloudinary, not PostgreSQL; authorize signed uploads through FastAPI, keep the Cloudinary secret backend-only, and reuse `file_assets.object_key` for the Cloudinary public ID. Keep trip images public and reservation attachments private/authorized.
 - Use Alembic migrations, not automatic table creation in production.
 - Never hardcode secrets. Never claim tests/migrations were run if they were not.
 

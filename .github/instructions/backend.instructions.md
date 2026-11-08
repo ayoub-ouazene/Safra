@@ -10,7 +10,8 @@ applyTo: "backend/**/*.py"
 - Use explicit transaction boundaries for reservations, status transitions and announcements.
 - Capacity checks lock the trip row and count confirmed seats inside the transaction.
 - Published form versions are immutable; reservation answers refer to exact version/field IDs.
-- Persist in-app notifications transactionally; FCM send/retry is a separate worker/service.
+- Persist PostgreSQL in-app notifications transactionally; an asynchronous FCM worker retries delivery and removes invalid tokens without rolling back in-app rows. Use existing notification fields only; do not add worker schema columns.
+- Use Cloudinary with FastAPI-signed uploads; keep the secret backend-only, reuse `file_assets.object_key` as the public ID, and keep trip images public versus reservation attachments private.
 - Do not add payment, marketplace, seller, QR, subscription, promotion or other future modules to MVP.
 - Do not store binary file content in PostgreSQL.
 - Use environment configuration, structured safe logs and tests; never log credentials or personal documents.

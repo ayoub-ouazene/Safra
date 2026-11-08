@@ -1,5 +1,8 @@
 {
-  "catalogVersion": "0.1.0-pending",
-  "wilayaCatalogStatus": "PENDING_PRODUCT_CONFIRMATION",
-  "tripCategoryCatalogStatus": "PENDING_PRODUCT_CONFIRMATION"
+  "catalogVersion": "1.0.0",
+  "wilayaCatalog": "historical-58-wilaya",
+  "wilayaEntryCount": 58,
+  "wilayaCatalogStatus": "CONFIRMED",
+  "tripCategoryCatalogStatus": "PENDING_PRODUCT_CONFIRMATION",
+  "backendCatalogPath": "backend/reference_data/wilayas.json"
 }

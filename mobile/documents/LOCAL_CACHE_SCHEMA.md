@@ -65,11 +65,11 @@ Use secure storage (Keychain/Keystore) for refresh token. Do not put tokens in S
 
 ## Catalog assets
 
-- `assets/data/wilayas.json`: create after resolving the 58-vs-69 catalogue decision.
+- `assets/data/wilayas.json`: the confirmed historical 58-entry catalog.
 - `assets/data/trip_categories.json`: static approved category codes and localized display keys.
 - `assets/data/catalog_version.json`: version/hash for client/backend compatibility.
 
-Do not store a 58 or 69 row wilaya table in Neon just to populate a dropdown. FastAPI needs the same catalogue for validation.
+Do not store wilayas in Neon just to populate a dropdown. FastAPI must validate against the matching versioned 58-entry catalog in `backend/reference_data/wilayas.json`; all codes are two-character strings.
 
 ## Offline rules
 

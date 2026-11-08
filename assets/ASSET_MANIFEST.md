@@ -20,7 +20,7 @@ Do not use a screenshot crop from the design PDF as a production logo. The curre
 ## Data catalogs
 
 - `mobile/assets/data/trip_categories.json`: approved stable category codes and localization keys.
-- `mobile/assets/data/wilayas.json`: create only after the 58/69 catalog decision.
+- `mobile/assets/data/wilayas.json`: confirmed historical 58-wilaya catalog with two-character codes; keep synchronized with `backend/reference_data/wilayas.json`.
 - `mobile/assets/data/catalog_version.json`: catalogue version/hash.
 
 ## Fonts

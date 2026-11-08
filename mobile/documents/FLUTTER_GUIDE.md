@@ -64,7 +64,7 @@ mobile/
 │   ├── icons/
 │   └── data/
 │       ├── trip_categories.json
-│       ├── wilayas.json              # add after 58/69 catalog decision
+│       ├── wilayas.json              # confirmed historical 58-entry catalog
 │       └── catalog_version.json
 ├── lib/
 │   ├── main.dart

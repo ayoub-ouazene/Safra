@@ -25,7 +25,7 @@
 - Validate field type, choice options, required values, and participant/booking scope on the server.
 - Validate file extension, MIME type (not extension alone), size, maximum count, upload user, purpose and associated form field.
 - Generate object keys server-side; never accept arbitrary client storage paths.
-- Use private object storage for reservation attachments and short-lived authorized download links.
+- Use Cloudinary private delivery for reservation attachments and short-lived authorized signed download links; the Cloudinary secret remains backend-only.
 - Do not cache private attachments locally by default.
 - Define retention and deletion policy for personal data/documents before production.
 - Consider malware scanning for user-uploaded files; OCR/identity verification remains out of MVP.
@@ -43,7 +43,7 @@
 
 - Push payloads contain minimal information and no sensitive participant documents.
 - In-app notification is stored independently of push delivery.
-- Validate and retire invalid FCM tokens.
+- Validate and retire invalid FCM tokens in the asynchronous worker; push failures never roll back committed in-app notifications.
 - Do not send promotional notifications in MVP.
 
 ## 6. Privacy and retention

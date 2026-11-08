@@ -6,7 +6,7 @@ Use these prompts one at a time in GitHub Copilot Agent mode from the Safra repo
 
 1. Place this development kit into the repository and merge files carefully.
 2. Add the actual Figma exports/screenshots in `docs/design/` if Copilot needs visual inspection; current reference crops are in this kit's `docs/` folder.
-3. Decide the exact wilaya catalog and finalize category JSON before enabling filter/agency trip publication in production.
+3. Use the confirmed historical 58-wilaya catalog and ensure the matching versioned Flutter/FastAPI JSON catalogs contain exactly 58 two-character-coded entries; finalize category JSON before enabling filter/agency trip publication in production.
 4. Create local `.env` from `.env.example`; never put real secrets in prompts.
 5. Confirm package versions with `flutter pub add` / current pub.dev docs.
 

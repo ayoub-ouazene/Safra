@@ -90,6 +90,7 @@ Use `scope_key` values such as `trips`, `reservations:<user_id>`, and `announcem
 - Reservations: refresh when online; no optimistic local state changes.
 - Announcements: refresh on screen open and after relevant push notification.
 - FCM payload is a hint to refresh, not the authoritative record. Fetch the full authorized record from API.
+- PostgreSQL notification rows are authoritative. A failed asynchronous FCM delivery never removes or rolls back the in-app notification.
 - Use server `updated_at` or explicit cursors to avoid unnecessary downloads.
 
 ## 7. Error and UI states

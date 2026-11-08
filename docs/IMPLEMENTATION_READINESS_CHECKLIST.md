@@ -2,13 +2,13 @@
 
 ## Product decisions
 
-- [ ] Final wilaya catalogue selected (existing 58 design or 69 legal catalogue).
+- [x] Historical 58-wilaya catalogue selected; matching versioned Flutter/FastAPI catalogs contain exactly 58 two-character-coded entries.
 - [ ] Trip category codes frozen.
 - [ ] Reservation cancellation behavior confirmed for pending and confirmed reservations.
 - [ ] Companion booking default and maximum confirmed.
 - [ ] Waitlist policy confirmed; six-hour offer timer explicitly in or out.
 - [ ] Signup verification and password-reset delivery channel selected.
-- [ ] Object storage provider and private upload/download flow selected.
+- [x] Cloudinary provider selected; FastAPI-signed uploads, backend-only secret, public trip images and private reservation attachments documented.
 - [ ] File type/size/count policy approved.
 - [ ] Data retention and user/account deletion policy reviewed.
 
@@ -21,7 +21,7 @@
 - [ ] Authentication, authorization and rate limiting implemented.
 - [ ] OpenAPI contract checked against `docs/API_CONTRACT.md`.
 - [ ] Reservation capacity transaction/concurrency integration tests pass.
-- [ ] Object storage adapter implemented.
+- [ ] Cloudinary storage adapter implemented.
 - [ ] Notification queue/worker and FCM integration tested.
 
 ## Flutter foundation

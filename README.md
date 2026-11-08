@@ -53,7 +53,7 @@ Safra/
 
 ## Important unresolved decisions
 
-See [`docs/DECISION_REGISTER.md`](docs/DECISION_REGISTER.md). Among other items: final wilaya catalog (58 in the current design versus the 69-wilaya law published in April 2026), email/SMS verification and password-reset provider, object-storage provider, and a few reservation/capacity policies.
+See [`docs/DECISION_REGISTER.md`](docs/DECISION_REGISTER.md). Confirmed decisions include the historical 58-wilaya catalog, Cloudinary file storage, PostgreSQL-authoritative notifications with asynchronous FCM delivery, and manual agency verification without paid/trust badges. Email/SMS verification and password-reset delivery, plus a few reservation policies, remain open.
 
 ## Useful additional references
 

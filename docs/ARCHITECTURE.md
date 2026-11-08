@@ -10,7 +10,7 @@ flowchart LR
   Secure[OS Secure Storage]
   API[FastAPI REST API]
   PG[(Neon PostgreSQL)]
-  Files[(Object Storage - provider TBD)]
+  Files[(Cloudinary - signed FastAPI uploads)]
   FCM[Firebase Cloud Messaging]
 
   Flutter <--> Local
@@ -19,7 +19,7 @@ flowchart LR
   Flutter <-- HTTPS / JSON --> API
   API <--> PG
   API <--> Files
-  API --> FCM
+  API <--> Worker[Async FCM worker]\n  Worker --> FCM
   FCM --> Flutter
 ```
 
@@ -49,7 +49,7 @@ HTTP Router -> Authentication/Authorization -> Pydantic Schema -> Service -> Rep
 - Services contain product rules and transaction boundaries.
 - Repositories contain database queries.
 - Models represent SQLAlchemy mappings.
-- Integrations isolate object storage and FCM.
+- Integrations isolate Cloudinary and FCM. PostgreSQL notification rows are authoritative; the asynchronous FCM worker retries delivery, removes invalid tokens, and push failures never roll back committed in-app notification rows.
 
 Use one transaction per business operation where required, especially reservation submission, approval, cancellation, and announcement publication.
 
@@ -89,7 +89,7 @@ The local DB is a cache, not an authority. Only cache trip snapshots, the curren
 
 ## 7. Database and deployment
 
-- Neon PostgreSQL is reached using backend environment credentials.
+- Neon PostgreSQL is reached using backend environment credentials. Cloudinary credentials are also backend-only; FastAPI signs uploads and the worker handles FCM delivery asynchronously.
 - Use pooled connection URL for the running API where suitable; use a migration-compatible direct connection configuration for Alembic if needed.
 - Alembic migrations are the only supported schema-change mechanism.
 - Local dev/test database should also be PostgreSQL to catch dialect differences.

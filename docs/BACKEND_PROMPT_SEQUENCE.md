@@ -9,7 +9,7 @@ For Team Member 1 / backend work. Use one prompt at a time after reading `SAFRA_
 5. Implement traveler/agency profiles and manual agency verification status field; no documents/OCR.
 6. Implement trip CRUD/publication and public search/filter. Only published trips public.
 7. Implement versioned dynamic registration-form CRUD, preview and publish. Keep published version immutable.
-8. Implement secure file upload metadata and object-storage adapter behind interface. Keep provider configurable.
+8. Implement secure Cloudinary file upload metadata and adapter behind an interface. Use FastAPI-signed uploads, keep the API secret backend-only, reuse `file_assets.object_key` for the Cloudinary public ID, and separate public trip images from private reservation attachments.
 9. Implement reservation submission (idempotency, participant rows, answers/files, initial history, agency notification) as one transaction.
 10. Implement agency approve/reject/waitlist with row lock and capacity test; implement traveler withdrawal/cancel and notifications.
 11. Implement announcement publication/read access (confirmed participants only), notification inbox and FCM device token registration.

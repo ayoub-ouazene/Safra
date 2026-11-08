@@ -1,6 +1,6 @@
 # ADR 0001: Keep stable reference catalogs out of Neon
 
-- Status: Accepted for MVP (catalog contents still need confirmation)
+- Status: Accepted for MVP (historical 58-wilaya catalog confirmed)
 - Date: 2026-11-08
 
 ## Context
@@ -20,4 +20,4 @@ Wilayas and trip categories are controlled reference values, rarely changed by n
 - Dropdowns and filters work offline and require no reference-table API request.
 - Client and server catalogs must be kept in sync through release/review discipline.
 - The number of wilayas is not a schema constant. The selected catalogue can change without adding lookup tables.
-- The project must decide whether it ships the historical 58-wilaya list shown in current designs or the 69-wilaya legal structure established in 2026 before launch.
+- MVP ships the historical 58-wilaya list shown in current designs. Flutter and FastAPI must use matching versioned JSON catalogs with exactly 58 two-character-coded entries.

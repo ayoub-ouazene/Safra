@@ -64,10 +64,12 @@ backend/
 │   │   ├── announcements/
 │   │   ├── notifications/
 │   │   └── files/
-│   └── reference_data/
-│       ├── wilayas.json
-│       ├── trip_categories.json
-│       └── catalog_version.json
+└── reference_data/
+    ├── wilayas.json
+    ├── trip_categories.json
+    └── catalog_version.json
+
+The current repository stores the approved wilaya catalog at `backend/reference_data/wilayas.json` until `backend/app/` is created; keep it byte-for-byte aligned with `mobile/assets/data/wilayas.json`.
 ├── alembic/
 │   ├── env.py
 │   └── versions/
@@ -158,11 +160,11 @@ Choose synchronous or asynchronous SQLAlchemy intentionally. Do not mix sync/asy
 
 ### File service
 
-- Object-storage provider is TBD; hide it behind an adapter/interface.
-- API creates upload authorization; client uploads directly or through backend depending on provider and security decision.
-- Backend verifies file metadata when upload completes.
-- Private registration uploads must not be served as public URLs.
-- Access must verify traveler/agency authorization.
+- Cloudinary is the approved provider; hide it behind an adapter/interface.
+- FastAPI creates signed upload authorization; the Cloudinary secret is backend-only.
+- Reuse `file_assets.object_key` as the Cloudinary public ID; no new schema field is needed.
+- Trip images are public; reservation attachments are private and require authorization-checked signed delivery.
+- Backend verifies file metadata when upload completes. Access must verify traveler/agency authorization.
 
 ## 6. Error handling
 

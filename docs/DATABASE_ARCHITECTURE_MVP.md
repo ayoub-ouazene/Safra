@@ -24,9 +24,9 @@ MVP roles are `traveler` and `agency_owner`. Seller, moderator and admin product
 
 | Table | Purpose | Key relationships |
 |---|---|---|
-| `file_assets` | Metadata for images and reservation attachments | Referenced by profile, trip media and form-answer files |
+| `file_assets` | Metadata for images and reservation attachments; `object_key` stores the Cloudinary public ID | Referenced by profile, trip media and form-answer files |
 
-Binary files are not stored in PostgreSQL. Store them in an approved object-storage provider; only metadata and object keys are relational. Public trip images and private registration uploads must have different access policies.
+Binary files are not stored in PostgreSQL. Store them in Cloudinary; only metadata and object keys are relational. Reuse `file_assets.object_key` as the Cloudinary public ID. Public trip images and private registration uploads must have different access policies.
 
 ### C. Trips and forms
 
@@ -59,7 +59,7 @@ The primary booker and companions are represented in `reservation_participants`.
 | `notifications` | In-app notification inbox plus FCM delivery state | Belongs to recipient; optionally references trip/reservation/announcement |
 | `push_devices` | FCM tokens for a user's Android/iOS devices | Many per user |
 
-In-app notification records must be persisted even if push delivery fails. A background worker retries FCM delivery. Announcement read authorization must check for a confirmed reservation for the associated trip.
+PostgreSQL `notifications` rows are authoritative and must be persisted even if push delivery fails. An asynchronous worker retries FCM delivery, cleans invalid tokens, and never rolls back in-app rows on push failure. Announcement read authorization must check for a confirmed reservation for the associated trip; use the existing notification fields only, with no schema columns added for worker state.
 
 ## 3. Relationship overview
 

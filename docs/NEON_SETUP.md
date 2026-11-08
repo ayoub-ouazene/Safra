@@ -37,3 +37,5 @@ Do not run `Base.metadata.create_all()` automatically in production. Do not past
 ## Backups and data
 
 Configure appropriate backup/restore practices for the selected Neon plan and operating model. Use synthetic data in non-production environments. Never copy real traveler documents into development branches.
+
+Cloudinary stores binary files; PostgreSQL stores file metadata and the Cloudinary public ID in `file_assets.object_key`. Neon credentials remain backend-only, and Cloudinary credentials are also backend-only.
