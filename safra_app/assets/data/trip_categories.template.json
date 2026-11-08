@@ -1,0 +1,14 @@
+{
+  "catalogVersion": "0.1.0-pending",
+  "categories": [
+    {"code": "sahara", "labelKey": "tripCategorySahara"},
+    {"code": "hiking", "labelKey": "tripCategoryHiking"},
+    {"code": "camping", "labelKey": "tripCategoryCamping"},
+    {"code": "cultural", "labelKey": "tripCategoryCultural"},
+    {"code": "beach", "labelKey": "tripCategoryBeach"},
+    {"code": "family", "labelKey": "tripCategoryFamily"},
+    {"code": "school", "labelKey": "tripCategorySchool"},
+    {"code": "other", "labelKey": "tripCategoryOther"}
+  ],
+  "note": "Template only. Confirm and freeze the official MVP category list before enabling publication."
+}
