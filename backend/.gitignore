@@ -7,8 +7,10 @@
 *.crt
 *.p12
 *.pfx
+
 service-account*.json
 firebase-credentials*.json
+firebase-service-account.json
 
 # Python bytecode and caches
 __pycache__/
