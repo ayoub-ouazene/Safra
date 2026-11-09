@@ -1,5 +1,5 @@
 # Prompt 04 — Traveler Models and Repository Contracts
-
+ 
 Implement typed domain models and API DTOs for the traveler MVP based on `docs/DATABASE_ARCHITECTURE_MVP.md` and `docs/API_CONTRACT.md`.
 
 At minimum cover: public trip summary/detail, agency public summary, trip media, dynamic form version/field, reservation, reservation participant, reservation answer, reservation status history, announcement and notification.

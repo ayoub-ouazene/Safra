@@ -94,6 +94,20 @@ abstract final class SafraTheme {
           elevation: const WidgetStatePropertyAll(0),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(
+            Size(0, SafraSpacing.controlHeight),
+          ),
+          foregroundColor: const WidgetStatePropertyAll(SafraColors.primary),
+          textStyle: WidgetStatePropertyAll(
+            SafraTypography.textTheme.labelLarge,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: SafraShapes.button),
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(
@@ -114,6 +128,38 @@ abstract final class SafraTheme {
           ),
           elevation: const WidgetStatePropertyAll(0),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: SafraColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: SafraShapes.card),
+        titleTextStyle: SafraTypography.textTheme.titleLarge,
+        contentTextStyle: SafraTypography.textTheme.bodyMedium,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: SafraColors.surface,
+        selectedColor: SafraColors.sage,
+        disabledColor: SafraColors.background,
+        side: const BorderSide(color: SafraColors.line),
+        shape: RoundedRectangleBorder(borderRadius: SafraShapes.small),
+        labelStyle: SafraTypography.textTheme.labelMedium,
+        secondaryLabelStyle: SafraTypography.textTheme.labelMedium,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: SafraColors.surface,
+        selectedItemColor: SafraColors.primary,
+        unselectedItemColor: SafraColors.muted,
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: SafraColors.surface,
+        indicatorColor: SafraColors.sage,
+        labelTextStyle: WidgetStatePropertyAll(
+          SafraTypography.textTheme.labelSmall,
+        ),
+        height: 72,
       ),
       cardTheme: CardThemeData(
         color: SafraColors.surface,

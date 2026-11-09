@@ -10,8 +10,22 @@ abstract final class SafraTypography {
   static const TextTheme textTheme = TextTheme(
     displayLarge: TextStyle(
       fontFamily: fontFamily,
-      fontSize: 32,
-      height: 1.15,
+      fontSize: 24,
+      height: 1.25,
+      fontWeight: FontWeight.w600,
+      color: SafraColors.ink,
+    ),
+    displayMedium: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 18,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      color: SafraColors.ink,
+    ),
+    displaySmall: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 16,
+      height: 1.35,
       fontWeight: FontWeight.w600,
       color: SafraColors.ink,
     ),
@@ -24,31 +38,38 @@ abstract final class SafraTypography {
     ),
     headlineMedium: TextStyle(
       fontFamily: fontFamily,
-      fontSize: 20,
-      height: 1.3,
-      fontWeight: FontWeight.w600,
-      color: SafraColors.ink,
-    ),
-    titleLarge: TextStyle(
-      fontFamily: fontFamily,
       fontSize: 18,
       height: 1.3,
       fontWeight: FontWeight.w600,
       color: SafraColors.ink,
     ),
-    titleMedium: TextStyle(
+    headlineSmall: TextStyle(
       fontFamily: fontFamily,
       fontSize: 16,
       height: 1.35,
       fontWeight: FontWeight.w600,
       color: SafraColors.ink,
     ),
-    titleSmall: TextStyle(
+    titleLarge: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 16,
+      height: 1.35,
+      fontWeight: FontWeight.w600,
+      color: SafraColors.ink,
+    ),
+    titleMedium: TextStyle(
       fontFamily: fontFamily,
       fontSize: 15,
       height: 1.35,
       fontWeight: FontWeight.w600,
       color: SafraColors.ink,
+    ),
+    titleSmall: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 13,
+      height: 1.45,
+      fontWeight: FontWeight.w400,
+      color: SafraColors.muted,
     ),
     bodyLarge: TextStyle(
       fontFamily: fontFamily,
@@ -80,7 +101,7 @@ abstract final class SafraTypography {
     ),
     labelMedium: TextStyle(
       fontFamily: fontFamily,
-      fontSize: 13,
+      fontSize: 14,
       height: 1.2,
       fontWeight: FontWeight.w500,
       color: SafraColors.ink,
