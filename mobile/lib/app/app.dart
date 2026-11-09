@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
 import '../core/theme/safra_theme.dart';
 import '../features/auth/domain/auth_session.dart';
-import '../features/auth/presentation/auth_providers.dart';
 import 'app_router.dart';
 
-final class SafraApp extends ConsumerWidget {
+final class SafraApp extends StatelessWidget {
   const SafraApp({
     super.key,
     required this.config,
@@ -19,13 +17,12 @@ final class SafraApp extends ConsumerWidget {
   final AuthSession session;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentSession = ref.watch(authSessionProvider);
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Safra',
       debugShowCheckedModeBanner: false,
       theme: SafraTheme.light,
-      routerConfig: createAppRouter(session: currentSession),
+      routerConfig: createAppRouter(session: session),
     );
   }
 }

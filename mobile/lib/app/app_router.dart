@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/domain/auth_session.dart';
-import '../features/auth/presentation/auth_screens.dart';
 import 'app.dart';
 
 abstract final class SafraRoutes {
@@ -21,26 +20,23 @@ GoRouter createAppRouter({
   AuthSession session = const AuthSession.signedOut(),
 }) {
   final publicRoutes = <RouteBase>[
-    GoRoute(path: '/', redirect: (_, _) => SafraRoutes.welcome),
-    GoRoute(
-      path: SafraRoutes.welcome,
-      builder: (_, _) => const AuthPage(mode: AuthPageMode.welcome),
+    _page('/', 'Welcome', SafraRoutes.welcome),
+    _page(SafraRoutes.welcome, 'Welcome', SafraRoutes.welcome),
+    _page(
+      SafraRoutes.roleSelection,
+      'Choose account type',
+      SafraRoutes.roleSelection,
     ),
-    GoRoute(
-      path: SafraRoutes.roleSelection,
-      builder: (_, _) => const AuthPage(mode: AuthPageMode.roleSelection),
+    _page(SafraRoutes.login, 'Sign in', SafraRoutes.login),
+    _page(
+      SafraRoutes.travelerRegistration,
+      'Traveler registration',
+      SafraRoutes.travelerRegistration,
     ),
-    GoRoute(
-      path: SafraRoutes.login,
-      builder: (_, _) => const AuthPage(mode: AuthPageMode.login),
-    ),
-    GoRoute(
-      path: SafraRoutes.travelerRegistration,
-      builder: (_, _) => const AuthPage(mode: AuthPageMode.register),
-    ),
-    GoRoute(
-      path: SafraRoutes.passwordRecovery,
-      builder: (_, _) => const AuthPage(mode: AuthPageMode.recovery),
+    _page(
+      SafraRoutes.passwordRecovery,
+      'Password recovery',
+      SafraRoutes.passwordRecovery,
     ),
   ];
 
@@ -90,9 +86,7 @@ GoRouter createAppRouter({
   final agencyRoutes = [_page('/agency', 'Agency workspace', '/agency')];
 
   return GoRouter(
-    initialLocation: session.isAuthenticated
-        ? SafraRoutes.explore
-        : SafraRoutes.welcome,
+    initialLocation: SafraRoutes.welcome,
     redirect: (_, state) {
       final path = state.uri.path;
       final isPublic =

@@ -95,9 +95,12 @@ final class FakeTripRepository implements TripRepository {
     String? destinationWilayaCode,
     String? categoryCode,
     DateTime? startsAfter,
+    int? minDurationDays,
     int? maxDurationDays,
+    double? minPriceDzd,
     double? maxPriceDzd,
     bool availableOnly = true,
+    TripSort sort = TripSort.earliest,
   }) async {
     final t = FakeSafraData.trip;
     if (departureWilayaCode != null &&
@@ -110,10 +113,25 @@ final class FakeTripRepository implements TripRepository {
     }
     if (categoryCode != null && categoryCode != t.categoryCode) return [];
     if (startsAfter != null && !t.startsAt.isAfter(startsAfter)) return [];
+    if (minDurationDays != null && t.durationDays < minDurationDays) return [];
     if (maxDurationDays != null && t.durationDays > maxDurationDays) return [];
+    if (minPriceDzd != null && t.pricePerPersonDzd < minPriceDzd) return [];
     if (maxPriceDzd != null && t.pricePerPersonDzd > maxPriceDzd) return [];
     if (availableOnly && t.availableSeats == 0) return [];
-    return [t];
+    final results = [t];
+    results.sort(
+      (a, b) => switch (sort) {
+        TripSort.earliest => a.startsAt.compareTo(b.startsAt),
+        TripSort.priceLowToHigh => a.pricePerPersonDzd.compareTo(
+          b.pricePerPersonDzd,
+        ),
+        TripSort.priceHighToLow => b.pricePerPersonDzd.compareTo(
+          a.pricePerPersonDzd,
+        ),
+        TripSort.availability => b.availableSeats.compareTo(a.availableSeats),
+      },
+    );
+    return results;
   }
 
   @override

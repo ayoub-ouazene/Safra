@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../auth/domain/auth_session.dart';
 import 'safra_models.dart';
 
+enum TripSort { earliest, priceLowToHigh, priceHighToLow, availability }
+
 @immutable
 class TravelerProfile {
   const TravelerProfile({
@@ -43,9 +45,12 @@ abstract interface class TripRepository {
     String? destinationWilayaCode,
     String? categoryCode,
     DateTime? startsAfter,
+    int? minDurationDays,
     int? maxDurationDays,
+    double? minPriceDzd,
     double? maxPriceDzd,
-    bool availableOnly,
+    bool availableOnly = true,
+    TripSort sort = TripSort.earliest,
   });
   Future<TripDetail> getTrip(String tripId);
   Future<DynamicFormVersion> getRegistrationForm(String tripId);
