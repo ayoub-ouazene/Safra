@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'safra_colors.dart';
 import 'safra_shapes.dart';
 import 'safra_spacing.dart';
@@ -45,8 +46,13 @@ abstract final class SafraTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: SafraColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        hintStyle: SafraTypography.textTheme.bodyMedium?.copyWith(color: SafraColors.muted),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        hintStyle: SafraTypography.textTheme.bodyMedium?.copyWith(
+          color: SafraColors.muted,
+        ),
         labelStyle: SafraTypography.textTheme.bodyMedium,
         border: OutlineInputBorder(
           borderRadius: SafraShapes.button,
@@ -71,23 +77,41 @@ abstract final class SafraTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, SafraSpacing.controlHeight)),
-          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 12)),
+          minimumSize: const WidgetStatePropertyAll(
+            Size(0, SafraSpacing.controlHeight),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          ),
           foregroundColor: const WidgetStatePropertyAll(SafraColors.surface),
           backgroundColor: const WidgetStatePropertyAll(SafraColors.primary),
-          textStyle: WidgetStatePropertyAll(SafraTypography.textTheme.labelLarge),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: SafraShapes.button)),
+          textStyle: WidgetStatePropertyAll(
+            SafraTypography.textTheme.labelLarge,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: SafraShapes.button),
+          ),
           elevation: const WidgetStatePropertyAll(0),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, SafraSpacing.controlHeight)),
-          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 12)),
+          minimumSize: const WidgetStatePropertyAll(
+            Size(0, SafraSpacing.controlHeight),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          ),
           foregroundColor: const WidgetStatePropertyAll(SafraColors.primary),
-          side: const WidgetStatePropertyAll(BorderSide(color: SafraColors.line)),
-          textStyle: WidgetStatePropertyAll(SafraTypography.textTheme.labelLarge),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: SafraShapes.button)),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: SafraColors.line),
+          ),
+          textStyle: WidgetStatePropertyAll(
+            SafraTypography.textTheme.labelLarge,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: SafraShapes.button),
+          ),
           elevation: const WidgetStatePropertyAll(0),
         ),
       ),
