@@ -3,7 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/app_providers.dart';
 import '../../explore/presentation/explore_screen.dart';
+import 'wilaya_catalog.dart';
 import '../../shared/domain/repositories.dart';
 import '../../shared/domain/safra_models.dart';
 import '../domain/trip_search_filters.dart';
@@ -16,6 +18,8 @@ final searchFiltersProvider =
 class SearchFiltersNotifier extends Notifier<TripSearchFilters> {
   @override
   TripSearchFilters build() => const TripSearchFilters();
+
+  void update(TripSearchFilters value) => state = value;
 }
 
 final searchResultsProvider = FutureProvider.autoDispose<List<TripSummary>>((
@@ -35,11 +39,36 @@ final searchResultsProvider = FutureProvider.autoDispose<List<TripSummary>>((
         maxPriceDzd: f.maxPriceDzd,
         availableOnly: f.availableOnly,
         sort: f.sort,
-      );
+      )
+      .then((items) {
+        final query = f.query?.trim().toLowerCase();
+        if (query == null || query.isEmpty) return items;
+        return items
+            .where(
+              (trip) =>
+                  '${trip.title} ${trip.departure.city} ${trip.destination.city} ${trip.agency.name}'
+                      .toLowerCase()
+                      .contains(query),
+            )
+            .toList();
+      });
 });
 
+class FiltersScreen extends ConsumerWidget {
+  const FiltersScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: AppBar(title: const Text('Filters')),
+    body: Padding(
+      padding: const EdgeInsets.all(20),
+      child: SearchScreen(filterOnly: true),
+    ),
+  );
+}
+
 class SearchScreen extends ConsumerWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.filterOnly = false});
+  final bool filterOnly;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = ref.watch(searchFiltersProvider);
@@ -49,8 +78,9 @@ class SearchScreen extends ConsumerWidget {
         title: const Text('Search results'),
         actions: [
           IconButton(
-            onPressed: () => ref.read(searchFiltersProvider.notifier).state =
+            onPressed: () => ref.read(searchFiltersProvider.notifier).update(
                 const TripSearchFilters(),
+                          ),
             icon: const Icon(Icons.refresh),
             tooltip: 'Reset filters',
           ),
@@ -67,13 +97,16 @@ class SearchScreen extends ConsumerWidget {
                   decoration: const InputDecoration(
                     labelText: 'Departure wilaya',
                   ),
-                  items: const [
-                    DropdownMenuItem(value: '16', child: Text('16 - Algiers')),
-                    DropdownMenuItem(value: '31', child: Text('31 - Oran')),
+                  items: [
+                    for (final wilaya in wilayaCatalog)
+                      DropdownMenuItem(
+                        value: wilaya.code,
+                        child: Text(wilaya.label),
+                      ),
                   ],
-                  onChanged: (v) =>
-                      ref.read(searchFiltersProvider.notifier).state = filters
-                          .copyWith(departureWilayaCode: v),
+                  onChanged: (v) => ref.read(searchFiltersProvider.notifier).update(
+                                      filters.copyWith(departureWilayaCode: v),
+                                    ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -81,13 +114,16 @@ class SearchScreen extends ConsumerWidget {
                 child: DropdownButtonFormField<String>(
                   initialValue: filters.destinationWilayaCode,
                   decoration: const InputDecoration(labelText: 'Destination'),
-                  items: const [
-                    DropdownMenuItem(value: '01', child: Text('01 - Adrar')),
-                    DropdownMenuItem(value: '31', child: Text('31 - Oran')),
+                  items: [
+                    for (final wilaya in wilayaCatalog)
+                      DropdownMenuItem(
+                        value: wilaya.code,
+                        child: Text(wilaya.label),
+                      ),
                   ],
-                  onChanged: (v) =>
-                      ref.read(searchFiltersProvider.notifier).state = filters
-                          .copyWith(destinationWilayaCode: v),
+                  onChanged: (v) => ref.read(searchFiltersProvider.notifier).update(
+                                      filters.copyWith(destinationWilayaCode: v),
+                                    ),
                 ),
               ),
             ],
@@ -104,13 +140,11 @@ class SearchScreen extends ConsumerWidget {
                 ChoiceChip(
                   label: Text(c.$2),
                   selected: filters.categoryCode == c.$1,
-                  onSelected: (_) =>
-                      ref.read(searchFiltersProvider.notifier).state = filters
-                          .copyWith(
-                            categoryCode: filters.categoryCode == c.$1
-                                ? null
-                                : c.$1,
-                          ),
+                  onSelected: (_) => ref.read(searchFiltersProvider.notifier).update(
+                                      filters.copyWith(
+                                        categoryCode: filters.categoryCode == c.$1 ? null : c.$1,
+                                      ),
+                                    ),
                 ),
             ],
           ),
@@ -118,8 +152,9 @@ class SearchScreen extends ConsumerWidget {
           SwitchListTile(
             title: const Text('Only trips with availability'),
             value: filters.availableOnly,
-            onChanged: (v) => ref.read(searchFiltersProvider.notifier).state =
+            onChanged: (v) => ref.read(searchFiltersProvider.notifier).update(
                 filters.copyWith(availableOnly: v),
+                          ),
           ),
           DropdownButtonFormField<TripSort>(
             initialValue: filters.sort,
@@ -142,8 +177,9 @@ class SearchScreen extends ConsumerWidget {
                 child: Text('Most availability'),
               ),
             ],
-            onChanged: (v) => ref.read(searchFiltersProvider.notifier).state =
+            onChanged: (v) => ref.read(searchFiltersProvider.notifier).update(
                 filters.copyWith(sort: v),
+                          ),
           ),
           const SizedBox(height: 20),
           results.when(

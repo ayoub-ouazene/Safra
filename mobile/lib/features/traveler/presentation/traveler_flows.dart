@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/app_providers.dart';
+import '../../../core/theme/safra_colors.dart';
+import '../../../core/theme/safra_spacing.dart';
 import '../../shared/domain/repositories.dart';
 import '../../shared/domain/safra_models.dart';
 
@@ -29,7 +31,7 @@ class TripDetailScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(title: const Text('Trip details')),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             if (trip.coverImage != null)
               Image.asset(
@@ -42,9 +44,10 @@ class TripDetailScreen extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: 16),
-            Text(trip.title, style: Theme.of(context).textTheme.headlineSmall),
+            Text(trip.title, style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 6),
             Text(
-              '${trip.agency.name} Ãƒâ€šÃ‚Â· ${trip.agency.verificationStatus == VerificationStatus.verified ? 'Manually verified' : 'Verification pending'}',
+              '${trip.agency.name} · ${trip.agency.verificationStatus == VerificationStatus.verified ? 'Manually verified' : 'Verification pending'}',
             ),
             const SizedBox(height: 8),
             Text(
@@ -52,20 +55,33 @@ class TripDetailScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 20),
-            _InfoRow(
-              'Route',
-              '${trip.departure.city} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${trip.destination.city}',
+            Card(
+              color: SafraColors.sage,
+              child: Padding(
+                padding: const EdgeInsets.all(SafraSpacing.md),
+                child: Column(
+                  children: [
+                    _InfoRow(
+                      'Route',
+                      '${trip.departure.city} → ${trip.destination.city}',
+                    ),
+                    _InfoRow(
+                      'Dates',
+                      '${trip.startsAt.toLocal().toString().split(' ').first} – ${trip.endsAt.toLocal().toString().split(' ').first}',
+                    ),
+                    _InfoRow('Duration', '${trip.durationDays} days'),
+                    _InfoRow('Places remaining', '${trip.availableSeats}'),
+                  ],
+                ),
+              ),
             ),
-            _InfoRow(
-              'Dates',
-              '${trip.startsAt.toLocal().toString().split(' ').first} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ${trip.endsAt.toLocal().toString().split(' ').first}',
-            ),
-            _InfoRow('Duration', '${trip.durationDays} days'),
-            _InfoRow(
-              'Price',
+            const SizedBox(height: 12),
+            Text(
               '${trip.pricePerPersonDzd.toStringAsFixed(0)} DZD / person',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: SafraColors.primary,
+              ),
             ),
-            _InfoRow('Places remaining', '${trip.availableSeats}'),
             _Section('About this trip', trip.description),
             _Bullets('Included', trip.includedServices),
             _Bullets('Not included', trip.excludedServices),
@@ -140,7 +156,60 @@ class _Bullets extends StatelessWidget {
     title,
     items.isEmpty
         ? 'None listed'
-        : items.map((x) => 'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ $x').join('\n'),
+        : items.map((x) => '• $x').join('\n'),
+  );
+}
+
+final class MockFileStorage implements FileStorage {
+  @override
+  Future<FileMetadata> pickAndStore({required String fieldId}) async =>
+      FileMetadata(
+        id: 'file-$fieldId',
+        name: 'attachment.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1024,
+        objectKey: 'mock/$fieldId/attachment.pdf',
+      );
+}
+
+final class BookingDraft {
+  BookingDraft({required this.form, required this.answers});
+  final DynamicFormVersion form;
+  final List<Answer> answers;
+}
+
+final Map<String, BookingDraft> bookingDrafts = {};
+
+class ReservationSubmittedScreen extends StatelessWidget {
+  const ReservationSubmittedScreen({super.key, required this.reservationId});
+  final String reservationId;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Request submitted')),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.check_circle,
+              size: 72,
+              color: SafraColors.primary,
+            ),
+            const SizedBox(height: 16),
+            const Text('Your request has been submitted.'),
+            const SizedBox(height: 8),
+            Text('Reference: $reservationId'),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () => context.go('/reservations/$reservationId'),
+              child: const Text('View request'),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
 
@@ -157,6 +226,7 @@ class _DynamicRegistrationState
   final _formKey = GlobalKey<FormState>();
   final Map<String, dynamic> _values = {};
   DynamicFormVersion? _form;
+  FileStorage get _fileStorage => MockFileStorage();
   @override
   Widget build(BuildContext context) => FutureBuilder<DynamicFormVersion>(
     future: ref.read(tripRepositoryProvider).getRegistrationForm(widget.tripId),
@@ -172,14 +242,36 @@ class _DynamicRegistrationState
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              if (form.instructions != null) Text(form.instructions!),
-              const SizedBox(height: 16),
+              if (form.instructions != null)
+                Card(
+                  color: SafraColors.paleYellow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(SafraSpacing.md),
+                    child: Text(form.instructions!),
+                  ),
+                ),
+              const SizedBox(height: 20),
               ...form.fields.map(_field),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () {
-                  if (_formKey.currentState!.validate())
+                  if (_formKey.currentState!.validate()) {
+                    bookingDrafts[widget.tripId] = BookingDraft(
+                      form: form,
+                      answers: [
+                        for (final field in form.fields.where(
+                          (f) => f.answerScope == AnswerScope.booking,
+                        ))
+                          if (_values[field.id] != null)
+                            Answer(
+                              id: 'answer-${field.id}',
+                              fieldId: field.id,
+                              value: _values[field.id],
+                            ),
+                      ],
+                    );
                     context.push('/trips/${widget.tripId}/book/companions');
+                  }
                 },
                 child: const Text('Continue'),
               ),
@@ -234,14 +326,73 @@ class _DynamicRegistrationState
           ),
         ),
       );
+    if (field.fieldType == FormFieldType.boolean)
+      return FormField<bool>(
+        initialValue: false,
+        validator: field.isRequired
+            ? (v) => v == true ? null : 'Required'
+            : null,
+        builder: (state) => CheckboxListTile(
+          title: Text(field.label + requiredMark),
+          value: _values[field.id] as bool? ?? false,
+          onChanged: (v) {
+            _values[field.id] = v;
+            state.didChange(v);
+            setState(() {});
+          },
+          subtitle: state.errorText == null
+              ? null
+              : Text(
+                  state.errorText!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+        ),
+      );
+    if (field.fieldType == FormFieldType.date)
+      return TextFormField(
+        decoration: InputDecoration(
+          labelText: field.label + requiredMark,
+          helperText: field.helpText,
+        ),
+        readOnly: true,
+        controller: TextEditingController(
+          text: _values[field.id]?.toString() ?? '',
+        ),
+        onTap: () async {
+          final d = await showDatePicker(
+            context: context,
+            firstDate: DateTime(1900),
+            lastDate: DateTime(2100),
+            initialDate: DateTime.now(),
+          );
+          if (d != null)
+            setState(
+              () => _values[field.id] = d.toIso8601String().split('T').first,
+            );
+        },
+        validator: field.isRequired
+            ? (v) => (v == null || v.isEmpty) ? 'Required' : null
+            : null,
+      );
     if (field.fieldType == FormFieldType.file)
-      return ListTile(
-        title: Text(field.label + requiredMark),
-        subtitle: Text(_values[field.id] ?? 'No file selected'),
-        trailing: OutlinedButton(
-          onPressed: () =>
-              setState(() => _values[field.id] = 'mock-upload.pdf'),
-          child: const Text('Choose'),
+      return FormField<FileMetadata>(
+        validator: field.isRequired
+            ? (v) => v == null ? 'Required' : null
+            : null,
+        builder: (state) => ListTile(
+          title: Text(field.label + requiredMark),
+          subtitle: Text(
+            (_values[field.id] as FileMetadata?)?.name ?? 'No file selected',
+          ),
+          trailing: OutlinedButton(
+            onPressed: () async {
+              final file = await _fileStorage.pickAndStore(fieldId: field.id);
+              _values[field.id] = file;
+              state.didChange(file);
+              setState(() {});
+            },
+            child: const Text('Choose'),
+          ),
         ),
       );
     return TextFormField(
@@ -282,9 +433,9 @@ class _CompanionState extends ConsumerState<CompanionScreen> {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       final trip = snapshot.data!;
       return Scaffold(
-        appBar: AppBar(title: const Text('Companions')),
+        appBar: AppBar(title: const Text('Add companions')),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             Text(
               'Primary traveler',
@@ -348,20 +499,50 @@ class _CompanionState extends ConsumerState<CompanionScreen> {
                         ),
                         ..._companions,
                       ];
-                      final reservation = await ref
-                          .read(reservationRepositoryProvider)
-                          .submitReservation(
-                            tripId: widget.tripId,
-                            formVersionId: 'form-1',
-                            participants: people,
-                            answers: const [],
-                            idempotencyKey:
-                                'request-${DateTime.now().millisecondsSinceEpoch}',
+                      final draft = bookingDrafts[widget.tripId];
+                      if (draft == null) {
+                        setState(() => _submitting = false);
+                        return;
+                      }
+                      final answers = [
+                        ...draft.answers,
+                        for (final person in people)
+                          for (final field in draft.form.fields.where(
+                            (f) => f.answerScope == AnswerScope.participant,
+                          ))
+                            if (field.fieldType == FormFieldType.text &&
+                                field.fieldKey == 'full_name')
+                              Answer(
+                                id: 'answer-${person.id}-${field.id}',
+                                fieldId: field.id,
+                                value: person.fullName,
+                                participantId: person.id,
+                              ),
+                      ];
+                      try {
+                        final reservation = await ref
+                            .read(reservationRepositoryProvider)
+                            .submitReservation(
+                              tripId: widget.tripId,
+                              formVersionId: draft.form.id,
+                              participants: people,
+                              answers: answers,
+                              idempotencyKey:
+                                  'request-${DateTime.now().millisecondsSinceEpoch}',
+                            );
+                        if (context.mounted)
+                          context.go(
+                            '/reservations/${reservation.id}/submitted',
                           );
-                      if (context.mounted)
-                        context.go('/reservations/${reservation.id}');
+                      } catch (e) {
+                        if (context.mounted)
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(e.toString())));
+                        setState(() => _submitting = false);
+                      }
                     },
-              child: Text(_submitting ? 'SubmittingÃ¢â‚¬Â¦' : 'Submit request'),
+              child: Text(_submitting ? 'Submitting…' : 'Submit request'),
             ),
           ],
         ),

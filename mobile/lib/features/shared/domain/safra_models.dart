@@ -15,6 +15,7 @@ enum FormFieldType {
   date,
   singleChoice,
   multipleChoice,
+  boolean,
   file,
 }
 
@@ -408,21 +409,44 @@ class Participant {
 }
 
 @immutable
+class FileMetadata {
+  const FileMetadata({
+    required this.id,
+    required this.name,
+    required this.mimeType,
+    required this.sizeBytes,
+    required this.objectKey,
+  });
+  final String id, name, mimeType, objectKey;
+  final int sizeBytes;
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'mime_type': mimeType,
+    'size_bytes': sizeBytes,
+    'object_key': objectKey,
+  };
+}
+
+@immutable
 class Answer {
   const Answer({
     required this.id,
     required this.fieldId,
     required this.value,
     this.participantId,
+    this.file,
   });
   final String id, fieldId;
   final dynamic value;
   final String? participantId;
+  final FileMetadata? file;
   Map<String, dynamic> toJson() => {
     'id': id,
     'field_id': fieldId,
     'value': value,
     'participant_id': participantId,
+    'file': file?.toJson(),
   };
   factory Answer.fromJson(Map<String, dynamic> j) => Answer(
     id: j['id'] as String,
@@ -476,6 +500,7 @@ class Reservation {
     required this.answers,
     required this.statusHistory,
     required this.submittedAt,
+    this.waitlistPosition,
   });
   final String id, referenceCode;
   final TripSummary trip;
@@ -484,6 +509,7 @@ class Reservation {
   final List<Answer> answers;
   final List<StatusHistoryEntry> statusHistory;
   final DateTime submittedAt;
+  final int? waitlistPosition;
   Map<String, dynamic> toJson() => {
     'id': id,
     'reference_code': referenceCode,
@@ -493,6 +519,7 @@ class Reservation {
     'answers': answers.map((x) => x.toJson()).toList(),
     'status_history': statusHistory.map((x) => x.toJson()).toList(),
     'submitted_at': submittedAt.toUtc().toIso8601String(),
+    'waitlist_position': waitlistPosition,
   };
   factory Reservation.fromJson(Map<String, dynamic> j) => Reservation(
     id: j['id'] as String,
@@ -512,6 +539,7 @@ class Reservation {
         )
         .toList(growable: false),
     submittedAt: DateTime.parse(j['submitted_at'] as String),
+    waitlistPosition: j['waitlist_position'] as int?,
   );
 }
 

@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
 import '../core/theme/safra_theme.dart';
-import '../features/auth/domain/auth_session.dart';
+import '../features/auth/presentation/auth_providers.dart';
+import '../features/explore/presentation/explore_screen.dart';
+import '../features/traveler/presentation/traveler_flows.dart';
 import 'app_router.dart';
 
-final class SafraApp extends StatelessWidget {
-  const SafraApp({
-    super.key,
-    required this.config,
-    this.session = const AuthSession.signedOut(),
-  });
-
+final class SafraApp extends ConsumerWidget {
+  const SafraApp({super.key, required this.config});
   final AppConfig config;
-  final AuthSession session;
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(authSessionProvider);
     return MaterialApp.router(
       title: 'Safra',
       debugShowCheckedModeBanner: false,
@@ -86,10 +83,25 @@ final class _TravelerShellState extends State<TravelerShell> {
   Widget build(BuildContext context) {
     final destination = _destinations[_selectedIndex];
     return Scaffold(
-      appBar: AppBar(title: Text(destination.label)),
-      body: Center(child: Text('${destination.label} placeholder')),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Image.asset('assets/branding/safra_mini_logo.png', height: 28),
+            const SizedBox(width: 10),
+            Text(destination.label),
+          ],
+        ),
+      ),
+      body: switch (_selectedIndex) {
+        0 => const ExploreScreen(),
+        1 => const ReservationsScreen(),
+        2 => const NotificationsScreen(),
+        3 => const ProfileScreen(),
+        _ => const SizedBox.shrink(),
+      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
           if (index != widget.initialIndex) {

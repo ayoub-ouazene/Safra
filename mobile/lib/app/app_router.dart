@@ -1,7 +1,10 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/domain/auth_session.dart';
+import '../features/auth/presentation/auth_screens.dart';
 import 'app.dart';
+import '../features/search/presentation/search_screen.dart';
+import '../features/traveler/presentation/traveler_flows.dart';
 
 abstract final class SafraRoutes {
   static const welcome = '/welcome';
@@ -11,6 +14,7 @@ abstract final class SafraRoutes {
   static const passwordRecovery = '/auth/forgot-password';
   static const explore = '/explore';
   static const search = '/search';
+  static const filters = '/search/filters';
   static const reservations = '/reservations';
   static const notifications = '/notifications';
   static const profile = '/profile';
@@ -20,23 +24,23 @@ GoRouter createAppRouter({
   AuthSession session = const AuthSession.signedOut(),
 }) {
   final publicRoutes = <RouteBase>[
-    _page('/', 'Welcome', SafraRoutes.welcome),
-    _page(SafraRoutes.welcome, 'Welcome', SafraRoutes.welcome),
-    _page(
-      SafraRoutes.roleSelection,
-      'Choose account type',
-      SafraRoutes.roleSelection,
+    GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
+    GoRoute(
+      path: SafraRoutes.welcome,
+      builder: (_, _) => const WelcomeScreen(),
     ),
-    _page(SafraRoutes.login, 'Sign in', SafraRoutes.login),
-    _page(
-      SafraRoutes.travelerRegistration,
-      'Traveler registration',
-      SafraRoutes.travelerRegistration,
+    GoRoute(
+      path: SafraRoutes.roleSelection,
+      builder: (_, _) => const RoleSelectionScreen(),
     ),
-    _page(
-      SafraRoutes.passwordRecovery,
-      'Password recovery',
-      SafraRoutes.passwordRecovery,
+    GoRoute(path: SafraRoutes.login, builder: (_, _) => const LoginScreen()),
+    GoRoute(
+      path: SafraRoutes.travelerRegistration,
+      builder: (_, _) => const TravelerRegistrationScreen(),
+    ),
+    GoRoute(
+      path: SafraRoutes.passwordRecovery,
+      builder: (_, _) => const PasswordRecoveryScreen(),
     ),
   ];
 
@@ -45,33 +49,60 @@ GoRouter createAppRouter({
       path: SafraRoutes.explore,
       builder: (_, _) => const TravelerShell(initialIndex: 0),
     ),
-    _page(SafraRoutes.search, 'Search', SafraRoutes.search),
-    _page('/trips/:tripId', 'Trip details', '/trips/:tripId'),
-    _page('/trips/:tripId/book', 'Booking form', '/trips/:tripId/book'),
-    _page(
-      '/trips/:tripId/book/companions',
-      'Companions',
-      '/trips/:tripId/book/companions',
+    GoRoute(path: SafraRoutes.search, builder: (_, _) => const SearchScreen()),
+    GoRoute(
+      path: SafraRoutes.filters,
+      builder: (_, _) => const FiltersScreen(),
+    ),
+    GoRoute(
+      path: '/trips/:tripId',
+      builder: (_, state) =>
+          TripDetailScreen(tripId: state.pathParameters['tripId']!),
+    ),
+
+    GoRoute(
+      path: '/trips/:tripId/book',
+      builder: (_, state) =>
+          DynamicRegistrationScreen(tripId: state.pathParameters['tripId']!),
+    ),
+    GoRoute(
+      path: '/trips/:tripId/book/companions',
+      builder: (_, state) =>
+          CompanionScreen(tripId: state.pathParameters['tripId']!),
     ),
     GoRoute(
       path: SafraRoutes.reservations,
       builder: (_, _) => const TravelerShell(initialIndex: 1),
     ),
-    _page(
-      '/reservations/:reservationId',
-      'Reservation details',
-      '/reservations/:reservationId',
+    GoRoute(
+      path: '/reservations/:reservationId/submitted',
+      builder: (_, state) => ReservationSubmittedScreen(
+        reservationId: state.pathParameters['reservationId']!,
+      ),
     ),
-    _page(
-      '/reservations/:reservationId/withdraw',
-      'Withdraw reservation',
-      '/reservations/:reservationId/withdraw',
+    GoRoute(
+      path: '/reservations/:reservationId',
+      builder: (_, state) => ReservationDetailScreen(
+        reservationId: state.pathParameters['reservationId']!,
+      ),
     ),
-    _page('/waitlist/:reservationId', 'Waitlist', '/waitlist/:reservationId'),
-    _page(
-      '/trips/:tripId/announcements',
-      'Trip announcements',
-      '/trips/:tripId/announcements',
+    GoRoute(
+      path: '/reservations/:reservationId/withdraw',
+      builder: (_, state) => WithdrawScreen(
+        reservationId: state.pathParameters['reservationId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/waitlist/:reservationId',
+      builder: (_, state) => ReservationDetailScreen(
+        reservationId: state.pathParameters['reservationId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/trips/:tripId/announcements',
+      builder: (_, state) => AnnouncementsScreen(
+        tripId: state.pathParameters['tripId']!,
+      ),
     ),
     GoRoute(
       path: SafraRoutes.notifications,

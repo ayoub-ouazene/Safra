@@ -15,8 +15,9 @@ class TripSearchFilters {
     this.maxPriceDzd,
     this.availableOnly = true,
     this.sort = TripSort.earliest,
+    this.query,
   });
-  final String? departureWilayaCode, destinationWilayaCode, categoryCode;
+  final String? departureWilayaCode, destinationWilayaCode, categoryCode, query;
   final DateTime? earliestDate;
   final int? minDurationDays, maxDurationDays;
   final double? minPriceDzd, maxPriceDzd;
@@ -33,6 +34,7 @@ class TripSearchFilters {
     Object? maxPriceDzd = _unset,
     bool? availableOnly,
     TripSort? sort,
+    Object? query = _unset,
   }) => TripSearchFilters(
     departureWilayaCode: identical(departureWilayaCode, _unset)
         ? this.departureWilayaCode
@@ -60,6 +62,7 @@ class TripSearchFilters {
         : maxPriceDzd as double?,
     availableOnly: availableOnly ?? this.availableOnly,
     sort: sort ?? this.sort,
+    query: identical(query, _unset) ? this.query : query as String?,
   );
   Map<String, dynamic> toJson() => {
     'departure_wilaya_code': departureWilayaCode,
@@ -72,6 +75,7 @@ class TripSearchFilters {
     'max_price_dzd': maxPriceDzd,
     'available_only': availableOnly,
     'sort': sort.name,
+    'query': query,
   };
   factory TripSearchFilters.fromJson(Map<String, dynamic> j) =>
       TripSearchFilters(
@@ -86,6 +90,7 @@ class TripSearchFilters {
         minPriceDzd: (j['min_price_dzd'] as num?)?.toDouble(),
         maxPriceDzd: (j['max_price_dzd'] as num?)?.toDouble(),
         availableOnly: j['available_only'] as bool? ?? true,
+        query: j['query'] as String?,
         sort: TripSort.values.firstWhere(
           (x) => x.name == j['sort'],
           orElse: () => TripSort.earliest,

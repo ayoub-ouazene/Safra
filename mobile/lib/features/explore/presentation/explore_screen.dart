@@ -1,18 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_shapes.dart';
 import '../../../core/theme/safra_spacing.dart';
-import '../../shared/data/fake_repositories.dart';
+import '../../search/presentation/search_screen.dart';
+import '../../search/presentation/wilaya_catalog.dart';
+import '../../../app/app_providers.dart';
 import '../../shared/domain/safra_models.dart';
 
-final tripRepositoryProvider = Provider<FakeTripRepository>(
-  (ref) => FakeTripRepository(),
-);
-final exploreTripsProvider = FutureProvider.autoDispose<List<TripSummary>>(
-  (ref) => ref.watch(tripRepositoryProvider).searchTrips(availableOnly: true),
-);
+final exploreTripsProvider = FutureProvider.autoDispose<List<TripSummary>>((
+  ref,
+) {
+  final filters = ref.watch(searchFiltersProvider);
+  return ref
+      .watch(tripRepositoryProvider)
+      .searchTrips(
+        departureWilayaCode: filters.departureWilayaCode,
+        categoryCode: filters.categoryCode,
+        startsAfter: filters.earliestDate,
+        minDurationDays: filters.minDurationDays,
+        maxDurationDays: filters.maxDurationDays,
+        minPriceDzd: filters.minPriceDzd,
+        maxPriceDzd: filters.maxPriceDzd,
+        availableOnly: filters.availableOnly,
+        sort: filters.sort,
+      )
+      .then((items) {
+        final query = filters.query?.trim().toLowerCase();
+        if (query == null || query.isEmpty) return items;
+        return items
+            .where(
+              (trip) =>
+                  '${trip.title} ${trip.departure.city} ${trip.destination.city} ${trip.agency.name}'
+                      .toLowerCase()
+                      .contains(query),
+            )
+            .toList();
+      });
+});
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -28,7 +55,7 @@ class _ExploreContent extends ConsumerStatefulWidget {
 }
 
 class _ExploreContentState extends ConsumerState<_ExploreContent> {
-  String _wilaya = '16 - Algiers';
+  String _wilaya = '16';
   String? _category;
   final _searchController = TextEditingController();
   @override
@@ -51,7 +78,7 @@ class _ExploreContentState extends ConsumerState<_ExploreContent> {
             100,
           ),
           children: [
-            Text('Explore', style: Theme.of(context).textTheme.headlineSmall),
+            Text('Find your next trip', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: SafraSpacing.xs),
             Text(
               'Find your next Algerian adventure',
@@ -60,27 +87,43 @@ class _ExploreContentState extends ConsumerState<_ExploreContent> {
             ),
             const SizedBox(height: SafraSpacing.section),
             DropdownButtonFormField<String>(
-              value: _wilaya,
+              initialValue: _wilaya,
               decoration: const InputDecoration(
                 labelText: 'Departure wilaya',
                 prefixIcon: Icon(Icons.location_on_outlined),
               ),
-              items: const [
-                DropdownMenuItem(
-                  value: '16 - Algiers',
-                  child: Text('16 - Algiers'),
-                ),
-                DropdownMenuItem(value: '31 - Oran', child: Text('31 - Oran')),
+              items: [
+                for (final wilaya in wilayaCatalog)
+                  DropdownMenuItem(
+                    value: wilaya.code,
+                    child: Text(wilaya.label),
+                  ),
               ],
-              onChanged: (value) => setState(() => _wilaya = value ?? _wilaya),
+              onChanged: (value) {
+                setState(() => _wilaya = value ?? _wilaya);
+                ref.read(searchFiltersProvider.notifier).update(
+                                  ref.read(searchFiltersProvider).copyWith(
+                                    departureWilayaCode: value,
+                                  ),
+                                );
+              },
             ),
             const SizedBox(height: SafraSpacing.md),
             TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
+              onSubmitted: (value) {
+                ref.read(searchFiltersProvider.notifier).update(
+                                  ref.read(searchFiltersProvider).copyWith(query: value),
+                                );
+                context.push('/search');
+              },
+              decoration: InputDecoration(
                 hintText: 'Search trips or destinations',
-                prefixIcon: Icon(Icons.search),
-                suffixIcon: Icon(Icons.tune),
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.tune),
+                  onPressed: () => context.push('/search/filters'),
+                ),
               ),
             ),
             const SizedBox(height: SafraSpacing.section),
@@ -222,7 +265,7 @@ class TripCard extends StatelessWidget {
                   const SizedBox(width: SafraSpacing.xs),
                   Expanded(
                     child: Text(
-                      trip.agency.name,
+                      '${trip.agency.name} · ${trip.agency.verificationStatus == VerificationStatus.verified ? 'Verified' : 'Unverified'}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -243,7 +286,7 @@ class TripCard extends StatelessWidget {
                         ?.copyWith(color: SafraColors.primary),
                   ),
                   OutlinedButton(
-                    onPressed: () {},
+                    onPressed: () => context.push('/trips/${trip.id}'),
                     child: const Text('View details'),
                   ),
                 ],
