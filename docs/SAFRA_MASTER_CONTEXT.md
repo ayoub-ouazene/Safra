@@ -155,14 +155,8 @@ The approved MVP catalog is the historical 58-wilaya list used by the current de
 - Use database constraints for local invariants and FastAPI transactions for cross-table/business invariants.
 - All ownership and role checks happen on the backend, not just in Flutter.
 
-## 8. Team responsibilities (current understanding)
 
-- Team Member 1: project/technical lead, backend architecture and implementation, PostgreSQL, business logic and integrations.
-- Team Member 2: Flutter development lead; all members contribute to Flutter.
-- Team Member 3: UI/UX design lead; all members contribute to Figma/UI decisions.
-- All members collaborate on testing and integration.
-
-## 9. Design system from the approved design PDF
+## 8. Design system from the approved design PDF
 
 - Font: Inter.
 - Ink: `#24342F`
@@ -178,7 +172,7 @@ The approved MVP catalog is the historical 58-wilaya list used by the current de
 - Page title 24px SemiBold; section 18px SemiBold; card title 15–16px SemiBold; body 14–15px Regular; secondary 13px; caption 12px; button 14–15px Medium/SemiBold.
 - Horizontal screen padding 20px; section spacing 24px; component gaps 8–16px; controls 48–52px; card radius 12px; button radius 10px; subtle 1px borders; minimal shadows.
 
-## 10. Development principles
+## 9. Development principles
 
 - Feature-first Flutter architecture; views/widgets stay thin; repositories own data access; remote/local data sources are separate.
 - FastAPI modules separate routers, schemas, services, repositories, and models.
@@ -190,7 +184,7 @@ The approved MVP catalog is the historical 58-wilaya list used by the current de
 - Migrations, unit tests, integration tests and regression checks are required.
 - Build one vertical slice at a time; do not ask Copilot to generate the entire app in one prompt.
 
-## 11. Open decisions
+## 10. Open decisions
 
 See `docs/DECISION_REGISTER.md`. Do not silently decide:
 - The historical 58-wilaya catalog is confirmed; Flutter and FastAPI must use matching versioned catalogs with exactly 58 entries and two-character codes.
@@ -202,6 +196,6 @@ See `docs/DECISION_REGISTER.md`. Do not silently decide:
 - Whether the 6-hour waitlist seat-offer timer in the design is included (currently not approved for MVP).
 - Exact local-cache retention and encryption choice.
 
-## 12. Out-of-scope final-version roadmap
+## 11 Out-of-scope final-version roadmap
 
 The future version may add payments/merchant integration, subscriptions, marketplace, QR ticketing/check-in, trip memories, itinerary and pricing tools, analytics, promotions, automated verification, local guides, destination directory, international trips and other partnerships. These are a roadmap only; do not add their tables or endpoints to the MVP now.

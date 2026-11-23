@@ -73,7 +73,7 @@ Index by `(account_user_id, trip_id, published_at)`.
 - `cursor TEXT`
 - `last_successful_sync_at TEXT`
 - `last_error_code TEXT`
-
+ 
 Use `scope_key` values such as `trips`, `reservations:<user_id>`, and `announcements:<user_id>`.
 
 ## 5. Security and lifecycle

@@ -1,4 +1,4 @@
-package com.example.safra_app
+package com.example.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

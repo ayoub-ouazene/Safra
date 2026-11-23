@@ -25,7 +25,7 @@ Use a small set of layered documents rather than pasting one enormous prompt int
 | `.github/copilot-instructions.md` | Copilot | Global rules automatically available in repo |
 | `.github/instructions/*.instructions.md` | Copilot | Flutter/backend/database-specific rules |
 | `.github/prompts/*.prompt.md` | Copilot + developer | Small reusable, sequential implementation tasks |
-
+ 
 ## Recommended Copilot context per task
 
 Do not attach all docs every time. For a traveler Explore UI task, use master context + Flutter guide + design system + screen map + prompt file. For database work, use master context + database architecture + SQL blueprint + schema review + database instructions. This keeps context focused and reduces contradictions.
