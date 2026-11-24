@@ -97,12 +97,13 @@ MVP database values:
 - `confirmed`: agency accepted the request.
 - `rejected`: agency rejected the request.
 - `waitlisted`: agency placed it in the queue.
-- `cancelled_by_traveler`: traveler cancelled/withdrew.
+- `cancellation_requested`: confirmed traveler requested cancellation; seat remains occupied while agency reviews it.
+- `cancelled_by_traveler`: traveler cancellation approved by the agency or immediate cancellation from pending/waitlisted.
 - `cancelled_by_agency`: agency cancelled it.
 
 No payment-related statuses exist in MVP. Do not use `awaiting_payment`, `paid`, `refunded`, or similar values.
 
-Every transition inserts a `reservation_status_history` row in the same transaction. The exact cancellation policy for already confirmed bookings remains an open product decision.
+Every transition inserts a `reservation_status_history` row in the same transaction. Pending and waitlisted travelers cancel directly. A confirmed traveler enters `cancellation_requested`; the agency must approve it, with no rejection transition. Approval releases the seat, and waitlisted travelers are notified individually without automatic confirmation.
 
 ## 5. Capacity and waiting-list rules
 

@@ -36,3 +36,6 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 local_uploads/
+
+# Local planning notes
+SAFRA_IMPLEMENTATION_PLAN.md

@@ -248,7 +248,7 @@ CREATE TABLE reservations (
     status              VARCHAR(28) NOT NULL DEFAULT 'pending_review'
                         CHECK (status IN (
                             'pending_review', 'confirmed', 'rejected', 'waitlisted',
-                            'cancelled_by_traveler', 'cancelled_by_agency'
+                            'cancellation_requested', 'cancelled_by_traveler', 'cancelled_by_agency'
                         )),
     submitted_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     reviewed_at         TIMESTAMPTZ,

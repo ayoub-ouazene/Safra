@@ -32,7 +32,7 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 ### 3.1 Authentication and accounts
 
 - Traveler and agency-owner registration, login, logout, and session renewal.
-- Email and/or phone plus password; the exact verification/recovery delivery provider remains a decision.
+- Email plus password; email is the planned verification and future password-recovery channel. SMS OTP and OAuth are outside the MVP.
 - No Google OAuth/social login in MVP.
 - No ID-card scanning, OCR, selfie checks, or uploaded agency-license documents during signup.
 - One account per agency; no agency staff accounts.
@@ -70,12 +70,12 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 
 - Traveler submits a reservation request; agency manually approves, rejects, or puts it on the waiting list.
 - MVP has no payment and no in-app refund flow.
-- Traveler can view their own reservations and withdraw/cancel as allowed by the final cancellation rule.
-- A cancellation generates an in-app notification for the agency.
+- Traveler can cancel pending and waitlisted reservations directly.
+- A confirmed traveler submits a cancellation request; the agency must approve it, with no rejection transition. Approval releases the seat and generates an in-app notification for the agency.
 - New reservation requests generate an agency notification.
 - Agency can inspect request details and form answers, manage participants, and view the waiting-list queue.
 - MVP capacity rule proposed for implementation: only `confirmed` reservations consume seats; `pending_review` requests do not hold seats. Agency approval must recheck capacity inside a database transaction while locking the trip row.
-- Waiting list is ordered FIFO by `waitlisted_at`, then reservation ID. Automatic timed seat offers are not included unless separately approved.
+- Waiting-list entries are ordered FIFO by `waitlisted_at`, then reservation ID. The agency selects and confirms travelers manually; released seats are not automatically assigned. Waitlisted travelers are notified individually when the agency releases a seat. Automatic timed seat offers are not included.
 
 ### 3.6 Announcements and notifications
 
