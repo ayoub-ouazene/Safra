@@ -31,16 +31,43 @@ The future-version file is a domain roadmap only. Do not implement its future ta
 
 ```text
 Safra/
-├── mobile/                  # Flutter app
-├── backend/                 # FastAPI service
-├── database/                # MVP SQL reference and schema review
-├── docs/                    # Product, architecture, decisions, API, prompts
+├── mobile/                  # Flutter app, assets and future local cache
+├── backend/                 # FastAPI service, SQLAlchemy models, Alembic and tests
+├── database/                # MVP SQL reference schema
+├── docs/                    # Product, architecture, decisions, API and guides
 ├── .github/
 │   ├── copilot-instructions.md
 │   ├── instructions/        # Path-specific Copilot guidance
 │   └── prompts/             # Reusable implementation prompts
-└── .env.example
+├── backend/.env.example     # Safe backend configuration template
+└── .env.example              # Optional repository-level template
 ```
+
+## Backend/database phase status
+
+The backend/database reconstruction phase is complete for the MVP API surface. The backend currently includes:
+
+- FastAPI authentication, sessions and bearer authorization.
+- Traveler and agency profiles, including agency profile updates.
+- Agency trip lifecycle, publication, search, detail and cancellation.
+- Versioned registration forms and file-field constraints.
+- Cloudinary signed upload authorization, Neon file metadata and authorized access URLs.
+- Reservation submission with idempotency, companion rules and transactional capacity checks.
+- Agency reservation decisions, FIFO waiting lists and confirmed participant rosters.
+- Traveler reservation listing, detail and cancellation approval flow.
+- One-way trip announcements restricted to confirmed travelers.
+- PostgreSQL-backed notifications, read state and push-device registration/revocation.
+
+The live Neon schema is managed with Alembic. The initial schema is followed by the form file-metadata migration [`20261125_0002_form_file_constraints.py`](backend/alembic/versions/20261125_0002_form_file_constraints.py).
+
+Validation completed:
+
+- `60` unit tests passed.
+- Direct Neon PostgreSQL integration tests passed.
+- Real Cloudinary upload, Neon metadata persistence and authorized access test passed.
+- The full combined validation run passed with `64` tests.
+
+FCM delivery credentials and the asynchronous delivery worker are intentionally deferred until the push-configuration phase. SQLite/Drift, Flutter integration and offline behavior belong to later phases.
 
 ## Copilot operating rules
 
@@ -66,4 +93,8 @@ See [`docs/DECISION_REGISTER.md`](docs/DECISION_REGISTER.md). Confirmed decision
 
 ## Validation status
 
-`database/schema_mvp.sql` is a reviewed design blueprint, not a production migration. It has not been executed against a Neon database. Convert it into Alembic migrations, test constraints and transaction behavior against a disposable PostgreSQL database, and review security before production.
+The backend/database phase has been validated against the configured direct Neon PostgreSQL database. Unit, endpoint workflow, schema, reservation, announcement, notification, and Cloudinary integration tests are passing.
+
+The SQL file [`database/schema_mvp.sql`](database/schema_mvp.sql) remains the reviewed schema reference. Production database changes must continue to use Alembic migrations rather than application startup table creation.
+
+Not yet production-certified: Flutter/mobile integration, SQLite/Drift offline behavior, FCM delivery, deployment infrastructure, load testing, monitoring, backup/restore, and final security/release review.

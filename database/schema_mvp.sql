@@ -227,6 +227,8 @@ CREATE TABLE trip_form_fields (
     validation_json     JSONB NOT NULL DEFAULT '{}'::JSONB,
     sort_order          SMALLINT NOT NULL DEFAULT 0 CHECK (sort_order >= 0),
     is_active           BOOLEAN NOT NULL DEFAULT true,
+    allowed_mime_types  TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+    max_file_count      SMALLINT CHECK (max_file_count IS NULL OR max_file_count BETWEEN 1 AND 5),
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (form_version_id, field_key),
     UNIQUE (id, form_version_id)

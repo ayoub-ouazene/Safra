@@ -32,7 +32,7 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 ### 3.1 Authentication and accounts
 
 - Traveler and agency-owner registration, login, logout, and session renewal.
-- Email plus password; email is the planned verification and future password-recovery channel. SMS OTP and OAuth are outside the MVP.
+- Email and password. MVP accepts structurally valid email addresses without verifying ownership. Email verification and password recovery are post-MVP; SMS OTP and OAuth are outside MVP.
 - No Google OAuth/social login in MVP.
 - No ID-card scanning, OCR, selfie checks, or uploaded agency-license documents during signup.
 - One account per agency; no agency staff accounts.
@@ -41,10 +41,8 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 ### 3.2 Agency profile and verification
 
 - Agency registration uses typed fields only.
-- New agency profiles start as `unverified`.
-- Unverified agencies are allowed to publish trips.
-- An agency may be manually changed to `verified` by an internal authorized process; there is no automated verification workflow in MVP.
-- UI may distinguish verified and unverified status, but manual verification is not a paid trust-badge system and is not a guarantee of safety, service quality, or legal compliance.
+- New agency profiles start as `unverified` and are allowed to publish trips.
+- MVP performs no agency verification. The status field is reserved for future manual verification through an independent admin dashboard, not part of the MVP app.
 - No agency-document upload/scanning workflow in MVP.
 
 ### 3.3 Trip discovery and detail
@@ -74,8 +72,8 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 - A confirmed traveler submits a cancellation request; the agency must approve it, with no rejection transition. Approval releases the seat and generates an in-app notification for the agency.
 - New reservation requests generate an agency notification.
 - Agency can inspect request details and form answers, manage participants, and view the waiting-list queue.
-- MVP capacity rule proposed for implementation: only `confirmed` reservations consume seats; `pending_review` requests do not hold seats. Agency approval must recheck capacity inside a database transaction while locking the trip row.
-- Waiting-list entries are ordered FIFO by `waitlisted_at`, then reservation ID. The agency selects and confirms travelers manually; released seats are not automatically assigned. Waitlisted travelers are notified individually when the agency releases a seat. Automatic timed seat offers are not included.
+- Trip `capacity` is total trip seats; each agency controls `max_participants_per_reservation` for a booker and companions. Only `confirmed` reservations consume seats; `pending_review` requests do not hold seats. The agency may confirm, reject, or waitlist pending requests individually or in bulk, before or after the trip is full. Confirmation rechecks capacity inside a transaction while locking the trip row.
+- Waiting-list entries are ordered FIFO by `waitlisted_at`, then reservation ID. When an approved cancellation releases seats, the agency may notify waitlisted travelers individually and manually select and confirm a replacement. There is no automatic assignment or timed offer.
 
 ### 3.6 Announcements and notifications
 

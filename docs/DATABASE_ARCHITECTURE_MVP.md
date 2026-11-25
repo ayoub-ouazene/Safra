@@ -14,7 +14,7 @@ Neon PostgreSQL is accessed through FastAPI only. Do not connect Flutter directl
 |---|---|---|
 | `users` | Authentication identity, account type and account status | Parent of sessions and one profile type |
 | `traveler_profiles` | Traveler's display name and optional home location | One-to-one with `users` |
-| `agency_profiles` | Agency contact/profile and manual verification state | One-to-one with agency-owner `users` |
+| `agency_profiles` | Agency contact/profile and reserved verification-status field (verification workflow is post-MVP) | One-to-one with agency-owner `users` |
 | `user_sessions` | Hashed refresh-token sessions and revocation | Many per user |
 | `password_reset_tokens` | Hashed single-use password reset tokens | Many per user |
 
@@ -35,7 +35,9 @@ Binary files are not stored in PostgreSQL. Store them in Cloudinary; only metada
 | `trips` | One departure, one destination, trip dates, duration, DZD price, capacity, publication state | Belongs to one agency |
 | `trip_media` | Cover and optional additional trip images | Many per trip; at most one cover |
 | `trip_form_versions` | Immutable versions of an agency's registration form | Many per trip; one current version |
-| `trip_form_fields` | Typed fields and validation/options for one form version | Many per form version |
+| `trip_form_fields` | Typed fields, validation/options and file-upload constraints for one form version | Many per form version |
+
+File form fields also persist `allowed_mime_types` and optional `max_file_count` (1–5).
 
 A trip can span multiple dates/days, but MVP has exactly one departure location and one destination. It does not model multiple stops or an optimized itinerary. `schedule_description` is a human-authored text field for trip details.
 
@@ -59,7 +61,7 @@ The primary booker and companions are represented in `reservation_participants`.
 | `notifications` | In-app notification inbox plus FCM delivery state | Belongs to recipient; optionally references trip/reservation/announcement |
 | `push_devices` | FCM tokens for a user's Android/iOS devices | Many per user |
 
-PostgreSQL `notifications` rows are authoritative and must be persisted even if push delivery fails. An asynchronous worker retries FCM delivery, cleans invalid tokens, and never rolls back in-app rows on push failure. Announcement read authorization must check for a confirmed reservation for the associated trip; use the existing notification fields only, with no schema columns added for worker state.
+PostgreSQL `notifications` rows are authoritative and must be persisted even if push delivery fails. An asynchronous worker will retry FCM delivery, clean invalid tokens, and never roll back in-app rows on push failure. The current backend implements the authoritative inbox and device-token registration/revocation; FCM credentials and worker delivery remain deferred until push configuration is explicitly reintroduced. Announcement read authorization checks for a confirmed reservation for the associated trip; use the existing notification fields only, with no schema columns added for worker state.
 
 ## 3. Relationship overview
 
@@ -98,7 +100,7 @@ MVP database values:
 - `rejected`: agency rejected the request.
 - `waitlisted`: agency placed it in the queue.
 - `cancellation_requested`: confirmed traveler requested cancellation; seat remains occupied while agency reviews it.
-- `cancelled_by_traveler`: traveler cancellation approved by the agency or immediate cancellation from pending/waitlisted.
+- `cancelled_by_traveler`: final status after agency approves a confirmed cancellation, or immediate cancellation from pending/waitlisted.
 - `cancelled_by_agency`: agency cancelled it.
 
 No payment-related statuses exist in MVP. Do not use `awaiting_payment`, `paid`, `refunded`, or similar values.
@@ -107,14 +109,14 @@ Every transition inserts a `reservation_status_history` row in the same transact
 
 ## 5. Capacity and waiting-list rules
 
-Proposed MVP rule:
+Confirmed MVP rule:
 
 1. A `pending_review` request does not reserve seats.
 2. Only `confirmed` reservations count against trip capacity.
 3. When an agency approves, FastAPI opens a transaction and locks the trip row using `SELECT ... FOR UPDATE`.
-4. It calculates confirmed seats, checks capacity and companion limits, and then confirms or places the request on the waitlist.
+4. It calculates confirmed seats and checks capacity and companion limits. The agency may confirm, reject, or waitlist each pending request, individually or in bulk; when full, a request cannot be confirmed.
 5. Waitlist order is FIFO by `waitlisted_at`, then reservation UUID.
-6. A waitlist seat-offer countdown/automatic offer is not implemented in MVP unless separately approved.
+6. A waitlist seat-offer countdown/automatic assignment is not implemented in MVP. When a confirmed cancellation releases seats, the agency may notify waitlisted travelers individually and manually select and confirm a replacement.
 
 This prevents two agency approvals from overselling the last seats. Never calculate capacity in Flutter and trust the client result.
 
@@ -133,7 +135,7 @@ This prevents two agency approvals from overselling the last seats. Never calcul
 
 ### Wilayas and categories
 
-They are controlled, slowly changing reference catalogs. Keep versioned JSON files in Flutter assets and a matching validation catalog in the backend. Do not create Neon lookup tables for them in the MVP. Codes are stored in trip/profile columns. Keep codes as two-character strings so the catalogue can grow without altering column types.
+They are controlled, slowly changing reference catalogs. Keep versioned JSON files in Flutter assets and a matching validation catalog in the backend. Do not create Neon lookup tables for them in the MVP. Codes are stored in trip/profile columns. Wilaya codes are two-character strings. Initial trip categories are `sahara`, `hiking`, `camping`, `cultural`, `beach`, `family`, `school`, and `others`; localized labels belong in mobile strings/catalog data.
 
 ### User preferences
 
@@ -168,8 +170,8 @@ The database contains normal foreign keys, uniqueness and check constraints. Cro
 
 1. Review `database/schema_mvp.sql` with the backend developer.
 2. Convert the reviewed DDL into Alembic migrations; do not make production schema changes by pasting SQL into Neon Console.
-3. Run migrations against local PostgreSQL/test container.
+3. Validate with the configured test database, then use the direct Neon migration URL for schema changes. Use the pooled application URL for normal API database traffic.
 4. Add integration tests for foreign keys, form version immutability, one primary participant, idempotent submission, capacity concurrency, cancellation transitions, and announcement access.
-5. Deploy the same migrations to Neon staging, then production.
+5. Deploy the same reviewed migrations to the intended Neon environment.
 
-The SQL blueprint has not been executed against a live Neon database. It is a design starting point requiring migration and integration-test validation.
+The initial MVP migration has been applied to Neon and the 18 expected tables were verified. Repeat the same test-first and revision-tracking process for future schema changes.

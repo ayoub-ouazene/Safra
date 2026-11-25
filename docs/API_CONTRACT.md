@@ -16,15 +16,12 @@ Base path: `/api/v1`. All protected routes require bearer access token. JSON is 
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/auth/register/traveler` | Create traveler account/profile |
-| POST | `/auth/register/agency` | Create agency-owner account/profile; verification defaults unverified |
-| POST | `/auth/login` | Authenticate with email or phone and password |
+| POST | `/auth/register/traveler` | Create traveler account/profile; validates email structure but does not verify ownership in MVP |
+| POST | `/auth/register/agency` | Create agency-owner account/profile; agency starts unverified; validates email structure but does not verify ownership in MVP |
+| POST | `/auth/login` | Authenticate with email and password |
 | POST | `/auth/refresh` | Rotate refresh token/session |
 | POST | `/auth/logout` | Revoke current session |
-| POST | `/auth/password/forgot` | Request password reset (delivery provider remains an open decision) |
-| POST | `/auth/password/reset` | Consume one-time reset token |
-
-Email/phone verification step is pending provider decision. Do not invent OAuth endpoints in MVP.
+Password reset and email ownership verification are post-MVP; no password-reset or verification endpoints are exposed in the MVP. Email addresses must be structurally valid but are not verified in the MVP. Do not invent OAuth endpoints.
 
 ## Traveler profile
 
@@ -33,6 +30,8 @@ Email/phone verification step is pending provider decision. Do not invent OAuth 
 | GET | `/me` | Current account identity and account type |
 | GET | `/me/traveler-profile` | Get traveler profile |
 | PATCH | `/me/traveler-profile` | Update full name and optional home location |
+| GET | `/agency/me` | Get the authenticated agency profile |
+| PATCH | `/agency/me` | Update editable agency profile/contact fields; verification status is server-controlled |
 | GET | `/reference/wilayas` | Optional catalog endpoint; default validation uses the bundled versioned 58-entry JSON catalog with two-character codes |
 
 Language/theme/search settings remain local and do not need API endpoints.
@@ -57,7 +56,7 @@ Only `published` trips are returned publicly. Do not return private reservation 
 | POST | `/reservations/{reservation_id}/withdraw` | Traveler withdraws/cancels according to policy |
 | GET | `/trips/{trip_id}/announcements` | Confirmed participants only |
 
-The `POST` reservation endpoint is online-only. It must verify form version, companion rules and files, create rows in one transaction and create an agency notification.
+The `POST` reservation endpoint is online-only. It must verify form version, companion rules and files, create rows in one transaction and create an agency notification. Pending requests do not hold seats; agency decisions recheck capacity transactionally. Agencies may confirm, reject or waitlist selected pending requests individually or in bulk.
 
 ## Agency trip and form management
 
@@ -75,7 +74,8 @@ The `POST` reservation endpoint is online-only. It must verify form version, com
 | POST | `/agency/trips/{trip_id}/registration-form/publish` | Publish new immutable version |
 | GET | `/agency/trips/{trip_id}/reservations` | List requests for owned trip, status filters |
 | GET | `/agency/reservations/{reservation_id}` | Full request and answers for owned trip |
-| POST | `/agency/reservations/{reservation_id}/decision` | Confirm/reject/waitlist with reason where required |
+| GET | `/agency/trips/{trip_id}/participants` | Confirmed participant roster for owned trip |
+| POST | `/agency/reservations/{reservation_id}/decision` | Confirm/reject/waitlist one request; bulk operation may apply decisions to selected requests |
 | GET | `/agency/trips/{trip_id}/participants` | Confirmed participant roster |
 | GET | `/agency/trips/{trip_id}/waiting-list` | FIFO waitlist |
 | POST | `/agency/trips/{trip_id}/announcements` | Create and publish a one-way announcement |

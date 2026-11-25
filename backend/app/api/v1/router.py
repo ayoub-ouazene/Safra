@@ -1,0 +1,22 @@
+from fastapi import APIRouter
+
+from app.api.v1.health import router as health_router
+from app.modules.announcements.router import router as announcements_router
+from app.modules.auth.router import router as auth_router
+from app.modules.files.router import router as files_router
+from app.modules.forms.router import router as forms_router
+from app.modules.notifications.router import router as notifications_router
+from app.modules.profiles.router import router as profiles_router
+from app.modules.reservations.router import router as reservations_router
+from app.modules.trips.router import router as trips_router
+
+router = APIRouter()
+router.include_router(health_router)
+router.include_router(announcements_router)
+router.include_router(auth_router)
+router.include_router(files_router)
+router.include_router(forms_router)
+router.include_router(notifications_router)
+router.include_router(profiles_router)
+router.include_router(reservations_router)
+router.include_router(trips_router)

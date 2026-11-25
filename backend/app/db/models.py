@@ -1,0 +1,109 @@
+﻿from datetime import datetime
+from uuid import UUID, uuid4
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, SmallInteger, String, Text, func, text
+from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("account_type IN ('traveler', 'agency_owner')", name="users_account_type_check"),
+        CheckConstraint("account_status IN ('active', 'suspended', 'deactivated')", name="users_account_status_check"),
+        CheckConstraint("email IS NOT NULL OR phone_e164 IS NOT NULL", name="users_contact_required"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
+    account_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    email: Mapped[str | None] = mapped_column(String(254))
+    phone_e164: Mapped[str | None] = mapped_column(String(20))
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    account_status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="active")
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    traveler_profile: Mapped["TravelerProfile | None"] = relationship(back_populates="user", uselist=False)
+    agency_profile: Mapped["AgencyProfile | None"] = relationship(back_populates="owner", uselist=False)
+    sessions: Mapped[list["UserSession"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+
+class TravelerProfile(Base):
+    __tablename__ = "traveler_profiles"
+
+    user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    home_wilaya_code: Mapped[str | None] = mapped_column(String(2))
+    home_city: Mapped[str | None] = mapped_column(String(120))
+    avatar_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    user: Mapped[User] = relationship(back_populates="traveler_profile")
+
+
+class AgencyProfile(Base):
+    __tablename__ = "agency_profiles"
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
+    owner_user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, unique=True)
+    agency_name: Mapped[str] = mapped_column(String(180), nullable=False)
+    contact_email: Mapped[str | None] = mapped_column(String(254))
+    contact_phone_e164: Mapped[str] = mapped_column(String(20), nullable=False)
+    wilaya_code: Mapped[str | None] = mapped_column(String(2))
+    city: Mapped[str | None] = mapped_column(String(120))
+    address_text: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    website_url: Mapped[str | None] = mapped_column(Text)
+    verification_status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="unverified")
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    owner: Mapped[User] = relationship(back_populates="agency_profile")
+    trips: Mapped[list["Trip"]] = relationship(back_populates="agency")
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    refresh_token_hash: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    device_label: Mapped[str | None] = mapped_column(String(160))
+    platform: Mapped[str | None] = mapped_column(String(16))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    user: Mapped[User] = relationship(back_populates="sessions")
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (
+        CheckConstraint("push_status IN ('queued', 'sent', 'failed', 'skipped')", name="notifications_push_status_check"),
+        CheckConstraint("push_attempts >= 0", name="notifications_push_attempts_nonnegative"),
+    )
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
+    recipient_user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    notification_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    title: Mapped[str] = mapped_column(String(180), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    data_json: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    related_trip_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("trips.id", ondelete="SET NULL"))
+    related_reservation_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("reservations.id", ondelete="SET NULL"))
+    related_announcement_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    push_status: Mapped[str] = mapped_column(String(12), nullable=False, server_default="queued")
+    push_attempts: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
+    last_push_error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+

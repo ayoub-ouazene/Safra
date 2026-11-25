@@ -1,0 +1,13 @@
+﻿{
+  "catalogVersion": "1.0.0",
+  "categories": [
+    {"code": "sahara", "labelKey": "tripCategorySahara"},
+    {"code": "hiking", "labelKey": "tripCategoryHiking"},
+    {"code": "camping", "labelKey": "tripCategoryCamping"},
+    {"code": "cultural", "labelKey": "tripCategoryCultural"},
+    {"code": "beach", "labelKey": "tripCategoryBeach"},
+    {"code": "family", "labelKey": "tripCategoryFamily"},
+    {"code": "school", "labelKey": "tripCategorySchool"},
+    {"code": "others", "labelKey": "tripCategoryOthers"}
+  ]
+}

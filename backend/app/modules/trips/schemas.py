@@ -1,0 +1,175 @@
+﻿from datetime import datetime
+from decimal import Decimal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.modules.trips.catalog import categories_by_code, wilayas_by_code
+
+
+def _validate_wilaya_for_model(code: str) -> str:
+    normalized = str(code).zfill(2)
+    if normalized not in wilayas_by_code():
+        raise ValueError("Wilaya code is not in the approved catalog")
+    return normalized
+
+
+def _validate_category_for_model(code: str) -> str:
+    normalized = code.strip().lower()
+    if normalized not in categories_by_code():
+        raise ValueError("Trip category code is not in the approved catalog")
+    return normalized
+
+
+class TripCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=180)
+    description: str = Field(min_length=1)
+    category_code: str = Field(min_length=1, max_length=40)
+    departure_wilaya_code: str = Field(pattern=r"^\d{2}$")
+    departure_city: str = Field(min_length=1, max_length=120)
+    departure_location: str = Field(min_length=1)
+    destination_wilaya_code: str = Field(pattern=r"^\d{2}$")
+    destination_city: str = Field(min_length=1, max_length=120)
+    destination_location: str = Field(min_length=1)
+    starts_at: datetime
+    ends_at: datetime
+    duration_days: int = Field(ge=1, le=365)
+    price_per_person_dzd: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    capacity: int = Field(ge=1, le=10000)
+    allow_companions: bool = False
+    max_participants_per_reservation: int = Field(default=1, ge=1, le=100)
+    included_services: list[str] = Field(default_factory=list)
+    excluded_services: list[str] = Field(default_factory=list)
+    schedule_description: str | None = None
+    requirements_description: str | None = None
+
+    model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="after")
+    def validate_trip(self):
+        if self.starts_at.tzinfo is None or self.ends_at.tzinfo is None:
+            raise ValueError("Trip datetimes must include a timezone")
+        if self.starts_at >= self.ends_at:
+            raise ValueError("Trip end must be after trip start")
+        if not self.allow_companions and self.max_participants_per_reservation != 1:
+            raise ValueError("Maximum participants must be 1 when companions are disabled")
+        try:
+            self.departure_wilaya_code = _validate_wilaya_for_model(self.departure_wilaya_code)
+            self.destination_wilaya_code = _validate_wilaya_for_model(self.destination_wilaya_code)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
+        self.category_code = _validate_category_for_model(self.category_code)
+        return self
+
+
+class TripUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=180)
+    description: str | None = Field(default=None, min_length=1)
+    category_code: str | None = Field(default=None, min_length=1, max_length=40)
+    departure_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    departure_city: str | None = Field(default=None, min_length=1, max_length=120)
+    departure_location: str | None = Field(default=None, min_length=1)
+    destination_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    destination_city: str | None = Field(default=None, min_length=1, max_length=120)
+    destination_location: str | None = Field(default=None, min_length=1)
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+    duration_days: int | None = Field(default=None, ge=1, le=365)
+    price_per_person_dzd: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
+    capacity: int | None = Field(default=None, ge=1, le=10000)
+    allow_companions: bool | None = None
+    max_participants_per_reservation: int | None = Field(default=None, ge=1, le=100)
+    included_services: list[str] | None = None
+    excluded_services: list[str] | None = None
+    schedule_description: str | None = None
+    requirements_description: str | None = None
+
+    model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="after")
+    def validate_catalog_values(self):
+        if not self.model_fields_set:
+            raise ValueError("Provide at least one field to update")
+        for attr in ("departure_wilaya_code", "destination_wilaya_code"):
+            code = getattr(self, attr)
+            if code is not None:
+                try:
+                    setattr(self, attr, _validate_wilaya_for_model(code))
+                except ValueError as exc:
+                    raise ValueError(str(exc)) from exc
+        if self.category_code is not None:
+            self.category_code = _validate_category_for_model(self.category_code)
+        if self.allow_companions is False and self.max_participants_per_reservation not in (None, 1):
+            raise ValueError("Maximum participants must be 1 when companions are disabled")
+        return self
+
+
+class TripResponse(BaseModel):
+    id: UUID
+    agency_id: UUID
+    title: str
+    description: str
+    category_code: str
+    departure_wilaya_code: str
+    departure_city: str
+    departure_location: str
+    destination_wilaya_code: str
+    destination_city: str
+    destination_location: str
+    starts_at: datetime
+    ends_at: datetime
+    duration_days: int
+    price_per_person_dzd: Decimal
+    capacity: int
+    allow_companions: bool
+    max_participants_per_reservation: int
+    included_services: list[str]
+    excluded_services: list[str]
+    schedule_description: str | None
+    requirements_description: str | None
+    status: str
+    published_at: datetime | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TripSearchResult(BaseModel):
+    trip: TripResponse
+    confirmed_seats: int
+    available_seats: int
+    agency_name: str
+    agency_verification_status: str
+
+
+class TripSearchFilters(BaseModel):
+    departure_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    destination_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    category_code: str | None = Field(default=None, min_length=1, max_length=40)
+    starts_after: datetime | None = None
+    starts_before: datetime | None = None
+    duration_days: int | None = Field(default=None, ge=1)
+    min_price_dzd: Decimal | None = Field(default=None, ge=0)
+    max_price_dzd: Decimal | None = Field(default=None, ge=0)
+    available_only: bool = False
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_filters(self):
+        for attr in ("departure_wilaya_code", "destination_wilaya_code"):
+            code = getattr(self, attr)
+            if code is not None:
+                try:
+                    setattr(self, attr, _validate_wilaya_for_model(code))
+                except ValueError as exc:
+                    raise ValueError(str(exc)) from exc
+        if self.category_code:
+            self.category_code = _validate_category_for_model(self.category_code)
+        if self.starts_after and self.starts_before and self.starts_after > self.starts_before:
+            raise ValueError("starts_after must not be later than starts_before")
+        if self.min_price_dzd is not None and self.max_price_dzd is not None and self.min_price_dzd > self.max_price_dzd:
+            raise ValueError("min_price_dzd must not exceed max_price_dzd")
+        return self
+
+
+
