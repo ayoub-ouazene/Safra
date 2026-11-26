@@ -1,0 +1,108 @@
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+class ParticipantInput(BaseModel):
+    full_name: str = Field(min_length=1, max_length=160)
+    phone_e164: str | None = Field(default=None, max_length=20)
+    email: str | None = Field(default=None, max_length=254)
+    date_of_birth: date | None = None
+
+
+class AnswerInput(BaseModel):
+    field_id: UUID
+    value: Any = None
+    file_ids: list[UUID] = Field(default_factory=list)
+
+
+class ParticipantAnswerInput(BaseModel):
+    participant_order: int = Field(ge=1)
+    field_id: UUID
+    value: Any = None
+    file_ids: list[UUID] = Field(default_factory=list)
+
+
+class ReservationCreateRequest(BaseModel):
+    form_version_id: UUID
+    participants: list[ParticipantInput] = Field(min_length=1)
+    booking_answers: list[AnswerInput] = Field(default_factory=list)
+    participant_answers: list[ParticipantAnswerInput] = Field(default_factory=list)
+    idempotency_key: UUID | None = None
+
+
+class ParticipantResponse(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: UUID
+    participant_order: int
+    is_primary: bool
+    full_name: str
+    phone_e164: str | None
+    email: str | None
+
+
+class StatusHistoryEntry(BaseModel):
+    model_config = {"from_attributes": True}
+
+    from_status: str | None
+    to_status: str
+    reason: str | None
+    created_at: datetime
+
+
+class TripSummary(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: UUID
+    title: str
+    destination_wilaya_code: str
+    destination_city: str
+    starts_at: datetime
+    ends_at: datetime
+
+
+class ReservationResponse(BaseModel):
+    id: UUID
+    reference_code: str
+    status: str
+    seat_count: int
+    submitted_at: datetime
+    trip: TripSummary
+    participants: list[ParticipantResponse]
+    status_history: list[StatusHistoryEntry]
+    next_action: str
+
+
+class ReservationListItem(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: UUID
+    reference_code: str
+    trip_id: UUID
+    booker_user_id: UUID
+    status: str
+    seat_count: int
+    submitted_at: datetime
+
+
+class ReservationDecisionRequest(BaseModel):
+    decision: str = Field(pattern="^(confirm|reject|waitlist|approve_cancellation)$")
+    reason: str | None = Field(default=None, max_length=1000)
+
+
+class ReservationWithdrawalRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=1000)
+
+
+class ConfirmedParticipantResponse(BaseModel):
+    reservation_id: UUID
+    reservation_reference_code: str
+    participant_id: UUID
+    participant_order: int
+    is_primary: bool
+    full_name: str
+    phone_e164: str | None
+    email: str | None

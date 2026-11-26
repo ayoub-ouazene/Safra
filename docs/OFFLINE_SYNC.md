@@ -1,0 +1,105 @@
+# Safra MVP Offline-First Policy
+
+## 1. MVP promise
+
+Offline mode is **read-only**. A traveler can inspect previously cached trip details, their own reservations, and announcements that were accessible to them at the time of sync. Offline mode does not permit new booking, withdrawal/cancellation, agency approval, waiting-list changes, or announcement publishing.
+
+This is deliberate: reservation capacity and status are shared business state. Letting a disconnected device write those changes would create conflicts and possible overbooking.
+
+## 2. Read strategy
+
+For each cacheable feature:
+
+1. Load available local snapshot quickly.
+2. Mark it `Cached` and show its last sync time.
+3. If online, fetch the current API representation.
+4. Replace the local snapshot atomically on success.
+5. If API fails, retain the last cache and display stale/error state; do not pretend it is current.
+
+Flutter's official offline-first guidance describes repositories as the single source of truth combining local and remote sources; follow that pattern.
+
+## 3. Data eligible for local cache
+
+- Published trip summaries/details needed by recently viewed or saved/current trips.
+- Current user's own reservation overview and details.
+- Announcements for trips where the user was authorized to read them.
+- Reference catalogs such as wilayas/categories are bundled assets, not dynamic sync records.
+
+Do not cache:
+- Other travelers' identities or rosters.
+- Private uploaded ID/medical/parental documents or other form attachments by default.
+- Agency-only reservation review data on traveler devices.
+- FCM secrets or backend credentials.
+
+## 4. Local schema proposal
+
+The local Drift schema is separate from Neon and may use fewer normalized tables because it stores API snapshots for offline display.
+
+### `cached_trips`
+
+- `trip_id TEXT PRIMARY KEY`
+- `snapshot_json TEXT NOT NULL`
+- `server_updated_at TEXT`
+- `cached_at TEXT NOT NULL`
+- `expires_at TEXT`
+- `is_stale INTEGER NOT NULL DEFAULT 0`
+
+### `cached_reservations`
+
+- `reservation_id TEXT PRIMARY KEY`
+- `account_user_id TEXT NOT NULL`
+- `trip_id TEXT NOT NULL`
+- `snapshot_json TEXT NOT NULL`
+- `server_updated_at TEXT`
+- `cached_at TEXT NOT NULL`
+- `is_stale INTEGER NOT NULL DEFAULT 0`
+
+Index by `(account_user_id, cached_at)`. Every query must filter by current account.
+
+### `cached_announcements`
+
+- `announcement_id TEXT PRIMARY KEY`
+- `account_user_id TEXT NOT NULL`
+- `trip_id TEXT NOT NULL`
+- `snapshot_json TEXT NOT NULL`
+- `published_at TEXT NOT NULL`
+- `cached_at TEXT NOT NULL`
+
+Index by `(account_user_id, trip_id, published_at)`.
+
+### `cache_sync_state`
+
+- `scope_key TEXT PRIMARY KEY`
+- `cursor TEXT`
+- `last_successful_sync_at TEXT`
+- `last_error_code TEXT`
+ 
+Use `scope_key` values such as `trips`, `reservations:<user_id>`, and `announcements:<user_id>`.
+
+## 5. Security and lifecycle
+
+- If cached reservation snapshots contain personal information, evaluate encrypted SQLite/SQLCipher and a key protected by iOS Keychain/Android Keystore. Do not store private form documents in the cache.
+- Clear account-scoped cache on logout/account switch, especially reservations and announcements.
+- Provide a reasonable retention policy; stale trips may be pruned after expiry, while current upcoming reservations remain available for the required offline window.
+- Do not store access tokens in SharedPreferences. Keep refresh credentials in secure storage.
+- Local device role information is for rendering only; server authorizes every online action.
+
+## 6. Sync behavior
+
+- Trip detail: pull-to-refresh or screen-open refresh; cache successful API result.
+- Reservations: refresh when online; no optimistic local state changes.
+- Announcements: refresh on screen open and after relevant push notification.
+- FCM payload is a hint to refresh, not the authoritative record. Fetch the full authorized record from API.
+- PostgreSQL notification rows are authoritative. A failed asynchronous FCM delivery never removes or rolls back the in-app notification.
+- Use server `updated_at` or explicit cursors to avoid unnecessary downloads.
+
+## 7. Error and UI states
+
+Each cacheable screen should distinguish:
+- Online and fresh.
+- Cached and recently synced.
+- Cached but stale.
+- No cached content and offline.
+- Refresh failed but cache is available.
+
+Never present an offline cached reservation as a new confirmation or successful cancellation.

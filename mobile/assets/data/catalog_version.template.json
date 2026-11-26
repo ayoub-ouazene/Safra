@@ -1,0 +1,10 @@
+{
+  "catalogVersion": "1.0.0",
+  "wilayaCatalog": "historical-58-wilaya",
+  "wilayaEntryCount": 58,
+  "wilayaCatalogStatus": "CONFIRMED",
+  "tripCategoryCatalogStatus": "CONFIRMED",
+    "tripCategoryCount": 8,
+    "backendCatalogPath": "backend/reference_data/wilayas.json",
+    "backendTripCategoryCatalogPath": "backend/reference_data/trip_categories.json"
+}

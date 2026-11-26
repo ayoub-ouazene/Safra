@@ -1,0 +1,174 @@
+﻿from datetime import datetime, timezone
+from uuid import UUID, uuid4
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.db.models import AgencyProfile, Notification
+from app.db.models_files import FileAsset
+from app.db.models_reservations import Reservation, TripFormVersion
+from app.db.models_trips import Trip, TripMedia
+from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate
+
+
+class TripService:
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def create_draft(self, owner_user_id: UUID, payload: TripCreate) -> Trip:
+        agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
+        if agency is None:
+            raise AppError("AGENCY_PROFILE_REQUIRED", "Create an agency profile before creating trips.", status_code=409)
+        now = datetime.now(timezone.utc)
+        trip = Trip(id=uuid4(), agency_id=agency.id, created_by_user_id=owner_user_id,
+                    **payload.model_dump(), status="draft", created_at=now, updated_at=now)
+        self.db.add(trip)
+        try:
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        self.db.refresh(trip)
+        return trip
+
+    def get_owned_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
+        trip = self.db.scalar(
+            select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
+                Trip.id == trip_id, AgencyProfile.owner_user_id == owner_user_id,
+            )
+        )
+        if trip is None:
+            raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
+        return trip
+
+    def update_draft(self, owner_user_id: UUID, trip_id: UUID, payload: TripUpdate) -> Trip:
+        trip = self.get_owned_trip(owner_user_id, trip_id)
+        if trip.status != "draft":
+            raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be edited in the MVP.", status_code=409)
+        for key, value in payload.model_dump(exclude_unset=True).items():
+            setattr(trip, key, value)
+        if trip.starts_at >= trip.ends_at:
+            raise AppError("TRIP_DATE_INVALID", "Trip end must be after trip start.")
+        if not trip.allow_companions and trip.max_participants_per_reservation != 1:
+            raise AppError("PARTICIPANT_LIMIT_INVALID", "Set a participant limit of 1 when companions are disabled.")
+        trip.updated_at = datetime.now(timezone.utc)
+        self.db.commit()
+        self.db.refresh(trip)
+        return trip
+
+    def publish(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
+        trip = self.get_owned_trip(owner_user_id, trip_id)
+        if trip.status != "draft":
+            raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be published.", status_code=409)
+
+        form_ready = self.db.scalar(
+            select(func.count()).select_from(TripFormVersion).where(
+                TripFormVersion.trip_id == trip.id,
+                TripFormVersion.is_current.is_(True),
+                TripFormVersion.version_status == "published",
+            )
+        )
+        cover_exists = self.db.scalar(
+            select(func.count()).select_from(TripMedia).where(TripMedia.trip_id == trip.id, TripMedia.is_cover.is_(True))
+        )
+        if not form_ready or not cover_exists:
+            raise AppError("TRIP_PUBLICATION_INCOMPLETE", "A published registration form and cover image are required.", status_code=409)
+        primary_cover = self.db.scalar(
+            select(TripMedia).where(TripMedia.trip_id == trip.id, TripMedia.is_cover.is_(True))
+        )
+        file_asset = self.db.get(FileAsset, primary_cover.file_asset_id) if primary_cover else None
+        if file_asset is None or file_asset.purpose != "trip_image" or file_asset.visibility != "public" or file_asset.asset_status != "active":
+            raise AppError("TRIP_COVER_ASSET_INVALID", "The trip cover must reference an active public trip image.", status_code=409)
+        trip.status = "published"
+        trip.published_at = datetime.now(timezone.utc)
+        trip.updated_at = trip.published_at
+        self.db.commit()
+        self.db.refresh(trip)
+        return trip
+
+    def cancel_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
+        trip = self.get_owned_trip(owner_user_id, trip_id)
+        if trip.status in {"cancelled", "completed", "archived"}:
+            raise AppError("TRIP_STATE_CONFLICT", "This trip cannot be cancelled from its current state.", status_code=409)
+        now = datetime.now(timezone.utc)
+        trip.status = "cancelled"
+        trip.updated_at = now
+        reservations = list(self.db.scalars(select(Reservation).where(
+            Reservation.trip_id == trip.id,
+            Reservation.status.in_(["pending_review", "confirmed", "waitlisted", "cancellation_requested"]),
+        )))
+        for reservation in reservations:
+            self.db.add(Notification(
+                id=uuid4(), recipient_user_id=reservation.booker_user_id,
+                notification_type="trip_cancelled", title="Trip cancelled",
+                body=f"The trip '{trip.title}' has been cancelled by the agency.",
+                data_json={"trip_id": str(trip.id), "reservation_id": str(reservation.id)},
+                related_trip_id=trip.id, related_reservation_id=reservation.id,
+                push_status="skipped", created_at=now,
+            ))
+        self.db.commit()
+        self.db.refresh(trip)
+        return trip
+
+    def list_agency_trips(self, owner_user_id: UUID) -> list[Trip]:
+        agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
+        if agency is None:
+            raise AppError("AGENCY_PROFILE_REQUIRED", "Agency profile was not found.", status_code=404)
+        return list(self.db.scalars(select(Trip).where(Trip.agency_id == agency.id).order_by(Trip.starts_at.desc())))
+
+    def list_public_trips(self, filters: TripSearchFilters) -> list[dict[str, object]]:
+        confirmed = (
+            select(func.coalesce(func.sum(Reservation.seat_count), 0))
+            .where(Reservation.trip_id == Trip.id, Reservation.status == "confirmed")
+            .scalar_subquery()
+        )
+        statement = (
+            select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status, confirmed.label("confirmed_seats"))
+            .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
+            .where(Trip.status == "published")
+        )
+        for attribute, column in (
+            ("departure_wilaya_code", Trip.departure_wilaya_code),
+            ("destination_wilaya_code", Trip.destination_wilaya_code),
+            ("category_code", Trip.category_code),
+            ("duration_days", Trip.duration_days),
+        ):
+            value = getattr(filters, attribute)
+            if value is not None:
+                statement = statement.where(column == value)
+        if filters.starts_after:
+            statement = statement.where(Trip.starts_at >= filters.starts_after)
+        if filters.starts_before:
+            statement = statement.where(Trip.starts_at <= filters.starts_before)
+        if filters.min_price_dzd is not None:
+            statement = statement.where(Trip.price_per_person_dzd >= filters.min_price_dzd)
+        if filters.max_price_dzd is not None:
+            statement = statement.where(Trip.price_per_person_dzd <= filters.max_price_dzd)
+        statement = statement.order_by(Trip.starts_at, Trip.id).limit(filters.limit).offset(filters.offset)
+        results = []
+        for trip, agency_name, verification_status, seats in self.db.execute(statement):
+            confirmed_seats = int(seats)
+            available_seats = max(0, trip.capacity - confirmed_seats)
+            if filters.available_only and available_seats == 0:
+                continue
+            results.append({
+                "trip": trip,
+                "agency_name": agency_name,
+                "agency_verification_status": verification_status,
+                "confirmed_seats": confirmed_seats,
+                "available_seats": available_seats,
+            })
+        return results
+
+    def public_trip_detail(self, trip_id: UUID) -> dict[str, object]:
+        row = self.db.execute(
+            select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status)
+            .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
+            .where(Trip.id == trip_id, Trip.status == "published")
+        ).first()
+        if row is None:
+            raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)
+        trip, agency_name, verification_status = row
+        return {"trip": trip, "agency_name": agency_name, "agency_verification_status": verification_status}
+
