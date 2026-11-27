@@ -25,7 +25,9 @@ ThemeData buildSafraTheme() {
         minimumSize: const Size.fromHeight(52),
         backgroundColor: SafraColors.primary,
         foregroundColor: SafraColors.surface,
-        shape: const RoundedRectangleBorder(borderRadius: SafraShapes.buttonRadius),
+        shape: const RoundedRectangleBorder(
+          borderRadius: SafraShapes.buttonRadius,
+        ),
         textStyle: SafraTypography.button,
         elevation: 0,
       ),
@@ -35,7 +37,9 @@ ThemeData buildSafraTheme() {
         minimumSize: const Size.fromHeight(52),
         foregroundColor: SafraColors.primary,
         side: const BorderSide(color: SafraColors.primary),
-        shape: const RoundedRectangleBorder(borderRadius: SafraShapes.buttonRadius),
+        shape: const RoundedRectangleBorder(
+          borderRadius: SafraShapes.buttonRadius,
+        ),
         textStyle: SafraTypography.button,
       ),
     ),
@@ -43,9 +47,18 @@ ThemeData buildSafraTheme() {
       filled: true,
       fillColor: SafraColors.surface,
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      border: OutlineInputBorder(borderRadius: SafraShapes.fieldRadius, borderSide: SafraShapes.border),
-      enabledBorder: OutlineInputBorder(borderRadius: SafraShapes.fieldRadius, borderSide: SafraShapes.border),
-      focusedBorder: OutlineInputBorder(borderRadius: SafraShapes.fieldRadius, borderSide: BorderSide(color: SafraColors.primary, width: 1.5)),
+      border: OutlineInputBorder(
+        borderRadius: SafraShapes.fieldRadius,
+        borderSide: SafraShapes.border,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: SafraShapes.fieldRadius,
+        borderSide: SafraShapes.border,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: SafraShapes.fieldRadius,
+        borderSide: BorderSide(color: SafraColors.primary, width: 1.5),
+      ),
     ),
   );
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/safra_logo.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -21,13 +23,9 @@ class WelcomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
+              const Align(
                 alignment: Alignment.centerLeft,
-                child: Image.asset(
-                  'assets/branding/safra_upper_side_logo.png',
-                  height: 44,
-                  fit: BoxFit.contain,
-                ),
+                child: SafraLogo(size: 38),
               ),
               const SizedBox(height: 72),
               Container(
@@ -58,7 +56,7 @@ class WelcomePage extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () => context.go('/traveler'),
                 child: const Text('Get started'),
               ),
               const SizedBox(height: 12),
