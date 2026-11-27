@@ -51,6 +51,41 @@ class ReservationTripSummary {
       );
 }
 
+class ReservationParticipant {
+  const ReservationParticipant({
+    required this.fullName,
+    required this.isPrimary,
+  });
+
+  final String fullName;
+  final bool isPrimary;
+
+  factory ReservationParticipant.fromJson(Map<String, dynamic> json) =>
+      ReservationParticipant(
+        fullName: json['full_name'] as String,
+        isPrimary: json['is_primary'] as bool,
+      );
+}
+
+class ReservationHistoryEntry {
+  const ReservationHistoryEntry({
+    required this.toStatus,
+    required this.createdAt,
+    this.reason,
+  });
+
+  final String toStatus;
+  final DateTime createdAt;
+  final String? reason;
+
+  factory ReservationHistoryEntry.fromJson(Map<String, dynamic> json) =>
+      ReservationHistoryEntry(
+        toStatus: json['to_status'] as String,
+        createdAt: DateTime.parse(json['created_at'] as String),
+        reason: json['reason'] as String?,
+      );
+}
+
 class ReservationDetails {
   const ReservationDetails({
     required this.id,
@@ -60,6 +95,8 @@ class ReservationDetails {
     required this.submittedAt,
     required this.trip,
     required this.nextAction,
+    this.participants = const [],
+    this.statusHistory = const [],
   });
 
   final String id;
@@ -69,17 +106,30 @@ class ReservationDetails {
   final DateTime submittedAt;
   final ReservationTripSummary trip;
   final String nextAction;
+  final List<ReservationParticipant> participants;
+  final List<ReservationHistoryEntry> statusHistory;
 
-  factory ReservationDetails.fromJson(Map<String, dynamic> json) =>
-      ReservationDetails(
-        id: json['id'] as String,
-        referenceCode: json['reference_code'] as String,
-        status: json['status'] as String,
-        seatCount: (json['seat_count'] as num).toInt(),
-        submittedAt: DateTime.parse(json['submitted_at'] as String),
-        trip: ReservationTripSummary.fromJson(
-          json['trip'] as Map<String, dynamic>,
-        ),
-        nextAction: json['next_action'] as String,
-      );
+  factory ReservationDetails.fromJson(
+    Map<String, dynamic> json,
+  ) => ReservationDetails(
+    id: json['id'] as String,
+    referenceCode: json['reference_code'] as String,
+    status: json['status'] as String,
+    seatCount: (json['seat_count'] as num).toInt(),
+    submittedAt: DateTime.parse(json['submitted_at'] as String),
+    trip: ReservationTripSummary.fromJson(json['trip'] as Map<String, dynamic>),
+    nextAction: json['next_action'] as String,
+    participants: (json['participants'] as List<dynamic>? ?? const [])
+        .map(
+          (item) =>
+              ReservationParticipant.fromJson(item as Map<String, dynamic>),
+        )
+        .toList(growable: false),
+    statusHistory: (json['status_history'] as List<dynamic>? ?? const [])
+        .map(
+          (item) =>
+              ReservationHistoryEntry.fromJson(item as Map<String, dynamic>),
+        )
+        .toList(growable: false),
+  );
 }

@@ -91,7 +91,24 @@ class _SearchResultsContent extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          if (ApiConfig.useApi && remoteTrips.hasValue)
+          if (ApiConfig.useApi && remoteTrips.isLoading)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (ApiConfig.useApi && remoteTrips.hasError)
+            const Text(
+              'Unable to load results. Try again later.',
+              style: SafraTypography.secondary,
+            )
+          else if (ApiConfig.useApi &&
+              remoteTrips.hasValue &&
+              remoteTrips.value!.isEmpty)
+            const Text(
+              'No trips match these filters.',
+              style: SafraTypography.secondary,
+            )
+          else if (ApiConfig.useApi && remoteTrips.hasValue)
             ...remoteTrips.value!.map(
               (result) => Padding(
                 padding: const EdgeInsets.only(bottom: 14),
@@ -103,7 +120,7 @@ class _SearchResultsContent extends ConsumerWidget {
                 ),
               ),
             )
-          else
+          else if (!ApiConfig.useApi)
             ...trips.map(
               (trip) => Padding(
                 padding: const EdgeInsets.only(bottom: 14),

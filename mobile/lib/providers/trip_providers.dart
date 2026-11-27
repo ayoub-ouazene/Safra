@@ -23,8 +23,8 @@ final searchTripsProvider =
             departureWilayaCode: filters['departure'],
             categoryCode: filters['category'],
             durationDays: int.tryParse(filters['duration'] ?? ''),
-            minPriceDzd: filters['min_price'],
-            maxPriceDzd: filters['max_price'],
+            minPriceDzd: filters['min_price_dzd'],
+            maxPriceDzd: filters['max_price_dzd'],
             availableOnly: true,
           );
     });

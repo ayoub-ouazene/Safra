@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_config.dart';
 import '../../providers/api_providers.dart';
+import '../../providers/reservation_detail_providers.dart';
 
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
@@ -30,6 +31,9 @@ class _ReservationDetailsContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final details = reservationId == null
+        ? null
+        : ref.watch(reservationDetailsProvider(reservationId!)).value;
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -41,24 +45,52 @@ class _ReservationDetailsContent extends ConsumerWidget {
         children: [
           const SafraPageHeader(title: 'Reservation Details', showBack: true),
           const SizedBox(height: 16),
-          const SafraSurfaceCard(
+          SafraSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SafraStatusBadge('Confirmed', tone: SafraStatusTone.positive),
-                SizedBox(height: 8),
+                SafraStatusBadge(
+                  details?.status ?? 'Confirmed',
+                  tone: details?.status == 'confirmed'
+                      ? SafraStatusTone.positive
+                      : SafraStatusTone.notice,
+                ),
+                const SizedBox(height: 8),
                 Text(
-                  'Timimoun Red Oasis Trek',
+                  details?.trip.title ?? 'Timimoun Red Oasis Trek',
                   style: SafraTypography.cardTitle,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'Reservation #SAF-2026-0412',
+                  'Reservation #${details?.referenceCode ?? 'SAF-2026-0412'}',
                   style: SafraTypography.secondary,
                 ),
+                if (details != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${details.seatCount} traveler(s) · ${details.nextAction}',
+                    style: SafraTypography.secondary,
+                  ),
+                ],
               ],
             ),
           ),
+          if (details?.participants.isNotEmpty == true)
+            SafraSurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Participants', style: SafraTypography.cardTitle),
+                  const SizedBox(height: 8),
+                  ...details!.participants.map(
+                    (participant) => Text(
+                      '${participant.fullName}${participant.isPrimary ? ' · Primary' : ''}',
+                      style: SafraTypography.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 14),
           OutlinedButton(
             onPressed: () => Navigator.of(context).push(

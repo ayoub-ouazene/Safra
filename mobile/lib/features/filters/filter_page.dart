@@ -22,6 +22,24 @@ class _FilterPageState extends State<FilterPage> {
   String pricing = 'Low';
   String sorting = 'Recommended by Safra';
 
+  String get departureCode => departure.substring(0, 2);
+
+  int? get durationDays => switch (duration) {
+    '1 Day' => 1,
+    '2–3 Days' => 3,
+    '4+ Days' => 4,
+    _ => null,
+  };
+
+  String get categoryCode =>
+      const {
+        'Sahara': 'sahara',
+        'Coast': 'beach',
+        'Mountains': 'hiking',
+        'Culture': 'cultural',
+      }[category] ??
+      'others';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -133,10 +151,9 @@ class _FilterPageState extends State<FilterPage> {
               Uri(
                 path: '/traveler/search-results',
                 queryParameters: {
-                  'departure': departure,
-                  'duration': duration,
-                  'category': category,
-                  'pricing': pricing,
+                  'departure': departureCode,
+                  if (durationDays != null) 'duration': '$durationDays',
+                  'category': categoryCode,
                   'sorting': sorting,
                 },
               ).toString(),

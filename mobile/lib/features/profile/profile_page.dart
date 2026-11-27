@@ -31,6 +31,23 @@ class _ProfilePageContent extends ConsumerStatefulWidget {
 
 class _ProfilePageState extends ConsumerState<_ProfilePageContent> {
   String language = 'English';
+  bool editing = false;
+  late final TextEditingController nameController;
+  late final TextEditingController cityController;
+
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController();
+    cityController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    cityController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +95,42 @@ class _ProfilePageState extends ConsumerState<_ProfilePageContent> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          if (editing) ...[
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Full name'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: cityController,
+              decoration: const InputDecoration(labelText: 'Home city'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () async {
+                if (ApiConfig.useApi) {
+                  await ref
+                      .read(profileRepositoryProvider)
+                      .updateTravelerProfile(
+                        fullName: nameController.text.trim(),
+                        homeCity: cityController.text.trim(),
+                      );
+                  ref.invalidate(travelerProfileProvider);
+                }
+                if (mounted) setState(() => editing = false);
+              },
+              child: const Text('Save profile'),
+            ),
+          ] else
+            OutlinedButton(
+              onPressed: () {
+                nameController.text = fullName;
+                cityController.text = profile.value?.homeCity ?? '';
+                setState(() => editing = true);
+              },
+              child: const Text('Edit profile'),
+            ),
           const SizedBox(height: 16),
           const Text('Language Preferences', style: SafraTypography.cardTitle),
           const SizedBox(height: 6),

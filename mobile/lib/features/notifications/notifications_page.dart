@@ -44,7 +44,18 @@ class _NotificationsContentState extends ConsumerState<_NotificationsContent> {
         ),
         children: [
           const SafraPageHeader(title: 'Notifications'),
-          const SizedBox(height: 16),
+          if (useRemote)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () async {
+                  await ref.read(notificationsRepositoryProvider).markAllRead();
+                  ref.invalidate(notificationsProvider);
+                },
+                child: const Text('Mark all as read'),
+              ),
+            ),
+          const SizedBox(height: 8),
           if (useRemote)
             ...remote.value!.map(
               (notification) => _NotificationCard(

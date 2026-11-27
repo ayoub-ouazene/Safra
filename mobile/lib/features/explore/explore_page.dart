@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
+import '../../core/network/api_config.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
@@ -40,7 +41,17 @@ class ExplorePage extends ConsumerWidget {
         const SizedBox(height: 24),
         const _SectionLabel(title: 'Featured this week', action: 'See all'),
         const SizedBox(height: 12),
-        if (remoteTrips.hasValue && remoteTrips.value!.isNotEmpty)
+        if (remoteTrips.isLoading && remoteTrips.isRefreshing)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (remoteTrips.hasError)
+          const Text(
+            'Unable to load trips. Try again later.',
+            style: SafraTypography.secondary,
+          )
+        else if (remoteTrips.hasValue && remoteTrips.value!.isNotEmpty)
           ...remoteTrips.value!
               .take(3)
               .map(
@@ -49,7 +60,7 @@ class ExplorePage extends ConsumerWidget {
                   child: RemoteTripCard(result: result),
                 ),
               )
-        else ...[
+        else if (!ApiConfig.useApi) ...[
           _TripCard(
             onTap: () => context.push('/traveler/trip-details'),
             imagePath: 'assets/images/trips/trip1.jpg',

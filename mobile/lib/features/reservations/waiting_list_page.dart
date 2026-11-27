@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_config.dart';
+import '../../providers/api_providers.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -8,10 +12,22 @@ import '../../core/widgets/safra_page_header.dart';
 import 'withdraw_reservation_dialog.dart';
 
 class WaitingListPage extends StatelessWidget {
-  const WaitingListPage({super.key});
+  const WaitingListPage({super.key, this.reservationId});
+
+  final String? reservationId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ProviderScope(child: _WaitingListContent(reservationId: reservationId));
+}
+
+class _WaitingListContent extends ConsumerWidget {
+  const _WaitingListContent({required this.reservationId});
+
+  final String? reservationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -50,6 +66,23 @@ class WaitingListPage extends StatelessWidget {
                 confirmed: false,
               );
               if (leave && context.mounted) {
+                if (ApiConfig.useApi && reservationId != null) {
+                  try {
+                    await ref
+                        .read(reservationsRepositoryProvider)
+                        .withdraw(reservationId!);
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Unable to leave the waiting list.'),
+                        ),
+                      );
+                    }
+                    return;
+                  }
+                }
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('You left the waiting list')),
                 );

@@ -42,11 +42,7 @@ GoRouter buildAppRouter() {
   return GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(
-        path: '/',
-        pageBuilder: (context, state) =>
-            _pageTransition(key: state.pageKey, child: const WelcomePage()),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
       GoRoute(
         path: '/login',
         pageBuilder: (context, state) =>
