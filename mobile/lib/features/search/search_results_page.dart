@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_config.dart';
+import '../../providers/trip_providers.dart';
+import 'remote_result_card.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -12,6 +18,16 @@ import '../../core/widgets/traveler_bottom_bar.dart';
 
 class SearchResultsPage extends StatelessWidget {
   const SearchResultsPage({super.key, this.filters = const {}});
+
+  final Map<String, String> filters;
+
+  @override
+  Widget build(BuildContext context) =>
+      ProviderScope(child: _SearchResultsContent(filters: filters));
+}
+
+class _SearchResultsContent extends ConsumerWidget {
+  const _SearchResultsContent({required this.filters});
 
   final Map<String, String> filters;
 
@@ -37,7 +53,8 @@ class SearchResultsPage extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remoteTrips = ref.watch(searchTripsProvider(filters));
     return Scaffold(
       bottomNavigationBar: const TravelerBottomBar(),
       body: ListView(
@@ -74,15 +91,28 @@ class SearchResultsPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          ...trips.map(
-            (trip) => Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: _ResultCard(
-                trip: trip,
-                onTap: () => context.push('/traveler/trip-details'),
+          if (ApiConfig.useApi && remoteTrips.hasValue)
+            ...remoteTrips.value!.map(
+              (result) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: RemoteResultCard(
+                  result: result,
+                  onTap: () => context.push(
+                    '/traveler/trip-details?trip_id=${result.trip.id}',
+                  ),
+                ),
+              ),
+            )
+          else
+            ...trips.map(
+              (trip) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: _ResultCard(
+                  trip: trip,
+                  onTap: () => context.push('/traveler/trip-details'),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -1,4 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../providers/api_providers.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_config.dart';
+import '../../providers/profile_providers.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -6,18 +14,35 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  Widget build(BuildContext context) =>
+      const ProviderScope(child: _ProfilePageContent());
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageContent extends ConsumerStatefulWidget {
+  const _ProfilePageContent();
+
+  @override
+  ConsumerState<_ProfilePageContent> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends ConsumerState<_ProfilePageContent> {
   String language = 'English';
 
   @override
   Widget build(BuildContext context) {
+    final identity = ref.watch(identityProvider);
+    final profile = ref.watch(travelerProfileProvider);
+    final live = ApiConfig.useApi && identity.hasValue && profile.hasValue;
+    final fullName = live ? profile.value!.fullName : 'Amina Benali';
+    final email = live ? identity.value!.email : 'amina.benali@gmail.com';
+    final home = live
+        ? '${profile.value!.homeWilayaCode ?? '—'}${profile.value!.homeCity == null ? '' : ' · ${profile.value!.homeCity}'}'
+        : '16 - Algiers';
+
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -36,21 +61,19 @@ class _ProfilePageState extends State<ProfilePage> {
               borderRadius: SafraShapes.cardRadius,
               border: const Border.fromBorderSide(SafraShapes.border),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Amina Benali', style: SafraTypography.pageTitle),
-                SizedBox(height: 5),
+                Text(fullName, style: SafraTypography.pageTitle),
+                const SizedBox(height: 5),
+                Text(email, style: SafraTypography.secondary),
+                const SizedBox(height: 5),
                 Text(
-                  'amina.benali@gmail.com',
-                  style: SafraTypography.secondary,
-                ),
-                SizedBox(height: 2),
-                Text('+213 550 12 34 56', style: SafraTypography.secondary),
-                SizedBox(height: 5),
-                Text(
-                  'Departure Base: 16 - Algiers',
-                  style: TextStyle(fontSize: 13, color: SafraColors.primary),
+                  'Departure Base: $home',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: SafraColors.primary,
+                  ),
                 ),
               ],
             ),
@@ -76,7 +99,15 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 10),
           _SettingsRow(title: 'Help & Domestic Travel Terms', trailing: '→'),
           const SizedBox(height: 14),
-          OutlinedButton(onPressed: () {}, child: const Text('Log Out')),
+          OutlinedButton(
+            onPressed: () async {
+              if (ApiConfig.useApi) {
+                await ref.read(authRepositoryProvider).logout();
+              }
+              if (context.mounted) context.go('/');
+            },
+            child: const Text('Log Out'),
+          ),
         ],
       ),
     );

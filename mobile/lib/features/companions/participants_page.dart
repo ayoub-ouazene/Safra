@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -8,14 +9,59 @@ import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../reservations/review_reservation_page.dart';
 
-class ParticipantsPage extends StatefulWidget {
-  const ParticipantsPage({super.key});
+class ParticipantsPage extends StatelessWidget {
+  const ParticipantsPage({
+    super.key,
+    this.tripId,
+    this.formVersionId,
+    this.primaryName = 'Amina Benali',
+    this.primaryPhone = '+213 555 12 34 56',
+    this.bookingAnswers = const {},
+    this.uploadedFileIds = const [],
+  });
+
+  final String? tripId;
+  final String? formVersionId;
+  final String primaryName;
+  final String primaryPhone;
+  final Map<String, String> bookingAnswers;
+  final List<String> uploadedFileIds;
 
   @override
-  State<ParticipantsPage> createState() => _ParticipantsPageState();
+  Widget build(BuildContext context) => ProviderScope(
+    child: _ParticipantsContent(
+      tripId: tripId,
+      formVersionId: formVersionId,
+      primaryName: primaryName,
+      primaryPhone: primaryPhone,
+      bookingAnswers: bookingAnswers,
+      uploadedFileIds: uploadedFileIds,
+    ),
+  );
 }
 
-class _ParticipantsPageState extends State<ParticipantsPage> {
+class _ParticipantsContent extends ConsumerStatefulWidget {
+  const _ParticipantsContent({
+    required this.tripId,
+    required this.formVersionId,
+    required this.primaryName,
+    required this.primaryPhone,
+    required this.bookingAnswers,
+    required this.uploadedFileIds,
+  });
+
+  final String? tripId;
+  final String? formVersionId;
+  final String primaryName;
+  final String primaryPhone;
+  final Map<String, String> bookingAnswers;
+  final List<String> uploadedFileIds;
+
+  @override
+  ConsumerState<_ParticipantsContent> createState() => _ParticipantsPageState();
+}
+
+class _ParticipantsPageState extends ConsumerState<_ParticipantsContent> {
   bool hasCompanion = true;
 
   @override
@@ -37,7 +83,7 @@ class _ParticipantsPageState extends State<ParticipantsPage> {
             style: SafraTypography.secondary,
           ),
           const SizedBox(height: 12),
-          const _PrimaryParticipant(),
+          _PrimaryParticipant(name: widget.primaryName),
           const SizedBox(height: 12),
           if (hasCompanion)
             _CompanionCard(
@@ -53,7 +99,17 @@ class _ParticipantsPageState extends State<ParticipantsPage> {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ReviewReservationPage()),
+              MaterialPageRoute(
+                builder: (_) => ReviewReservationPage(
+                  tripId: widget.tripId,
+                  formVersionId: widget.formVersionId,
+                  primaryName: widget.primaryName,
+                  primaryPhone: widget.primaryPhone,
+                  includeCompanion: hasCompanion,
+                  bookingAnswers: widget.bookingAnswers,
+                  uploadedFileIds: widget.uploadedFileIds,
+                ),
+              ),
             ),
             child: const Text('Review Reservation'),
           ),
@@ -64,7 +120,9 @@ class _ParticipantsPageState extends State<ParticipantsPage> {
 }
 
 class _PrimaryParticipant extends StatelessWidget {
-  const _PrimaryParticipant();
+  const _PrimaryParticipant({this.name = 'Amina Benali'});
+
+  final String name;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -74,12 +132,15 @@ class _PrimaryParticipant extends StatelessWidget {
       borderRadius: SafraShapes.cardRadius,
       border: const Border.fromBorderSide(SafraShapes.border),
     ),
-    child: const Column(
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('1. Amina Benali', style: SafraTypography.cardTitle),
-        SizedBox(height: 8),
-        SafraStatusBadge('Primary Booker', tone: SafraStatusTone.positive),
+        Text('1. $name', style: SafraTypography.cardTitle),
+        const SizedBox(height: 8),
+        const SafraStatusBadge(
+          'Primary Booker',
+          tone: SafraStatusTone.positive,
+        ),
       ],
     ),
   );

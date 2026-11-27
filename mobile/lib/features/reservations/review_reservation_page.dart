@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../core/network/api_config.dart';
+import '../../providers/api_providers.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
@@ -8,10 +13,60 @@ import '../../core/widgets/safra_surface_card.dart';
 import 'request_submitted_page.dart';
 
 class ReviewReservationPage extends StatelessWidget {
-  const ReviewReservationPage({super.key});
+  const ReviewReservationPage({
+    super.key,
+    this.tripId,
+    this.formVersionId,
+    this.primaryName = 'Amina Benali',
+    this.primaryPhone = '+213 555 12 34 56',
+    this.includeCompanion = true,
+    this.bookingAnswers = const {},
+    this.uploadedFileIds = const [],
+  });
+
+  final String? tripId;
+  final String? formVersionId;
+  final String primaryName;
+  final String primaryPhone;
+  final bool includeCompanion;
+  final Map<String, String> bookingAnswers;
+  final List<String> uploadedFileIds;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ProviderScope(
+    child: _ReviewReservationContent(
+      tripId: tripId,
+      formVersionId: formVersionId,
+      primaryName: primaryName,
+      primaryPhone: primaryPhone,
+      includeCompanion: includeCompanion,
+      bookingAnswers: bookingAnswers,
+      uploadedFileIds: uploadedFileIds,
+    ),
+  );
+}
+
+class _ReviewReservationContent extends ConsumerWidget {
+  const _ReviewReservationContent({
+    required this.tripId,
+    required this.formVersionId,
+    required this.primaryName,
+    required this.primaryPhone,
+    required this.includeCompanion,
+    required this.bookingAnswers,
+    required this.uploadedFileIds,
+  });
+
+  final String? tripId;
+  final String? formVersionId;
+  final String primaryName;
+  final String primaryPhone;
+  final bool includeCompanion;
+  final Map<String, String> bookingAnswers;
+  final List<String> uploadedFileIds;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -48,9 +103,68 @@ class ReviewReservationPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const RequestSubmittedPage()),
-            ),
+            onPressed: () async {
+              if (ApiConfig.useApi && tripId != null && formVersionId != null) {
+                try {
+                  final reservation = await ref
+                      .read(reservationsRepositoryProvider)
+                      .submit(
+                        tripId: tripId!,
+                        formVersionId: formVersionId!,
+                        participants: [
+                          {
+                            'full_name': primaryName,
+                            'phone_e164': primaryPhone,
+                            'email': null,
+                            'date_of_birth': null,
+                          },
+                          if (includeCompanion)
+                            {
+                              'full_name': 'Yasmine Benali',
+                              'phone_e164': null,
+                              'email': null,
+                              'date_of_birth': null,
+                            },
+                        ],
+                        bookingAnswers: bookingAnswers.entries
+                            .map(
+                              (entry) => {
+                                'field_id': entry.key,
+                                'value': entry.value,
+                                'file_ids': uploadedFileIds,
+                              },
+                            )
+                            .toList(),
+                        idempotencyKey: const Uuid().v4(),
+                      );
+                  if (context.mounted) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => RequestSubmittedPage(
+                          referenceCode: reservation.referenceCode,
+                          status: reservation.status,
+                          seatCount: reservation.seatCount,
+                        ),
+                      ),
+                    );
+                  }
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Unable to submit reservation request.'),
+                      ),
+                    );
+                  }
+                }
+              } else {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const RequestSubmittedPage(),
+                  ),
+                );
+              }
+            },
             child: const Text('Submit Reservation Request'),
           ),
         ],

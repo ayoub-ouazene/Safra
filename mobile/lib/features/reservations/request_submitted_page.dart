@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
@@ -8,7 +9,16 @@ import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 
 class RequestSubmittedPage extends StatelessWidget {
-  const RequestSubmittedPage({super.key});
+  const RequestSubmittedPage({
+    super.key,
+    this.referenceCode = '#SAF-2026-0412',
+    this.status = 'pending',
+    this.seatCount = 2,
+  });
+
+  final String referenceCode;
+  final String status;
+  final int seatCount;
 
   @override
   Widget build(BuildContext context) {
@@ -35,24 +45,26 @@ class RequestSubmittedPage extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Nomad Algeria has received your request for 2 participants.',
+          Text(
+            'Nomad Algeria has received your request for $seatCount participant${seatCount == 1 ? '' : 's'}.',
             style: SafraTypography.body,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 30),
-          const SafraSurfaceCard(
+          SafraSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Booking Ref: #SAF-2026-0412',
+                  'Booking Ref: $referenceCode',
                   style: SafraTypography.secondary,
                 ),
                 SizedBox(height: 8),
                 SafraStatusBadge(
-                  'Pending Review',
-                  tone: SafraStatusTone.notice,
+                  status == 'confirmed' ? 'Confirmed' : 'Pending Review',
+                  tone: status == 'confirmed'
+                      ? SafraStatusTone.positive
+                      : SafraStatusTone.notice,
                 ),
                 SizedBox(height: 14),
                 Text(
@@ -74,7 +86,7 @@ class RequestSubmittedPage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: () {},
+            onPressed: () => context.go('/traveler?tab=1'),
             child: const Text('View in My Reservations'),
           ),
           const SizedBox(height: 12),

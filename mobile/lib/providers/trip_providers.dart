@@ -10,3 +10,29 @@ final publicTripsProvider = FutureProvider<List<TripSearchResult>>((ref) async {
       .watch(tripsRepositoryProvider)
       .listPublicTrips(availableOnly: true);
 });
+
+final searchTripsProvider =
+    FutureProvider.family<List<TripSearchResult>, Map<String, String>>((
+      ref,
+      filters,
+    ) async {
+      if (!ApiConfig.useApi) return const [];
+      return ref
+          .watch(tripsRepositoryProvider)
+          .listPublicTrips(
+            departureWilayaCode: filters['departure'],
+            categoryCode: filters['category'],
+            durationDays: int.tryParse(filters['duration'] ?? ''),
+            minPriceDzd: filters['min_price'],
+            maxPriceDzd: filters['max_price'],
+            availableOnly: true,
+          );
+    });
+
+final tripDetailsProvider = FutureProvider.family<Trip?, String>((
+  ref,
+  tripId,
+) async {
+  if (!ApiConfig.useApi) return null;
+  return ref.watch(tripsRepositoryProvider).getTrip(tripId);
+});

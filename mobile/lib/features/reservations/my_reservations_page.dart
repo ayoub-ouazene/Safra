@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../providers/reservation_providers.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -8,19 +11,30 @@ import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import 'reservation_details_page.dart';
 import 'waiting_list_page.dart';
+import 'remote_reservation_card.dart';
 
-class MyReservationsPage extends StatefulWidget {
+class MyReservationsPage extends StatelessWidget {
   const MyReservationsPage({super.key});
 
   @override
-  State<MyReservationsPage> createState() => _MyReservationsPageState();
+  Widget build(BuildContext context) =>
+      const ProviderScope(child: _MyReservationsContent());
 }
 
-class _MyReservationsPageState extends State<MyReservationsPage> {
+class _MyReservationsContent extends ConsumerStatefulWidget {
+  const _MyReservationsContent();
+
+  @override
+  ConsumerState<_MyReservationsContent> createState() =>
+      _MyReservationsPageState();
+}
+
+class _MyReservationsPageState extends ConsumerState<_MyReservationsContent> {
   int selectedTab = 0;
 
   @override
   Widget build(BuildContext context) {
+    final remoteReservations = ref.watch(myReservationsProvider);
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -64,7 +78,12 @@ class _MyReservationsPageState extends State<MyReservationsPage> {
             ],
           ),
           const SizedBox(height: 12),
-          if (selectedTab == 0)
+          if (remoteReservations.hasValue &&
+              remoteReservations.value!.isNotEmpty)
+            ...remoteReservations.value!.map(
+              (reservation) => RemoteReservationCard(reservation: reservation),
+            )
+          else if (selectedTab == 0)
             _ReservationCard(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(

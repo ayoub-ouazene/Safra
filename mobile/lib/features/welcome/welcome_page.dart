@@ -61,8 +61,13 @@ class WelcomePage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: () {},
+                onPressed: () => context.push('/login'),
                 child: const Text('I already have an account'),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => context.push('/register'),
+                child: const Text('Create a traveler account'),
               ),
             ],
           ),

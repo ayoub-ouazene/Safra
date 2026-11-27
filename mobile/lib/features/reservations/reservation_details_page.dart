@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_config.dart';
+import '../../providers/api_providers.dart';
 
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
@@ -9,10 +13,23 @@ import '../announcements/trip_announcements_page.dart';
 import 'withdraw_reservation_dialog.dart';
 
 class ReservationDetailsPage extends StatelessWidget {
-  const ReservationDetailsPage({super.key});
+  const ReservationDetailsPage({super.key, this.reservationId});
+
+  final String? reservationId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ProviderScope(
+    child: _ReservationDetailsContent(reservationId: reservationId),
+  );
+}
+
+class _ReservationDetailsContent extends ConsumerWidget {
+  const _ReservationDetailsContent({required this.reservationId});
+
+  final String? reservationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -45,7 +62,9 @@ class ReservationDetailsPage extends StatelessWidget {
           const SizedBox(height: 14),
           OutlinedButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TripAnnouncementsPage()),
+              MaterialPageRoute(
+                builder: (_) => TripAnnouncementsPage(tripId: reservationId),
+              ),
             ),
             child: const Text('Trip Announcements'),
           ),
@@ -56,7 +75,26 @@ class ReservationDetailsPage extends StatelessWidget {
                 context,
                 confirmed: true,
               );
-              if (confirmed && context.mounted) {
+              if (!confirmed || !context.mounted) return;
+              if (ApiConfig.useApi && reservationId != null) {
+                try {
+                  await ref
+                      .read(reservationsRepositoryProvider)
+                      .withdraw(reservationId!);
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Unable to submit the cancellation request.',
+                        ),
+                      ),
+                    );
+                  }
+                  return;
+                }
+              }
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Cancellation request submitted'),
