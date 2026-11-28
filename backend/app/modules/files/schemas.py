@@ -57,6 +57,7 @@ class UploadCompleteRequest(BaseModel):
     upload_timestamp: int = Field(gt=0)
     trip_id: UUID | None = None
     reservation_id: UUID | None = None
+    field_id: UUID | None = None
     idempotency_key: UUID
 
     model_config = ConfigDict(extra="forbid")

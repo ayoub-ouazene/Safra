@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/filters/filter_page.dart';
-import '../features/search/search_results_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
@@ -61,7 +60,10 @@ GoRouter buildAppRouter() {
           final tab = int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0;
           return _pageTransition(
             key: state.pageKey,
-            child: TravelerShell(initialIndex: tab.clamp(0, 3)),
+            child: TravelerShell(
+              initialIndex: tab.clamp(0, 3),
+              exploreFilters: state.uri.queryParameters,
+            ),
           );
         },
         routes: [
@@ -70,7 +72,7 @@ GoRouter buildAppRouter() {
             pageBuilder: (context, state) => _pageTransition(
               key: state.pageKey,
               child: TripDetailsPage(
-                tripId: state.uri.queryParameters['trip_id'],
+                tripId: state.uri.queryParameters['trip_id'] ?? '',
               ),
             ),
           ),
@@ -81,10 +83,13 @@ GoRouter buildAppRouter() {
           ),
           GoRoute(
             path: 'search-results',
-            pageBuilder: (context, state) => _pageTransition(
-              key: state.pageKey,
-              child: SearchResultsPage(filters: state.uri.queryParameters),
-            ),
+            redirect: (context, state) {
+              final params = Map<String, String>.from(
+                state.uri.queryParameters,
+              );
+              params.remove('page');
+              return Uri(path: '/traveler', queryParameters: params).toString();
+            },
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -9,188 +10,393 @@ import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../providers/trip_providers.dart';
+import '../../providers/reservation_providers.dart';
+import '../reservations/reservation_details_page.dart';
 import '../booking_form/registration_form_page.dart';
 
 class TripDetailsPage extends StatelessWidget {
-  const TripDetailsPage({super.key, this.tripId});
-
-  final String? tripId;
+  const TripDetailsPage({super.key, required this.tripId});
+  final String tripId;
 
   @override
-  Widget build(BuildContext context) =>
-      ProviderScope(child: _TripDetailsContent(tripId: tripId));
+  Widget build(BuildContext context) => _TripDetailsContent(tripId: tripId);
 }
 
 class _TripDetailsContent extends ConsumerWidget {
   const _TripDetailsContent({required this.tripId});
-
-  final String? tripId;
+  final String tripId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final remoteTrip = tripId == null
+    final tripState = ref.watch(tripDetailsProvider(tripId));
+    final reservations = ref.watch(myReservationsProvider);
+    final matching = reservations.valueOrNull
+        ?.where(
+          (item) =>
+              item.tripId == tripId &&
+              !const {
+                'cancelled_by_traveler',
+                'cancelled_by_agency',
+                'rejected',
+              }.contains(item.status),
+        )
+        .toList(growable: false);
+    final existing = matching == null || matching.isEmpty
         ? null
-        : ref.watch(tripDetailsProvider(tripId!)).value;
+        : matching.first;
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          SafraSpacing.screen,
-          12,
-          SafraSpacing.screen,
-          24,
+      body: tripState.when(
+        loading: () => const Column(
+          children: [
+            SafraPageHeader(title: 'Trip Details', showBack: true),
+            Expanded(child: Center(child: CircularProgressIndicator())),
+          ],
         ),
-        children: [
-          const SafraPageHeader(title: 'Trip Details', showBack: true),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: SafraShapes.cardRadius,
-            child: Stack(
-              children: [
-                Image.asset(
-                  'assets/images/trips/trip1.jpg',
-                  height: 210,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+        error: (error, stack) => _MessageState(
+          title: 'Trip details unavailable',
+          message: 'Please check your connection and try again.',
+          onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
+        ),
+        data: (trip) {
+          if (trip == null) {
+            return const _MessageState(
+              title: 'Trip not found',
+              message: 'This trip is not currently available.',
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SafraSpacing.screen,
+              12,
+              SafraSpacing.screen,
+              24,
+            ),
+            children: [
+              const SafraPageHeader(title: 'Trip Details', showBack: true),
+              const SizedBox(height: 12),
+              SafraSurfaceCard(
+                padding: EdgeInsets.zero,
+                child: ClipRRect(
+                  borderRadius: SafraShapes.cardRadius,
+                  child: trip.media.where((item) => item.isCover).isNotEmpty
+                      ? Image.network(
+                          trip.media.firstWhere((item) => item.isCover).url,
+                          height: 220,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const _TripImagePlaceholder(),
+                        )
+                      : const _TripImagePlaceholder(),
                 ),
-                Positioned(
-                  left: 12,
-                  top: 12,
-                  child: SafraStatusBadge(
-                    remoteTrip?.categoryCode ?? 'Sahara Expedition',
+              ),
+              const SizedBox(height: 16),
+              Text(trip.title, style: SafraTypography.pageTitle),
+              const SizedBox(height: 8),
+              Text(trip.description, style: SafraTypography.body),
+              const SizedBox(height: 16),
+              _InfoCard(
+                title: 'Route',
+                rows: [
+                  (
+                    'Departure',
+                    '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
                   ),
+                  (
+                    'Destination',
+                    '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _InfoCard(
+                title: 'Dates, price & availability',
+                rows: [
+                  ('Starts', _dateTime(trip.startsAt)),
+                  ('Ends', _dateTime(trip.endsAt)),
+                  ('Duration', '${trip.durationDays} days'),
+                  ('Price', '${trip.pricePerPersonDzd} DZD / traveler'),
+                  (
+                    'Places',
+                    trip.availableSeats == null
+                        ? 'Unavailable'
+                        : '${trip.availableSeats} of ${trip.capacity} available',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (trip.agencyName != null)
+                _AgencyCard(
+                  name: trip.agencyName!,
+                  verificationStatus:
+                      trip.agencyVerificationStatus ?? 'unverified',
                 ),
-                Positioned(
-                  right: 12,
-                  bottom: 12,
-                  child: SafraStatusBadge(
-                    remoteTrip == null ? '6 places left' : 'Available',
-                    tone: SafraStatusTone.positive,
-                  ),
+              const SizedBox(height: 12),
+              if (trip.includedServices.isNotEmpty)
+                _BulletCard(
+                  title: 'Included services',
+                  values: trip.includedServices,
+                ),
+              if (trip.excludedServices.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _BulletCard(
+                  title: 'Not included',
+                  values: trip.excludedServices,
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            remoteTrip?.title ?? 'Timimoun Red Oasis & Desert Trek',
-            style: SafraTypography.pageTitle,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            remoteTrip == null
-                ? 'Algiers to Adrar · 14–16 November 2026'
-                : '${remoteTrip.departureCity} to ${remoteTrip.destinationCity} · ${remoteTrip.durationDays} days',
-            style: SafraTypography.secondary,
-          ),
-          const SizedBox(height: 14),
-          _AgencyCard(
-            agencyName: remoteTrip == null ? 'Nomad Algeria' : 'Travel agency',
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'Included Services',
-            style: SafraTypography.sectionHeading,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            remoteTrip == null
-                ? '✓ Transport: Round-trip AC coach from Algiers\n✓ Accommodation: Traditional guesthouse & desert camp\n✓ Meals: Full board (traditional Algerian breakfast, lunch, dinner)\n✓ Guided visits: Old Ksar, palm groves, and sand dunes'
-                : remoteTrip.includedServices
-                      .map((service) => '✓ $service')
-                      .join('\n'),
-            style: SafraTypography.body,
-          ),
-          const SizedBox(height: 14),
-          const Text('Trip Schedule', style: SafraTypography.sectionHeading),
-          const SizedBox(height: 8),
-          Text(
-            remoteTrip?.scheduleDescription ?? '• Day 1: Algiers departure at 06:00, arrival and welcome\n• Day 2: Dune excursions, 4×4 tour, and stargazing dinner\n• Day 3: Ksar cultural visit, local crafts market, and return',
-            style: SafraTypography.body,
-          ),
-          if (remoteTrip?.requirementsDescription != null) ...[
-            const SizedBox(height: 14),
-            const Text('Requirements', style: SafraTypography.sectionHeading),
-            const SizedBox(height: 8),
-            Text(
-              remoteTrip!.requirementsDescription!,
-              style: SafraTypography.body,
-            ),
-          ],
-          const SizedBox(height: 14),
-          _RequestCard(
-            price: remoteTrip?.pricePerPersonDzd ?? '18,500',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RegistrationFormPage(tripId: tripId),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AgencyCard extends StatelessWidget {
-  const _AgencyCard({required this.agencyName});
-
-  final String agencyName;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafraSurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.verified_outlined,
-                color: SafraColors.primary,
-                size: 18,
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Organized by $agencyName',
-                  style: SafraTypography.cardTitle,
+              if (trip.scheduleDescription?.isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                _TextCard(title: 'Schedule', text: trip.scheduleDescription!),
+              ],
+              if (trip.requirementsDescription?.isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                _TextCard(
+                  title: 'Requirements',
+                  text: trip.requirementsDescription!,
+                ),
+              ],
+              const SizedBox(height: 16),
+              SafraSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '${trip.pricePerPersonDzd} DZD',
+                      style: SafraTypography.sectionHeading.copyWith(
+                        color: SafraColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      trip.allowCompanions
+                          ? 'Up to ${trip.maxParticipantsPerReservation} participants per request'
+                          : 'Individual reservations only',
+                      style: SafraTypography.secondary,
+                    ),
+                    const SizedBox(height: 12),
+                    if (existing != null)
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.bookmark_added_outlined),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ReservationDetailsPage(
+                              reservationId: existing.id,
+                            ),
+                          ),
+                        ),
+                        label: Text(
+                          'View your ${existing.status.replaceAll('_', ' ')} reservation',
+                        ),
+                      )
+                    else if (reservations.isLoading)
+                      const Center(child: CircularProgressIndicator())
+                    else if (reservations.hasError)
+                      Column(
+                        children: [
+                          const Text(
+                            'Sign in to request a place or check your reservation.',
+                          ),
+                          TextButton(
+                            onPressed: () => context.push('/login'),
+                            child: const Text('Sign in'),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                ref.invalidate(myReservationsProvider),
+                            child: const Text('Retry reservation check'),
+                          ),
+                        ],
+                      )
+                    else
+                      ElevatedButton(
+                        onPressed:
+                            trip.status == 'published' &&
+                                (trip.availableSeats ?? 0) > 0
+                            ? () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => RegistrationFormPage(
+                                    tripId: trip.id,
+                                    trip: trip,
+                                  ),
+                                ),
+                              )
+                            : null,
+                        child: const Text('Request a place'),
+                      ),
+                  ],
                 ),
               ),
             ],
-          ),
-          SizedBox(height: 6),
-          Text(
-            'Verified domestic agency · 34 completed trips',
-            style: SafraTypography.secondary,
-          ),
-        ],
+          );
+        },
       ),
     );
+  }
+
+  String _dateTime(DateTime value) {
+    final local = value.toLocal();
+    return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
   }
 }
 
-class _RequestCard extends StatelessWidget {
-  const _RequestCard({required this.onPressed, required this.price});
-
-  final VoidCallback onPressed;
-  final String price;
+class _MessageState extends StatelessWidget {
+  const _MessageState({
+    required this.title,
+    required this.message,
+    this.onRetry,
+  });
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return SafraSurfaceCard(
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$price DZD', style: SafraTypography.sectionHeading),
-          const SizedBox(height: 2),
-          const Text('Per traveler · No fees', style: SafraTypography.caption),
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: onPressed,
-            child: const Text('Request Place'),
+          const SafraPageHeader(title: 'Trip Details', showBack: true),
+          const SizedBox(height: 20),
+          Text(title, style: SafraTypography.sectionHeading),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: SafraTypography.secondary,
           ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
+          ],
         ],
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _TripImagePlaceholder extends StatelessWidget {
+  const _TripImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 220,
+    width: double.infinity,
+    color: SafraColors.sage,
+    alignment: Alignment.center,
+    child: const Icon(
+      Icons.landscape_outlined,
+      size: 56,
+      color: SafraColors.primary,
+    ),
+  );
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.title, required this.rows});
+  final String title;
+  final List<(String, String)> rows;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: SafraTypography.cardTitle),
+        const SizedBox(height: 10),
+        ...rows.map(
+          (row) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 92,
+                  child: Text(row.$1, style: SafraTypography.caption),
+                ),
+                Expanded(child: Text(row.$2, style: SafraTypography.body)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _AgencyCard extends StatelessWidget {
+  const _AgencyCard({required this.name, required this.verificationStatus});
+  final String name;
+  final String verificationStatus;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Row(
+      children: [
+        const Icon(Icons.business_outlined, color: SafraColors.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: SafraTypography.cardTitle),
+              Text(
+                'Agency status: $verificationStatus',
+                style: SafraTypography.secondary,
+              ),
+            ],
+          ),
+        ),
+        SafraStatusBadge(
+          verificationStatus,
+          tone: verificationStatus == 'verified'
+              ? SafraStatusTone.positive
+              : SafraStatusTone.neutral,
+        ),
+      ],
+    ),
+  );
+}
+
+class _BulletCard extends StatelessWidget {
+  const _BulletCard({required this.title, required this.values});
+  final String title;
+  final List<String> values;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: SafraTypography.cardTitle),
+        const SizedBox(height: 8),
+        ...values.map(
+          (value) => Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('• '),
+                Expanded(child: Text(value, style: SafraTypography.body)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _TextCard extends StatelessWidget {
+  const _TextCard({required this.title, required this.text});
+  final String title;
+  final String text;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: SafraTypography.cardTitle),
+        const SizedBox(height: 8),
+        Text(text, style: SafraTypography.body),
+      ],
+    ),
+  );
 }

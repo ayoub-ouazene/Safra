@@ -1,19 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/shell/traveler_shell.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import 'package:mobile/providers/api_providers.dart';
 
 void main() {
   testWidgets('traveler shell renders Explore and switches destinations', (
     tester,
   ) async {
-    await tester.pumpWidget(const TestApp());
+    final requests = <Uri>[];
+    final dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          requests.add(options.uri);
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              statusCode: 200,
+              data: options.path == '/me/reservations'
+                  ? <dynamic>[]
+                  : {
+                      'items': <dynamic>[],
+                      'total': 0,
+                      'limit': 20,
+                      'offset': 0,
+                      'min_price_dzd': null,
+                      'max_price_dzd': null,
+                      'has_more': false,
+                    },
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dioProvider.overrideWithValue(dio)],
+        child: const TestApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('Departure Wilaya'), findsOneWidget);
-    expect(find.text('Timimoun Red Oasis & Desert Dunes Trek'), findsOneWidget);
+    expect(find.text('Explore Algeria'), findsOneWidget);
     expect(find.text('Explore'), findsWidgets);
+    expect(requests.where((uri) => uri.path.endsWith('/trips')), isNotEmpty);
+    expect(
+      requests
+          .firstWhere((uri) => uri.path.endsWith('/trips'))
+          .queryParameters['available_only'],
+      'false',
+    );
+
+    await tester.tap(find.text('Soonest').last);
+    await tester.pump();
+    await tester.tap(find.text('Price: high to low').last);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      requests.where(
+        (uri) => uri.queryParameters['sort_by'] == 'price_high_to_low',
+      ),
+      isNotEmpty,
+    );
 
     await tester.tap(find.text('Bookings').last);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('My Reservations'), findsWidgets);
   });
 }

@@ -6,11 +6,13 @@ class RegistrationFormField {
     required this.fieldType,
     required this.answerScope,
     required this.isRequired,
+    this.isActive = true,
     this.optionsJson = const [],
     this.allowedMimeTypes = const [],
     this.maxFileCount,
     this.helpText,
     this.placeholder,
+    this.validationJson = const {},
   });
 
   final String id;
@@ -19,11 +21,16 @@ class RegistrationFormField {
   final String fieldType;
   final String answerScope;
   final bool isRequired;
+  final bool isActive;
   final List<dynamic> optionsJson;
   final List<String> allowedMimeTypes;
   final int? maxFileCount;
   final String? helpText;
   final String? placeholder;
+  final Map<String, dynamic> validationJson;
+
+  List<String> get optionValues => optionsJson.map((v) => v is Map ? (v['value'] ?? v['label']).toString() : v.toString()).toList();
+  List<String> get optionLabels => optionsJson.map((v) => v is Map ? (v['label'] ?? v['value']).toString() : v.toString()).toList();
 
   factory RegistrationFormField.fromJson(Map<String, dynamic> json) =>
       RegistrationFormField(
@@ -33,6 +40,7 @@ class RegistrationFormField {
         fieldType: json['field_type'] as String,
         answerScope: json['answer_scope'] as String,
         isRequired: json['is_required'] as bool,
+        isActive: json['is_active'] as bool? ?? true,
         optionsJson: json['options_json'] is List
             ? List<dynamic>.from(json['options_json'] as List)
             : const [],
@@ -42,6 +50,7 @@ class RegistrationFormField {
         maxFileCount: (json['max_file_count'] as num?)?.toInt(),
         helpText: json['help_text'] as String?,
         placeholder: json['placeholder'] as String?,
+        validationJson: Map<String, dynamic>.from(json['validation_json'] as Map? ?? const {}),
       );
 }
 

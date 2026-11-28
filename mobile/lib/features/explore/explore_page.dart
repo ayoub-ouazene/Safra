@@ -1,278 +1,447 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/safra_colors.dart';
 import '../../core/network/api_config.dart';
-import '../../core/theme/safra_shapes.dart';
+import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../data/models/trip_models.dart';
+import '../../providers/api_providers.dart';
 import '../../core/widgets/safra_page_header.dart';
-import '../../core/widgets/safra_status_badge.dart';
-import '../../providers/trip_providers.dart';
 import 'remote_trip_card.dart';
 
-class ExplorePage extends ConsumerWidget {
-  const ExplorePage({super.key});
+class ExplorePage extends ConsumerStatefulWidget {
+  const ExplorePage({super.key, this.initialFilters = const {}});
+
+  final Map<String, String> initialFilters;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final remoteTrips = ref.watch(publicTripsProvider);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        SafraSpacing.screen,
-        12,
-        SafraSpacing.screen,
-        24,
-      ),
-      children: [
-        const SafraPageHeader(),
-        const SizedBox(height: 8),
-        const Text('Explore Algeria', style: SafraTypography.pageTitle),
-        const SizedBox(height: 4),
-        const Text(
-          'Trips published by travel agencies',
-          style: SafraTypography.secondary,
-        ),
-        const SizedBox(height: 16),
-        const _LocationChip(),
-        const SizedBox(height: 12),
-        const _SearchField(),
-        const SizedBox(height: 24),
-        const _SectionLabel(title: 'Featured this week', action: 'See all'),
-        const SizedBox(height: 12),
-        if (remoteTrips.isLoading && remoteTrips.isRefreshing)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (remoteTrips.hasError)
-          const Text(
-            'Unable to load trips. Try again later.',
-            style: SafraTypography.secondary,
-          )
-        else if (remoteTrips.hasValue && remoteTrips.value!.isNotEmpty)
-          ...remoteTrips.value!
-              .take(3)
-              .map(
+  ConsumerState<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends ConsumerState<ExplorePage> {
+  final _searchController = TextEditingController();
+  Timer? _debounce;
+  List<Map<String, String>> _wilayas = const [];
+  String? _departureCode;
+  String? _destinationCode;
+  String? _categoryCode;
+  int? _durationDays;
+  String? _minPrice;
+  String? _maxPrice;
+  String _sortBy = 'starts_soon';
+  int _offset = 0;
+  final List<TripSearchResult> _items = [];
+  int _total = 0;
+  bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  String? _error;
+  int _generation = 0;
+
+  String _safeSort(String? sort) =>
+      const {
+        'starts_soon',
+        'price_low_to_high',
+        'price_high_to_low',
+        'most_available',
+      }.contains(sort)
+      ? sort!
+      : 'starts_soon';
+
+  @override
+  void initState() {
+    super.initState();
+    _departureCode = widget.initialFilters['departure'];
+    _destinationCode = widget.initialFilters['destination'];
+    _categoryCode = widget.initialFilters['category'];
+    _durationDays = int.tryParse(widget.initialFilters['duration'] ?? '');
+    _minPrice = widget.initialFilters['min_price_dzd'];
+    _maxPrice = widget.initialFilters['max_price_dzd'];
+    _searchController.text = widget.initialFilters['query'] ?? '';
+    _sortBy = _safeSort(widget.initialFilters['sort_by']);
+    _loadWilayas();
+    _loadTrips(reset: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant ExplorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialFilters.toString() !=
+        widget.initialFilters.toString()) {
+      _departureCode = widget.initialFilters['departure'];
+      _destinationCode = widget.initialFilters['destination'];
+      _categoryCode = widget.initialFilters['category'];
+      _durationDays = int.tryParse(widget.initialFilters['duration'] ?? '');
+      _minPrice = widget.initialFilters['min_price_dzd'];
+      _maxPrice = widget.initialFilters['max_price_dzd'];
+      _sortBy = _safeSort(widget.initialFilters['sort_by']);
+      _searchController.text = widget.initialFilters['query'] ?? '';
+      _loadTrips(reset: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadWilayas() async {
+    try {
+      final raw = await rootBundle.loadString('assets/data/wilayas.json');
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _wilayas = (json['wilayas'] as List<dynamic>)
+            .map((item) => Map<String, String>.from(item as Map))
+            .toList(growable: false);
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'The wilaya catalog could not be loaded.');
+      }
+    }
+  }
+
+  Future<void> _loadTrips({required bool reset}) async {
+    if (!ApiConfig.useApi) {
+      setState(() {
+        _loading = false;
+        _loadingMore = false;
+        _error = 'Live trip service is not enabled. Start the backend and enable API mode.';
+        _items.clear();
+      });
+      return;
+    }
+    if (!reset && (_loading || _loadingMore || !_hasMore)) return;
+    final generation = reset ? ++_generation : _generation;
+    final offset = reset ? 0 : _offset;
+    final query = _searchController.text.trim();
+    final sortBy = _sortBy;
+    setState(() {
+      if (reset) {
+        _items.clear();
+        _offset = 0;
+        _loading = true;
+      } else {
+        _loadingMore = true;
+      }
+      _error = null;
+    });
+    try {
+      final page = await ref
+          .read(tripsRepositoryProvider)
+          .listPublicTrips(
+            query: query.isEmpty ? null : query,
+            departureWilayaCode: _departureCode,
+            destinationWilayaCode: _destinationCode,
+            categoryCode: _categoryCode,
+            durationDays: _durationDays,
+            minPriceDzd: _minPrice,
+            maxPriceDzd: _maxPrice,
+            sortBy: sortBy,
+            availableOnly: false,
+            limit: 20,
+            offset: offset,
+          );
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        if (reset) _items.clear();
+        _items.addAll(page.items);
+        _total = page.total;
+        _offset = page.offset + page.items.length;
+        _hasMore = page.hasMore;
+        _loading = false;
+        _loadingMore = false;
+      });
+    } catch (_) {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _loading = false;
+        _loadingMore = false;
+        _error = 'Could not load trips. Check your connection and retry.';
+      });
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    ++_generation;
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _loadTrips(reset: true),
+    );
+  }
+
+  Future<void> _chooseWilaya({required bool departure}) async {
+    if (_wilayas.length != 58) {
+      setState(
+        () => _error = 'The local Wilaya catalog is unavailable or incomplete.',
+      );
+      return;
+    }
+    final selected = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _WilayaPicker(wilayas: _wilayas),
+    );
+    if (!mounted || selected == null) return;
+    setState(() {
+      if (departure) {
+        _departureCode = selected['code'];
+      } else {
+        _destinationCode = selected['code'];
+      }
+    });
+    _loadTrips(reset: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < 300 &&
+            _hasMore &&
+            !_loadingMore &&
+            !_loading) {
+          _loadTrips(reset: false);
+        }
+        return false;
+      },
+      child: RefreshIndicator(
+        onRefresh: () => _loadTrips(reset: true),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            SafraSpacing.screen,
+            12,
+            SafraSpacing.screen,
+            24,
+          ),
+          children: [
+            const SafraPageHeader(),
+            const SizedBox(height: 8),
+            const Text('Explore Algeria', style: SafraTypography.pageTitle),
+            const SizedBox(height: 4),
+            const Text(
+              'Trips published by travel agencies',
+              style: SafraTypography.secondary,
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                _LocationButton(
+                  label: _wilayaLabel(_departureCode, 'Departure Wilaya'),
+                  onTap: () => _chooseWilaya(departure: true),
+                ),
+                _LocationButton(
+                  label: _wilayaLabel(_destinationCode, 'Any destination'),
+                  onTap: () => _chooseWilaya(departure: false),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/traveler/filters'),
+                icon: const Icon(Icons.tune),
+                label: const Text('All filters'),
+              ),
+            ),
+            TextField(
+              controller: _searchController,
+              onChanged: _onSearchChanged,
+              onSubmitted: (_) => _loadTrips(reset: true),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search trips, places, or agencies',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  tooltip: 'Clear search',
+                  onPressed: () {
+                    _searchController.clear();
+                    _loadTrips(reset: true);
+                  },
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$_total trips',
+                    style: SafraTypography.sectionHeading,
+                  ),
+                ),
+                Flexible(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _sortBy,
+                    onChanged: (value) {
+                      if (value == null || value == _sortBy) return;
+                      _debounce?.cancel();
+                      setState(() => _sortBy = value);
+                      _loadTrips(reset: true);
+                    },
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'starts_soon',
+                        child: Text('Soonest'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_low_to_high',
+                        child: Text('Price: low to high'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_high_to_low',
+                        child: Text('Price: high to low'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'most_available',
+                        child: Text('Most available'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (_minPrice != null && _maxPrice != null)
+              Text(
+                'Published trip prices: $_minPrice to $_maxPrice DZD',
+                style: SafraTypography.caption,
+              ),
+            const SizedBox(height: 12),
+            if (_loading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (_error != null)
+              Column(
+                children: [
+                  Text(_error!, style: SafraTypography.secondary),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => _loadTrips(reset: true),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              )
+            else if (_items.isEmpty)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Text(
+                    'No trips match your search.',
+                    style: SafraTypography.secondary,
+                  ),
+                ),
+              )
+            else ...[
+              ..._items.map(
                 (result) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: RemoteTripCard(result: result),
                 ),
-              )
-        else if (!ApiConfig.useApi) ...[
-          _TripCard(
-            onTap: () => context.push('/traveler/trip-details'),
-            imagePath: 'assets/images/trips/trip1.jpg',
-            title: 'Timimoun Red Oasis & Desert Dunes Trek',
-            agency: 'Nomad Algeria',
-            route: 'Algiers · 3 days',
-            price: '18,500',
-            places: '6 places left',
-          ),
-          const SizedBox(height: 16),
-          _TripCard(
-            onTap: () => context.push('/traveler/trip-details'),
-            imagePath: 'assets/images/trips/trip2.jpg',
-            title: 'Coastal Escape & Mountain Discovery',
-            agency: 'Safra Travel',
-            route: 'Oran · 4 days',
-            price: '24,000',
-            places: '4 places left',
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _LocationChip extends StatelessWidget {
-  const _LocationChip();
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: SafraColors.surface,
-          borderRadius: SafraShapes.badgeRadius,
-          border: const Border.fromBorderSide(SafraShapes.border),
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.location_on_outlined,
-              size: 16,
-              color: SafraColors.primary,
-            ),
-            SizedBox(width: 6),
-            Text('Departure Wilaya', style: SafraTypography.caption),
-            SizedBox(width: 8),
-            Text('16 - Alger', style: SafraTypography.cardTitle),
-            Icon(Icons.expand_more, size: 18, color: SafraColors.muted),
+              ),
+              if (_loadingMore)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+            ],
           ],
         ),
       ),
     );
   }
-}
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.title, required this.action});
-
-  final String title;
-  final String action;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(title, style: SafraTypography.sectionHeading),
-        const Spacer(),
-        Text(
-          action,
-          style: SafraTypography.secondary.copyWith(
-            color: SafraColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
+  String _wilayaLabel(String? code, String fallback) {
+    if (code == null) return fallback;
+    for (final item in _wilayas) {
+      if (item['code'] == code) return '${item['code']}  -  ${item['name']}';
+    }
+    return fallback;
   }
 }
 
-class _SearchField extends StatelessWidget {
-  const _SearchField();
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      readOnly: true,
-      onTap: () => context.push('/traveler/search-results'),
-      decoration: InputDecoration(
-        hintText: 'Search Timimoun, Taghit, Chréa...',
-        hintStyle: SafraTypography.body.copyWith(color: SafraColors.muted),
-        prefixIcon: const Icon(
-          Icons.search,
-          size: 20,
-          color: SafraColors.muted,
-        ),
-        suffixIcon: IconButton(
-          onPressed: () => context.push('/traveler/filters'),
-          icon: const Icon(Icons.tune, size: 18, color: SafraColors.primary),
-          tooltip: 'Filter trips',
-        ),
-      ),
-    );
-  }
-}
-
-class _TripCard extends StatelessWidget {
-  const _TripCard({
-    required this.onTap,
-    required this.imagePath,
-    required this.title,
-    required this.agency,
-    required this.route,
-    required this.price,
-    required this.places,
-  });
-
+class _LocationButton extends StatelessWidget {
+  const _LocationButton({required this.label, required this.onTap});
+  final String label;
   final VoidCallback onTap;
-  final String imagePath;
-  final String title;
-  final String agency;
-  final String route;
-  final String price;
-  final String places;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onTap,
+    icon: const Icon(Icons.location_on_outlined, size: 18),
+    label: Text(label),
+    style: TextButton.styleFrom(
+      foregroundColor: SafraColors.primary,
+      padding: EdgeInsets.zero,
+    ),
+  );
+}
+
+class _WilayaPicker extends StatefulWidget {
+  const _WilayaPicker({required this.wilayas});
+  final List<Map<String, String>> wilayas;
+
+  @override
+  State<_WilayaPicker> createState() => _WilayaPickerState();
+}
+
+class _WilayaPickerState extends State<_WilayaPicker> {
+  String query = '';
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: SafraShapes.cardRadius,
-      child: Container(
-        decoration: BoxDecoration(
-          color: SafraColors.surface,
-          borderRadius: SafraShapes.cardRadius,
-          border: const Border.fromBorderSide(SafraShapes.border),
-        ),
-        clipBehavior: Clip.antiAlias,
+    final matches = widget.wilayas
+        .where(
+          (item) => '${item['code']} ${item['name']}'.toLowerCase().contains(
+            query.toLowerCase(),
+          ),
+        )
+        .toList(growable: false);
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.8,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 168,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(imagePath, fit: BoxFit.cover),
-                  const Positioned(
-                    top: 12,
-                    left: 12,
-                    child: SafraStatusBadge('Featured'),
-                  ),
-                  Positioned(
-                    right: 12,
-                    bottom: 12,
-                    child: SafraStatusBadge(
-                      places,
-                      tone: SafraStatusTone.positive,
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                onChanged: (value) => setState(() => query = value),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Search 58 Wilayas',
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: SafraTypography.cardTitle),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.verified_outlined,
-                        size: 16,
-                        color: SafraColors.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          '$agency · Verified',
-                          style: SafraTypography.secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(route, style: SafraTypography.secondary),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        price,
-                        style: SafraTypography.sectionHeading.copyWith(
-                          color: SafraColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 2),
-                        child: Text(
-                          'DZD / person',
-                          style: SafraTypography.caption,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            Expanded(
+              child: ListView.builder(
+                itemCount: matches.length,
+                itemBuilder: (context, index) {
+                  final wilaya = matches[index];
+                  return ListTile(
+                    title: Text('${wilaya['code']}  -  ${wilaya['name']}'),
+                    onTap: () => Navigator.pop(context, wilaya),
+                  );
+                },
               ),
             ),
           ],

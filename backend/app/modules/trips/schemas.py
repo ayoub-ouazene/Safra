@@ -135,13 +135,26 @@ class TripResponse(BaseModel):
 
 class TripSearchResult(BaseModel):
     trip: TripResponse
+    cover_image_url: str | None = None
     confirmed_seats: int
     available_seats: int
     agency_name: str
     agency_verification_status: str
 
 
+class TripSearchResponse(BaseModel):
+    items: list[TripSearchResult]
+    total: int
+    limit: int
+    offset: int
+    min_price_dzd: Decimal | None
+    max_price_dzd: Decimal | None
+    has_more: bool
+
+
 class TripSearchFilters(BaseModel):
+    query: str | None = Field(default=None, min_length=1, max_length=120)
+    sort_by: str = Field(default='starts_soon', pattern='^(starts_soon|price_low_to_high|price_high_to_low|most_available)$')
     departure_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
     destination_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
     category_code: str | None = Field(default=None, min_length=1, max_length=40)
@@ -165,6 +178,10 @@ class TripSearchFilters(BaseModel):
                     raise ValueError(str(exc)) from exc
         if self.category_code:
             self.category_code = _validate_category_for_model(self.category_code)
+        if self.query is not None:
+            self.query = self.query.strip()
+            if not self.query:
+                self.query = None
         if self.starts_after and self.starts_before and self.starts_after > self.starts_before:
             raise ValueError("starts_after must not be later than starts_before")
         if self.min_price_dzd is not None and self.max_price_dzd is not None and self.min_price_dzd > self.max_price_dzd:

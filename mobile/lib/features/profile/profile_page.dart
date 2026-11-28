@@ -1,225 +1,303 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../providers/api_providers.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../core/network/api_config.dart';
-import '../../providers/profile_providers.dart';
-
 import '../../core/theme/safra_colors.dart';
-import '../../core/theme/safra_shapes.dart';
-import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../providers/api_providers.dart';
+import '../../providers/profile_providers.dart';
+import '../../providers/reservation_providers.dart';
+import '../../providers/notification_providers.dart';
 
-class ProfilePage extends StatelessWidget {
+final localNotificationPreferenceProvider = StateProvider<bool>((ref) => true);
+
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const ProviderScope(child: _ProfilePageContent());
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageContent extends ConsumerStatefulWidget {
-  const _ProfilePageContent();
-
-  @override
-  ConsumerState<_ProfilePageContent> createState() => _ProfilePageState();
-}
-
-class _ProfilePageState extends ConsumerState<_ProfilePageContent> {
-  String language = 'English';
-  bool editing = false;
-  late final TextEditingController nameController;
-  late final TextEditingController cityController;
-
-  @override
-  void initState() {
-    super.initState();
-    nameController = TextEditingController();
-    cityController = TextEditingController();
-  }
+class _ProfilePageState extends ConsumerState<ProfilePage> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _city = TextEditingController();
+  bool _editing = false;
+  bool _saving = false;
+  bool _loggingOut = false;
 
   @override
   void dispose() {
-    nameController.dispose();
-    cityController.dispose();
+    _name.dispose();
+    _city.dispose();
     super.dispose();
+  }
+
+  void _error(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(profileRepositoryProvider)
+          .updateTravelerProfile(
+            fullName: _name.text.trim(),
+            homeCity: _city.text.trim(),
+          );
+      ref.invalidate(travelerProfileProvider);
+      if (mounted) setState(() => _editing = false);
+    } catch (_) {
+      _error(_Copy.saveError);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    setState(() => _loggingOut = true);
+    try {
+      await ref.read(authRepositoryProvider).logout();
+      ref.invalidate(identityProvider);
+      ref.invalidate(travelerProfileProvider);
+      ref.invalidate(myReservationsProvider);
+      ref.invalidate(notificationsProvider);
+      if (mounted) context.go('/');
+    } catch (_) {
+      _error(_Copy.logoutError);
+    } finally {
+      if (mounted) setState(() => _loggingOut = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final identity = ref.watch(identityProvider);
     final profile = ref.watch(travelerProfileProvider);
-    final live = ApiConfig.useApi && identity.hasValue && profile.hasValue;
-    final fullName = live ? profile.value!.fullName : 'Amina Benali';
-    final email = live ? identity.value!.email : 'amina.benali@gmail.com';
-    final home = live
-        ? '${profile.value!.homeWilayaCode ?? '—'}${profile.value!.homeCity == null ? '' : ' · ${profile.value!.homeCity}'}'
-        : '16 - Algiers';
-
+    final loading = identity.isLoading || profile.isLoading;
+    final failed = identity.hasError || profile.hasError;
+    final person = profile.valueOrNull;
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          SafraSpacing.screen,
-          12,
-          SafraSpacing.screen,
-          24,
-        ),
-        children: [
-          const SafraPageHeader(title: 'Traveler Profile'),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: SafraColors.surface,
-              borderRadius: SafraShapes.cardRadius,
-              border: const Border.fromBorderSide(SafraShapes.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
               children: [
-                Text(fullName, style: SafraTypography.pageTitle),
-                const SizedBox(height: 5),
-                Text(email, style: SafraTypography.secondary),
-                const SizedBox(height: 5),
-                Text(
-                  'Departure Base: $home',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: SafraColors.primary,
+                const SafraPageHeader(title: _Copy.title),
+                const SizedBox(height: 24),
+                if (loading)
+                  const Center(child: CircularProgressIndicator())
+                else if (failed ||
+                    person == null ||
+                    identity.valueOrNull == null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(_Copy.loadError),
+                      TextButton(
+                        onPressed: () {
+                          ref.invalidate(identityProvider);
+                          ref.invalidate(travelerProfileProvider);
+                        },
+                        child: const Text(_Copy.retry),
+                      ),
+                    ],
+                  )
+                else ...[
+                  Card(
+                    color: SafraColors.surface,
+                    elevation: 0,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: SafraColors.sage,
+                            child: Icon(
+                              Icons.person_outline,
+                              color: SafraColors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            person.fullName,
+                            style: SafraTypography.pageTitle,
+                          ),
+                          const SizedBox(height: 8),
+                          SelectableText(
+                            identity.value!.email,
+                            style: SafraTypography.body,
+                          ),
+                          if (person.homeCity != null ||
+                              person.homeWilayaCode != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              [
+                                person.homeWilayaCode,
+                                person.homeCity,
+                              ].whereType<String>().join(' · '),
+                              style: SafraTypography.secondary,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 16),
+                  if (_editing)
+                    Form(
+                      key: _form,
+                      child: Column(
+                        children: [
+                          TextFormField(
+                            controller: _name,
+                            enabled: !_saving,
+                            maxLength: 160,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: _Copy.fullName,
+                            ),
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                ? _Copy.nameRequired
+                                : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _city,
+                            enabled: !_saving,
+                            maxLength: 120,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: _Copy.city,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: _saving
+                                      ? null
+                                      : () => setState(() => _editing = false),
+                                  child: const Text(_Copy.cancel),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: _saving ? null : _save,
+                                  child: Text(
+                                    _saving ? _Copy.saving : _Copy.save,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        _name.text = person.fullName;
+                        _city.text = person.homeCity ?? '';
+                        setState(() => _editing = true);
+                      },
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text(_Copy.edit),
+                    ),
+                ],
+                const SizedBox(height: 24),
+                const Text(
+                  _Copy.settings,
+                  style: SafraTypography.sectionHeading,
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(_Copy.notifications),
+                  subtitle: const Text(_Copy.localOnly),
+                  value: ref.watch(localNotificationPreferenceProvider),
+                  onChanged: (value) =>
+                      ref
+                              .read(
+                                localNotificationPreferenceProvider.notifier,
+                              )
+                              .state =
+                          value,
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.help_outline),
+                  title: const Text(_Copy.help),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const _HelpPage()),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                OutlinedButton(
+                  onPressed: _saving || _loggingOut ? null : _logout,
+                  child: Text(_loggingOut ? _Copy.loggingOut : _Copy.logout),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          if (editing) ...[
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'Full name'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: cityController,
-              decoration: const InputDecoration(labelText: 'Home city'),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () async {
-                if (ApiConfig.useApi) {
-                  await ref
-                      .read(profileRepositoryProvider)
-                      .updateTravelerProfile(
-                        fullName: nameController.text.trim(),
-                        homeCity: cityController.text.trim(),
-                      );
-                  ref.invalidate(travelerProfileProvider);
-                }
-                if (mounted) setState(() => editing = false);
-              },
-              child: const Text('Save profile'),
-            ),
-          ] else
-            OutlinedButton(
-              onPressed: () {
-                nameController.text = fullName;
-                cityController.text = profile.value?.homeCity ?? '';
-                setState(() => editing = true);
-              },
-              child: const Text('Edit profile'),
-            ),
-          const SizedBox(height: 16),
-          const Text('Language Preferences', style: SafraTypography.cardTitle),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: ['English', 'Français', 'العربية']
-                .map(
-                  (value) => _LanguageChoice(
-                    label: value,
-                    selected: language == value,
-                    onTap: () => setState(() => language = value),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 14),
-          _SettingsRow(title: 'Notification Settings', trailing: 'Enabled'),
-          const SizedBox(height: 10),
-          _SettingsRow(title: 'Help & Domestic Travel Terms', trailing: '→'),
-          const SizedBox(height: 14),
-          OutlinedButton(
-            onPressed: () async {
-              if (ApiConfig.useApi) {
-                await ref.read(authRepositoryProvider).logout();
-              }
-              if (context.mounted) context.go('/');
-            },
-            child: const Text('Log Out'),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _LanguageChoice extends StatelessWidget {
-  const _LanguageChoice({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+class _HelpPage extends StatelessWidget {
+  const _HelpPage();
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: SafraShapes.badgeRadius,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: selected ? SafraColors.primary : SafraColors.surface,
-        borderRadius: SafraShapes.badgeRadius,
-      ),
-      child: Text(
-        label,
-        style: SafraTypography.caption.copyWith(
-          color: selected ? SafraColors.surface : SafraColors.ink,
-          fontWeight: FontWeight.w600,
-        ),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: const [
+          SafraPageHeader(title: _Copy.help, showBack: true),
+          SizedBox(height: 24),
+          Text(_Copy.helpBody, style: SafraTypography.body),
+        ],
       ),
     ),
   );
 }
 
-class _SettingsRow extends StatelessWidget {
-  const _SettingsRow({required this.title, required this.trailing});
-  final String title;
-  final String trailing;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-    decoration: BoxDecoration(
-      color: SafraColors.surface,
-      borderRadius: SafraShapes.cardRadius,
-      border: const Border.fromBorderSide(SafraShapes.border),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(title, style: SafraTypography.body),
-        Text(
-          trailing,
-          style: SafraTypography.secondary.copyWith(color: SafraColors.muted),
-        ),
-      ],
-    ),
-  );
+abstract final class _Copy {
+  static const title = 'Traveler Profile';
+  static const loadError =
+      'Profile details are unavailable. Sign in or check your connection.';
+  static const retry = 'Retry';
+  static const fullName = 'Full name';
+  static const city = 'Home city (optional)';
+  static const nameRequired = 'Enter your full name.';
+  static const cancel = 'Cancel';
+  static const save = 'Save profile';
+  static const saving = 'Saving…';
+  static const edit = 'Edit profile';
+  static const settings = 'Device settings';
+  static const notifications = 'Notification preference';
+  static const localOnly =
+      'Local preference for this app session only. Does not enable push delivery or change your inbox.';
+  static const help = 'How Safra works';
+  static const helpBody =
+      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.';
+  static const logout = 'Log Out';
+  static const loggingOut = 'Signing out…';
+  static const saveError =
+      'Profile was not saved. Check your connection and try again.';
+  static const logoutError = 'Could not sign out. Please try again.';
 }

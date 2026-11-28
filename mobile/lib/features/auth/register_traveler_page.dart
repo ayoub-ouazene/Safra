@@ -7,6 +7,9 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../providers/api_providers.dart';
+import '../../providers/profile_providers.dart';
+import '../../providers/reservation_providers.dart';
+import '../../providers/notification_providers.dart';
 
 class RegisterTravelerPage extends ConsumerStatefulWidget {
   const RegisterTravelerPage({super.key});
@@ -47,6 +50,10 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             fullName: _nameController.text.trim(),
           );
       if (mounted) {
+        ref.invalidate(identityProvider);
+        ref.invalidate(travelerProfileProvider);
+        ref.invalidate(myReservationsProvider);
+        ref.invalidate(notificationsProvider);
         context.go('/traveler');
       }
     } on DioException catch (error) {
@@ -105,7 +112,9 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(hintText: 'Amina Benali'),
+                    decoration: const InputDecoration(
+                      hintText: 'Full name as on your ID',
+                    ),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Enter your full name'
                         : null,

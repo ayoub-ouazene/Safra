@@ -1,187 +1,56 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../core/theme/safra_colors.dart';
-import '../../core/theme/safra_shapes.dart';
+import '../../data/models/registration_models.dart';
+import '../../data/models/trip_models.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
-import '../../core/widgets/safra_status_badge.dart';
+import '../../core/widgets/safra_surface_card.dart';
+import '../booking_form/dynamic_answers.dart';
 import '../reservations/review_reservation_page.dart';
+import 'participant_draft.dart';
 
-class ParticipantsPage extends StatelessWidget {
-  const ParticipantsPage({
-    super.key,
-    this.tripId,
-    this.formVersionId,
-    this.primaryName = 'Amina Benali',
-    this.primaryPhone = '+213 555 12 34 56',
-    this.bookingAnswers = const {},
-    this.uploadedFileIds = const [],
-  });
-
-  final String? tripId;
-  final String? formVersionId;
-  final String primaryName;
-  final String primaryPhone;
-  final Map<String, String> bookingAnswers;
-  final List<String> uploadedFileIds;
-
+class ParticipantsPage extends StatefulWidget {
+  const ParticipantsPage({super.key, required this.tripId, required this.formVersionId, required this.trip,
+    required this.primary, required this.primaryAnswers, required this.bookingAnswers, required this.bookingFileIds,
+    required this.participantLimit, this.participantFields = const []});
+  final String tripId;
+  final String formVersionId;
+  final Trip trip;
+  final ParticipantDraft primary;
+  final List<Map<String, dynamic>> primaryAnswers;
+  final List<Map<String, dynamic>> bookingAnswers;
+  final Map<String, List<String>> bookingFileIds;
+  final int participantLimit;
+  final List<RegistrationFormField> participantFields;
   @override
-  Widget build(BuildContext context) => ProviderScope(
-    child: _ParticipantsContent(
-      tripId: tripId,
-      formVersionId: formVersionId,
-      primaryName: primaryName,
-      primaryPhone: primaryPhone,
-      bookingAnswers: bookingAnswers,
-      uploadedFileIds: uploadedFileIds,
-    ),
-  );
+  State<ParticipantsPage> createState() => _ParticipantsState();
 }
-
-class _ParticipantsContent extends ConsumerStatefulWidget {
-  const _ParticipantsContent({
-    required this.tripId,
-    required this.formVersionId,
-    required this.primaryName,
-    required this.primaryPhone,
-    required this.bookingAnswers,
-    required this.uploadedFileIds,
-  });
-
-  final String? tripId;
-  final String? formVersionId;
-  final String primaryName;
-  final String primaryPhone;
-  final Map<String, String> bookingAnswers;
-  final List<String> uploadedFileIds;
-
+class _ParticipantsState extends State<ParticipantsPage> {
+  final formKey = GlobalKey<FormState>();
+  final companions = <ParticipantDraft>[];
   @override
-  ConsumerState<_ParticipantsContent> createState() => _ParticipantsPageState();
-}
-
-class _ParticipantsPageState extends ConsumerState<_ParticipantsContent> {
-  bool hasCompanion = true;
-
-  @override
-  Widget build(BuildContext context) {
-    final count = hasCompanion ? 2 : 1;
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          SafraSpacing.screen,
-          12,
-          SafraSpacing.screen,
-          24,
-        ),
-        children: [
-          const SafraPageHeader(title: 'Add Companions', showBack: true),
-          const SizedBox(height: 16),
-          Text(
-            '$count traveler${count == 1 ? '' : 's'} on this request',
-            style: SafraTypography.secondary,
-          ),
-          const SizedBox(height: 12),
-          _PrimaryParticipant(name: widget.primaryName),
-          const SizedBox(height: 12),
-          if (hasCompanion)
-            _CompanionCard(
-              onRemove: () => setState(() => hasCompanion = false),
-            ),
-          if (!hasCompanion) ...[
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => setState(() => hasCompanion = true),
-              child: const Text('+ Add Another Participant (5 spots left)'),
-            ),
-          ],
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ReviewReservationPage(
-                  tripId: widget.tripId,
-                  formVersionId: widget.formVersionId,
-                  primaryName: widget.primaryName,
-                  primaryPhone: widget.primaryPhone,
-                  includeCompanion: hasCompanion,
-                  bookingAnswers: widget.bookingAnswers,
-                  uploadedFileIds: widget.uploadedFileIds,
-                ),
-              ),
-            ),
-            child: const Text('Review Reservation'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PrimaryParticipant extends StatelessWidget {
-  const _PrimaryParticipant({this.name = 'Amina Benali'});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: SafraColors.surface,
-      borderRadius: SafraShapes.cardRadius,
-      border: const Border.fromBorderSide(SafraShapes.border),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('1. $name', style: SafraTypography.cardTitle),
-        const SizedBox(height: 8),
-        const SafraStatusBadge(
-          'Primary Booker',
-          tone: SafraStatusTone.positive,
-        ),
-      ],
-    ),
-  );
-}
-
-class _CompanionCard extends StatelessWidget {
-  const _CompanionCard({required this.onRemove});
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-    decoration: BoxDecoration(
-      color: SafraColors.surface,
-      borderRadius: SafraShapes.cardRadius,
-      border: const Border.fromBorderSide(SafraShapes.border),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                '2. Yasmine Benali',
-                style: SafraTypography.cardTitle,
-              ),
-            ),
-            TextButton(onPressed: onRemove, child: const Text('× Remove')),
-          ],
-        ),
-        const Text('Date of Birth', style: SafraTypography.secondary),
-        const TextField(
-          decoration: InputDecoration(hintText: '14 / 09 / 1999'),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'ID document attached: ID_Yasmine.pdf',
-          style: SafraTypography.secondary,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Form(key: formKey, child: ListView(
+    padding: const EdgeInsets.all(SafraSpacing.screen), children: [
+      const SafraPageHeader(title: 'Participants', showBack: true),
+      const SizedBox(height: 16),
+      Text('Travel together', style: SafraTypography.pageTitle),
+      Text('Up to ${widget.participantLimit} travelers, including you. Each companion answers the same participant questions.'),
+      const SizedBox(height: 16),
+      SafraSurfaceCard(child: ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_outline), title: Text(widget.primary.fullName), subtitle: const Text('Primary traveler'))),
+      for (final person in companions) Padding(key: ObjectKey(person), padding: const EdgeInsets.only(top: 16), child: SafraSurfaceCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [Expanded(child: Text('Companion ${companions.indexOf(person) + 1}', style: SafraTypography.cardTitle)), IconButton(tooltip: 'Remove companion', onPressed: () => setState(() => companions.remove(person)), icon: const Icon(Icons.close))]),
+        TextFormField(initialValue: person.fullName, decoration: const InputDecoration(labelText: 'Full name *'), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a full name.' : null, onChanged: (v) => person.fullName = v.trim()),
+        const SizedBox(height: 16),
+        DynamicAnswers(tripId: widget.tripId, fields: widget.participantFields, draft: person),
+      ]))),
+      if (companions.length + 1 < widget.participantLimit) Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: OutlinedButton.icon(onPressed: () => setState(() => companions.add(ParticipantDraft(fullName: ''))), icon: const Icon(Icons.person_add_alt_1), label: const Text('Add companion'))),
+      const SizedBox(height: 16),
+      ElevatedButton(onPressed: () {
+        if (!formKey.currentState!.validate()) return;
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReviewReservationPage(tripId: widget.tripId, formVersionId: widget.formVersionId, trip: widget.trip,
+          participants: [widget.primary, ...companions], participantAnswersByOrder: [widget.primaryAnswers, ...companions.map((p) => answerPayload(widget.participantFields, p))],
+          bookingAnswers: widget.bookingAnswers, bookingFileIds: widget.bookingFileIds)));
+      }, child: const Text('Review Reservation')),
+    ],
+  ))));
 }

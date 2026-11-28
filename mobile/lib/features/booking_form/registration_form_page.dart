@@ -1,289 +1,204 @@
 import 'package:flutter/material.dart';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
-import '../../core/network/api_config.dart';
-import '../../providers/api_providers.dart';
-
-import '../../data/models/registration_models.dart';
+import '../../data/models/trip_models.dart';
 import '../../providers/form_providers.dart';
-
-import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../companions/participant_draft.dart';
 import '../companions/participants_page.dart';
+import '../reservations/review_reservation_page.dart';
+import 'dynamic_answers.dart';
 
-class RegistrationFormPage extends StatelessWidget {
-  const RegistrationFormPage({super.key, this.tripId});
-
-  final String? tripId;
-
+class RegistrationFormPage extends ConsumerStatefulWidget {
+  const RegistrationFormPage({
+    super.key,
+    required this.tripId,
+    required this.trip,
+  });
+  final String tripId;
+  final Trip trip;
   @override
-  Widget build(BuildContext context) =>
-      ProviderScope(child: _RegistrationFormContent(tripId: tripId));
+  ConsumerState<RegistrationFormPage> createState() => _RegistrationFormState();
 }
 
-class _RegistrationFormContent extends ConsumerStatefulWidget {
-  const _RegistrationFormContent({required this.tripId});
-
-  final String? tripId;
-
-  @override
-  ConsumerState<_RegistrationFormContent> createState() =>
-      _RegistrationFormPageState();
-}
-
-class _RegistrationFormPageState
-    extends ConsumerState<_RegistrationFormContent> {
-  final _nameController = TextEditingController(text: 'Amina Benali');
-  final _phoneController = TextEditingController(text: '+213 555 12 34 56');
+class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
+  final formKey = GlobalKey<FormState>();
+  final primary = ParticipantDraft(fullName: '');
+  final booking = ParticipantDraft(fullName: '');
   bool accepted = false;
-  String? uploadedFileName;
-  String? uploadedFileId;
-  bool uploading = false;
-  String? uploadError;
-  final Map<String, TextEditingController> _dynamicControllers = {};
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _phoneController.dispose();
-    for (final controller in _dynamicControllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _pickDocument() async {
-    final result = await FilePicker.pickFiles(
-      withData: true,
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
-    );
-    final file = result?.files.single;
-    if (file == null || file.bytes == null) return;
-    setState(() {
-      uploading = true;
-      uploadError = null;
-    });
-    try {
-      if (ApiConfig.useApi && widget.tripId != null) {
-        final completed = await ref
-            .read(filesRepositoryProvider)
-            .uploadReservationFile(
-              filename: file.name,
-              mimeType: _mimeType(file.extension),
-              bytes: file.bytes!,
-              idempotencyKey: const Uuid().v4(),
-              tripId: widget.tripId,
-            );
-        uploadedFileId = completed.fileId;
-      }
-      setState(() => uploadedFileName = file.name);
-    } catch (_) {
-      setState(
-        () => uploadError = 'Unable to upload this document. Please try again.',
-      );
-    } finally {
-      if (mounted) setState(() => uploading = false);
-    }
-  }
-
-  String _mimeType(String? extension) => switch (extension?.toLowerCase()) {
-    'pdf' => 'application/pdf',
-    'jpg' || 'jpeg' => 'image/jpeg',
-    'png' => 'image/png',
-    _ => 'image/webp',
-  };
-
-  Widget _buildDynamicField(RegistrationFormField field) {
-    final controller = _dynamicControllers.putIfAbsent(
-      field.id,
-      () => TextEditingController(),
-    );
-    if (field.fieldType == 'single_choice' && field.optionsJson.isNotEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: DropdownButtonFormField<String>(
-          decoration: InputDecoration(labelText: field.label),
-          items: field.optionsJson
-              .map(
-                (option) => DropdownMenuItem(
-                  value: option.toString(),
-                  child: Text(option.toString()),
-                ),
-              )
-              .toList(),
-          onChanged: (value) => controller.text = value ?? '',
-          validator: field.isRequired
-              ? (value) => value == null || value.isEmpty ? 'Required' : null
-              : null,
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        controller: controller,
-        keyboardType: field.fieldType == 'phone'
-            ? TextInputType.phone
-            : TextInputType.text,
-        decoration: InputDecoration(
-          labelText: field.label,
-          hintText: field.placeholder,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final form = widget.tripId == null
-        ? null
-        : ref.watch(publicRegistrationFormProvider(widget.tripId!));
+    final state = ref.watch(publicRegistrationFormProvider(widget.tripId));
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          SafraSpacing.screen,
-          12,
-          SafraSpacing.screen,
-          24,
-        ),
-        children: [
-          const SafraPageHeader(title: 'Trip Registration', showBack: true),
-          const SizedBox(height: 16),
-          const SafraSurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Timimoun Red Oasis Trek',
-                  style: SafraTypography.cardTitle,
-                ),
-                SizedBox(height: 4),
-                Text(
-                  '14–16 November 2026 · 18,500 DZD / person',
-                  style: SafraTypography.secondary,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const SafraSurfaceCard(
-            color: SafraColors.sage,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Agency Instructions', style: SafraTypography.cardTitle),
-                SizedBox(height: 6),
-                Text(
-                  'Use the same name and document details as your national ID. The agency reviews every request manually.',
-                  style: SafraTypography.body,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const _FieldLabel('Full name'),
-          TextField(
-            controller: _nameController,
-            decoration: const InputDecoration(hintText: 'Amina Benali'),
-          ),
-          const SizedBox(height: 12),
-          const _FieldLabel('Phone number'),
-          TextField(
-            controller: _phoneController,
-            decoration: const InputDecoration(hintText: '+213 555 12 34 56'),
-          ),
-          const SizedBox(height: 12),
-          const _FieldLabel('National ID Document Copy *'),
-          TextField(
-            readOnly: true,
-            onTap: uploading ? null : _pickDocument,
-            decoration: InputDecoration(
-              hintText: uploadedFileName ?? 'Choose file to upload',
-              prefixIcon: const Icon(Icons.attach_file),
-              suffixIcon: uploading
-                  ? const Padding(
-                      padding: EdgeInsets.all(14),
-                      child: SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  : IconButton(
-                      onPressed: _pickDocument,
-                      icon: const Icon(Icons.upload_outlined),
-                      tooltip: 'Choose file',
-                    ),
-            ),
-          ),
-          if (uploadedFileId != null)
-            const Text(
-              'Document uploaded securely.',
-              style: SafraTypography.caption,
-            ),
-          if (uploadError != null)
-            Text(uploadError!, style: const TextStyle(color: Colors.red)),
-          if (form?.hasValue == true && form!.value!.fields.isNotEmpty) ...[
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(SafraSpacing.screen),
+          children: [
+            const SafraPageHeader(title: 'Trip Registration', showBack: true),
             const SizedBox(height: 16),
-            Text(form.value!.title, style: SafraTypography.sectionHeading),
-            if (form.value!.instructions != null)
-              Text(form.value!.instructions!, style: SafraTypography.secondary),
-            const SizedBox(height: 12),
-            ...form.value!.fields
-                .where((field) => field.answerScope == 'booking')
-                .map(_buildDynamicField),
-          ],
-          const SizedBox(height: 12),
-          CheckboxListTile(
-            value: accepted,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('I confirm these details are accurate'),
-            onChanged: (value) => setState(() => accepted = value ?? false),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: accepted
-                ? () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ParticipantsPage(
-                        tripId: widget.tripId,
-                        formVersionId: form?.value?.id,
-                        primaryName: _nameController.text.trim(),
-                        primaryPhone: _phoneController.text.trim(),
-                        bookingAnswers: _dynamicControllers.map(
-                          (fieldId, controller) =>
-                              MapEntry(fieldId, controller.text),
+            SafraSurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.trip.title,
+                    style: SafraTypography.sectionHeading,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${widget.trip.departureCity} ? ${widget.trip.destinationCity}',
+                  ),
+                  Text('${widget.trip.pricePerPersonDzd} DZD per traveler'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            if (state.isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (state.hasError) ...[
+              const Text('Unable to load the agency registration form.'),
+              OutlinedButton(
+                onPressed: () => ref.invalidate(
+                  publicRegistrationFormProvider(widget.tripId),
+                ),
+                child: const Text('Retry'),
+              ),
+            ] else if (state.value == null)
+              const Text('No published registration form is available.')
+            else
+              Builder(
+                builder: (context) {
+                  final form = state.value!;
+                  final bookingFields = form.fields
+                      .where((f) => f.answerScope == 'booking')
+                      .toList();
+                  final participantFields = form.fields
+                      .where((f) => f.answerScope == 'participant')
+                      .toList();
+                  final companions =
+                      widget.trip.allowCompanions &&
+                      widget.trip.maxParticipantsPerReservation > 1;
+                  return Form(
+                    key: formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(form.title, style: SafraTypography.sectionHeading),
+                        if (form.instructions != null) Text(form.instructions!),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Primary participant full name *',
+                          ),
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Enter your full name.'
+                              : null,
+                          onChanged: (v) => primary.fullName = v.trim(),
                         ),
-                        uploadedFileIds: [?uploadedFileId],
-                      ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Phone (+213…)',
+                          ),
+                          keyboardType: TextInputType.phone,
+                          validator: (v) =>
+                              v == null ||
+                                  v.isEmpty ||
+                                  RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(v)
+                              ? null
+                              : 'Use international phone format.',
+                          onChanged: (v) => primary.phone = v.trim().isEmpty
+                              ? null
+                              : v.trim(),
+                        ),
+                        const SizedBox(height: 16),
+                        DynamicAnswers(
+                          tripId: widget.tripId,
+                          fields: bookingFields,
+                          draft: booking,
+                        ),
+                        DynamicAnswers(
+                          tripId: widget.tripId,
+                          fields: participantFields,
+                          draft: primary,
+                        ),
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'I confirm these details are accurate',
+                          ),
+                          value: accepted,
+                          onChanged: (v) =>
+                              setState(() => accepted = v ?? false),
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton(
+                          onPressed: accepted
+                              ? () {
+                                  if (!formKey.currentState!.validate()) return;
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => companions
+                                          ? ParticipantsPage(
+                                              tripId: widget.tripId,
+                                              formVersionId: form.id,
+                                              trip: widget.trip,
+                                              primary: primary,
+                                              primaryAnswers: answerPayload(
+                                                participantFields,
+                                                primary,
+                                              ),
+                                              bookingAnswers: answerPayload(
+                                                bookingFields,
+                                                booking,
+                                              ),
+                                              bookingFileIds:
+                                                  booking.fileIdsByField,
+                                              participantLimit: widget
+                                                  .trip
+                                                  .maxParticipantsPerReservation,
+                                              participantFields:
+                                                  participantFields,
+                                            )
+                                          : ReviewReservationPage(
+                                              tripId: widget.tripId,
+                                              formVersionId: form.id,
+                                              trip: widget.trip,
+                                              participants: [primary],
+                                              participantAnswersByOrder: [
+                                                answerPayload(
+                                                  participantFields,
+                                                  primary,
+                                                ),
+                                              ],
+                                              bookingAnswers: answerPayload(
+                                                bookingFields,
+                                                booking,
+                                              ),
+                                              bookingFileIds:
+                                                  booking.fileIdsByField,
+                                            ),
+                                    ),
+                                  );
+                                }
+                              : null,
+                          child: Text(
+                            companions
+                                ? 'Continue to participants'
+                                : 'Review reservation',
+                          ),
+                        ),
+                      ],
                     ),
-                  )
-                : null,
-            child: const Text('Continue to Participants'),
-          ),
-        ],
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.label);
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      label,
-      style: SafraTypography.secondary.copyWith(fontWeight: FontWeight.w600),
-    ),
-  );
 }

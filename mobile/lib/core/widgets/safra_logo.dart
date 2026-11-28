@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import '../theme/safra_colors.dart';
 
 class SafraLogo extends StatelessWidget {
   const SafraLogo({super.key, this.size = 36});
@@ -8,15 +9,15 @@ class SafraLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/branding/Safra_mini_logo.svg',
+    return Image.asset(
+      'assets/branding/safra_mini_logo.png',
       width: size,
       height: size,
       fit: BoxFit.contain,
-      semanticsLabel: 'Safra',
-      placeholderBuilder: (context) => SizedBox.square(
+      semanticLabel: 'Safra',
+      errorBuilder: (context, error, stack) => SizedBox.square(
         dimension: size,
-        child: const Icon(Icons.travel_explore, color: Color(0xFF16806C)),
+        child: const Icon(Icons.travel_explore, color: SafraColors.primary),
       ),
     );
   }

@@ -12,6 +12,7 @@ from app.core.errors import AppError
 from app.db.models import AgencyProfile, User
 from app.db.models_files import FileAsset
 from app.db.models_trips import Trip, TripMedia
+from app.db.models_reservations import TripFormField, TripFormVersion
 from app.modules.files.schemas import UploadAuthorizationRequest, UploadCompleteRequest
 from app.modules.trips.catalog import validate_upload_policy
 
@@ -39,7 +40,9 @@ class CloudinaryFileService:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
             self._owned_trip(user.id, request.trip_id)
         elif request.purpose == "reservation_upload":
-            raise AppError("RESERVATION_REQUIRED", "Reservation document uploads are enabled with reservation submission.", status_code=409)
+            if user.account_type != "traveler" or request.trip_id is None or request.field_id is None:
+                raise AppError("FILE_ACCESS_DENIED", "Reservation uploads require a traveler, trip, and file field.", status_code=403)
+            self._validate_reservation_file_field(request.trip_id, request.field_id, request.mime_type)
         elif request.purpose == "traveler_avatar" and user.account_type != "traveler":
             raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
         elif request.purpose == "agency_logo" and user.account_type != "agency_owner":
@@ -57,6 +60,7 @@ class CloudinaryFileService:
             "tags": ",".join(tags),
             "timestamp": timestamp,
             "type": delivery_type,
+            **({"context": f"trip_id={request.trip_id}|field_id={request.field_id}"} if request.purpose == "reservation_upload" else {}),
         }
         signature = cloudinary.utils.api_sign_request(params, self.settings.cloudinary_api_secret)
         return {
@@ -151,7 +155,9 @@ class CloudinaryFileService:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
             self._owned_trip(user.id, payload.trip_id)
         elif payload.purpose == "reservation_upload":
-            raise AppError("RESERVATION_REQUIRED", "Reservation document uploads are enabled with reservation submission.", status_code=409)
+            if user.account_type != "traveler" or payload.trip_id is None:
+                raise AppError("FILE_ACCESS_DENIED", "Reservation uploads require a traveler and trip.", status_code=403)
+            self._validate_reservation_file_field(payload.trip_id, payload.field_id, payload.mime_type)
         elif payload.purpose == "traveler_avatar" and user.account_type != "traveler":
             raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
         elif payload.purpose == "agency_logo" and user.account_type != "agency_owner":
@@ -164,10 +170,33 @@ class CloudinaryFileService:
             "tags": f"safra,{payload.purpose}",
             "timestamp": payload.upload_timestamp,
             "type": delivery_type,
+            **({"context": f"trip_id={payload.trip_id}|field_id={payload.field_id}"} if payload.purpose == "reservation_upload" else {}),
         }
         expected_signature = cloudinary.utils.api_sign_request(signed_params, self.settings.cloudinary_api_secret)
         if payload.signature != expected_signature:
             raise AppError("UPLOAD_AUTHORIZATION_INVALID", "The upload signature is invalid.", status_code=409)
+
+    def _validate_reservation_file_field(self, trip_id: UUID, field_id: UUID | None, mime_type: str) -> None:
+        if field_id is None:
+            raise AppError("FORM_FIELD_REQUIRED", "A file field is required for reservation uploads.", status_code=422)
+        field = self.db.scalar(
+            select(TripFormField)
+            .join(TripFormVersion, TripFormVersion.id == TripFormField.form_version_id)
+            .join(Trip, Trip.id == TripFormVersion.trip_id)
+            .where(
+                TripFormVersion.trip_id == trip_id,
+                Trip.status == "published",
+                TripFormVersion.is_current.is_(True),
+                TripFormVersion.version_status == "published",
+                TripFormField.id == field_id,
+                TripFormField.is_active.is_(True),
+                TripFormField.field_type == "file",
+            )
+        )
+        if field is None:
+            raise AppError("FORM_FIELD_INVALID", "The upload field is not an active file field for this trip.", status_code=422)
+        if field.allowed_mime_types and mime_type not in field.allowed_mime_types:
+            raise AppError("FILE_TYPE_NOT_ALLOWED", "This file type is not allowed by the registration field.", status_code=422)
 
     def _owned_trip(self, owner_id: UUID, trip_id: UUID) -> Trip:
         trip = self.db.scalar(

@@ -131,7 +131,7 @@ def test_neon_trip_draft_lifecycle_and_public_visibility(postgres_client):
 
     public_list = client.get("/api/v1/trips", params={"departure_wilaya_code": "16", "category_code": "sahara"})
     assert public_list.status_code == 200
-    trip_rows = [row["trip"] if "trip" in row else row for row in public_list.json()]
+    trip_rows = [row["trip"] for row in public_list.json()["items"]]
     assert any(row["id"] == trip_id for row in trip_rows)
 
     public_detail = client.get(f"/api/v1/trips/{trip_id}")

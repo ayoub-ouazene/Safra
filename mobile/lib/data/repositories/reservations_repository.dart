@@ -47,6 +47,25 @@ class ReservationsRepository {
     return ReservationDetails.fromJson(response.data!);
   }
 
+  Future<ReservationDetails> edit({
+    required String reservationId,
+    required String formVersionId,
+    required List<Map<String, dynamic>> participants,
+    required List<Map<String, dynamic>> bookingAnswers,
+    required List<Map<String, dynamic>> participantAnswers,
+  }) async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/reservations/$reservationId',
+      data: {
+        'form_version_id': formVersionId,
+        'participants': participants,
+        'booking_answers': bookingAnswers,
+        'participant_answers': participantAnswers,
+      },
+    );
+    return ReservationDetails.fromJson(response.data!);
+  }
+
   Future<ReservationDetails> withdraw(
     String reservationId, {
     String? reason,

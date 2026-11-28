@@ -23,6 +23,11 @@ class Trip {
     required this.requirementsDescription,
     required this.status,
     required this.publishedAt,
+    this.agencyName,
+    this.agencyVerificationStatus,
+    this.confirmedSeats,
+    this.availableSeats,
+    this.media = const [],
   });
 
   final String id;
@@ -48,6 +53,11 @@ class Trip {
   final String? requirementsDescription;
   final String status;
   final DateTime? publishedAt;
+  final String? agencyName;
+  final String? agencyVerificationStatus;
+  final int? confirmedSeats;
+  final int? availableSeats;
+  final List<TripMediaItem> media;
 
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
     id: json['id'] as String,
@@ -80,6 +90,39 @@ class Trip {
     publishedAt: json['published_at'] == null
         ? null
         : DateTime.parse(json['published_at'] as String),
+    agencyName:
+        (json['agency'] as Map<String, dynamic>?)?['name'] as String? ??
+        json['agency_name'] as String?,
+    agencyVerificationStatus:
+        (json['agency'] as Map<String, dynamic>?)?['verification_status']
+            as String? ??
+        json['agency_verification_status'] as String?,
+    confirmedSeats: (json['confirmed_seats'] as num?)?.toInt(),
+    availableSeats: (json['available_seats'] as num?)?.toInt(),
+    media: (json['media'] as List<dynamic>? ?? const [])
+        .map((item) => TripMediaItem.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false),
+  );
+}
+
+class TripMediaItem {
+  const TripMediaItem({
+    required this.fileId,
+    required this.url,
+    required this.isCover,
+    this.altText,
+  });
+
+  final String fileId;
+  final String url;
+  final bool isCover;
+  final String? altText;
+
+  factory TripMediaItem.fromJson(Map<String, dynamic> json) => TripMediaItem(
+    fileId: json['file_id'] as String,
+    url: json['url'] as String,
+    isCover: json['is_cover'] as bool,
+    altText: json['alt_text'] as String?,
   );
 }
 
@@ -90,9 +133,11 @@ class TripSearchResult {
     required this.availableSeats,
     required this.agencyName,
     required this.agencyVerificationStatus,
+    this.coverImageUrl,
   });
 
   final Trip trip;
+  final String? coverImageUrl;
   final int confirmedSeats;
   final int availableSeats;
   final String agencyName;
@@ -105,5 +150,38 @@ class TripSearchResult {
         availableSeats: (json['available_seats'] as num).toInt(),
         agencyName: json['agency_name'] as String,
         agencyVerificationStatus: json['agency_verification_status'] as String,
+        coverImageUrl: json['cover_image_url'] as String?,
       );
+}
+
+class TripSearchPage {
+  const TripSearchPage({
+    required this.items,
+    required this.total,
+    required this.limit,
+    required this.offset,
+    required this.hasMore,
+    this.minPriceDzd,
+    this.maxPriceDzd,
+  });
+
+  final List<TripSearchResult> items;
+  final int total;
+  final int limit;
+  final int offset;
+  final bool hasMore;
+  final String? minPriceDzd;
+  final String? maxPriceDzd;
+
+  factory TripSearchPage.fromJson(Map<String, dynamic> json) => TripSearchPage(
+    items: (json['items'] as List<dynamic>)
+        .map((item) => TripSearchResult.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false),
+    total: (json['total'] as num).toInt(),
+    limit: (json['limit'] as num).toInt(),
+    offset: (json['offset'] as num).toInt(),
+    hasMore: json['has_more'] as bool,
+    minPriceDzd: json['min_price_dzd']?.toString(),
+    maxPriceDzd: json['max_price_dzd']?.toString(),
+  );
 }

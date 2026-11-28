@@ -57,7 +57,7 @@ class WelcomePage extends StatelessWidget {
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: () => context.go('/traveler'),
-                child: const Text('Get started'),
+                child: const Text('Explore trips'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(

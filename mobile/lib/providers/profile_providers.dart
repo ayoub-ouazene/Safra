@@ -1,15 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/network/api_config.dart';
 import '../data/models/profile_models.dart';
 import 'api_providers.dart';
 
-final identityProvider = FutureProvider<Identity?>((ref) async {
-  if (!ApiConfig.useApi) return null;
+final identityProvider = FutureProvider.autoDispose<Identity>((ref) async {
   return ref.watch(profileRepositoryProvider).getIdentity();
 });
 
-final travelerProfileProvider = FutureProvider<TravelerProfile?>((ref) async {
-  if (!ApiConfig.useApi) return null;
+final travelerProfileProvider = FutureProvider.autoDispose<TravelerProfile>((
+  ref,
+) async {
   return ref.watch(profileRepositoryProvider).getTravelerProfile();
 });

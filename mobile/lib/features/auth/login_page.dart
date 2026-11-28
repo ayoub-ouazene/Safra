@@ -7,6 +7,9 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../providers/api_providers.dart';
+import '../../providers/profile_providers.dart';
+import '../../providers/reservation_providers.dart';
+import '../../providers/notification_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -36,13 +39,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
     try {
-      await ref
+      final auth = await ref
           .read(authRepositoryProvider)
           .login(
             email: _emailController.text.trim(),
             password: _passwordController.text,
           );
       if (mounted) {
+        if (auth.accountType != 'traveler') {
+          await ref.read(authRepositoryProvider).logout();
+          if (mounted) {
+            setState(
+              () => _error = 'Sign in with a traveler account to use this app.',
+            );
+          }
+          return;
+        }
+        ref.invalidate(identityProvider);
+        ref.invalidate(travelerProfileProvider);
+        ref.invalidate(myReservationsProvider);
+        ref.invalidate(notificationsProvider);
         context.go('/traveler');
       }
     } on DioException catch (error) {

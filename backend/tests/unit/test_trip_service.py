@@ -1,5 +1,5 @@
-﻿from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -48,6 +48,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    app.state.test_session_factory = factory
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -109,7 +110,9 @@ def test_trip_draft_enforces_ownership_and_role(client):
 def test_public_endpoints_never_return_drafts(client):
     agency = agency_token(client)
     trip = create_trip(client, agency).json()
-    assert client.get("/api/v1/trips").json() == []
+    response = client.get("/api/v1/trips")
+    assert response.json()["items"] == []
+    assert response.json()["total"] == 0
     assert client.get(f"/api/v1/trips/{trip['id']}").status_code == 404
 
 
@@ -135,6 +138,68 @@ def test_trip_cancellation_and_terminal_state(client):
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "cancelled"
     assert client.post(f"/api/v1/agency/trips/{trip_id}/cancel", headers=agency).status_code == 409
+
+
+def test_public_list_exposes_only_active_public_cover(client):
+    agency = agency_token(client)
+    trip_id = create_trip(client, agency).json()["id"]
+    owner_id = None
+    with app.state.test_session_factory() as session:
+        trip = session.get(Trip, UUID(trip_id))
+        owner_id = trip.created_by_user_id
+        trip.status = "published"
+        trip.published_at = datetime.now(timezone.utc)
+        file = FileAsset(
+            id=uuid4(), uploaded_by_user_id=owner_id, storage_provider="cloudinary",
+            bucket_name="safra-cover-test", object_key="test/cover", original_filename="cover.jpg",
+            mime_type="image/jpeg", size_bytes=123, purpose="trip_image", visibility="public",
+            asset_status="active", created_at=datetime.now(timezone.utc),
+        )
+        session.add(file)
+        session.add(TripMedia(
+            id=uuid4(), trip_id=trip.id, file_asset_id=file.id, sort_order=0,
+            is_cover=True, created_at=datetime.now(timezone.utc),
+        ))
+        session.commit()
+    response = client.get("/api/v1/trips")
+    assert response.status_code == 200, response.text
+    assert response.json()["items"][0]["cover_image_url"].startswith("https://res.cloudinary.com/")
+    with app.state.test_session_factory() as session:
+        file = session.get(FileAsset, file.id)
+        file.visibility = "private"
+        session.commit()
+    response = client.get("/api/v1/trips")
+    assert response.status_code == 200, response.text
+    assert response.json()["items"][0]["cover_image_url"] is None
+
+
+def test_public_trip_search_query_sort_facets_and_pagination(client):
+    agency = agency_token(client)
+    trip_one = create_trip(client, agency, title="Algerian Sahara Adventure", price_per_person_dzd="12000.00").json()
+    trip_two = create_trip(client, agency, title="Coastal Trip", category_code="beach", price_per_person_dzd="8000.00").json()
+    with app.state.test_session_factory() as session:
+        for trip_id in (trip_one["id"], trip_two["id"]):
+            trip_row = session.get(Trip, UUID(trip_id))
+            trip_row.status = "published"
+            trip_row.published_at = datetime.now(timezone.utc)
+        session.commit()
+
+    result = client.get("/api/v1/trips", params={"query": "sahara", "limit": 1})
+    assert result.status_code == 200, result.text
+    payload = result.json()
+    assert payload["total"] == 1
+    assert payload["limit"] == 1
+    assert payload["offset"] == 0
+    assert payload["has_more"] is False
+    assert payload["items"][0]["trip"]["title"] == "Algerian Sahara Adventure"
+    assert payload["min_price_dzd"] == "12000.00"
+    assert payload["max_price_dzd"] == "12000.00"
+
+    all_results = client.get("/api/v1/trips", params={"sort_by": "price_low_to_high"}).json()
+    assert all_results["items"][0]["trip"]["price_per_person_dzd"] == "8000.00"
+    page = client.get("/api/v1/trips", params={"limit": 1, "offset": 1}).json()
+    assert page["total"] == 2
+    assert page["has_more"] is False
 
 
 

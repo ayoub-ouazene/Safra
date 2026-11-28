@@ -13,21 +13,43 @@ class SafraPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: 52,
       child: Row(
         children: [
           if (showBack)
-            IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back, color: SafraColors.ink),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 32, height: 40),
-              tooltip: 'Back',
+            SizedBox(
+              width: 88,
+              child: TextButton.icon(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: const Text('Back'),
+                style: TextButton.styleFrom(
+                  foregroundColor: SafraColors.ink,
+                  padding: EdgeInsets.zero,
+                ),
+              ),
             ),
-          if (title != null)
-            Text(title!, style: SafraTypography.sectionHeading),
-          const Spacer(),
-          const SafraLogo(size: 34),
+          if (showBack)
+            Expanded(
+              child: Text(
+                title ?? '',
+                style: SafraTypography.sectionHeading,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            )
+          else if (title != null)
+            Expanded(child: Text(title!, style: SafraTypography.sectionHeading))
+          else
+            const Spacer(),
+          SizedBox(
+            width: showBack ? 88 : 40,
+            child: const Align(
+              alignment: Alignment.centerRight,
+              child: SafraLogo(size: 34),
+            ),
+          ),
         ],
       ),
     );

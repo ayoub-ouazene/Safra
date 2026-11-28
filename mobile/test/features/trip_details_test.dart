@@ -1,18 +1,107 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
+import 'package:mobile/data/models/trip_models.dart';
+import 'package:mobile/data/models/reservation_models.dart';
+import 'package:mobile/features/trip_details/trip_details_page.dart';
+import 'package:mobile/providers/trip_providers.dart';
+import 'package:mobile/providers/reservation_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import 'package:mobile/providers/api_providers.dart';
 import 'package:mobile/app/app.dart';
 
 void main() {
-  testWidgets('explore trip card opens trip details', (tester) async {
-    await tester.pumpWidget(const SafraApp());
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'an existing pending reservation replaces the registration action',
+    (tester) async {
+      final trip = Trip.fromJson({
+        'id': 'trip-id',
+        'title': 'Agency trip',
+        'description': 'Details',
+        'category_code': 'sahara',
+        'departure_wilaya_code': '16',
+        'departure_city': 'Algiers',
+        'departure_location': 'Station',
+        'destination_wilaya_code': '01',
+        'destination_city': 'Adrar',
+        'destination_location': 'Camp',
+        'starts_at': '2027-01-01T08:00:00Z',
+        'ends_at': '2027-01-03T08:00:00Z',
+        'duration_days': 3,
+        'price_per_person_dzd': '12000.00',
+        'capacity': 4,
+        'allow_companions': false,
+        'max_participants_per_reservation': 1,
+        'included_services': <String>[],
+        'excluded_services': <String>[],
+        'schedule_description': null,
+        'requirements_description': null,
+        'status': 'published',
+        'published_at': '2026-11-01T08:00:00Z',
+        'available_seats': 3,
+      });
+      final booking = ReservationListItem.fromJson({
+        'id': 'reservation-id',
+        'reference_code': 'BOOK-1',
+        'trip_id': 'trip-id',
+        'status': 'pending_review',
+        'seat_count': 1,
+        'submitted_at': '2026-11-01T08:00:00Z',
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
+            myReservationsProvider.overrideWith((ref) async => [booking]),
+          ],
+          child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
+        ),
+      );
+      await tester.pump();
+      await tester.scrollUntilVisible(find.textContaining('View your pending review reservation'), 300);
+      expect(find.text('Request a place'), findsNothing);
+      expect(
+        find.textContaining('View your pending review reservation'),
+        findsOneWidget,
+      );
+    },
+  );
 
-    await tester.tap(find.text('Timimoun Red Oasis & Desert Dunes Trek'));
-    await tester.pumpAndSettle();
+  testWidgets('Explore renders live empty state when API has no trips', (
+    tester,
+  ) async {
+    final dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) => handler.resolve(
+          Response(
+            requestOptions: options,
+            statusCode: 200,
+            data: {
+              'items': <dynamic>[],
+              'total': 0,
+              'limit': 20,
+              'offset': 0,
+              'min_price_dzd': null,
+              'max_price_dzd': null,
+              'has_more': false,
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dioProvider.overrideWithValue(dio)],
+        child: const SafraApp(),
+      ),
+    );
+    await tester.tap(find.text('Explore trips'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Trip Details'), findsOneWidget);
-    expect(find.text('Included Services'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Request Place'), 300);
-    expect(find.text('Request Place'), findsOneWidget);
+    expect(find.text('Explore Algeria'), findsOneWidget);
+    expect(find.text('No trips match your search.'), findsOneWidget);
+    expect(find.text('Timimoun Red Oasis & Desert Dunes Trek'), findsNothing);
   });
 }

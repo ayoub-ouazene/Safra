@@ -14,8 +14,8 @@ class FilesRepository {
     required String mimeType,
     required Uint8List bytes,
     required String idempotencyKey,
-    String? tripId,
-    String? fieldId,
+    required String tripId,
+    required String fieldId,
   }) async {
     final authorizationResponse = await _dio.post<Map<String, dynamic>>(
       '/files/presign-upload',
@@ -24,8 +24,8 @@ class FilesRepository {
         'mime_type': mimeType,
         'size_bytes': bytes.length,
         'purpose': 'reservation_upload',
-        'trip_id': ?tripId,
-        'field_id': ?fieldId,
+        'trip_id': tripId,
+        'field_id': fieldId,
         'idempotency_key': idempotencyKey,
       },
     );
@@ -33,13 +33,22 @@ class FilesRepository {
       authorizationResponse.data!,
     );
 
+    final folderPrefix = authorization.folder.isEmpty
+        ? ''
+        : '${authorization.folder}/';
+    final uploadPublicId = authorization.publicId.startsWith(folderPrefix)
+        ? authorization.publicId.substring(folderPrefix.length)
+        : authorization.publicId;
     final uploadForm = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: filename),
       'api_key': authorization.apiKey,
       'timestamp': authorization.timestamp,
       'signature': authorization.signature,
-      'public_id': authorization.publicId,
+      'public_id': uploadPublicId,
       'folder': authorization.folder,
+      'type': authorization.deliveryType,
+      'tags': 'safra,reservation_upload',
+      'context': 'trip_id=$tripId|field_id=$fieldId',
     });
     await Dio().post<void>(authorization.uploadUrl, data: uploadForm);
 
@@ -54,8 +63,8 @@ class FilesRepository {
         'purpose': 'reservation_upload',
         'signature': authorization.signature,
         'upload_timestamp': authorization.timestamp,
-        'trip_id': ?tripId,
-        'field_id': ?fieldId,
+        'trip_id': tripId,
+        'field_id': fieldId,
         'idempotency_key': idempotencyKey,
       },
     );

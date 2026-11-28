@@ -1,3 +1,28 @@
+import 'registration_models.dart';
+
+class ReservationAnswer {
+  const ReservationAnswer({
+    required this.fieldId,
+    required this.participantOrder,
+    required this.value,
+    required this.fileIds,
+  });
+  final String fieldId;
+  final int? participantOrder;
+  final dynamic value;
+  final List<String> fileIds;
+
+  factory ReservationAnswer.fromJson(Map<String, dynamic> json) =>
+      ReservationAnswer(
+        fieldId: json['field_id'].toString(),
+        participantOrder: (json['participant_order'] as num?)?.toInt(),
+        value: json['value'],
+        fileIds: (json['file_ids'] as List<dynamic>? ?? const [])
+            .map((item) => item.toString())
+            .toList(growable: false),
+      );
+}
+
 class ReservationListItem {
   const ReservationListItem({
     required this.id,
@@ -33,6 +58,14 @@ class ReservationTripSummary {
     required this.destinationCity,
     required this.startsAt,
     required this.endsAt,
+    this.departureCity,
+    this.departureLocation,
+    this.destinationLocation,
+    this.agencyName,
+    this.description,
+    this.pricePerPersonDzd,
+    this.scheduleDescription,
+    this.requirementsDescription,
   });
 
   final String id;
@@ -40,6 +73,14 @@ class ReservationTripSummary {
   final String destinationCity;
   final DateTime startsAt;
   final DateTime endsAt;
+  final String? departureCity;
+  final String? departureLocation;
+  final String? destinationLocation;
+  final String? agencyName;
+  final String? description;
+  final String? pricePerPersonDzd;
+  final String? scheduleDescription;
+  final String? requirementsDescription;
 
   factory ReservationTripSummary.fromJson(Map<String, dynamic> json) =>
       ReservationTripSummary(
@@ -48,6 +89,14 @@ class ReservationTripSummary {
         destinationCity: json['destination_city'] as String,
         startsAt: DateTime.parse(json['starts_at'] as String),
         endsAt: DateTime.parse(json['ends_at'] as String),
+        departureCity: json['departure_city'] as String?,
+        departureLocation: json['departure_location'] as String?,
+        destinationLocation: json['destination_location'] as String?,
+        agencyName: json['agency_name'] as String?,
+        description: json['description'] as String?,
+        pricePerPersonDzd: json['price_per_person_dzd']?.toString(),
+        scheduleDescription: json['schedule_description'] as String?,
+        requirementsDescription: json['requirements_description'] as String?,
       );
 }
 
@@ -55,15 +104,24 @@ class ReservationParticipant {
   const ReservationParticipant({
     required this.fullName,
     required this.isPrimary,
+    this.phone,
+    this.email,
+    this.dateOfBirth,
   });
 
   final String fullName;
   final bool isPrimary;
+  final String? phone;
+  final String? email;
+  final String? dateOfBirth;
 
   factory ReservationParticipant.fromJson(Map<String, dynamic> json) =>
       ReservationParticipant(
         fullName: json['full_name'] as String,
         isPrimary: json['is_primary'] as bool,
+        phone: json['phone_e164'] as String?,
+        email: json['email'] as String?,
+        dateOfBirth: json['date_of_birth'] as String?,
       );
 }
 
@@ -95,6 +153,9 @@ class ReservationDetails {
     required this.submittedAt,
     required this.trip,
     required this.nextAction,
+    this.formVersionId,
+    this.form,
+    this.answers = const [],
     this.participants = const [],
     this.statusHistory = const [],
   });
@@ -106,6 +167,9 @@ class ReservationDetails {
   final DateTime submittedAt;
   final ReservationTripSummary trip;
   final String nextAction;
+  final String? formVersionId;
+  final RegistrationForm? form;
+  final List<ReservationAnswer> answers;
   final List<ReservationParticipant> participants;
   final List<ReservationHistoryEntry> statusHistory;
 
@@ -119,6 +183,13 @@ class ReservationDetails {
     submittedAt: DateTime.parse(json['submitted_at'] as String),
     trip: ReservationTripSummary.fromJson(json['trip'] as Map<String, dynamic>),
     nextAction: json['next_action'] as String,
+    formVersionId: json['form_version_id']?.toString(),
+    form: json['form'] is Map<String, dynamic>
+        ? RegistrationForm.fromJson(json['form'] as Map<String, dynamic>)
+        : null,
+    answers: (json['answers'] as List<dynamic>? ?? const [])
+        .map((item) => ReservationAnswer.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false),
     participants: (json['participants'] as List<dynamic>? ?? const [])
         .map(
           (item) =>

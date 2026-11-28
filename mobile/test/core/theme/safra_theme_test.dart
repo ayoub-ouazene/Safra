@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const SafraApp());
 
     expect(find.text('Discover your next journey'), findsOneWidget);
-    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('Explore trips'), findsOneWidget);
     expect(find.text('I already have an account'), findsOneWidget);
     expect(find.byType(ElevatedButton), findsOneWidget);
   });
