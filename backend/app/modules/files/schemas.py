@@ -70,6 +70,19 @@ class UploadCompleteRequest(BaseModel):
         return normalized
 
 
+class ImageUploadResponse(BaseModel):
+    file_id: UUID
+    url: str
+    public_id: str
+    purpose: str
+    mime_type: str
+    size_bytes: int
+    width_px: int | None = None
+    height_px: int | None = None
+    format_name: str | None = None
+    visibility: str
+
+
 class FileAccessResponse(BaseModel):
     file_id: UUID
     url: str

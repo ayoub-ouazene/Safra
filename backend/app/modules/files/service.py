@@ -1,10 +1,14 @@
-﻿from datetime import datetime, timezone
+﻿import logging
 import time
+from datetime import UTC, datetime
+from io import BytesIO
 from uuid import UUID, uuid4
 
 import cloudinary
+import cloudinary.uploader
 import cloudinary.utils
-from sqlalchemy import select
+from fastapi import UploadFile
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -12,11 +16,18 @@ from app.core.errors import AppError
 from app.db.models import AgencyProfile, User
 from app.db.models_files import FileAsset
 from app.db.models_trips import Trip, TripMedia
-from app.modules.files.schemas import UploadAuthorizationRequest, UploadCompleteRequest
+from app.modules.files.schemas import (
+    ImageUploadResponse,
+    UploadAuthorizationRequest,
+    UploadCompleteRequest,
+)
 from app.modules.trips.catalog import validate_upload_policy
 
 UPLOAD_TTL_SECONDS = 15 * 60
 PRIVATE_URL_TTL_SECONDS = 5 * 60
+IMAGE_MAX_BYTES = 10 * 1024 * 1024
+IMAGE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
+_logger = logging.getLogger("safra.files")
 
 
 class CloudinaryFileService:
@@ -30,6 +41,143 @@ class CloudinaryFileService:
             api_key=self.settings.cloudinary_api_key,
             api_secret=self.settings.cloudinary_api_secret,
             secure=self.settings.cloudinary_secure,
+        )
+
+    async def upload_image(
+        self,
+        user: User,
+        upload: UploadFile,
+        *,
+        purpose: str,
+        trip_id: UUID | None = None,
+        is_cover: bool = False,
+    ) -> ImageUploadResponse:
+        mime_type = (upload.content_type or "").lower().split(";", 1)[0].strip()
+        if mime_type not in IMAGE_MIME_TYPES:
+            raise AppError("FILE_TYPE_NOT_ALLOWED", "Only JPEG, PNG, and WEBP images are supported.", status_code=422)
+        if purpose not in {"trip_image", "agency_logo", "traveler_avatar"}:
+            raise AppError("FILE_PURPOSE_INVALID", "This image purpose is not supported.", status_code=422)
+        if purpose == "trip_image":
+            if user.account_type != "agency_owner" or trip_id is None:
+                raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
+            self._owned_trip(user.id, trip_id, lock=True)
+        elif purpose == "agency_logo" and user.account_type != "agency_owner":
+            raise AppError("FORBIDDEN", "Only agency owners can upload an agency logo.", status_code=403)
+        elif purpose == "traveler_avatar" and user.account_type != "traveler":
+            raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
+
+        contents = await upload.read()
+        if not contents:
+            raise AppError("FILE_TOO_LARGE", "Images must be between 1 byte and 10 MB.", status_code=422)
+        if len(contents) > IMAGE_MAX_BYTES:
+            raise AppError("FILE_TOO_LARGE", "Images must be no larger than 10 MB.", status_code=422)
+        public_id = f"{purpose}/{user.id}/{uuid4()}"
+        folder = self.settings.cloudinary_upload_folder.strip("/")
+        cloudinary_public_id = f"{folder}/{public_id}" if folder else public_id
+        try:
+            result = cloudinary.uploader.upload(
+                BytesIO(contents),
+                public_id=public_id,
+                folder=folder or None,
+                resource_type="image",
+                type="upload" if purpose == "trip_image" else "authenticated",
+                tags=["safra", purpose],
+                use_filename=False,
+                unique_filename=False,
+                overwrite=False,
+            )
+        except Exception as exc:
+            _logger.exception(
+                "cloudinary_image_upload_failed",
+                extra={"purpose": purpose, "mime_type": mime_type, "size_bytes": len(contents)},
+            )
+            raise AppError("FILE_UPLOAD_FAILED", "Cloudinary could not store the image.", status_code=502) from exc
+
+        now = datetime.now(UTC)
+        asset = FileAsset(
+            id=uuid4(),
+            uploaded_by_user_id=user.id,
+            storage_provider="cloudinary",
+            bucket_name=self.settings.cloudinary_cloud_name,
+            object_key=cloudinary_public_id,
+            original_filename=upload.filename or "image",
+            mime_type=mime_type,
+            size_bytes=len(contents),
+            width_px=result.get("width"),
+            height_px=result.get("height"),
+            format_name=result.get("format"),
+            delivery_url=result.get("secure_url") or result.get("url"),
+            purpose=purpose,
+            visibility="public" if purpose == "trip_image" else "private",
+            asset_status="active",
+            created_at=now,
+        )
+        self.db.add(asset)
+        if purpose == "trip_image":
+            existing_media = self.db.scalar(
+                select(TripMedia).where(TripMedia.trip_id == trip_id).order_by(TripMedia.sort_order, TripMedia.id)
+            )
+            if existing_media is not None and is_cover:
+
+                self.db.rollback()
+                try:
+                    cloudinary.uploader.destroy(
+                        public_id,
+                        resource_type="image",
+                        type="upload",
+                        invalidate=True,
+                    )
+                except Exception:
+                    _logger.exception("cloudinary_duplicate_image_cleanup_failed")
+                raise AppError(
+                    "TRIP_COVER_ALREADY_EXISTS",
+                    "This trip already has a cover image. Use the existing image or replace it explicitly.",
+                    status_code=409,
+                )
+            next_sort_order = self.db.scalar(
+                select(func.coalesce(func.max(TripMedia.sort_order), -1) + 1).where(
+                    TripMedia.trip_id == trip_id,
+                )
+            )
+            self.db.add(TripMedia(
+                id=uuid4(),
+                trip_id=trip_id,
+                file_asset_id=asset.id,
+                sort_order=int(next_sort_order),
+                is_cover=existing_media is None or is_cover,
+                alt_text=None,
+                created_at=now,
+            ))
+        try:
+            self.db.commit()
+        except Exception as exc:
+            self.db.rollback()
+            _logger.exception(
+                "image_metadata_commit_failed",
+                extra={"purpose": purpose, "mime_type": mime_type, "size_bytes": len(contents)},
+            )
+            try:
+                cloudinary.uploader.destroy(
+                    public_id,
+                    resource_type="image",
+                    type="upload" if purpose == "trip_image" else "authenticated",
+                    invalidate=True,
+                )
+            except Exception:
+                _logger.exception("cloudinary_image_cleanup_failed")
+            raise AppError("FILE_METADATA_PERSIST_FAILED", "The image metadata could not be saved.", status_code=500) from exc
+        self.db.refresh(asset)
+        return ImageUploadResponse(
+            file_id=asset.id,
+            url=asset.delivery_url or "",
+            public_id=asset.object_key,
+            purpose=asset.purpose,
+            mime_type=asset.mime_type,
+            size_bytes=asset.size_bytes,
+            width_px=asset.width_px,
+            height_px=asset.height_px,
+            format_name=asset.format_name,
+            visibility=asset.visibility,
         )
 
     def authorize_upload(self, user: User, request: UploadAuthorizationRequest) -> dict[str, object]:
@@ -85,7 +233,7 @@ class CloudinaryFileService:
                 raise AppError("FILE_ACCESS_DENIED", "This file belongs to another account.", status_code=403)
             return existing
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         asset = FileAsset(
             id=uuid4(),
             uploaded_by_user_id=user.id,
@@ -102,12 +250,25 @@ class CloudinaryFileService:
         )
         self.db.add(asset)
         if payload.purpose == "trip_image":
+            existing_media = self.db.scalar(
+                select(TripMedia).where(
+                    TripMedia.trip_id == payload.trip_id,
+                    TripMedia.file_asset_id == asset.id,
+                )
+            )
+            if existing_media is not None:
+                return asset
+            next_sort_order = self.db.scalar(
+                select(func.coalesce(func.max(TripMedia.sort_order), -1) + 1).where(
+                    TripMedia.trip_id == payload.trip_id,
+                )
+            )
             self.db.add(TripMedia(
                 id=uuid4(),
                 trip_id=payload.trip_id,
                 file_asset_id=asset.id,
-                sort_order=0,
-                is_cover=True,
+                sort_order=int(next_sort_order),
+                is_cover=next_sort_order == 0,
                 alt_text=None,
                 created_at=now,
             ))
@@ -128,7 +289,7 @@ class CloudinaryFileService:
         resource_type = "image" if asset.mime_type.startswith("image/") else "raw"
         delivery_type = "upload" if asset.visibility == "public" else "authenticated"
         expires_at = None if asset.visibility == "public" else int(time.time()) + PRIVATE_URL_TTL_SECONDS
-        url = cloudinary.utils.cloudinary_url(
+        url = asset.delivery_url or cloudinary.utils.cloudinary_url(
             asset.object_key,
             resource_type=resource_type,
             type=delivery_type,
@@ -169,13 +330,14 @@ class CloudinaryFileService:
         if payload.signature != expected_signature:
             raise AppError("UPLOAD_AUTHORIZATION_INVALID", "The upload signature is invalid.", status_code=409)
 
-    def _owned_trip(self, owner_id: UUID, trip_id: UUID) -> Trip:
-        trip = self.db.scalar(
-            select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
-                Trip.id == trip_id,
-                AgencyProfile.owner_user_id == owner_id,
-            )
+    def _owned_trip(self, owner_id: UUID, trip_id: UUID, *, lock: bool = False) -> Trip:
+        query = select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
+            Trip.id == trip_id,
+            AgencyProfile.owner_user_id == owner_id,
         )
+        if lock:
+            query = query.with_for_update()
+        trip = self.db.scalar(query)
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         return trip

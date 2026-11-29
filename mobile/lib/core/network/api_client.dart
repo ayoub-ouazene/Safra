@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import '../security/token_storage.dart';
@@ -20,11 +22,49 @@ class ApiClient {
           ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          if (_accessToken != null && options.extra['skipAuth'] != true) {
-            options.headers['Authorization'] = 'Bearer $_accessToken';
+        onRequest: (options, handler) async {
+          if (options.extra['skipAuth'] != true &&
+              options.uri.origin == Uri.parse(_dio.options.baseUrl).origin) {
+            final generation =
+                options.extra['sessionGeneration'] ?? _generation;
+            try {
+              await _tokenOperation;
+              final token = await _tokenStorage.readAccessToken();
+              if (generation != _generation) {
+                handler.reject(
+                  DioException(
+                    requestOptions: options,
+                    type: DioExceptionType.cancel,
+                  ),
+                );
+                return;
+              }
+              if (token != null && token.isNotEmpty) {
+                options.headers['Authorization'] = 'Bearer $token';
+              }
+            } catch (error) {
+              handler.reject(
+                DioException(requestOptions: options, error: error),
+              );
+              return;
+            }
           }
           handler.next(options);
+        },
+        onResponse: (response, handler) {
+          final extra = response.requestOptions.extra;
+          if (extra['skipAuth'] != true &&
+              extra.containsKey('sessionGeneration') &&
+              extra['sessionGeneration'] != _generation) {
+            handler.reject(
+              DioException(
+                requestOptions: response.requestOptions,
+                type: DioExceptionType.cancel,
+              ),
+            );
+            return;
+          }
+          handler.next(response);
         },
       ),
     );
@@ -32,17 +72,22 @@ class ApiClient {
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
-  String? _accessToken;
-  Future<void>? _restoreFuture;
-  Future<void>? _refreshFuture;
+  final _sessionChanges = StreamController<bool>.broadcast(sync: true);
+  Stream<bool> get sessionChanges => _sessionChanges.stream;
+  int _generation = 0;
+  Future<void> _tokenOperation = Future.value();
 
-  Future<void> restoreAccessToken() async {
-    _accessToken = await _tokenStorage.readAccessToken();
+  // A logout queued during rotation must revoke the newly issued refresh token.
+  Future<T> _withTokens<T>(Future<T> Function() action) {
+    final result = _tokenOperation.then((_) => action());
+    _tokenOperation = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
   }
 
-  Future<void> _ensureAccessToken() async {
-    _restoreFuture ??= restoreAccessToken();
-    await _restoreFuture;
+  Future<bool> hasStoredSession() async {
+    await _tokenOperation;
+    return (await _tokenStorage.readAccessToken())?.isNotEmpty == true ||
+        (await _tokenStorage.readRefreshToken())?.isNotEmpty == true;
   }
 
   Future<Response<dynamic>> get(
@@ -51,7 +96,8 @@ class ApiClient {
     Options? options,
   }) => _request(
     path,
-    () => _dio.get(path, queryParameters: queryParameters, options: options),
+    (options) =>
+        _dio.get(path, queryParameters: queryParameters, options: options),
     options: options,
   );
 
@@ -61,7 +107,7 @@ class ApiClient {
     Options? options,
   }) => _request(
     path,
-    () => _dio.post(path, data: data, options: options),
+    (options) => _dio.post(path, data: data, options: options),
     options: options,
   );
 
@@ -71,7 +117,7 @@ class ApiClient {
     Options? options,
   }) => _request(
     path,
-    () => _dio.patch(path, data: data, options: options),
+    (options) => _dio.patch(path, data: data, options: options),
     options: options,
   );
 
@@ -81,8 +127,23 @@ class ApiClient {
     Options? options,
   }) => _request(
     path,
-    () => _dio.put(path, data: data, options: options),
+    (options) => _dio.put(path, data: data, options: options),
     options: options,
+  );
+
+  Future<Response<dynamic>> uploadMultipart(
+    String path, {
+    required FormData data,
+    ProgressCallback? onSendProgress,
+  }) => _request(
+    path,
+    (options) => _dio.post(
+      path,
+      data: data.clone(),
+      options: options,
+      onSendProgress: onSendProgress,
+    ),
+    options: Options(contentType: 'multipart/form-data'),
   );
 
   Future<Response<dynamic>> uploadExternal(
@@ -95,7 +156,9 @@ class ApiClient {
       return await _dio.post<dynamic>(
         url,
         data: data,
-        options: requestOptions,
+        options: (requestOptions ?? Options()).copyWith(
+          extra: {...?requestOptions?.extra, 'skipAuth': true},
+        ),
         onSendProgress: onSendProgress,
       );
     } on DioException catch (error) {
@@ -105,34 +168,50 @@ class ApiClient {
 
   Future<Response<dynamic>> _request(
     String path,
-    Future<Response<dynamic>> Function() request, {
+    Future<Response<dynamic>> Function(Options) request, {
     Options? options,
   }) async {
-    await _ensureAccessToken();
+    final generation = _generation;
+    final authenticated = options?.extra?['skipAuth'] != true;
+    final requestOptions = (options ?? Options()).copyWith(
+      extra: {...?options?.extra, 'sessionGeneration': generation},
+    );
     try {
-      return await request();
+      return await request(requestOptions);
     } on DioException catch (error) {
-      if (error.response?.statusCode == 401 &&
-          (options?.extra ?? const <String, dynamic>{})['skipAuth'] != true &&
-          path != '/auth/refresh') {
-        try {
-          await _refreshSession();
-          return await request();
-        } catch (_) {
+      final failure = _toApiException(error);
+      if (!authenticated || generation != _generation) throw failure;
+      if (failure.code == 'ACCOUNT_SUSPENDED') {
+        await clearSession();
+      }
+      if (failure.statusCode != 401 || path == '/auth/refresh') throw failure;
+      try {
+        await _withTokens(() async {
+          if (generation != _generation) throw failure;
+          final access = await _tokenStorage.readAccessToken();
+          final rejected = error.requestOptions.headers['Authorization'];
+          if (access != null &&
+              access.isNotEmpty &&
+              rejected != 'Bearer $access') {
+            return;
+          }
+          await _performRefresh();
+        });
+        if (generation != _generation) throw failure;
+        return await request(requestOptions);
+      } on DioException catch (retryError) {
+        final retryFailure = _toApiException(retryError);
+        if (generation == _generation &&
+            (retryFailure.statusCode == 401 ||
+                retryFailure.code == 'ACCOUNT_SUSPENDED')) {
           await clearSession();
         }
-      }
-      throw _toApiException(error);
-    }
-  }
-
-  Future<void> _refreshSession() async {
-    final pending = _refreshFuture ??= _performRefresh();
-    try {
-      await pending;
-    } finally {
-      if (identical(_refreshFuture, pending)) {
-        _refreshFuture = null;
+        throw retryFailure;
+      } on ApiException catch (refreshFailure) {
+        if (generation == _generation && refreshFailure.statusCode == 401) {
+          await clearSession();
+        }
+        rethrow;
       }
     }
   }
@@ -146,11 +225,24 @@ class ApiClient {
         code: 'AUTH_REQUIRED',
       );
     }
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/auth/refresh',
-      data: {'refresh_token': refreshToken},
-      options: Options(extra: {'skipAuth': true}),
-    );
+    final Response<Map<String, dynamic>> response;
+    try {
+      response = await _dio.post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: {'refresh_token': refreshToken},
+        options: Options(extra: {'skipAuth': true}),
+      );
+    } on DioException catch (error) {
+      // The API rejects malformed stored credentials during schema validation.
+      if (error.response?.statusCode == 422) {
+        throw const ApiException(
+          'Your session has expired.',
+          401,
+          code: 'AUTH_REQUIRED',
+        );
+      }
+      rethrow;
+    }
     final data = response.data;
     if (data == null) {
       throw const ApiException(
@@ -159,7 +251,7 @@ class ApiClient {
         code: 'AUTH_REQUIRED',
       );
     }
-    await saveSession(
+    await _tokenStorage.saveTokens(
       accessToken: data['access_token'] as String,
       refreshToken: data['refresh_token'] as String,
     );
@@ -168,9 +260,8 @@ class ApiClient {
   ApiException _toApiException(DioException exception) {
     final response = exception.response;
     final data = response?.data;
-    final errorPayload = data is Map<String, dynamic>
-        ? data['error'] as Map<String, dynamic>?
-        : null;
+    final payload = data is Map ? data['error'] : null;
+    final errorPayload = payload is Map ? payload : null;
     return ApiException(
       errorPayload?['message'] as String? ??
           'The request could not be completed.',
@@ -185,20 +276,47 @@ class ApiClient {
     required String accessToken,
     required String refreshToken,
   }) async {
-    _accessToken = accessToken;
-    await _tokenStorage.saveTokens(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
+    final generation = ++_generation;
+    await _withTokens(
+      () => _tokenStorage.saveTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      ),
     );
+    if (generation == _generation) _sessionChanges.add(true);
   }
 
-  Future<void> clearSession() async {
-    _accessToken = null;
-    await _tokenStorage.clear();
+  Future<void> clearSession() {
+    ++_generation;
+    final cleared = _withTokens(_tokenStorage.clear);
+    _sessionChanges.add(false);
+    return cleared;
+  }
+
+  Future<void> logout() async {
+    ++_generation;
+    final removal = _withTokens(() async {
+      try {
+        return await _tokenStorage.readRefreshToken();
+      } finally {
+        await _tokenStorage.clear();
+      }
+    });
+    _sessionChanges.add(false);
+    final token = await removal;
+    if (token != null && token.isNotEmpty) {
+      await post(
+        '/auth/logout',
+        data: {'refresh_token': token},
+        options: Options(extra: {'skipAuth': true}),
+      );
+    }
   }
 
   void close() {
+    ++_generation;
     _dio.close(force: true);
+    _sessionChanges.close();
   }
 
   Dio get dio => _dio;

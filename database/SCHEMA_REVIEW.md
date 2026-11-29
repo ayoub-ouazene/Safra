@@ -16,7 +16,7 @@ Expected MVP tables: **18**. No post-MVP modules are represented in `schema_mvp.
 - [ ] New agency verification status defaults to `unverified`.
 
 ### Trip and media
-- [ ] Start date/time is before end date/time.
+- [ ] End date/time is on or after the start date/time.
 - [ ] Capacity and duration are positive.
 - [ ] Price is nonnegative DZD.
 - [ ] Wilaya codes are strings, not integer values.

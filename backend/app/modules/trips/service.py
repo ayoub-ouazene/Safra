@@ -48,8 +48,8 @@ class TripService:
             raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be edited in the MVP.", status_code=409)
         for key, value in payload.model_dump(exclude_unset=True).items():
             setattr(trip, key, value)
-        if trip.starts_at >= trip.ends_at:
-            raise AppError("TRIP_DATE_INVALID", "Trip end must be after trip start.")
+        if trip.starts_at > trip.ends_at:
+            raise AppError("TRIP_DATE_INVALID", "Trip end must not be before trip start.")
         if not trip.allow_companions and trip.max_participants_per_reservation != 1:
             raise AppError("PARTICIPANT_LIMIT_INVALID", "Set a participant limit of 1 when companions are disabled.")
         trip.updated_at = datetime.now(timezone.utc)
@@ -59,6 +59,8 @@ class TripService:
 
     def publish(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
         trip = self.get_owned_trip(owner_user_id, trip_id)
+        self.db.refresh(trip)
+
         if trip.status != "draft":
             raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be published.", status_code=409)
 
@@ -69,14 +71,13 @@ class TripService:
                 TripFormVersion.version_status == "published",
             )
         )
-        cover_exists = self.db.scalar(
-            select(func.count()).select_from(TripMedia).where(TripMedia.trip_id == trip.id, TripMedia.is_cover.is_(True))
-        )
+        media_rows = list(self.db.scalars(
+            select(TripMedia).where(TripMedia.trip_id == trip.id).order_by(TripMedia.sort_order, TripMedia.id)
+        ))
+        cover_exists = sum(1 for media in media_rows if media.is_cover)
         if not form_ready or not cover_exists:
             raise AppError("TRIP_PUBLICATION_INCOMPLETE", "A published registration form and cover image are required.", status_code=409)
-        primary_cover = self.db.scalar(
-            select(TripMedia).where(TripMedia.trip_id == trip.id, TripMedia.is_cover.is_(True))
-        )
+        primary_cover = next((media for media in media_rows if media.is_cover), None)
         file_asset = self.db.get(FileAsset, primary_cover.file_asset_id) if primary_cover else None
         if file_asset is None or file_asset.purpose != "trip_image" or file_asset.visibility != "public" or file_asset.asset_status != "active":
             raise AppError("TRIP_COVER_ASSET_INVALID", "The trip cover must reference an active public trip image.", status_code=409)

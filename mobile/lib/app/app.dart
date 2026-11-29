@@ -3,6 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/safra_theme.dart';
 import 'app_router.dart';
+import 'session_gate.dart';
+
+final appRouterProvider = Provider((ref) {
+  final router = buildAppRouter(ref.watch(sessionGateProvider.notifier));
+  ref.onDispose(router.dispose);
+  return router;
+});
 
 class SafraApp extends ConsumerWidget {
   const SafraApp({super.key});
@@ -12,7 +19,7 @@ class SafraApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Safra',
       theme: buildSafraTheme(),
-      routerConfig: buildAppRouter(),
+      routerConfig: ref.watch(appRouterProvider),
       debugShowCheckedModeBanner: false,
     );
   }

@@ -16,8 +16,10 @@ class TokenStorage {
     required String accessToken,
     required String refreshToken,
   }) async {
-    await _storage.write(key: _accessKey, value: accessToken);
+    // A restart between writes can recover from the refresh token alone.
+    await _storage.delete(key: _accessKey);
     await _storage.write(key: _refreshKey, value: refreshToken);
+    await _storage.write(key: _accessKey, value: accessToken);
   }
 
   Future<void> clear() async {

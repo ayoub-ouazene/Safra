@@ -1,12 +1,65 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
 import '../features/welcome/welcome_page.dart';
+import 'session_gate.dart';
 
-GoRouter buildAppRouter() {
+GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: initialLocation,
+    refreshListenable: gate,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      final agencyRoute = path == '/agency' || path.startsWith('/agency/');
+      if (gate.state == SessionState.checking ||
+          gate.state == SessionState.unavailable) {
+        if (path == '/session') return null;
+        return Uri(
+          path: '/session',
+          queryParameters: {if (agencyRoute) 'from': state.uri.toString()},
+        ).toString();
+      }
+      if (path == '/session' || path == '/') {
+        if (gate.state == SessionState.agency) {
+          final from = Uri.tryParse(state.uri.queryParameters['from'] ?? '');
+          if (from != null &&
+              !from.hasScheme &&
+              !from.hasAuthority &&
+              from.path.startsWith('/agency/')) {
+            return from.toString();
+          }
+          return '/agency';
+        }
+        return path == '/session' ? '/' : null;
+      }
+      return agencyRoute && gate.state != SessionState.agency ? '/' : null;
+    },
     routes: [
+      GoRoute(
+        path: '/session',
+        builder: (context, state) => ListenableBuilder(
+          listenable: gate,
+          builder: (context, _) => Scaffold(
+            body: Center(
+              child: gate.state == SessionState.unavailable
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Unable to verify your session. Check your connection.',
+                        ),
+                        TextButton(
+                          onPressed: gate.check,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    )
+                  : const CircularProgressIndicator(),
+            ),
+          ),
+        ),
+      ),
       GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
       GoRoute(
         path: '/agency',

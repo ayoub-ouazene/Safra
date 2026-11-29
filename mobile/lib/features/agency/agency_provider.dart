@@ -1,14 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/session_gate.dart';
+import '../../core/network/api_client.dart';
 import '../../core/network/api_client_provider.dart';
 import 'agency_models.dart';
 import 'agency_repository.dart';
 
 export '../../core/network/api_client_provider.dart';
 
-final agencyRepositoryProvider = Provider<AgencyRepository>(
-  (ref) => AgencyRepository(ref.watch(apiClientProvider)),
-);
+final agencyRepositoryProvider = Provider<AgencyRepository>((ref) {
+  // Account changes invalidate all cached Agency lists, profiles and details.
+  final owner = ref.watch(
+    sessionGateProvider.select(
+      (gate) => gate.state == SessionState.agency ? gate.userId : null,
+    ),
+  );
+  if (owner == null) {
+    throw const ApiException('An Agency session is required.', 403);
+  }
+  return AgencyRepository(ref.watch(apiClientProvider));
+});
 
 final agencyProfileProvider = FutureProvider<AgencyProfile>(
   (ref) => ref.watch(agencyRepositoryProvider).fetchProfile(),
@@ -128,6 +139,8 @@ class AgencyReservationMutationController
           .decideReservation(reservationId, decision, reason: reason);
       _ref.invalidate(agencyReservationProvider(reservationId));
       _ref.invalidate(agencyTripsProvider);
+      _ref.invalidate(agencyRecentReservationsProvider);
+      _ref.invalidate(agencyReservationsProvider);
     } finally {
       final next = {...state}..remove(reservationId);
       state = next;
