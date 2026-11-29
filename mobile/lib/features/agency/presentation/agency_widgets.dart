@@ -69,18 +69,25 @@ class AgencyTripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateText =
         '${_shortDate(trip.startsAt)} – ${_shortDate(trip.endsAt)}';
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: SafraSpacing.sm),
-      shape: const RoundedRectangleBorder(
+    return Container(
+      margin: const EdgeInsets.only(bottom: SafraSpacing.md),
+      decoration: BoxDecoration(
+        color: SafraColors.surface,
         borderRadius: SafraShapes.cardRadius,
-        side: SafraShapes.border,
+        border: Border.all(color: SafraColors.line),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x10000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: InkWell(
         onTap: onTap,
         borderRadius: SafraShapes.cardRadius,
         child: Padding(
-          padding: const EdgeInsets.all(SafraSpacing.lg),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -93,12 +100,35 @@ class AgencyTripCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: SafraSpacing.sm),
-              Text(
-                '${trip.departureCity} → ${trip.destinationCity}',
-                style: SafraTypography.body,
+              const SizedBox(height: SafraSpacing.xs),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 16,
+                    color: SafraColors.muted,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      '${trip.departureCity} → ${trip.destinationCity}',
+                      style: SafraTypography.body,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: SafraSpacing.xs),
-              Text(dateText, style: SafraTypography.secondary),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 15,
+                    color: SafraColors.muted,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(dateText, style: SafraTypography.secondary),
+                ],
+              ),
               const SizedBox(height: SafraSpacing.md),
               Row(
                 children: [
@@ -110,12 +140,18 @@ class AgencyTripCard extends StatelessWidget {
                   const SizedBox(width: SafraSpacing.xs),
                   Text(
                     '${trip.capacity} spots',
-                    style: SafraTypography.secondary,
+                    style: SafraTypography.secondary.copyWith(
+                      color: SafraColors.ink,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     '${trip.price} DZD / traveler',
-                    style: SafraTypography.secondary,
+                    style: SafraTypography.secondary.copyWith(
+                      color: SafraColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(width: SafraSpacing.xs),
                   const Icon(Icons.chevron_right, color: SafraColors.muted),

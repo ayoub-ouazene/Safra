@@ -441,6 +441,46 @@ class AgencyUploadAuthorization {
   }
 }
 
+class AgencyImageUpload {
+  const AgencyImageUpload({
+    required this.fileId,
+    required this.url,
+    required this.publicId,
+    required this.purpose,
+    required this.mimeType,
+    required this.sizeBytes,
+    required this.visibility,
+    this.widthPx,
+    this.heightPx,
+    this.formatName,
+  });
+
+  factory AgencyImageUpload.fromJson(Map<String, dynamic> json) =>
+      AgencyImageUpload(
+        fileId: json['file_id'] as String,
+        url: json['url'] as String,
+        publicId: json['public_id'] as String,
+        purpose: json['purpose'] as String,
+        mimeType: json['mime_type'] as String,
+        sizeBytes: json['size_bytes'] as int,
+        visibility: json['visibility'] as String,
+        widthPx: json['width_px'] as int?,
+        heightPx: json['height_px'] as int?,
+        formatName: json['format_name'] as String?,
+      );
+
+  final String fileId;
+  final String url;
+  final String publicId;
+  final String purpose;
+  final String mimeType;
+  final int sizeBytes;
+  final String visibility;
+  final int? widthPx;
+  final int? heightPx;
+  final String? formatName;
+}
+
 class AgencyNotification {
   const AgencyNotification({
     required this.id,

@@ -202,57 +202,24 @@ class AgencyRepository {
     );
   }
 
-  Future<String> uploadTripImage({
-    required AgencyUploadAuthorization authorization,
-    required Uint8List bytes,
-    required String filename,
-    required String mimeType,
-    required String tripId,
-    required int sizeBytes,
+  Future<AgencyImageUpload> uploadTripImage(
+    String tripId,
+    Uint8List bytes,
+    String filename,
+    String mimeType, {
+    bool isCover = false,
     ProgressCallback? onSendProgress,
   }) async {
-    final uploadResponse = await _client.uploadExternal(
-      authorization.uploadUrl,
+    final response = await _client.uploadMultipart(
+      '/files/upload-image',
       data: FormData.fromMap({
-        'file': MultipartFile.fromBytes(bytes, filename: filename),
-        'api_key': authorization.apiKey,
-        'timestamp': authorization.timestamp,
-        'signature': authorization.signature,
-        'public_id': authorization.uploadPublicId,
-        'folder': authorization.folder,
-        'type': authorization.deliveryType,
+        'image': MultipartFile.fromBytes(bytes, filename: filename),
+        'purpose': 'trip_image',
+        'trip_id': tripId,
+        'is_cover': isCover,
       }),
-      requestOptions: Options(
-        contentType: 'multipart/form-data',
-        extra: {'skipAuth': true},
-      ),
       onSendProgress: onSendProgress,
     );
-    if (uploadResponse.statusCode == null ||
-        uploadResponse.statusCode! < 200 ||
-        uploadResponse.statusCode! >= 300) {
-      throw const ApiException(
-        'Image upload failed.',
-        null,
-        code: 'UPLOAD_FAILED',
-      );
-    }
-
-    final complete = await _client.post(
-      '/files/complete-upload',
-      data: {
-        'public_id': authorization.publicId,
-        'resource_type': authorization.resourceType,
-        'original_filename': filename,
-        'mime_type': mimeType,
-        'size_bytes': sizeBytes,
-        'purpose': 'trip_image',
-        'signature': authorization.signature,
-        'upload_timestamp': authorization.timestamp,
-        'trip_id': tripId,
-        'idempotency_key': authorization.idempotencyKey,
-      },
-    );
-    return (complete.data as Map<String, dynamic>)['file_id'] as String;
+    return AgencyImageUpload.fromJson(response.data as Map<String, dynamic>);
   }
 }

@@ -73,6 +73,24 @@ def trip_request_payload(**overrides):
     return {**payload, **overrides}
 
 
+def test_neon_same_day_trip_is_accepted(postgres_client):
+    client, _ = postgres_client
+    suffix = uuid4().hex[:12]
+    agency_headers, _ = register_agency(client, f"same-day-{suffix}@example.test")
+    starts_at = datetime.now(timezone.utc) + timedelta(days=50)
+    created = client.post(
+        "/api/v1/agency/trips",
+        headers=agency_headers,
+        json=trip_request_payload(
+            starts_at=starts_at.isoformat(),
+            ends_at=starts_at.isoformat(),
+            duration_days=1,
+        ),
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["starts_at"] == created.json()["ends_at"]
+
+
 def test_neon_trip_draft_lifecycle_and_public_visibility(postgres_client):
     client, factory = postgres_client
     suffix = uuid4().hex[:12]

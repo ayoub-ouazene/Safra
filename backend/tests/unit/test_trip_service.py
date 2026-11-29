@@ -79,6 +79,20 @@ def create_trip(client, headers, **changes):
     return client.post("/api/v1/agency/trips", headers=headers, json={**payload, **changes})
 
 
+def test_agency_can_create_same_day_trip(client):
+    agency = agency_token(client)
+    starts = datetime.now(timezone.utc) + timedelta(days=30)
+    created = create_trip(
+        client,
+        agency,
+        starts_at=starts.isoformat(),
+        ends_at=starts.isoformat(),
+        duration_days=1,
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["starts_at"] == created.json()["ends_at"]
+
+
 def test_agency_can_create_update_and_list_own_drafts(client):
     agency = agency_token(client)
     created = create_trip(client, agency)

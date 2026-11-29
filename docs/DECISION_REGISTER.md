@@ -45,6 +45,7 @@ Use these statuses: **Confirmed**, **Proposed**, **Pending**. Copilot must not s
 | D-35 | Seller/marketplace | Excluded from MVP | Future work |
 | D-36 | Premium features | No functional subscription or Pro feature in MVP; UI may show nonfunctional preview | Confirmed |
 | D-37 | MVP exclusions | Preserve all approved exclusions: payments/refunds, marketplace/sellers, subscriptions, QR/check-in, memories, itinerary/pricing tools, advanced analytics, promotions, OAuth, OCR/document verification, local guides and international travel | Confirmed |
+| D-38 | Same-day trips | A trip may start and end at the same timestamp/date; the end must not be earlier than the start, and the duration remains at least one day | Confirmed |
 
 ## Remaining implementation decisions
 

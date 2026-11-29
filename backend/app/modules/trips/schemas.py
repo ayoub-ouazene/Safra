@@ -49,8 +49,8 @@ class TripCreate(BaseModel):
     def validate_trip(self):
         if self.starts_at.tzinfo is None or self.ends_at.tzinfo is None:
             raise ValueError("Trip datetimes must include a timezone")
-        if self.starts_at >= self.ends_at:
-            raise ValueError("Trip end must be after trip start")
+        if self.starts_at > self.ends_at:
+            raise ValueError("Trip end must not be before trip start")
         if not self.allow_companions and self.max_participants_per_reservation != 1:
             raise ValueError("Maximum participants must be 1 when companions are disabled")
         try:

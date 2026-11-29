@@ -407,9 +407,11 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       );
       return;
     }
-    if (!endsAt.isAfter(startsAt)) {
+    if (endsAt.isBefore(startsAt)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('End date must be after the start date.')),
+        const SnackBar(
+          content: Text('End date must not be before the start date.'),
+        ),
       );
       return;
     }

@@ -154,7 +154,7 @@ CREATE TABLE trips (
     created_at                      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at                      TIMESTAMPTZ NOT NULL DEFAULT now(),
     row_version                     INTEGER NOT NULL DEFAULT 1 CHECK (row_version > 0),
-    CONSTRAINT trip_dates_valid CHECK (ends_at > starts_at),
+    CONSTRAINT trip_dates_valid CHECK (ends_at >= starts_at),
     CONSTRAINT trip_departure_wilaya_format CHECK (departure_wilaya_code ~ '^[0-9]{2}$'),
     CONSTRAINT trip_destination_wilaya_format CHECK (destination_wilaya_code ~ '^[0-9]{2}$'),
     CONSTRAINT trip_companion_limit CHECK (allow_companions OR max_participants_per_reservation = 1),
