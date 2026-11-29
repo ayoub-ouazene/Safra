@@ -7,6 +7,7 @@ import '../features/filters/filter_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
+import 'session_gate.dart';
 
 CustomTransitionPage<void> _pageTransition({
   required Widget child,
@@ -37,10 +38,54 @@ CustomTransitionPage<void> _pageTransition({
   );
 }
 
-GoRouter buildAppRouter() {
+GoRouter buildAppRouter(SessionGate gate) {
   return GoRouter(
     initialLocation: '/',
+    refreshListenable: gate,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (gate.state == SessionState.checking ||
+          gate.state == SessionState.unavailable) {
+        return path == '/session' ? null : '/session';
+      }
+      if (path == '/session') {
+        return gate.state == SessionState.traveler ? '/traveler' : '/login';
+      }
+      final protected = path == '/traveler' || path.startsWith('/traveler/');
+      if (protected && gate.state != SessionState.traveler) {
+        return Uri(
+          path: '/login',
+          queryParameters: {'from': state.uri.toString()},
+        ).toString();
+      }
+      if (gate.state == SessionState.traveler &&
+          (path == '/' || path == '/login' || path == '/register')) {
+        return '/traveler';
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/session',
+        builder: (context, state) => Scaffold(
+          body: Center(
+            child: gate.state == SessionState.unavailable
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Unable to verify your session. Check your connection.',
+                      ),
+                      TextButton(
+                        onPressed: gate.check,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  )
+                : const CircularProgressIndicator(),
+          ),
+        ),
+      ),
       GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
       GoRoute(
         path: '/login',

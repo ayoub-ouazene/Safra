@@ -167,7 +167,13 @@ class _FilterPageState extends ConsumerState<FilterPage> {
           const SafraPageHeader(title: 'Filter Trips', showBack: true),
           const SizedBox(height: 20),
           if (_loading)
-            const Center(child: CircularProgressIndicator())
+            SizedBox(
+              height: (MediaQuery.sizeOf(context).height * .55).clamp(
+                240.0,
+                560.0,
+              ),
+              child: const Center(child: CircularProgressIndicator()),
+            )
           else if (_error != null) ...[
             Text(_error!, style: SafraTypography.secondary),
             OutlinedButton(onPressed: _load, child: const Text('Retry')),

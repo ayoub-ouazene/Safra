@@ -25,7 +25,7 @@ class WelcomePage extends StatelessWidget {
             children: [
               const Align(
                 alignment: Alignment.centerLeft,
-                child: SafraLogo(size: 38),
+                child: SafraLogo(size: 92),
               ),
               const SizedBox(height: 72),
               Container(
@@ -56,18 +56,13 @@ class WelcomePage extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               ElevatedButton(
-                onPressed: () => context.go('/traveler'),
-                child: const Text('Explore trips'),
+                onPressed: () => context.go('/register'),
+                child: const Text('Create traveler account'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => context.push('/login'),
-                child: const Text('I already have an account'),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => context.push('/register'),
-                child: const Text('Create a traveler account'),
+                child: const Text('Sign in'),
               ),
             ],
           ),

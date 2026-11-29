@@ -41,7 +41,7 @@ class RequestSubmittedPage extends ConsumerWidget {
         ),
         children: [
           const SafraPageHeader(title: 'Request sent', showBack: true),
-          const SizedBox(height: 42),
+          const SizedBox(height: 28),
           const CircleAvatar(
             radius: 36,
             backgroundColor: SafraColors.sage,
@@ -91,7 +91,7 @@ class RequestSubmittedPage extends ConsumerWidget {
                 ),
               );
             },
-            child: const Text('View my reservation'),
+            child: const Text('View trip & reservation details'),
           ),
           const SizedBox(height: 12),
           OutlinedButton(

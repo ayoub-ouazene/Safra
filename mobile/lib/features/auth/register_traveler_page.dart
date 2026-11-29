@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/safra_spacing.dart';
-import '../../core/theme/safra_typography.dart';
-import '../../core/widgets/safra_page_header.dart';
+import 'auth_layout.dart';
 import '../../providers/api_providers.dart';
+import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -25,6 +24,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _submitting = false;
+  bool _showPassword = false;
   String? _error;
 
   @override
@@ -54,6 +54,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         ref.invalidate(travelerProfileProvider);
         ref.invalidate(myReservationsProvider);
         ref.invalidate(notificationsProvider);
+        ref.read(sessionGateProvider).signedIn();
         context.go('/traveler');
       }
     } on DioException catch (error) {
@@ -76,99 +77,94 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SafraSpacing.screen,
-            12,
-            SafraSpacing.screen,
-            24,
+  Widget build(BuildContext context) => AuthLayout(
+    eyebrow: 'DISCOVER ALGERIA TOGETHER',
+    title: 'Join the journey',
+    subtitle: 'Create your traveler account to discover trips and keep every request in one place.',
+    form: Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_error != null) ...[
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: 16),
+          ],
+          TextFormField(
+            controller: _nameController,
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.name],
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'Full name',
+              prefixIcon: Icon(Icons.person_outline),
+            ),
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Enter your full name'
+                : null,
           ),
-          children: [
-            const SafraPageHeader(title: 'Create account', showBack: true),
-            const SizedBox(height: 28),
-            const Text(
-              'Start exploring Safra',
-              style: SafraTypography.pageTitle,
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              prefixIcon: Icon(Icons.mail_outline),
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Create a traveler account to submit and track reservation requests.',
-              style: SafraTypography.secondary,
-            ),
-            const SizedBox(height: 24),
-            if (_error != null) ...[
-              Text(_error!, style: const TextStyle(color: Colors.red)),
-              const SizedBox(height: 12),
-            ],
-            Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('Full name', style: SafraTypography.cardTitle),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      hintText: 'Full name as on your ID',
-                    ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter your full name'
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Email address', style: SafraTypography.cardTitle),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      hintText: 'you@example.com',
-                    ),
-                    validator: (value) => value == null || !value.contains('@')
-                        ? 'Enter a valid email address'
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Password', style: SafraTypography.cardTitle),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      hintText: 'At least 12 characters',
-                    ),
-                    validator: (value) => value == null || value.length < 12
-                        ? 'Use at least 12 characters'
-                        : null,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: _submitting ? null : _submit,
-                    child: _submitting
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Create traveler account'),
-                  ),
-                ],
+            validator: (value) =>
+                value == null ||
+                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value.trim())
+                ? 'Enter a valid email address'
+                : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _passwordController,
+            obscureText: !_showPassword,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: InputDecoration(
+              labelText: 'Create password',
+              helperText: 'At least 12 characters',
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+                icon: Icon(
+                  _showPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            TextButton(
-              onPressed: () => context.go('/login'),
-              child: const Text('Already have an account? Sign in'),
-            ),
-          ],
-        ),
+            validator: (value) => value == null || value.length < 12
+                ? 'Use at least 12 characters'
+                : null,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _submitting ? null : _submit,
+            child: _submitting
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Create traveler account'),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+    footer: TextButton(
+      onPressed: () => context.go('/login'),
+      child: const Text('Already have an account? Sign in'),
+    ),
+  );
 }

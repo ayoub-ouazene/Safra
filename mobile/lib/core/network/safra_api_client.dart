@@ -12,7 +12,7 @@ Dio buildSafraDio(TokenStorage tokenStorage) {
       headers: {'Accept': 'application/json'},
     ),
   );
-  var refreshing = false;
+  Future<String>? refreshInFlight;
 
   dio.interceptors.add(
     InterceptorsWrapper(
@@ -24,37 +24,56 @@ Dio buildSafraDio(TokenStorage tokenStorage) {
         handler.next(options);
       },
       onError: (error, handler) async {
-        final refreshToken = await tokenStorage.readRefreshToken();
-        final alreadyRetried =
-            error.requestOptions.extra['authRetried'] == true;
+        final request = error.requestOptions;
         if (error.response?.statusCode != 401 ||
-            refreshToken == null ||
-            alreadyRetried ||
-            refreshing) {
+            request.extra['authRetried'] == true ||
+            request.path == '/auth/refresh' ||
+            request.path == '/auth/login' ||
+            request.path == '/auth/register/traveler') {
           handler.next(error);
           return;
         }
-        refreshing = true;
+        final refreshToken = await tokenStorage.readRefreshToken();
+        if (refreshToken == null || refreshToken.isEmpty) {
+          handler.next(error);
+          return;
+        }
+        Future<String>? future;
         try {
-          final refreshClient = Dio(BaseOptions(baseUrl: ApiConfig.baseUrl));
-          final response = await refreshClient.post<Map<String, dynamic>>(
-            '/auth/refresh',
-            data: {'refresh_token': refreshToken},
+          future = refreshInFlight ??= () async {
+            final refreshClient = Dio(BaseOptions(baseUrl: ApiConfig.baseUrl));
+            try {
+              final response = await refreshClient.post<Map<String, dynamic>>(
+                '/auth/refresh',
+                data: {'refresh_token': refreshToken},
+              );
+              final access = response.data!['access_token'] as String;
+              await tokenStorage.saveTokens(
+                accessToken: access,
+                refreshToken: response.data!['refresh_token'] as String,
+              );
+              return access;
+            } on DioException catch (failure) {
+              if (failure.response?.statusCode == 401 ||
+                  failure.response?.statusCode == 403) {
+                await tokenStorage.clear();
+              }
+              rethrow;
+            }
+          }();
+          final accessToken = await future;
+          final retry = request.copyWith(
+            headers: {
+              ...request.headers,
+              'Authorization': 'Bearer $accessToken',
+            },
+            extra: {...request.extra, 'authRetried': true},
           );
-          await tokenStorage.saveTokens(
-            accessToken: response.data!['access_token'] as String,
-            refreshToken: response.data!['refresh_token'] as String,
-          );
-          final request = error.requestOptions;
-          request.extra['authRetried'] = true;
-          request.headers['Authorization'] =
-              'Bearer ${response.data!['access_token']}';
-          handler.resolve(await dio.fetch<dynamic>(request));
+          handler.resolve(await dio.fetch<dynamic>(retry));
         } catch (_) {
-          await tokenStorage.clear();
           handler.next(error);
         } finally {
-          refreshing = false;
+          if (identical(refreshInFlight, future)) refreshInFlight = null;
         }
       },
     ),

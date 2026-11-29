@@ -7,8 +7,12 @@ import 'package:mobile/providers/trip_providers.dart';
 import 'package:mobile/providers/reservation_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile/providers/api_providers.dart';
 import 'package:mobile/app/app.dart';
+import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
 
 void main() {
   testWidgets(
@@ -58,12 +62,23 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.scrollUntilVisible(find.textContaining('View your pending review reservation'), 300);
+      await tester.scrollUntilVisible(
+        find.textContaining('View your pending review reservation'),
+        300,
+      );
       expect(find.text('Request a place'), findsNothing);
       expect(
         find.textContaining('View your pending review reservation'),
         findsOneWidget,
       );
+      await tester.ensureVisible(
+        find.textContaining('View your pending review reservation'),
+      );
+      await tester.tap(
+        find.textContaining('View your pending review reservation'),
+      );
+      await tester.pump();
+      expect(find.text('Trip Details'), findsNothing);
     },
   );
 
@@ -90,13 +105,21 @@ void main() {
         ),
       ),
     );
+    final gate = SessionGate(
+      const TokenStorage(FlutterSecureStorage()),
+      AuthRepository(Dio(), const TokenStorage(FlutterSecureStorage())),
+      checkOnStart: false,
+    )..setStateForTest(SessionState.traveler);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          sessionGateProvider.overrideWithValue(gate),
+        ],
         child: const SafraApp(),
       ),
     );
-    await tester.tap(find.text('Explore trips'));
+    expect(find.text('Explore Algeria'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 350));
 

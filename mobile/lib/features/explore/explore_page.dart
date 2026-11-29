@@ -225,9 +225,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             24,
           ),
           children: [
-            const SafraPageHeader(),
-            const SizedBox(height: 8),
-            const Text('Explore Algeria', style: SafraTypography.pageTitle),
+            const SafraPageHeader(title: 'Explore Algeria'),
             const SizedBox(height: 4),
             const Text(
               'Trips published by travel agencies',
@@ -249,31 +247,35 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               ],
             ),
             const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: OutlinedButton.icon(
-                onPressed: () => context.push('/traveler/filters'),
-                icon: const Icon(Icons.tune),
-                label: const Text('All filters'),
-              ),
-            ),
-            TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              onSubmitted: (_) => _loadTrips(reset: true),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Search trips, places, or agencies',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  tooltip: 'Clear search',
-                  onPressed: () {
-                    _searchController.clear();
-                    _loadTrips(reset: true);
-                  },
-                  icon: const Icon(Icons.close),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    onSubmitted: (_) => _loadTrips(reset: true),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Search trips, places, or agencies',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          _loadTrips(reset: true);
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                IconButton.filledTonal(
+                  tooltip: 'Filter trips',
+                  onPressed: () => context.push('/traveler/filters'),
+                  icon: const Icon(Icons.tune),
+                ),
+              ],
             ),
             const SizedBox(height: 20),
             Row(
@@ -284,7 +286,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     style: SafraTypography.sectionHeading,
                   ),
                 ),
-                Flexible(
+                SizedBox(
+                  width: 132,
                   child: DropdownButton<String>(
                     isExpanded: true,
                     value: _sortBy,
@@ -301,15 +304,15 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                       ),
                       DropdownMenuItem(
                         value: 'price_low_to_high',
-                        child: Text('Price: low to high'),
+                        child: Text('Price ↑'),
                       ),
                       DropdownMenuItem(
                         value: 'price_high_to_low',
-                        child: Text('Price: high to low'),
+                        child: Text('Price ↓'),
                       ),
                       DropdownMenuItem(
                         value: 'most_available',
-                        child: Text('Most available'),
+                        child: Text('Available'),
                       ),
                     ],
                   ),
@@ -323,11 +326,12 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               ),
             const SizedBox(height: 12),
             if (_loading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(),
+              SizedBox(
+                height: (MediaQuery.sizeOf(context).height * .48).clamp(
+                  220.0,
+                  520.0,
                 ),
+                child: const Center(child: CircularProgressIndicator()),
               )
             else if (_error != null)
               Column(

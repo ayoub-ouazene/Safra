@@ -1,7 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/app.dart';
+import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/providers/api_providers.dart';
 
 void main() {
@@ -30,23 +35,40 @@ void main() {
         },
       ),
     );
+    final gate = SessionGate(
+      const TokenStorage(FlutterSecureStorage()),
+      AuthRepository(Dio(), const TokenStorage(FlutterSecureStorage())),
+      checkOnStart: false,
+    )..setStateForTest(SessionState.traveler);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          sessionGateProvider.overrideWithValue(gate),
+        ],
         child: const SafraApp(),
       ),
     );
-    await tester.tap(find.text('Explore trips'));
+    expect(find.text('Explore Algeria'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 350));
-    await tester.scrollUntilVisible(find.text('All filters'), 200);
-    await tester.tap(find.text('All filters'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.scrollUntilVisible(
+      find.byTooltip('Filter trips'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byTooltip('Filter trips'));
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Filter Trips'), findsOneWidget);
     expect(find.text('Sahara'), findsOneWidget);
     expect(find.text('Camping'), findsOneWidget);
     expect(find.text('Recommended by Safra'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Sort Trips'), 280);
+    await tester.scrollUntilVisible(
+      find.text('Sort Trips'),
+      280,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Sort Trips'), findsOneWidget);
   });
 }

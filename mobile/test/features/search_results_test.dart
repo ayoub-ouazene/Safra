@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/app.dart';
+import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile/providers/api_providers.dart';
 
 void main() {
@@ -27,13 +31,21 @@ void main() {
         ),
       ),
     );
+    final gate = SessionGate(
+      const TokenStorage(FlutterSecureStorage()),
+      AuthRepository(Dio(), const TokenStorage(FlutterSecureStorage())),
+      checkOnStart: false,
+    )..setStateForTest(SessionState.traveler);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          sessionGateProvider.overrideWithValue(gate),
+        ],
         child: const SafraApp(),
       ),
     );
-    await tester.tap(find.text('Explore trips'));
+    expect(find.text('Explore Algeria'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 350));
 
     await tester.pump(const Duration(milliseconds: 350));

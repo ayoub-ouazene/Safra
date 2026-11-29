@@ -158,7 +158,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
         ),
         children: [
           const SafraPageHeader(title: 'Review Reservation', showBack: true),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           _ReviewCard(
             title: 'Trip',
             text:

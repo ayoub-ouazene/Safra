@@ -101,8 +101,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   const SizedBox(height: 16),
                   inbox.when(
                     skipLoadingOnRefresh: false,
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
+                    loading: () => SizedBox(
+                      height: (MediaQuery.sizeOf(context).height * .55).clamp(
+                        240.0,
+                        560.0,
+                      ),
+                      child: const Center(child: CircularProgressIndicator()),
+                    ),
                     error: (_, _) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -136,7 +141,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                 (item) => Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
                                   child: Material(
-                                    color: SafraColors.surface,
+                                    color: item.isRead
+                                        ? SafraColors.surface
+                                        : SafraColors.sage,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: SafraShapes.cardRadius,
                                       side: const BorderSide(

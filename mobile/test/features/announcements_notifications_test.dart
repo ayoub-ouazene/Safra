@@ -73,6 +73,50 @@ void main() {
     },
   );
 
+  testWidgets('unread notifications use a highlighted surface', (tester) async {
+    final items = [
+      AppNotification(
+        id: 'unread',
+        notificationType: 'trip_announcement',
+        title: 'Unread agency update',
+        body: 'New information',
+        createdAt: DateTime.utc(2026),
+      ),
+      AppNotification(
+        id: 'read',
+        notificationType: 'trip_announcement',
+        title: 'Read agency update',
+        body: 'Earlier information',
+        createdAt: DateTime.utc(2026),
+        readAt: DateTime.utc(2026),
+      ),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [notificationsProvider.overrideWith((ref) async => items)],
+        child: const MaterialApp(home: NotificationsPage()),
+      ),
+    );
+    await tester.pump();
+    final unreadSurface = find
+        .ancestor(
+          of: find.text('Unread agency update'),
+          matching: find.byType(Material),
+        )
+        .first;
+    final readSurface = find
+        .ancestor(
+          of: find.text('Read agency update'),
+          matching: find.byType(Material),
+        )
+        .first;
+    expect(
+      tester.widget<Material>(unreadSurface).color,
+      const Color(0xFFDCEFE6),
+    );
+    expect(tester.widget<Material>(readSurface).color, Colors.white);
+  });
+
   testWidgets('inbox failure offers retry', (tester) async {
     var attempts = 0;
     await tester.pumpWidget(

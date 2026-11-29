@@ -49,7 +49,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${widget.trip.departureCity} ? ${widget.trip.destinationCity}',
+                    '${widget.trip.departureCity} → ${widget.trip.destinationCity}',
                   ),
                   Text('${widget.trip.pricePerPersonDzd} DZD per traveler'),
                 ],
@@ -57,7 +57,13 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
             ),
             const SizedBox(height: 24),
             if (state.isLoading)
-              const Center(child: CircularProgressIndicator())
+              SizedBox(
+                height: (MediaQuery.sizeOf(context).height * .45).clamp(
+                  220.0,
+                  500.0,
+                ),
+                child: const Center(child: CircularProgressIndicator()),
+              )
             else if (state.hasError) ...[
               const Text('Unable to load the agency registration form.'),
               OutlinedButton(

@@ -7,6 +7,7 @@ import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/reservation_providers.dart';
 import 'reservation_details_page.dart';
@@ -74,7 +75,13 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
               ),
               const SizedBox(height: 20),
               if (reservations.isLoading)
-                const Center(child: CircularProgressIndicator())
+                SizedBox(
+                  height: (MediaQuery.sizeOf(context).height * .48).clamp(
+                    220.0,
+                    520.0,
+                  ),
+                  child: const Center(child: CircularProgressIndicator()),
+                )
               else if (reservations.hasError) ...[
                 Text(
                   reservations.error is DioException &&
@@ -104,11 +111,9 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                 )
               else
                 for (final reservation in filtered)
-                  Card(
-                    color: SafraColors.surface,
-                    elevation: 0,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: InkWell(
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: SafraSurfaceCard(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => ReservationDetailsPage(
@@ -116,35 +121,63 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                           ),
                         ),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              reservation.referenceCode,
-                              style: SafraTypography.cardTitle,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${reservation.status.replaceAll('_', ' ')} · ${reservation.seatCount} traveler${reservation.seatCount == 1 ? '' : 's'}',
-                              style: SafraTypography.secondary,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Submitted ${reservation.submittedAt.toLocal()}',
-                              style: SafraTypography.caption,
-                            ),
-                            const SizedBox(height: 8),
-                            const Align(
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                'See reservation details →',
-                                style: TextStyle(color: SafraColors.primary),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.confirmation_number_outlined,
+                                color: SafraColors.primary,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  reservation.referenceCode,
+                                  style: SafraTypography.cardTitle,
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                color: SafraColors.muted,
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 24),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              Chip(
+                                label: Text(
+                                  reservation.status.replaceAll('_', ' '),
+                                ),
+                                backgroundColor: SafraColors.sage,
+                              ),
+                              Chip(
+                                label: Text(
+                                  '${reservation.seatCount} traveler${reservation.seatCount == 1 ? '' : 's'}',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Submitted ${reservation.submittedAt.toLocal()}',
+                            style: SafraTypography.caption,
+                          ),
+                          const SizedBox(height: 12),
+                          const Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              'See reservation details',
+                              style: TextStyle(
+                                color: SafraColors.primary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

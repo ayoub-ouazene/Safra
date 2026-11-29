@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
-import '../../core/widgets/safra_page_header.dart';
+import 'auth_layout.dart';
 import '../../providers/api_providers.dart';
+import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -23,6 +23,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _submitting = false;
+  bool _showPassword = false;
   String? _error;
 
   @override
@@ -59,7 +60,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ref.invalidate(travelerProfileProvider);
         ref.invalidate(myReservationsProvider);
         ref.invalidate(notificationsProvider);
-        context.go('/traveler');
+        final destination = GoRouterState.of(context)
+            .uri
+            .queryParameters['from'];
+        final target =
+            destination != null &&
+                (destination == '/traveler' ||
+                    destination.startsWith('/traveler/'))
+            ? destination
+            : '/traveler';
+        final router = GoRouter.of(context);
+        ref.read(sessionGateProvider).signedIn();
+        router.go(target);
       }
     } on DioException catch (error) {
       if (!mounted) return;
@@ -89,86 +101,79 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SafraSpacing.screen,
-            12,
-            SafraSpacing.screen,
-            24,
-          ),
-          children: [
-            const SafraPageHeader(title: 'Sign in', showBack: true),
-            const SizedBox(height: 28),
-            const Text('Welcome back', style: SafraTypography.pageTitle),
-            const SizedBox(height: 6),
-            const Text(
-              'Sign in to manage your Safra reservations.',
-              style: SafraTypography.secondary,
+  Widget build(BuildContext context) => AuthLayout(
+    eyebrow: 'YOUR NEXT JOURNEY STARTS HERE',
+    title: 'Welcome back',
+    subtitle: 'Sign in to explore trips and manage your requests.',
+    form: Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_error != null) ...[
+            _ErrorBanner(message: _error!),
+            const SizedBox(height: 16),
+          ],
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              prefixIcon: Icon(Icons.mail_outline),
+              hintText: 'you@example.com',
             ),
-            const SizedBox(height: 24),
-            if (_error != null) ...[
-              _ErrorBanner(message: _error!),
-              const SizedBox(height: 16),
-            ],
-            Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('Email address', style: SafraTypography.cardTitle),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      hintText: 'you@example.com',
-                    ),
-                    validator: (value) => value == null || !value.contains('@')
-                        ? 'Enter a valid email address'
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Password', style: SafraTypography.cardTitle),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Your password',
-                    ),
-                    validator: (value) => value == null || value.isEmpty
-                        ? 'Enter your password'
-                        : null,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: _submitting ? null : _submit,
-                    child: _submitting
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Sign in'),
-                  ),
-                ],
+            validator: (value) =>
+                value == null ||
+                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value.trim())
+                ? 'Enter a valid email address'
+                : null,
+          ),
+          const SizedBox(height: 18),
+          TextFormField(
+            controller: _passwordController,
+            obscureText: !_showPassword,
+            autofillHints: const [AutofillHints.password],
+            onFieldSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: 'Password',
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+                icon: Icon(
+                  _showPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            TextButton(
-              onPressed: () => context.push('/register'),
-              child: const Text('New to Safra? Create a traveler account'),
-            ),
-          ],
-        ),
+            validator: (value) =>
+                value == null || value.isEmpty ? 'Enter your password' : null,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _submitting ? null : _submit,
+            child: _submitting
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Sign in'),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+    footer: TextButton(
+      onPressed: () => context.go('/register'),
+      child: const Text('New to Safra? Create a traveler account'),
+    ),
+  );
 }
 
 class _ErrorBanner extends StatelessWidget {

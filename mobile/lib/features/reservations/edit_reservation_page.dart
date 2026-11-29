@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
@@ -125,37 +126,62 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
               ),
               const SizedBox(height: 20),
               for (var i = 0; i < participants.length; i++) ...[
-                Text(
-                  i == 0 ? 'Primary traveler' : 'Companion $i',
-                  style: SafraTypography.cardTitle,
-                ),
-                TextFormField(
-                  initialValue: participants[i].fullName,
-                  decoration: const InputDecoration(labelText: 'Full name *'),
-                  validator: (text) => text == null || text.trim().isEmpty
-                      ? 'Enter a full name.'
-                      : null,
-                  onChanged: (text) => participants[i].fullName = text,
-                ),
-                const SizedBox(height: 10),
-                DynamicAnswers(
-                  tripId: reservation.trip.id,
-                  fields: fields
-                      .where((f) => f.answerScope == 'participant')
-                      .toList(),
-                  draft: participants[i],
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: SafraSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          i == 0 ? 'Primary traveler' : 'Companion $i',
+                          style: SafraTypography.cardTitle,
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          initialValue: participants[i].fullName,
+                          decoration: const InputDecoration(
+                            labelText: 'Full name *',
+                          ),
+                          validator: (text) =>
+                              text == null || text.trim().isEmpty
+                              ? 'Enter a full name.'
+                              : null,
+                          onChanged: (text) => participants[i].fullName = text,
+                        ),
+                        const SizedBox(height: 10),
+                        DynamicAnswers(
+                          tripId: reservation.trip.id,
+                          fields: fields
+                              .where((f) => f.answerScope == 'participant')
+                              .toList(),
+                          draft: participants[i],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
               if (fields.any((f) => f.answerScope == 'booking')) ...[
-                const SizedBox(height: 16),
-                Text(reservation.form!.title, style: SafraTypography.cardTitle),
-                DynamicAnswers(
-                  tripId: reservation.trip.id,
-                  fields: fields
-                      .where((f) => f.answerScope == 'booking')
-                      .toList(),
-                  draft: booking,
+                SafraSurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        reservation.form!.title,
+                        style: SafraTypography.cardTitle,
+                      ),
+                      const SizedBox(height: 14),
+                      DynamicAnswers(
+                        tripId: reservation.trip.id,
+                        fields: fields
+                            .where((f) => f.answerScope == 'booking')
+                            .toList(),
+                        draft: booking,
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 18),
               ],
               if (error != null)
                 Text(

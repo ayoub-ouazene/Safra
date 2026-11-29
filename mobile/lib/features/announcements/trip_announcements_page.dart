@@ -100,8 +100,13 @@ class TripAnnouncementsPage extends ConsumerWidget {
                                   )
                                   .toList(),
                             ),
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
+                      loading: () => SizedBox(
+                        height: (MediaQuery.sizeOf(context).height * .55).clamp(
+                          240.0,
+                          560.0,
+                        ),
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
                       error: (_, _) => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

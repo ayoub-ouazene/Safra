@@ -177,7 +177,7 @@ class _TripDetailsContent extends ConsumerWidget {
                     if (existing != null)
                       ElevatedButton.icon(
                         icon: const Icon(Icons.bookmark_added_outlined),
-                        onPressed: () => Navigator.of(context).push(
+                        onPressed: () => Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (_) => ReservationDetailsPage(
                               reservationId: existing.id,
@@ -250,28 +250,39 @@ class _MessageState extends StatelessWidget {
   final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SafraPageHeader(title: 'Trip Details', showBack: true),
-          const SizedBox(height: 20),
-          Text(title, style: SafraTypography.sectionHeading),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: SafraTypography.secondary,
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
-          ],
-        ],
+  Widget build(BuildContext context) => Column(
+    children: [
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: SafraSpacing.screen),
+        child: SafraPageHeader(title: 'Trip Details', showBack: true),
       ),
-    ),
+      Expanded(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: SafraTypography.sectionHeading),
+                const SizedBox(height: 8),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: SafraTypography.secondary,
+                ),
+                if (onRetry != null) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: onRetry,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
   );
 }
 

@@ -13,12 +13,12 @@ class SafraPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 64,
       child: Row(
         children: [
           if (showBack)
             SizedBox(
-              width: 88,
+              width: 80,
               child: TextButton.icon(
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back, size: 18),
@@ -44,10 +44,10 @@ class SafraPageHeader extends StatelessWidget {
           else
             const Spacer(),
           SizedBox(
-            width: showBack ? 88 : 40,
+            width: showBack ? 80 : 74,
             child: const Align(
               alignment: Alignment.centerRight,
-              child: SafraLogo(size: 34),
+              child: SafraLogo(size: 74),
             ),
           ),
         ],

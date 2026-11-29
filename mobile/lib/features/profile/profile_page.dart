@@ -6,6 +6,7 @@ import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../providers/api_providers.dart';
+import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -68,9 +69,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ref.invalidate(travelerProfileProvider);
       ref.invalidate(myReservationsProvider);
       ref.invalidate(notificationsProvider);
-      if (mounted) context.go('/');
+      ref.read(sessionGateProvider).signedOut();
+      if (mounted) context.go('/login');
     } catch (_) {
-      _error(_Copy.logoutError);
+      ref.invalidate(identityProvider);
+      ref.invalidate(travelerProfileProvider);
+      ref.invalidate(myReservationsProvider);
+      ref.invalidate(notificationsProvider);
+      ref.read(sessionGateProvider).signedOut();
+      if (mounted) context.go('/login');
     } finally {
       if (mounted) setState(() => _loggingOut = false);
     }
@@ -94,7 +101,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 const SafraPageHeader(title: _Copy.title),
                 const SizedBox(height: 24),
                 if (loading)
-                  const Center(child: CircularProgressIndicator())
+                  SizedBox(
+                    height: (MediaQuery.sizeOf(context).height * .55).clamp(
+                      240.0,
+                      560.0,
+                    ),
+                    child: const Center(child: CircularProgressIndicator()),
+                  )
                 else if (failed ||
                     person == null ||
                     identity.valueOrNull == null)
@@ -299,5 +312,4 @@ abstract final class _Copy {
   static const loggingOut = 'Signing out…';
   static const saveError =
       'Profile was not saved. Check your connection and try again.';
-  static const logoutError = 'Could not sign out. Please try again.';
 }

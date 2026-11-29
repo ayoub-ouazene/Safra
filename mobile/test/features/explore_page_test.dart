@@ -56,7 +56,7 @@ void main() {
 
     await tester.tap(find.text('Soonest').last);
     await tester.pump();
-    await tester.tap(find.text('Price: high to low').last);
+    await tester.tap(find.text('Price ↓').last);
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       requests.where(

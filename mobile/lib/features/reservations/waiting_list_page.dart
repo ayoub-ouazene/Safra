@@ -23,7 +23,13 @@ class WaitingListPage extends ConsumerWidget {
             const SafraPageHeader(title: 'Waiting List', showBack: true),
             const SizedBox(height: 16),
             state.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => SizedBox(
+                height: (MediaQuery.sizeOf(context).height * .55).clamp(
+                  240.0,
+                  560.0,
+                ),
+                child: const Center(child: CircularProgressIndicator()),
+              ),
               error: (_, _) => TextButton(
                 onPressed: () =>
                     ref.invalidate(reservationDetailsProvider(reservationId)),

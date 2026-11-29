@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/safra_spacing.dart';
+import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
@@ -11,7 +12,6 @@ import '../../providers/reservation_detail_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/trip_providers.dart';
 import '../announcements/trip_announcements_page.dart';
-import '../trip_details/trip_details_page.dart';
 import 'withdraw_reservation_dialog.dart';
 import 'edit_reservation_page.dart';
 
@@ -24,37 +24,58 @@ class ReservationDetailsPage extends ConsumerWidget {
     final state = ref.watch(reservationDetailsProvider(reservationId));
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SafraSpacing.screen,
-            12,
-            SafraSpacing.screen,
-            24,
-          ),
-          children: [
-            const SafraPageHeader(title: 'Reservation Details', showBack: true),
-            const SizedBox(height: 16),
-            state.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Column(
+        child: state.isLoading
+            ? Column(
                 children: [
-                  const Text(
-                    'Unable to load this reservation. Please sign in or retry.',
-                  ),
-                  TextButton(
-                    onPressed: () => ref.invalidate(
-                      reservationDetailsProvider(reservationId),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: SafraSpacing.screen,
                     ),
-                    child: const Text('Retry'),
+                    child: SafraPageHeader(
+                      title: 'Reservation Details',
+                      showBack: true,
+                    ),
+                  ),
+                  const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  SafraSpacing.screen,
+                  12,
+                  SafraSpacing.screen,
+                  24,
+                ),
+                children: [
+                  const SafraPageHeader(
+                    title: 'Reservation Details',
+                    showBack: true,
+                  ),
+                  const SizedBox(height: 16),
+                  state.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (_, _) => Column(
+                      children: [
+                        const Text(
+                          'Unable to load this reservation. Please sign in or retry.',
+                        ),
+                        TextButton(
+                          onPressed: () => ref.invalidate(
+                            reservationDetailsProvider(reservationId),
+                          ),
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                    data: (details) => details == null
+                        ? const Text('Reservation not found.')
+                        : _ReservationContent(details: details),
                   ),
                 ],
               ),
-              data: (details) => details == null
-                  ? const Text('Reservation not found.')
-                  : _ReservationContent(details: details),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -71,23 +92,29 @@ class _ReservationContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SafraSurfaceCard(
+          color: SafraColors.sage,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(details.trip.title, style: SafraTypography.sectionHeading),
+              Text(details.trip.title, style: SafraTypography.pageTitle),
               const SizedBox(height: 8),
               Text(
                 'Reference: ${details.referenceCode}',
                 style: SafraTypography.secondary,
               ),
-              Text(
-                'Status: ${details.status.replaceAll('_', ' ')}',
-                style: SafraTypography.body,
+              const SizedBox(height: 12),
+              Chip(
+                label: Text(details.status.replaceAll('_', ' ')),
+                avatar: const Icon(Icons.verified_outlined, size: 18),
+                backgroundColor: SafraColors.surface,
               ),
+              const SizedBox(height: 10),
               Text(
-                '${details.seatCount} traveler${details.seatCount == 1 ? '' : 's'} · ${details.nextAction}',
-                style: SafraTypography.body,
+                '${details.seatCount} traveler${details.seatCount == 1 ? '' : 's'}',
+                style: SafraTypography.secondary,
               ),
+              const SizedBox(height: 8),
+              Text(details.nextAction, style: SafraTypography.body),
             ],
           ),
         ),
@@ -97,78 +124,166 @@ class _ReservationContent extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Your trip', style: SafraTypography.sectionHeading),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              if (trip?.media.where((item) => item.isCover).isNotEmpty ==
+                  true) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    trip!.media.firstWhere((item) => item.isCover).url,
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (details.trip.agencyName?.isNotEmpty == true)
-                Text(
-                  'Agency: ${details.trip.agencyName}',
-                  style: SafraTypography.body,
+                _DetailLine(
+                  icon: Icons.business_outlined,
+                  text: 'Agency: ${details.trip.agencyName}',
                 ),
-              if (details.trip.description?.isNotEmpty == true)
+              if (details.trip.description?.isNotEmpty == true) ...[
+                const SizedBox(height: 12),
                 Text(details.trip.description!, style: SafraTypography.body),
+              ],
+              const Divider(height: 30),
               if (details.trip.departureLocation?.isNotEmpty == true)
-                Text(
-                  'Meeting point: ${details.trip.departureCity} · ${details.trip.departureLocation}',
-                  style: SafraTypography.body,
-                ),
-              Text(
-                'Destination: ${details.trip.destinationCity}${details.trip.destinationLocation == null ? '' : ' · ${details.trip.destinationLocation}'}',
-                style: SafraTypography.body,
-              ),
-              if (details.trip.pricePerPersonDzd != null)
-                Text(
-                  'Price per traveler: ${details.trip.pricePerPersonDzd} DZD',
-                  style: SafraTypography.body,
-                ),
-              Text(
-                'Starts: ${details.trip.startsAt.toLocal()}',
-                style: SafraTypography.body,
-              ),
-              Text(
-                'Ends: ${details.trip.endsAt.toLocal()}',
-                style: SafraTypography.body,
-              ),
-              if (details.status == 'confirmed')
-                _Countdown(startsAt: details.trip.startsAt),
-              if (details.trip.scheduleDescription?.isNotEmpty == true)
-                Text(
-                  'Schedule: ${details.trip.scheduleDescription}',
-                  style: SafraTypography.body,
-                ),
-              if (details.trip.requirementsDescription?.isNotEmpty == true)
-                Text(
-                  'Requirements: ${details.trip.requirementsDescription}',
-                  style: SafraTypography.body,
-                ),
-              if (trip != null && details.trip.departureLocation == null) ...[
-                Text(
-                  'Meeting point: ${trip.departureCity} · ${trip.departureLocation}',
-                  style: SafraTypography.body,
-                ),
-                Text(
-                  'Destination meeting area: ${trip.destinationCity} · ${trip.destinationLocation}',
-                  style: SafraTypography.body,
-                ),
-                if (trip.scheduleDescription?.isNotEmpty == true)
-                  Text(
-                    'Schedule: ${trip.scheduleDescription}',
-                    style: SafraTypography.body,
-                  ),
-                if (trip.requirementsDescription?.isNotEmpty == true)
-                  Text(
-                    'Requirements: ${trip.requirementsDescription}',
-                    style: SafraTypography.body,
-                  ),
-              ] else if (details.trip.departureLocation == null &&
-                  tripState.isLoading)
+                _DetailLine(
+                  icon: Icons.place_outlined,
+                  text:
+                      'Meeting point: ${details.trip.departureCity} - ${details.trip.departureLocation}',
+                )
+              else if (trip != null)
+                _DetailLine(
+                  icon: Icons.place_outlined,
+                  text:
+                      'Meeting point: ${trip.departureCity} - ${trip.departureLocation}',
+                )
+              else if (tripState.isLoading)
                 const LinearProgressIndicator()
-              else if (details.trip.departureLocation == null &&
-                  tripState.hasError)
+              else if (tripState.hasError)
                 const Text(
                   'Current trip details unavailable; reservation details above are still available.',
                 ),
+              const SizedBox(height: 12),
+              _DetailLine(
+                icon: Icons.flag_outlined,
+                text:
+                    'Destination: ${details.trip.destinationCity}${details.trip.destinationLocation == null ? '' : ' - ${details.trip.destinationLocation}'}',
+              ),
+              const Divider(height: 30),
+              _DetailLine(
+                icon: Icons.event_outlined,
+                text: 'Starts: ${details.trip.startsAt.toLocal()}',
+              ),
+              const SizedBox(height: 12),
+              _DetailLine(
+                icon: Icons.event_available_outlined,
+                text: 'Ends: ${details.trip.endsAt.toLocal()}',
+              ),
+              if (trip != null) ...[
+                const SizedBox(height: 12),
+                _DetailLine(
+                  icon: Icons.access_time_outlined,
+                  text: 'Duration: ${trip.durationDays} days',
+                ),
+                const SizedBox(height: 12),
+                _DetailLine(
+                  icon: Icons.people_outline,
+                  text:
+                      '${trip.availableSeats ?? 0} of ${trip.capacity} places available',
+                ),
+              ],
+              if (details.trip.pricePerPersonDzd != null) ...[
+                const SizedBox(height: 12),
+                _DetailLine(
+                  icon: Icons.payments_outlined,
+                  text:
+                      'Price per traveler: ${details.trip.pricePerPersonDzd} DZD',
+                ),
+              ],
+              if (details.status == 'confirmed') ...[
+                const SizedBox(height: 16),
+                _Countdown(startsAt: details.trip.startsAt),
+              ],
             ],
           ),
         ),
+        if (trip?.includedServices.isNotEmpty == true ||
+            trip?.excludedServices.isNotEmpty == true) ...[
+          const SizedBox(height: 14),
+          SafraSurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Services', style: SafraTypography.sectionHeading),
+                if (trip!.includedServices.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text('Included', style: SafraTypography.secondary),
+                  ...trip.includedServices.map(
+                    (service) => Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text('• $service', style: SafraTypography.body),
+                    ),
+                  ),
+                ],
+                if (trip.excludedServices.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text('Not included', style: SafraTypography.secondary),
+                  ...trip.excludedServices.map(
+                    (service) => Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text('• $service', style: SafraTypography.body),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        if (details.trip.scheduleDescription?.isNotEmpty == true ||
+            details.trip.requirementsDescription?.isNotEmpty == true ||
+            (trip?.scheduleDescription?.isNotEmpty ?? false) ||
+            (trip?.requirementsDescription?.isNotEmpty ?? false)) ...[
+          const SizedBox(height: 14),
+          SafraSurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Plan & requirements',
+                  style: SafraTypography.sectionHeading,
+                ),
+                if ((details.trip.scheduleDescription ??
+                            trip?.scheduleDescription)
+                        ?.isNotEmpty ==
+                    true) ...[
+                  const SizedBox(height: 12),
+                  Text('Schedule', style: SafraTypography.secondary),
+                  Text(
+                    details.trip.scheduleDescription ??
+                        trip!.scheduleDescription!,
+                    style: SafraTypography.body,
+                  ),
+                ],
+                if ((details.trip.requirementsDescription ??
+                            trip?.requirementsDescription)
+                        ?.isNotEmpty ==
+                    true) ...[
+                  const SizedBox(height: 12),
+                  Text('Requirements', style: SafraTypography.secondary),
+                  Text(
+                    details.trip.requirementsDescription ??
+                        trip!.requirementsDescription!,
+                    style: SafraTypography.body,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
         if (details.participants.isNotEmpty) ...[
           const SizedBox(height: 14),
           SafraSurfaceCard(
@@ -180,9 +295,15 @@ class _ReservationContent extends ConsumerWidget {
                   style: SafraTypography.sectionHeading,
                 ),
                 for (final participant in details.participants)
-                  Text(
-                    '${participant.fullName}${participant.isPrimary ? ' · Primary traveler' : ''}',
-                    style: SafraTypography.body,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _DetailLine(
+                      icon: participant.isPrimary
+                          ? Icons.person
+                          : Icons.person_outline,
+                      text:
+                          '${participant.fullName}${participant.isPrimary ? ' · Primary traveler' : ''}',
+                    ),
                   ),
               ],
             ),
@@ -239,32 +360,30 @@ class _ReservationContent extends ConsumerWidget {
                   style: SafraTypography.sectionHeading,
                 ),
                 for (final event in details.statusHistory)
-                  Text(
-                    '${event.toStatus.replaceAll('_', ' ')} · ${event.createdAt.toLocal()}${event.reason == null ? '' : '\n${event.reason}'}',
-                    style: SafraTypography.body,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _DetailLine(
+                      icon: Icons.history_outlined,
+                      text:
+                          '${event.toStatus.replaceAll('_', ' ')} · ${event.createdAt.toLocal()}${event.reason == null ? '' : '\n${event.reason}'}',
+                    ),
                   ),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 16),
-        OutlinedButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => TripDetailsPage(tripId: details.trip.id),
-            ),
-          ),
-          child: const Text('See full trip details'),
-        ),
+        const SizedBox(height: 20),
         if (details.status == 'confirmed')
-          OutlinedButton(
+          OutlinedButton.icon(
+            icon: const Icon(Icons.campaign_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => TripAnnouncementsPage(tripId: details.trip.id),
               ),
             ),
-            child: const Text('Trip announcements'),
+            label: const Text('Trip announcements'),
           ),
+        if (details.status == 'confirmed') const SizedBox(height: 12),
         if (const {'pending_review', 'waitlisted'}.contains(details.status) &&
             details.form != null &&
             details.formVersionId != null)
@@ -277,12 +396,17 @@ class _ReservationContent extends ConsumerWidget {
             ),
             label: const Text('Edit request'),
           ),
+        if (const {'pending_review', 'waitlisted'}.contains(details.status) &&
+            details.form != null &&
+            details.formVersionId != null)
+          const SizedBox(height: 12),
         if (const {
           'pending_review',
           'waitlisted',
           'confirmed',
         }.contains(details.status))
-          ElevatedButton(
+          OutlinedButton.icon(
+            icon: const Icon(Icons.cancel_outlined),
             onPressed: () async {
               final consent = await showWithdrawReservationDialog(
                 context,
@@ -312,7 +436,7 @@ class _ReservationContent extends ConsumerWidget {
                 }
               }
             },
-            child: Text(
+            label: Text(
               details.status == 'confirmed'
                   ? 'Request cancellation'
                   : 'Cancel request',
@@ -321,6 +445,23 @@ class _ReservationContent extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, size: 20, color: SafraColors.primary),
+      const SizedBox(width: 12),
+      Expanded(child: Text(text, style: SafraTypography.body)),
+    ],
+  );
 }
 
 class _Countdown extends StatelessWidget {
