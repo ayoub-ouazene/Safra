@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import time
 from datetime import UTC, datetime
 from io import BytesIO
@@ -15,6 +15,13 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.models import AgencyProfile, User
 from app.db.models_files import FileAsset
+from app.db.models_reservations import (
+    Reservation,
+    ReservationAnswer,
+    ReservationAnswerFile,
+    TripFormField,
+    TripFormVersion,
+)
 from app.db.models_trips import Trip, TripMedia
 from app.modules.files.schemas import (
     ImageUploadResponse,
@@ -114,15 +121,17 @@ class CloudinaryFileService:
         )
         self.db.add(asset)
         if purpose == "trip_image":
-            existing_media = self.db.scalar(
-                select(TripMedia).where(TripMedia.trip_id == trip_id).order_by(TripMedia.sort_order, TripMedia.id)
+            existing_cover = self.db.scalar(
+                select(TripMedia).where(
+                    TripMedia.trip_id == trip_id,
+                    TripMedia.is_cover.is_(True),
+                )
             )
-            if existing_media is not None and is_cover:
-
+            if existing_cover is not None and is_cover:
                 self.db.rollback()
                 try:
                     cloudinary.uploader.destroy(
-                        public_id,
+                        cloudinary_public_id,
                         resource_type="image",
                         type="upload",
                         invalidate=True,
@@ -144,7 +153,7 @@ class CloudinaryFileService:
                 trip_id=trip_id,
                 file_asset_id=asset.id,
                 sort_order=int(next_sort_order),
-                is_cover=existing_media is None or is_cover,
+                is_cover=existing_cover is None,
                 alt_text=None,
                 created_at=now,
             ))
@@ -158,7 +167,7 @@ class CloudinaryFileService:
             )
             try:
                 cloudinary.uploader.destroy(
-                    public_id,
+                    cloudinary_public_id,
                     resource_type="image",
                     type="upload" if purpose == "trip_image" else "authenticated",
                     invalidate=True,
@@ -187,7 +196,9 @@ class CloudinaryFileService:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
             self._owned_trip(user.id, request.trip_id)
         elif request.purpose == "reservation_upload":
-            raise AppError("RESERVATION_REQUIRED", "Reservation document uploads are enabled with reservation submission.", status_code=409)
+            if user.account_type != "traveler" or request.trip_id is None or request.field_id is None:
+                raise AppError("FILE_ACCESS_DENIED", "Reservation uploads require a traveler, trip, and file field.", status_code=403)
+            self._validate_reservation_file_field(request.trip_id, request.field_id, request.mime_type)
         elif request.purpose == "traveler_avatar" and user.account_type != "traveler":
             raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
         elif request.purpose == "agency_logo" and user.account_type != "agency_owner":
@@ -205,6 +216,7 @@ class CloudinaryFileService:
             "tags": ",".join(tags),
             "timestamp": timestamp,
             "type": delivery_type,
+            **({"context": f"trip_id={request.trip_id}|field_id={request.field_id}"} if request.purpose == "reservation_upload" else {}),
         }
         signature = cloudinary.utils.api_sign_request(params, self.settings.cloudinary_api_secret)
         return {
@@ -231,6 +243,14 @@ class CloudinaryFileService:
         if existing is not None:
             if existing.uploaded_by_user_id != user.id:
                 raise AppError("FILE_ACCESS_DENIED", "This file belongs to another account.", status_code=403)
+            if (
+                existing.purpose != payload.purpose
+                or existing.mime_type != payload.mime_type
+                or existing.size_bytes != payload.size_bytes
+            ):
+                raise AppError("UPLOAD_METADATA_CONFLICT", "The completed upload metadata does not match the stored asset.", status_code=409)
+            if payload.purpose == "trip_image" and payload.trip_id is not None:
+                self._owned_trip(user.id, payload.trip_id)
             return existing
 
         now = datetime.now(UTC)
@@ -250,6 +270,9 @@ class CloudinaryFileService:
         )
         self.db.add(asset)
         if payload.purpose == "trip_image":
+            if payload.trip_id is None:
+                raise AppError("FILE_ACCESS_DENIED", "Trip images require an owned trip.", status_code=403)
+            self._owned_trip(user.id, payload.trip_id, lock=True)
             existing_media = self.db.scalar(
                 select(TripMedia).where(
                     TripMedia.trip_id == payload.trip_id,
@@ -257,10 +280,17 @@ class CloudinaryFileService:
                 )
             )
             if existing_media is not None:
+                self.db.rollback()
                 return asset
             next_sort_order = self.db.scalar(
                 select(func.coalesce(func.max(TripMedia.sort_order), -1) + 1).where(
                     TripMedia.trip_id == payload.trip_id,
+                )
+            )
+            existing_cover = self.db.scalar(
+                select(TripMedia).where(
+                    TripMedia.trip_id == payload.trip_id,
+                    TripMedia.is_cover.is_(True),
                 )
             )
             self.db.add(TripMedia(
@@ -268,15 +298,24 @@ class CloudinaryFileService:
                 trip_id=payload.trip_id,
                 file_asset_id=asset.id,
                 sort_order=int(next_sort_order),
-                is_cover=next_sort_order == 0,
+                is_cover=existing_cover is None,
                 alt_text=None,
                 created_at=now,
             ))
         try:
             self.db.commit()
-        except Exception:
+        except Exception as exc:
             self.db.rollback()
-            raise
+            try:
+                cloudinary.uploader.destroy(
+                    payload.public_id,
+                    resource_type=payload.resource_type,
+                    type="upload" if payload.purpose == "trip_image" else "authenticated",
+                    invalidate=True,
+                )
+            except Exception:
+                _logger.exception("cloudinary_completed_upload_cleanup_failed")
+            raise AppError("FILE_METADATA_PERSIST_FAILED", "The image metadata could not be saved.", status_code=500) from exc
         self.db.refresh(asset)
         return asset
 
@@ -289,19 +328,31 @@ class CloudinaryFileService:
         resource_type = "image" if asset.mime_type.startswith("image/") else "raw"
         delivery_type = "upload" if asset.visibility == "public" else "authenticated"
         expires_at = None if asset.visibility == "public" else int(time.time()) + PRIVATE_URL_TTL_SECONDS
-        url = asset.delivery_url or cloudinary.utils.cloudinary_url(
-            asset.object_key,
-            resource_type=resource_type,
-            type=delivery_type,
-            sign_url=asset.visibility != "public",
-            secure=self.settings.cloudinary_secure,
-            expires_at=expires_at,
-        )[0]
+        url = (
+            asset.delivery_url
+            if asset.visibility == "public" and asset.delivery_url
+            else cloudinary.utils.cloudinary_url(
+                asset.object_key,
+                resource_type=resource_type,
+                type=delivery_type,
+                sign_url=asset.visibility != "public",
+                secure=self.settings.cloudinary_secure,
+                expires_at=expires_at,
+            )[0]
+        )
         return {"file_id": asset.id, "url": url, "expires_at": expires_at, "visibility": asset.visibility}
 
     def _validate_authorized_upload(self, user: User, payload: UploadCompleteRequest) -> None:
-        if int(time.time()) - payload.upload_timestamp > UPLOAD_TTL_SECONDS:
+        now_timestamp = int(time.time())
+        if payload.upload_timestamp > now_timestamp + 30:
+            raise AppError("UPLOAD_AUTHORIZATION_INVALID", "The upload authorization timestamp is invalid.", status_code=409)
+        if now_timestamp - payload.upload_timestamp > UPLOAD_TTL_SECONDS:
             raise AppError("UPLOAD_AUTHORIZATION_EXPIRED", "The upload authorization has expired.", status_code=409)
+        if payload.purpose not in {"trip_image", "reservation_upload", "traveler_avatar", "agency_logo"}:
+            raise AppError("FILE_PURPOSE_INVALID", "This file purpose is not supported.", status_code=422)
+        expected_resource_type = "image" if payload.mime_type.startswith("image/") else "raw"
+        if payload.resource_type != expected_resource_type:
+            raise AppError("FILE_RESOURCE_TYPE_INVALID", "The resource type does not match the file type.", status_code=422)
         expected_suffix = f"{payload.purpose}/{user.id}/{payload.idempotency_key}"
         folder = self.settings.cloudinary_upload_folder.strip("/")
         expected_public_id = f"{folder}/{expected_suffix}" if folder else expected_suffix
@@ -312,7 +363,9 @@ class CloudinaryFileService:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
             self._owned_trip(user.id, payload.trip_id)
         elif payload.purpose == "reservation_upload":
-            raise AppError("RESERVATION_REQUIRED", "Reservation document uploads are enabled with reservation submission.", status_code=409)
+            if user.account_type != "traveler" or payload.trip_id is None:
+                raise AppError("FILE_ACCESS_DENIED", "Reservation uploads require a traveler and trip.", status_code=403)
+            self._validate_reservation_file_field(payload.trip_id, payload.field_id, payload.mime_type)
         elif payload.purpose == "traveler_avatar" and user.account_type != "traveler":
             raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
         elif payload.purpose == "agency_logo" and user.account_type != "agency_owner":
@@ -325,10 +378,33 @@ class CloudinaryFileService:
             "tags": f"safra,{payload.purpose}",
             "timestamp": payload.upload_timestamp,
             "type": delivery_type,
+            **({"context": f"trip_id={payload.trip_id}|field_id={payload.field_id}"} if payload.purpose == "reservation_upload" else {}),
         }
         expected_signature = cloudinary.utils.api_sign_request(signed_params, self.settings.cloudinary_api_secret)
         if payload.signature != expected_signature:
             raise AppError("UPLOAD_AUTHORIZATION_INVALID", "The upload signature is invalid.", status_code=409)
+
+    def _validate_reservation_file_field(self, trip_id: UUID, field_id: UUID | None, mime_type: str) -> None:
+        if field_id is None:
+            raise AppError("FORM_FIELD_REQUIRED", "A file field is required for reservation uploads.", status_code=422)
+        field = self.db.scalar(
+            select(TripFormField)
+            .join(TripFormVersion, TripFormVersion.id == TripFormField.form_version_id)
+            .join(Trip, Trip.id == TripFormVersion.trip_id)
+            .where(
+                TripFormVersion.trip_id == trip_id,
+                Trip.status == "published",
+                TripFormVersion.is_current.is_(True),
+                TripFormVersion.version_status == "published",
+                TripFormField.id == field_id,
+                TripFormField.is_active.is_(True),
+                TripFormField.field_type == "file",
+            )
+        )
+        if field is None:
+            raise AppError("FORM_FIELD_INVALID", "The upload field is not an active file field for this trip.", status_code=422)
+        if field.allowed_mime_types and mime_type not in field.allowed_mime_types:
+            raise AppError("FILE_TYPE_NOT_ALLOWED", "This file type is not allowed by the registration field.", status_code=422)
 
     def _owned_trip(self, owner_id: UUID, trip_id: UUID, *, lock: bool = False) -> Trip:
         query = select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
@@ -341,16 +417,35 @@ class CloudinaryFileService:
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         return trip
-
     def _private_asset_authorized(self, user: User, asset: FileAsset) -> bool:
         if asset.uploaded_by_user_id == user.id:
             return True
+        if asset.purpose == "reservation_upload" and user.account_type == "traveler":
+            return False
         if user.account_type != "agency_owner":
             return False
         agency_id = self.db.scalar(select(AgencyProfile.id).where(AgencyProfile.owner_user_id == user.id))
         if agency_id is None:
             return False
-        return self.db.scalar(select(TripMedia.trip_id).join(Trip, Trip.id == TripMedia.trip_id).where(
-            TripMedia.file_asset_id == asset.id,
-            Trip.agency_id == agency_id,
-        ).limit(1)) is not None
+        trip_media_access = self.db.scalar(
+            select(TripMedia.trip_id)
+            .join(Trip, Trip.id == TripMedia.trip_id)
+            .where(
+                TripMedia.file_asset_id == asset.id,
+                Trip.agency_id == agency_id,
+            )
+            .limit(1)
+        )
+        if trip_media_access is not None:
+            return True
+        return self.db.scalar(
+            select(Reservation.id)
+            .join(ReservationAnswer, ReservationAnswer.reservation_id == Reservation.id)
+            .join(ReservationAnswerFile, ReservationAnswerFile.answer_id == ReservationAnswer.id)
+            .join(Trip, Trip.id == Reservation.trip_id)
+            .where(
+                ReservationAnswerFile.file_asset_id == asset.id,
+                Trip.agency_id == agency_id,
+            )
+            .limit(1)
+        ) is not None

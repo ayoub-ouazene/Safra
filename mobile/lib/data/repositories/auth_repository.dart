@@ -1,10 +1,17 @@
 import 'package:dio/dio.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/security/token_storage.dart';
 import '../models/auth_models.dart';
 
 class AuthRepository {
-  const AuthRepository(this._client);
+  AuthRepository(Object clientOrDio, [TokenStorage? legacyTokenStorage])
+    : _client = clientOrDio is ApiClient
+          ? clientOrDio
+          : ApiClient(
+              dio: clientOrDio as Dio,
+              tokenStorage: legacyTokenStorage,
+            );
 
   final ApiClient _client;
 
@@ -16,6 +23,18 @@ class AuthRepository {
     'email': email,
     'password': password,
     'full_name': fullName,
+  });
+
+  Future<AuthResponse> registerAgency({
+    required String email,
+    required String password,
+    required String agencyName,
+    required String contactPhoneE164,
+  }) => _authenticate('/auth/register/agency', {
+    'email': email,
+    'password': password,
+    'agency_name': agencyName,
+    'contact_phone_e164': contactPhoneE164,
   });
 
   Future<AuthResponse> login({

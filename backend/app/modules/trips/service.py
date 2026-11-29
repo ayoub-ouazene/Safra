@@ -1,7 +1,7 @@
 ﻿from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -118,7 +118,7 @@ class TripService:
             raise AppError("AGENCY_PROFILE_REQUIRED", "Agency profile was not found.", status_code=404)
         return list(self.db.scalars(select(Trip).where(Trip.agency_id == agency.id).order_by(Trip.starts_at.desc())))
 
-    def list_public_trips(self, filters: TripSearchFilters) -> list[dict[str, object]]:
+    def list_public_trips(self, filters: TripSearchFilters) -> dict[str, object]:
         confirmed = (
             select(func.coalesce(func.sum(Reservation.seat_count), 0))
             .where(Reservation.trip_id == Trip.id, Reservation.status == "confirmed")
@@ -129,6 +129,17 @@ class TripService:
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
             .where(Trip.status == "published")
         )
+        if filters.query:
+            pattern = f"%{filters.query}%"
+            statement = statement.where(or_(
+                Trip.title.ilike(pattern),
+                Trip.description.ilike(pattern),
+                Trip.departure_city.ilike(pattern),
+                Trip.departure_location.ilike(pattern),
+                Trip.destination_city.ilike(pattern),
+                Trip.destination_location.ilike(pattern),
+                AgencyProfile.agency_name.ilike(pattern),
+            ))
         for attribute, column in (
             ("departure_wilaya_code", Trip.departure_wilaya_code),
             ("destination_wilaya_code", Trip.destination_wilaya_code),
@@ -146,23 +157,69 @@ class TripService:
             statement = statement.where(Trip.price_per_person_dzd >= filters.min_price_dzd)
         if filters.max_price_dzd is not None:
             statement = statement.where(Trip.price_per_person_dzd <= filters.max_price_dzd)
-        statement = statement.order_by(Trip.starts_at, Trip.id).limit(filters.limit).offset(filters.offset)
+        if filters.available_only:
+            statement = statement.where((Trip.capacity - confirmed) > 0)
+        filtered = statement.subquery()
+        min_price, max_price, total = self.db.execute(
+            select(
+                func.min(filtered.c.price_per_person_dzd),
+                func.max(filtered.c.price_per_person_dzd),
+                func.count(),
+            )
+        ).one()
+        if filters.sort_by == "price_low_to_high":
+            statement = statement.order_by(Trip.price_per_person_dzd, Trip.id)
+        elif filters.sort_by == "price_high_to_low":
+            statement = statement.order_by(Trip.price_per_person_dzd.desc(), Trip.id)
+        elif filters.sort_by == "most_available":
+            statement = statement.order_by((Trip.capacity - confirmed).desc(), Trip.starts_at, Trip.id)
+        else:
+            statement = statement.order_by(Trip.starts_at, Trip.id)
+        statement = statement.limit(filters.limit).offset(filters.offset)
+        rows = self.db.execute(statement).all()
+        trip_ids = [trip.id for trip, _, _, _ in rows]
+        covers: dict[UUID, str] = {}
+        if trip_ids:
+            cover_rows = self.db.execute(
+                select(TripMedia.trip_id, FileAsset)
+                .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
+                .where(
+                    TripMedia.trip_id.in_(trip_ids),
+                    TripMedia.is_cover.is_(True),
+                    FileAsset.visibility == "public",
+                    FileAsset.asset_status == "active",
+                )
+            )
+            covers = {trip_id: self._public_asset_url(asset) for trip_id, asset in cover_rows}
         results = []
-        for trip, agency_name, verification_status, seats in self.db.execute(statement):
+        for trip, agency_name, verification_status, seats in rows:
             confirmed_seats = int(seats)
             available_seats = max(0, trip.capacity - confirmed_seats)
-            if filters.available_only and available_seats == 0:
-                continue
             results.append({
                 "trip": trip,
+                "cover_image_url": covers.get(trip.id),
                 "agency_name": agency_name,
                 "agency_verification_status": verification_status,
                 "confirmed_seats": confirmed_seats,
                 "available_seats": available_seats,
             })
-        return results
+        return {
+            "items": results,
+            "total": int(total or 0),
+            "limit": filters.limit,
+            "offset": filters.offset,
+            "min_price_dzd": min_price,
+            "max_price_dzd": max_price,
+            "has_more": filters.offset + len(results) < int(total or 0),
+        }
 
     def public_trip_detail(self, trip_id: UUID) -> dict[str, object]:
+        confirmed = self.db.scalar(
+            select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
+                Reservation.trip_id == trip_id,
+                Reservation.status == "confirmed",
+            )
+        ) or 0
         row = self.db.execute(
             select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status)
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
@@ -171,5 +228,44 @@ class TripService:
         if row is None:
             raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)
         trip, agency_name, verification_status = row
-        return {"trip": trip, "agency_name": agency_name, "agency_verification_status": verification_status}
+        media_rows = self.db.execute(
+            select(TripMedia, FileAsset)
+            .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
+            .where(TripMedia.trip_id == trip_id, FileAsset.visibility == "public", FileAsset.asset_status == "active")
+            .order_by(TripMedia.sort_order, TripMedia.id)
+        ).all()
+        media = []
+        for item, asset in media_rows:
+            media.append({
+                "file_id": str(asset.id),
+                "url": self._public_asset_url(asset),
+                "is_cover": item.is_cover,
+                "sort_order": item.sort_order,
+                "alt_text": item.alt_text,
+            })
+        confirmed_seats = int(confirmed)
+        return {
+            "trip": trip,
+            "agency": {"name": agency_name, "verification_status": verification_status},
+            "confirmed_seats": confirmed_seats,
+            "available_seats": max(0, trip.capacity - confirmed_seats),
+            "media": media,
+        }
+
+    @staticmethod
+    def _public_asset_url(asset: FileAsset) -> str:
+        from app.core.config import get_settings
+
+        import cloudinary.utils
+
+        settings = get_settings()
+        resource_type = "image" if asset.mime_type.startswith("image/") else "raw"
+        url, _ = cloudinary.utils.cloudinary_url(
+            asset.object_key,
+            cloud_name=settings.cloudinary_cloud_name or asset.bucket_name,
+            resource_type=resource_type,
+            type="upload",
+            secure=settings.cloudinary_secure,
+        )
+        return url
 

@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStorage {
-  TokenStorage({FlutterSecureStorage? storage})
+  const TokenStorage([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _accessKey = 'safra.access_token';
@@ -16,7 +16,6 @@ class TokenStorage {
     required String accessToken,
     required String refreshToken,
   }) async {
-    // A restart between writes can recover from the refresh token alone.
     await _storage.delete(key: _accessKey);
     await _storage.write(key: _refreshKey, value: refreshToken);
     await _storage.write(key: _accessKey, value: accessToken);

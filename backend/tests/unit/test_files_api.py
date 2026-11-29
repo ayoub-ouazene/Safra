@@ -150,14 +150,14 @@ def test_private_avatar_access_is_limited_to_owner(client):
     assert denied.status_code == 403
 
 
-def test_reservation_uploads_wait_for_reservation_step(client):
+def test_reservation_upload_requires_trip_and_form_field_scope(client):
     traveler = register(client, "traveler")
     response = client.post("/api/v1/files/presign-upload", headers=traveler, json={
         "original_filename": "passport.pdf", "mime_type": "application/pdf", "size_bytes": 4096,
         "purpose": "reservation_upload", "idempotency_key": str(uuid4()),
     })
-    assert response.status_code == 409
-    assert response.json()["error"]["code"] == "RESERVATION_REQUIRED"
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FILE_ACCESS_DENIED"
 
 
 def test_invalid_signature_is_rejected(client):

@@ -42,6 +42,7 @@ class ParticipantResponse(BaseModel):
     full_name: str
     phone_e164: str | None
     email: str | None
+    date_of_birth: date | None
 
 
 class StatusHistoryEntry(BaseModel):
@@ -58,10 +59,25 @@ class TripSummary(BaseModel):
 
     id: UUID
     title: str
+    departure_city: str
+    departure_location: str
+    destination_location: str
+    price_per_person_dzd: str
+    agency_name: str
+    description: str
+    schedule_description: str | None
+    requirements_description: str | None
     destination_wilaya_code: str
     destination_city: str
     starts_at: datetime
     ends_at: datetime
+
+
+class ReservationAnswerResponse(BaseModel):
+    field_id: UUID
+    participant_order: int | None
+    value: Any = None
+    file_ids: list[UUID] = Field(default_factory=list)
 
 
 class ReservationResponse(BaseModel):
@@ -74,6 +90,9 @@ class ReservationResponse(BaseModel):
     participants: list[ParticipantResponse]
     status_history: list[StatusHistoryEntry]
     next_action: str
+    form_version_id: UUID
+    form: dict
+    answers: list[ReservationAnswerResponse]
 
 
 class ReservationListItem(BaseModel):

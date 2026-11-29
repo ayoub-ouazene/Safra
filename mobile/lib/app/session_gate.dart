@@ -5,23 +5,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/api_client.dart';
 import '../core/network/api_client_provider.dart';
+import '../core/security/token_storage.dart';
 import '../data/repositories/auth_repository.dart';
+import '../providers/api_providers.dart' show authRepositoryProvider;
 
-final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.watch(apiClientProvider)),
-);
+export '../providers/api_providers.dart' show authRepositoryProvider;
 
-final sessionGateProvider = ChangeNotifierProvider<SessionGate>(
-  (ref) => SessionGate(
+final sessionGateProvider = Provider<SessionGate>((ref) {
+  final gate = SessionGate(
     ref.watch(apiClientProvider),
     ref.watch(authRepositoryProvider),
-  ),
-);
+  );
+  ref.onDispose(gate.dispose);
+  return gate;
+});
 
 enum SessionState { checking, guest, traveler, agency, unavailable }
 
 class SessionGate extends ChangeNotifier {
-  SessionGate(this._client, this._auth) {
+  SessionGate(Object clientOrTokens, this._auth, {bool checkOnStart = true})
+    : _client = clientOrTokens is ApiClient
+          ? clientOrTokens
+          : ApiClient(tokenStorage: clientOrTokens as TokenStorage) {
     _changes = _client.sessionChanges.listen((signedIn) {
       if (signedIn) {
         unawaited(check());
@@ -30,7 +35,7 @@ class SessionGate extends ChangeNotifier {
         _setState(SessionState.guest);
       }
     });
-    unawaited(check());
+    if (checkOnStart) unawaited(check());
   }
 
   final ApiClient _client;
@@ -39,8 +44,12 @@ class SessionGate extends ChangeNotifier {
   int _checkId = 0;
   SessionState _state = SessionState.checking;
   String? _userId;
+
   SessionState get state => _state;
   String? get userId => _userId;
+
+  @visibleForTesting
+  void setStateForTest(SessionState value) => _setState(value);
 
   Future<void> check() async {
     final id = ++_checkId;
@@ -74,6 +83,16 @@ class SessionGate extends ChangeNotifier {
     } catch (_) {
       if (id == _checkId) _setState(SessionState.unavailable);
     }
+  }
+
+  void signedIn() {
+    ++_checkId;
+    _setState(SessionState.traveler);
+  }
+
+  void signedOut() {
+    ++_checkId;
+    _setState(SessionState.guest);
   }
 
   void _setState(SessionState state, [String? userId]) {

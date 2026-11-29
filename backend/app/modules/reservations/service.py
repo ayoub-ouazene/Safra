@@ -1,6 +1,9 @@
 """Reservation submission. Pending requests do not consume seats."""
 
 import secrets
+import re
+import math
+from datetime import date
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
@@ -157,6 +160,41 @@ class ReservationService:
         ))
         if reservation is None:
             raise AppError("RESERVATION_NOT_FOUND", "Reservation was not found.", status_code=404)
+        return self._response(reservation)
+
+    def edit(self, traveler_user_id: UUID, reservation_id: UUID, data: ReservationCreateRequest) -> dict:
+        reservation = self.db.scalar(select(Reservation).where(
+            Reservation.id == reservation_id, Reservation.booker_user_id == traveler_user_id,
+        ).with_for_update())
+        if reservation is None:
+            raise AppError("RESERVATION_NOT_FOUND", "Reservation was not found.", status_code=404)
+        if reservation.status not in {"pending_review", "waitlisted"}:
+            raise AppError("RESERVATION_STATE_CONFLICT", "Only pending or waitlisted requests can be edited.", status_code=409)
+        if data.form_version_id != reservation.form_version_id or len(data.participants) != reservation.seat_count:
+            raise AppError("RESERVATION_EDIT_INVALID", "Editing must preserve the original form and participant count.", status_code=422)
+        fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id)))
+        self._validate_answers(traveler_user_id, fields, data, reservation.seat_count)
+        participants = list(self.db.scalars(select(ReservationParticipant).where(ReservationParticipant.reservation_id == reservation.id).order_by(ReservationParticipant.participant_order)))
+        for participant, incoming in zip(participants, data.participants, strict=True):
+            participant.full_name = incoming.full_name.strip()
+            participant.phone_e164 = incoming.phone_e164
+            participant.email = incoming.email
+            participant.date_of_birth = incoming.date_of_birth
+        old_answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
+        for answer in old_answers:
+            for attached in self.db.scalars(select(ReservationAnswerFile).where(ReservationAnswerFile.answer_id == answer.id)):
+                self.db.delete(attached)
+            self.db.flush()
+            self.db.delete(answer)
+        self.db.flush()
+        now = datetime.now(timezone.utc)
+        for answer in data.booking_answers:
+            self._add_answer(reservation, reservation.form_version_id, answer, None, now)
+        for answer in data.participant_answers:
+            self._add_answer(reservation, reservation.form_version_id, answer, participants[answer.participant_order - 1].id, now)
+        reservation.updated_at = now
+        self._notify_agency(self.db.get(Trip, reservation.trip_id), reservation, now)
+        self.db.commit()
         return self._response(reservation)
 
     def withdraw(self, traveler_user_id: UUID, reservation_id: UUID, reason: str | None) -> dict:
@@ -343,6 +381,10 @@ class ReservationService:
         data: ReservationCreateRequest,
         seat_count: int,
     ) -> None:
+        booking_ids = [a.field_id for a in data.booking_answers]
+        participant_ids = [(a.participant_order, a.field_id) for a in data.participant_answers]
+        if len(set(booking_ids)) != len(booking_ids) or len(set(participant_ids)) != len(participant_ids):
+            raise AppError("DUPLICATE_ANSWER", "Answer each question once per scope.", status_code=422)
         by_id = {field.id: field for field in fields}
         booking = {answer.field_id: answer for answer in data.booking_answers}
         by_participant: dict[int, dict[UUID, ParticipantAnswerInput]] = {}
@@ -389,12 +431,50 @@ class ReservationService:
             field = by_id.get(answer.field_id)
             if field is None:
                 raise AppError("UNKNOWN_FORM_FIELD", "An answer references a field outside this form version.", status_code=422)
+            if not field.is_active:
+                raise AppError("FORM_FIELD_INVALID", "Inactive questions cannot be answered.", status_code=422)
+            self._validate_value(field, answer.value)
             if field.answer_scope != scope:
                 raise AppError("ANSWER_SCOPE_MISMATCH", f"Field '{field.field_key}' does not accept this answer scope.", status_code=422)
             if field.field_type != "file" and answer.file_ids:
                 raise AppError("FILES_NOT_ALLOWED", f"Field '{field.field_key}' does not accept files.", status_code=422)
             if field.field_type == "file" and field.max_file_count is not None and len(answer.file_ids) > field.max_file_count:
                 raise AppError("TOO_MANY_FILES", f"Field '{field.field_key}' accepts at most {field.max_file_count} files.", status_code=422)
+
+    @staticmethod
+    def _validate_value(field: TripFormField, value) -> None:
+        if value in (None, "", []) or field.field_type == "file":
+            return
+        kind = field.field_type
+        valid = True
+        options = field.options_json or []
+        if isinstance(options, dict):
+            options = options.get("options", [])
+        allowed = [item.get("value", item.get("label")) if isinstance(item, dict) else item for item in options]
+        if kind == "number":
+            valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        elif kind == "multiple_choice":
+            valid = isinstance(value, list) and len(value) == len(set(map(str, value))) and all(v in allowed for v in value)
+        elif kind == "single_choice":
+            valid = isinstance(value, str) and value in allowed
+        else:
+            valid = isinstance(value, str)
+            if valid and kind == "email":
+                valid = re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value) is not None
+            elif valid and kind == "phone":
+                valid = re.fullmatch(r"\+[1-9][0-9]{7,14}", value) is not None
+            elif valid and kind == "date":
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    valid = False
+        rules = field.validation_json or {}
+        if valid and kind == "number":
+            valid = ("min" not in rules or value >= rules["min"]) and ("max" not in rules or value <= rules["max"])
+        if valid and isinstance(value, str):
+            valid = ("min_length" not in rules or len(value) >= rules["min_length"]) and ("max_length" not in rules or len(value) <= rules["max_length"])
+        if not valid:
+            raise AppError("FORM_VALIDATION_FAILED", f"Invalid answer for '{field.label}'.", status_code=422)
 
     def _has_value(self, field: TripFormField, value, file_ids: list[UUID]) -> bool:
         if field.field_type == "file":
@@ -459,7 +539,23 @@ class ReservationService:
             .where(ReservationStatusHistory.reservation_id == reservation.id)
             .order_by(ReservationStatusHistory.created_at)
         ))
+        fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id).order_by(TripFormField.sort_order)))
+        form = self.db.get(TripFormVersion, reservation.form_version_id)
+        answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
+        orders = {p.id: p.participant_order for p in participants}
+        agency = self.db.get(AgencyProfile, trip.agency_id)
         return {
+            "form_version_id": reservation.form_version_id,
+            "form": {
+                "id": str(form.id), "trip_id": str(trip.id), "title": form.title, "instructions": form.instructions,
+                "fields": [{"id": str(f.id), "form_version_id": str(f.form_version_id), "label": f.label,
+                            "field_type": f.field_type, "answer_scope": f.answer_scope, "is_required": f.is_required,
+                            "is_active": f.is_active, "options_json": f.options_json, "validation_json": f.validation_json,
+                            "allowed_mime_types": f.allowed_mime_types, "max_file_count": f.max_file_count,
+                            "help_text": f.help_text, "placeholder": f.placeholder} for f in fields],
+            },
+            "answers": [{"field_id": a.form_field_id, "participant_order": orders.get(a.participant_id),
+                         "value": a.answer_value, "file_ids": list(self.db.scalars(select(ReservationAnswerFile.file_asset_id).where(ReservationAnswerFile.answer_id == a.id)))} for a in answers],
             "id": reservation.id,
             "reference_code": reservation.reference_code,
             "status": reservation.status,
@@ -468,6 +564,14 @@ class ReservationService:
             "trip": {
                 "id": trip.id,
                 "title": trip.title,
+                "departure_city": trip.departure_city,
+                "departure_location": trip.departure_location,
+                "destination_location": trip.destination_location,
+                "price_per_person_dzd": str(trip.price_per_person_dzd),
+                "agency_name": agency.agency_name if agency else "",
+                "description": trip.description,
+                "schedule_description": trip.schedule_description,
+                "requirements_description": trip.requirements_description,
                 "destination_wilaya_code": trip.destination_wilaya_code,
                 "destination_city": trip.destination_city,
                 "starts_at": trip.starts_at,
@@ -475,7 +579,13 @@ class ReservationService:
             },
             "participants": participants,
             "status_history": history,
-            "next_action": "Wait for the agency to review this request.",
+            "next_action": {
+                "pending_review": "Wait for agency review. You may edit or withdraw this request.",
+                "waitlisted": "The agency will contact you if a place becomes available.",
+                "confirmed": "Your place is confirmed. Check the meeting details before departure.",
+                "cancellation_requested": "Awaiting agency approval of your cancellation.",
+                "rejected": "The agency declined this request.",
+            }.get(reservation.status, "This reservation is closed."),
         }
 
     @staticmethod
