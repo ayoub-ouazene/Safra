@@ -22,6 +22,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/branding/centered_brand.png
     - assets/branding/safra_mini_logo.png
     - assets/branding/safra_upper_side_logo.png
     - assets/images/trips/
