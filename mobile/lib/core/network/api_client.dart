@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import '../security/token_storage.dart';
+import 'api_config.dart';
 
 class ApiClient {
   ApiClient({Dio? dio, TokenStorage? tokenStorage})
@@ -11,10 +12,7 @@ class ApiClient {
           dio ??
           Dio(
             BaseOptions(
-              baseUrl: const String.fromEnvironment(
-                'SAFRA_API_BASE_URL',
-                defaultValue: 'http://localhost:8000/api/v1',
-              ),
+              baseUrl: ApiConfig.baseUrl,
               connectTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 15),
               headers: {'Content-Type': 'application/json'},
