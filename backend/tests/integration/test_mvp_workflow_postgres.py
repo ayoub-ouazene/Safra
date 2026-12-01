@@ -67,19 +67,33 @@ def test_neon_mvp_reservation_announcement_notification_workflow(neon_client):
         agency_token = agency_response.json()["access_token"]
         agency_headers = {"Authorization": f"Bearer {agency_token}"}
 
-        traveler_response = client.post("/api/v1/auth/register/traveler", json={
-            "email": traveler_email,
-            "password": "A-strong-test-password-123!",
-            "full_name": "Neon Integration Traveler",
-        })
+        traveler_response = client.post(
+            "/api/v1/auth/register/traveler",
+            json={
+                "email": traveler_email,
+                "password": "A-strong-test-password-123!",
+                "first_name": "Neon Integration",
+                "last_name": "Traveler",
+                "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+                "date_of_birth": "1998-03-12",
+                "home_wilaya_code": "16",
+            },
+        )
         assert traveler_response.status_code == 201, traveler_response.text
         traveler_headers = {"Authorization": f"Bearer {traveler_response.json()['access_token']}"}
 
-        other_response = client.post("/api/v1/auth/register/traveler", json={
-            "email": other_email,
-            "password": "A-strong-test-password-123!",
-            "full_name": "Other Traveler",
-        })
+        other_response = client.post(
+            "/api/v1/auth/register/traveler",
+            json={
+                "email": other_email,
+                "password": "A-strong-test-password-123!",
+                "first_name": "Other",
+                "last_name": "Traveler",
+                "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+                "date_of_birth": "1998-03-12",
+                "home_wilaya_code": "16",
+            },
+        )
         assert other_response.status_code == 201, other_response.text
         other_headers = {"Authorization": f"Bearer {other_response.json()['access_token']}"}
 

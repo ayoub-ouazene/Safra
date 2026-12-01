@@ -1,0 +1,67 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/app/app.dart';
+import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
+
+void main() {
+  late SessionGate gate;
+  setUp(() {
+    final tokens = TokenStorage(const FlutterSecureStorage());
+    gate = SessionGate(
+      tokens,
+      AuthRepository(Dio(), tokens),
+      checkOnStart: false,
+    )..setStateForTest(SessionState.guest);
+  });
+  tearDown(() => gate.dispose());
+
+  testWidgets('guest reaches sign-in and sees inline validation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sessionGateProvider.overrideWithValue(gate)],
+        child: const SafraApp(),
+      ),
+    );
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
+    await tester.pump();
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Enter your password'), findsOneWidget);
+  });
+
+  testWidgets('signup checks password length before contacting API', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sessionGateProvider.overrideWithValue(gate)],
+        child: const SafraApp(),
+      ),
+    );
+    await tester.ensureVisible(find.text('Create an account'));
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create your Safra account'), findsOneWidget);
+    await tester.tap(find.text('Traveler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Join the journey'), findsOneWidget);
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Create traveler account'),
+    );
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Create traveler account'),
+    );
+    await tester.pump();
+    expect(find.text('Use at least 12 characters'), findsOneWidget);
+  });
+}

@@ -56,6 +56,7 @@ CREATE INDEX ix_file_assets_uploader ON file_assets (uploaded_by_user_id, create
 CREATE TABLE traveler_profiles (
     user_id                 UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     full_name               VARCHAR(160) NOT NULL,
+    date_of_birth           DATE,
     home_wilaya_code        CHAR(2),
     home_city               VARCHAR(120),
     avatar_asset_id         UUID REFERENCES file_assets(id) ON DELETE SET NULL,
@@ -154,7 +155,7 @@ CREATE TABLE trips (
     created_at                      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at                      TIMESTAMPTZ NOT NULL DEFAULT now(),
     row_version                     INTEGER NOT NULL DEFAULT 1 CHECK (row_version > 0),
-    CONSTRAINT trip_dates_valid CHECK (ends_at > starts_at),
+    CONSTRAINT trip_dates_valid CHECK (ends_at >= starts_at),
     CONSTRAINT trip_departure_wilaya_format CHECK (departure_wilaya_code ~ '^[0-9]{2}$'),
     CONSTRAINT trip_destination_wilaya_format CHECK (destination_wilaya_code ~ '^[0-9]{2}$'),
     CONSTRAINT trip_companion_limit CHECK (allow_companions OR max_participants_per_reservation = 1),

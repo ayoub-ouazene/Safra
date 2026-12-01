@@ -79,7 +79,7 @@ class FormFieldResponse(BaseModel):
 
 
 class FormResponse(BaseModel):
-    id: UUID
+    id: UUID | None
     trip_id: UUID
     version_number: int
     title: str

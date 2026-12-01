@@ -46,11 +46,18 @@ def test_real_cloudinary_upload_neon_metadata_and_authorized_access(live_client)
     public_id = None
     file_id = None
     try:
-        registered = client.post("/api/v1/auth/register/traveler", json={
-            "email": email,
-            "password": "A-strong-test-password-123!",
-            "full_name": "Cloudinary Integration Traveler",
-        })
+        registered = client.post(
+            "/api/v1/auth/register/traveler",
+            json={
+                "email": email,
+                "password": "A-strong-test-password-123!",
+                "first_name": "Cloudinary Integration",
+                "last_name": "Traveler",
+                "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+                "date_of_birth": "1998-03-12",
+                "home_wilaya_code": "16",
+            },
+        )
         assert registered.status_code == 201, registered.text
         headers = {"Authorization": f"Bearer {registered.json()['access_token']}"}
 

@@ -16,7 +16,7 @@ class Trip(Base):
         CheckConstraint("price_per_person_dzd >= 0", name="trips_price_nonnegative"),
         CheckConstraint("capacity > 0", name="trips_capacity_positive"),
         CheckConstraint("max_participants_per_reservation > 0", name="trips_max_participants_positive"),
-        CheckConstraint("starts_at < ends_at", name="trips_date_order"),
+        CheckConstraint("starts_at <= ends_at", name="trips_date_order"),
         CheckConstraint("status IN ('draft', 'published', 'cancelled', 'completed', 'archived')", name="trips_status_check"),
         CheckConstraint("status <> 'published' OR published_at IS NOT NULL", name="trip_publish_timestamp"),
     )

@@ -23,16 +23,20 @@ Base path: `/api/v1`. All protected routes require bearer access token. JSON is 
 | POST | `/auth/logout` | Revoke current session |
 Password reset and email ownership verification are post-MVP; no password-reset or verification endpoints are exposed in the MVP. Email addresses must be structurally valid but are not verified in the MVP. Do not invent OAuth endpoints.
 
+Traveler signup requires `first_name`, `last_name`, `email`, `phone_e164`, `date_of_birth`, `home_wilaya_code` and `password`. It returns the same token pair and account type as login. Both name parts form the stored display name (160 characters combined). Phone numbers normalize to Algerian E.164. The birth date is a calendar date in `YYYY-MM-DD` format through today in Algeria. The wilaya is a two-character catalog code. Passwords have 12 to 128 characters. The mobile client checks confirmation locally. Duplicate email or phone returns 409.
+
 ## Traveler profile
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/me` | Current account identity and account type |
 | GET | `/me/traveler-profile` | Get traveler profile |
-| PATCH | `/me/traveler-profile` | Update full name and optional home location |
+| PATCH | `/me/traveler-profile` | Partially update full name, account phone, birth date, home wilaya or optional city |
 | GET | `/agency/me` | Get the authenticated agency profile |
 | PATCH | `/agency/me` | Update editable agency profile/contact fields; verification status is server-controlled |
 | GET | `/reference/wilayas` | Optional catalog endpoint; default validation uses the bundled versioned 58-entry JSON catalog with two-character codes |
+
+The traveler profile returns `full_name`, `phone_e164`, `date_of_birth`, `home_wilaya_code` and `home_city`. Older accounts can have missing contact or profile fields. PATCH accepts individual fields and clears phone verification when the phone number changes. Account email is available through `/me` and is read-only here.
 
 Language/theme/search settings remain local and do not need API endpoints.
 
@@ -69,21 +73,25 @@ The `POST` reservation endpoint is online-only. It must verify form version, com
 | PATCH | `/agency/trips/{trip_id}` | Update own trip |
 | POST | `/agency/trips/{trip_id}/publish` | Validate required details/media/form and publish |
 | POST | `/agency/trips/{trip_id}/cancel` | Cancel own trip and notify affected travelers |
+| GET | `/agency/trips/{trip_id}/cover` | Current cover as `{file_id, url}`, or JSON null. Requires the owning agency. |
 | GET | `/agency/trips/{trip_id}/registration-form` | Current/draft form version |
 | PUT | `/agency/trips/{trip_id}/registration-form/draft` | Save draft form; published version remains immutable |
 | POST | `/agency/trips/{trip_id}/registration-form/publish` | Publish new immutable version |
 | GET | `/agency/trips/{trip_id}/reservations` | List requests for owned trip, status filters |
 | GET | `/agency/reservations/{reservation_id}` | Full request and answers for owned trip |
 | GET | `/agency/trips/{trip_id}/participants` | Confirmed participant roster for owned trip |
-| POST | `/agency/reservations/{reservation_id}/decision` | Confirm/reject/waitlist one request; bulk operation may apply decisions to selected requests |
+| POST | `/agency/reservations/{reservation_id}/decision` | Decide a pending request, manually confirm a waitlisted request, or approve a requested cancellation |
 | GET | `/agency/trips/{trip_id}/participants` | Confirmed participant roster |
 | GET | `/agency/trips/{trip_id}/waiting-list` | FIFO waitlist |
 | POST | `/agency/trips/{trip_id}/announcements` | Create and publish a one-way announcement |
+
+A confirmed traveler's withdrawal sets `cancellation_requested`. Its whole group stays on the roster and consumes capacity. Agencies can filter the trip's reservations with `reservation_status=cancellation_requested`. The owning agency sends `{"decision":"approve_cancellation"}` to the existing decision endpoint. Approval records history, releases the group's seats and creates in-app notifications in one transaction. A repeat or invalid decision returns 409. There is no cancellation rejection transition or automatic waitlist confirmation.
 
 ## Files
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| POST | `/files/upload-image` | Upload multipart `image`, `purpose=trip_image`, `trip_id` and `is_cover`. To replace the cover, set `is_cover=true` and supply its current `replace_cover_id`. A stale or missing expected cover on replacement returns 409. |
 | POST | `/files/presign-upload` | Obtain a short-lived FastAPI-signed Cloudinary upload authorization; secret never reaches Flutter |
 | POST | `/files/complete-upload` | Confirm upload metadata and create `file_assets` row |
 | GET | `/files/{file_id}/access` | Return authorized public URL or short-lived signed URL |
@@ -103,6 +111,12 @@ Cloudinary is the MVP object-storage provider. Use signed FastAPI uploads, persi
 ## Suggested response shapes
 
 ### Trip summary
+
+For domestic expeditions, `duration_days` counts calendar dates in Algeria
+(UTC+01:00), including both the start and end date. The range is 1 to 365 days.
+Create requests include the matching duration. A draft PATCH may send either
+date alone. The server recalculates using the other stored date and returns
+HTTP 422 for a conflicting duration or an end instant before the start.
 
 ```json
 {

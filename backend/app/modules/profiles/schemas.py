@@ -1,3 +1,11 @@
+from datetime import date
+
+from app.modules.profiles.validation import (
+    AlgerianPhone,
+    BirthDate,
+    ProfileName,
+    ResidenceWilaya,
+)
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -9,14 +17,18 @@ class IdentityResponse(BaseModel):
 
 
 class TravelerProfileResponse(BaseModel):
+    date_of_birth: date | None = None
+    phone_e164: str | None = None
     full_name: str
     home_wilaya_code: str | None = None
     home_city: str | None = None
 
 
 class TravelerProfileUpdate(BaseModel):
-    full_name: str | None = Field(default=None, min_length=1, max_length=160)
-    home_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    full_name: ProfileName | None = None
+    date_of_birth: BirthDate | None = None
+    phone_e164: AlgerianPhone | None = None
+    home_wilaya_code: ResidenceWilaya | None = None
     home_city: str | None = Field(default=None, max_length=120)
 
     model_config = ConfigDict(extra="forbid")
@@ -25,6 +37,10 @@ class TravelerProfileUpdate(BaseModel):
     def require_at_least_one_change(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one profile field to update")
+        if any(
+            getattr(self, key) is None for key in self.model_fields_set - {"home_city"}
+        ):
+            raise ValueError("Required profile fields cannot be cleared")
         return self
 
 

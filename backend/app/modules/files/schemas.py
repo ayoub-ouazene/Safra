@@ -57,6 +57,7 @@ class UploadCompleteRequest(BaseModel):
     upload_timestamp: int = Field(gt=0)
     trip_id: UUID | None = None
     reservation_id: UUID | None = None
+    field_id: UUID | None = None
     idempotency_key: UUID
 
     model_config = ConfigDict(extra="forbid")
@@ -68,6 +69,19 @@ class UploadCompleteRequest(BaseModel):
         if normalized not in SUPPORTED_UPLOAD_MIME_TYPES:
             raise ValueError("File type is not supported")
         return normalized
+
+
+class ImageUploadResponse(BaseModel):
+    file_id: UUID
+    url: str
+    public_id: str
+    purpose: str
+    mime_type: str
+    size_bytes: int
+    width_px: int | None = None
+    height_px: int | None = None
+    format_name: str | None = None
+    visibility: str
 
 
 class FileAccessResponse(BaseModel):

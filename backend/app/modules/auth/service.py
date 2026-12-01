@@ -2,6 +2,7 @@
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -41,17 +42,60 @@ def _issue_session(db: Session, user: User) -> dict[str, object]:
 def register_traveler(db: Session, payload: TravelerRegistration) -> dict[str, object]:
     if db.scalar(select(User.id).where(User.email == payload.email)) is not None:
         raise AppError("ACCOUNT_ALREADY_EXISTS", "An account already exists for this email.", status_code=409)
+    if (
+        db.scalar(select(User.id).where(User.phone_e164 == payload.phone_e164))
+        is not None
+    ):
+        raise AppError(
+            "ACCOUNT_ALREADY_EXISTS",
+            "An account already uses these contact details.",
+            status_code=409,
+        )
     now = datetime.now(UTC)
     user = User(
-        id=uuid4(), account_type="traveler", email=payload.email, password_hash=hash_password(payload.password),
-        account_status="active", created_at=now, updated_at=now,
+        id=uuid4(),
+        account_type="traveler",
+        email=payload.email,
+        phone_e164=payload.phone_e164,
+        password_hash=hash_password(payload.password),
+        account_status="active",
+        created_at=now,
+        updated_at=now,
     )
     db.add(user)
     try:
         db.flush()
-        db.add(TravelerProfile(user_id=user.id, full_name=payload.full_name.strip(), created_at=now, updated_at=now))
+        db.add(
+            TravelerProfile(
+                user_id=user.id,
+                full_name=payload.full_name,
+                home_wilaya_code=payload.home_wilaya_code,
+                date_of_birth=payload.date_of_birth,
+                created_at=now,
+                updated_at=now,
+            )
+        )
         response = _issue_session(db, user)
         db.commit()
+    except IntegrityError:
+        db.rollback()
+        if (
+            db.scalar(
+                select(User.id)
+                .where(
+                    (User.phone_e164 == payload.phone_e164)
+                    | (User.email == payload.email)
+                )
+                .limit(1)
+            )
+            is not None
+        ):
+            raise AppError(
+                "ACCOUNT_ALREADY_EXISTS",
+                "An account already uses these contact details.",
+                status_code=409,
+            )
+        raise
     except Exception:
         db.rollback()
         raise

@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -37,7 +38,40 @@ def update_traveler_profile(db: Session, user: User, changes: TravelerProfileUpd
         profile.home_wilaya_code = data["home_wilaya_code"]
     if "home_city" in data:
         profile.home_city = data["home_city"].strip() if data["home_city"] else None
-    db.commit()
+    if "date_of_birth" in data:
+        profile.date_of_birth = changes.date_of_birth
+    if "phone_e164" in data and changes.phone_e164 != user.phone_e164:
+        if (
+            db.scalar(
+                select(User.id).where(
+                    User.phone_e164 == changes.phone_e164, User.id != user.id
+                )
+            )
+            is not None
+        ):
+            raise AppError(
+                "PHONE_IN_USE", "This phone number is already in use.", status_code=409
+            )
+        user.phone_e164 = changes.phone_e164
+        user.phone_verified_at = None
+    profile.updated_at = datetime.now(UTC)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if (
+            changes.phone_e164
+            and db.scalar(
+                select(User.id).where(
+                    User.phone_e164 == changes.phone_e164, User.id != user.id
+                )
+            )
+            is not None
+        ):
+            raise AppError(
+                "PHONE_IN_USE", "This phone number is already in use.", status_code=409
+            )
+        raise
     db.refresh(profile)
     return profile
 
@@ -57,7 +91,7 @@ def update_agency_profile(db: Session, user: User, changes: AgencyProfileUpdate)
         if isinstance(value, str):
             value = value.strip()
         setattr(profile, key, value or None if key != "agency_name" and key != "contact_phone_e164" else value)
-    profile.updated_at = datetime.now(timezone.utc)
+    profile.updated_at = datetime.now(UTC)
     db.commit()
     db.refresh(profile)
     return profile

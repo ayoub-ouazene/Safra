@@ -13,7 +13,7 @@ Neon PostgreSQL is accessed through FastAPI only. Do not connect Flutter directl
 | Table | Purpose | Key relationships |
 |---|---|---|
 | `users` | Authentication identity, account type and account status | Parent of sessions and one profile type |
-| `traveler_profiles` | Traveler's display name and optional home location | One-to-one with `users` |
+| `traveler_profiles` | Traveler display name, birth date and home location. Phone and email belong to the linked user | One-to-one with `users` |
 | `agency_profiles` | Agency contact/profile and reserved verification-status field (verification workflow is post-MVP) | One-to-one with agency-owner `users` |
 | `user_sessions` | Hashed refresh-token sessions and revocation | Many per user |
 | `password_reset_tokens` | Hashed single-use password reset tokens | Many per user |
@@ -112,9 +112,9 @@ Every transition inserts a `reservation_status_history` row in the same transact
 Confirmed MVP rule:
 
 1. A `pending_review` request does not reserve seats.
-2. Only `confirmed` reservations count against trip capacity.
+2. Confirmed groups occupy their full seat count until an approved cancellation. Both `confirmed` and `cancellation_requested` count against capacity.
 3. When an agency approves, FastAPI opens a transaction and locks the trip row using `SELECT ... FOR UPDATE`.
-4. It calculates confirmed seats and checks capacity and companion limits. The agency may confirm, reject, or waitlist each pending request, individually or in bulk; when full, a request cannot be confirmed.
+4. It calculates occupied seats and checks capacity and companion limits. The agency may confirm, reject, or waitlist each pending request, individually or in bulk; when full, a request cannot be confirmed.
 5. Waitlist order is FIFO by `waitlisted_at`, then reservation UUID.
 6. A waitlist seat-offer countdown/automatic assignment is not implemented in MVP. When a confirmed cancellation releases seats, the agency may notify waitlisted travelers individually and manually select and confirm a replacement.
 

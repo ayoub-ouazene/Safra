@@ -117,11 +117,18 @@ def create_trip(client, headers, **changes):
 
 
 def traveler_token(client, email=None):
-    response = client.post("/api/v1/auth/register/traveler", json={
-        "email": email or f"traveler-{uuid4().hex[:8]}@example.com",
-        "password": "A-strong-test-password-123!",
-        "full_name": "Test Traveler",
-    })
+    response = client.post(
+        "/api/v1/auth/register/traveler",
+        json={
+            "email": email or f"traveler-{uuid4().hex[:8]}@example.com",
+            "password": "A-strong-test-password-123!",
+            "first_name": "Test",
+            "last_name": "Traveler",
+            "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+            "date_of_birth": "1998-03-12",
+            "home_wilaya_code": "16",
+        },
+    )
     assert response.status_code == 201, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
@@ -272,3 +279,36 @@ def test_non_current_form_version_is_rejected(client):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "FORM_VERSION_INVALID"
+
+
+def test_published_cover_replacement_visible_in_traveler_listing_and_detail(
+    client, monkeypatch
+):
+    owner = agency_token(client)
+    trip, _ = publish_trip_with_form(client, owner)
+    cover_path = f"/api/v1/agency/trips/{trip}/cover"
+    original = client.get(cover_path, headers=owner).json()
+    monkeypatch.setattr(
+        "app.modules.files.service.cloudinary.uploader.upload",
+        lambda *a, **k: {"width": 800, "height": 600, "format": "jpg"},
+    )
+    replaced = client.post(
+        "/api/v1/files/upload-image",
+        headers=owner,
+        data={
+            "purpose": "trip_image",
+            "trip_id": trip,
+            "is_cover": "true",
+            "replace_cover_id": original["file_id"],
+        },
+        files={"image": ("new.jpg", b"fixture-image", "image/jpeg")},
+    )
+    assert replaced.status_code == 200, replaced.text
+    saved = client.get(cover_path, headers=owner).json()
+    assert saved["file_id"] != original["file_id"]
+    detail = client.get(f"/api/v1/trips/{trip}").json()["media"]
+    assert [entry["url"] for entry in detail if entry["is_cover"]] == [saved["url"]]
+    assert (
+        client.get("/api/v1/trips").json()["items"][0]["cover_image_url"]
+        == saved["url"]
+    )

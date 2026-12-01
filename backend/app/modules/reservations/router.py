@@ -48,6 +48,16 @@ def get_my_reservation(
     return ReservationService(db).get_for_traveler(user.id, reservation_id)
 
 
+@router.patch("/reservations/{reservation_id}", response_model=ReservationResponse)
+def edit_my_reservation(
+    reservation_id: UUID,
+    data: ReservationCreateRequest,
+    user: User = Depends(require_account_type("traveler")),
+    db: Session = Depends(get_db),
+) -> dict:
+    return ReservationService(db).edit(user.id, reservation_id, data)
+
+
 @router.post("/reservations/{reservation_id}/withdraw", response_model=ReservationResponse)
 def withdraw_my_reservation(
     reservation_id: UUID,

@@ -25,6 +25,12 @@ def test_trip_create_validates_and_normalizes_codes() -> None:
     assert trip.departure_wilaya_code == "16"
 
 
+def test_trip_create_allows_same_start_and_end_date() -> None:
+    start = datetime.now(timezone.utc) + timedelta(days=40)
+    trip = TripCreate(**trip_payload(starts_at=start, ends_at=start, duration_days=1))
+    assert trip.starts_at == trip.ends_at
+
+
 def test_trip_create_rejects_invalid_category_wilaya_dates_and_companions() -> None:
     with pytest.raises(ValidationError):
         TripCreate(**trip_payload(category_code="unknown"))
@@ -32,6 +38,9 @@ def test_trip_create_rejects_invalid_category_wilaya_dates_and_companions() -> N
         TripCreate(**trip_payload(departure_wilaya_code="99"))
     with pytest.raises(ValidationError):
         TripCreate(**trip_payload(ends_at=datetime.now(timezone.utc)))
+    start = datetime.now(timezone.utc) + timedelta(days=40)
+    with pytest.raises(ValidationError):
+        TripCreate(**trip_payload(starts_at=start, ends_at=start - timedelta(minutes=1)))
     with pytest.raises(ValidationError):
         TripCreate(**trip_payload(max_participants_per_reservation=2))
 

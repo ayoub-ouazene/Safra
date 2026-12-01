@@ -1,5 +1,5 @@
-﻿from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -48,6 +48,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    app.state.test_session_factory = factory
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -79,6 +80,47 @@ def create_trip(client, headers, **changes):
     return client.post("/api/v1/agency/trips", headers=headers, json={**payload, **changes})
 
 
+def test_agency_can_create_same_day_trip(client):
+    agency = agency_token(client)
+    starts = datetime.now(timezone.utc) + timedelta(days=30)
+    created = create_trip(
+        client,
+        agency,
+        starts_at=starts.isoformat(),
+        ends_at=starts.isoformat(),
+        duration_days=1,
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["starts_at"] == created.json()["ends_at"]
+
+
+def test_company_signup_and_login_open_the_same_private_portal(client):
+    email = "company@example.com"
+    registered = agency_token(client, email)
+    login = client.post("/api/v1/auth/login", json={
+        "email": email, "password": "A-strong-test-password-123!",
+    })
+    assert login.status_code == 200
+    assert login.json()["account_type"] == "agency_owner"
+    assert login.json()["refresh_token"]
+    signed_in = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    other = agency_token(client, "second@example.com")
+    assert create_trip(client, other).status_code == 201
+
+    for headers in (registered, signed_in):
+        session = client.get("/api/v1/auth/session", headers=headers)
+        profile = client.get("/api/v1/agency/me", headers=headers)
+        trips = client.get("/api/v1/agency/trips", headers=headers)
+        assert (session.status_code, profile.status_code, trips.status_code) == (200, 200, 200)
+        assert session.json()["account_type"] == "agency_owner"
+        assert session.json()["account_status"] == "active"
+        with app.state.test_session_factory() as db:
+            agency = db.get(AgencyProfile, UUID(profile.json()["agency_id"]))
+            assert agency.owner_user_id == UUID(session.json()["user_id"])
+        assert profile.json()["verification_status"] == "unverified"
+        assert trips.json() == []
+
+
 def test_agency_can_create_update_and_list_own_drafts(client):
     agency = agency_token(client)
     created = create_trip(client, agency)
@@ -93,15 +135,60 @@ def test_agency_can_create_update_and_list_own_drafts(client):
     assert len(listed.json()) == 1
 
 
+def test_schedule_patch_recalculates_and_persists_inclusive_algerian_dates(client):
+    headers = agency_token(client)
+    schedule = {
+        "starts_at": "2030-12-29T23:30:00Z",  # Dec 30 in Algeria
+        "ends_at": "2031-01-02T20:00:00+01:00", "duration_days": 4,
+    }
+    assert create_trip(client, headers, **{**schedule, "duration_days": 5}).status_code == 422
+    created = create_trip(client, headers, **schedule)
+    assert created.status_code == 201
+    path = f"/api/v1/agency/trips/{created.json()['id']}"
+    for dates, expected in [
+        ({"starts_at": "2030-12-31T23:00:00Z"}, 2),
+        ({"ends_at": "2031-01-01T12:00:00+01:00"}, 1),
+        ({"ends_at": "2031-01-06T01:00:00+01:00", "duration_days": 6}, 6),
+    ]:
+        updated = client.patch(path, headers=headers, json=dates)
+        assert updated.status_code == 200
+        assert updated.json()["duration_days"] == expected
+    for invalid in [
+        {"duration_days": 4}, {"duration_days": None}, {"ends_at": None},
+        {"starts_at": "2031-01-07T00:00:00Z"}, {"starts_at": "2031-01-01"},
+        {"ends_at": "2032-01-06T00:00:00Z"},
+    ]:
+        assert client.patch(path, headers=headers, json=invalid).status_code == 422
+    persisted = client.get("/api/v1/agency/trips", headers=headers).json()[0]
+    assert persisted["duration_days"] == 6
+    with app.state.test_session_factory() as db:
+        trip = db.get(Trip, UUID(created.json()["id"]))
+        trip.status = "published"
+        trip.published_at = datetime.now(timezone.utc)
+        db.commit()
+    public = client.get("/api/v1/trips", params={"duration_days": 6})
+    assert public.status_code == 200
+    assert public.json()["items"][0]["trip"]["duration_days"] == 6
+
+
 def test_trip_draft_enforces_ownership_and_role(client):
     first_agency = agency_token(client, "first@example.com")
     second_agency = agency_token(client, "second@example.com")
     trip = create_trip(client, first_agency).json()
     forbidden = client.patch(f"/api/v1/agency/trips/{trip['id']}", headers=second_agency, json={"title": "Nope"})
     assert forbidden.status_code == 404
-    traveler = client.post("/api/v1/auth/register/traveler", json={
-        "email": "traveler@example.com", "password": "A-strong-test-password-123!", "full_name": "Traveler",
-    }).json()
+    traveler = client.post(
+        "/api/v1/auth/register/traveler",
+        json={
+            "email": "traveler@example.com",
+            "password": "A-strong-test-password-123!",
+            "first_name": "Test",
+            "last_name": "Traveler",
+            "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+            "date_of_birth": "1998-03-12",
+            "home_wilaya_code": "16",
+        },
+    ).json()
     traveler_headers = {"Authorization": f"Bearer {traveler['access_token']}"}
     assert create_trip(client, traveler_headers).status_code == 403
 
@@ -109,7 +196,9 @@ def test_trip_draft_enforces_ownership_and_role(client):
 def test_public_endpoints_never_return_drafts(client):
     agency = agency_token(client)
     trip = create_trip(client, agency).json()
-    assert client.get("/api/v1/trips").json() == []
+    response = client.get("/api/v1/trips")
+    assert response.json()["items"] == []
+    assert response.json()["total"] == 0
     assert client.get(f"/api/v1/trips/{trip['id']}").status_code == 404
 
 
@@ -135,6 +224,68 @@ def test_trip_cancellation_and_terminal_state(client):
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "cancelled"
     assert client.post(f"/api/v1/agency/trips/{trip_id}/cancel", headers=agency).status_code == 409
+
+
+def test_public_list_exposes_only_active_public_cover(client):
+    agency = agency_token(client)
+    trip_id = create_trip(client, agency).json()["id"]
+    owner_id = None
+    with app.state.test_session_factory() as session:
+        trip = session.get(Trip, UUID(trip_id))
+        owner_id = trip.created_by_user_id
+        trip.status = "published"
+        trip.published_at = datetime.now(timezone.utc)
+        file = FileAsset(
+            id=uuid4(), uploaded_by_user_id=owner_id, storage_provider="cloudinary",
+            bucket_name="safra-cover-test", object_key="test/cover", original_filename="cover.jpg",
+            mime_type="image/jpeg", size_bytes=123, purpose="trip_image", visibility="public",
+            asset_status="active", created_at=datetime.now(timezone.utc),
+        )
+        session.add(file)
+        session.add(TripMedia(
+            id=uuid4(), trip_id=trip.id, file_asset_id=file.id, sort_order=0,
+            is_cover=True, created_at=datetime.now(timezone.utc),
+        ))
+        session.commit()
+    response = client.get("/api/v1/trips")
+    assert response.status_code == 200, response.text
+    assert response.json()["items"][0]["cover_image_url"].startswith("https://res.cloudinary.com/")
+    with app.state.test_session_factory() as session:
+        file = session.get(FileAsset, file.id)
+        file.visibility = "private"
+        session.commit()
+    response = client.get("/api/v1/trips")
+    assert response.status_code == 200, response.text
+    assert response.json()["items"][0]["cover_image_url"] is None
+
+
+def test_public_trip_search_query_sort_facets_and_pagination(client):
+    agency = agency_token(client)
+    trip_one = create_trip(client, agency, title="Algerian Sahara Adventure", price_per_person_dzd="12000.00").json()
+    trip_two = create_trip(client, agency, title="Coastal Trip", category_code="beach", price_per_person_dzd="8000.00").json()
+    with app.state.test_session_factory() as session:
+        for trip_id in (trip_one["id"], trip_two["id"]):
+            trip_row = session.get(Trip, UUID(trip_id))
+            trip_row.status = "published"
+            trip_row.published_at = datetime.now(timezone.utc)
+        session.commit()
+
+    result = client.get("/api/v1/trips", params={"query": "sahara", "limit": 1})
+    assert result.status_code == 200, result.text
+    payload = result.json()
+    assert payload["total"] == 1
+    assert payload["limit"] == 1
+    assert payload["offset"] == 0
+    assert payload["has_more"] is False
+    assert payload["items"][0]["trip"]["title"] == "Algerian Sahara Adventure"
+    assert payload["min_price_dzd"] == "12000.00"
+    assert payload["max_price_dzd"] == "12000.00"
+
+    all_results = client.get("/api/v1/trips", params={"sort_by": "price_low_to_high"}).json()
+    assert all_results["items"][0]["trip"]["price_per_person_dzd"] == "8000.00"
+    page = client.get("/api/v1/trips", params={"limit": 1, "offset": 1}).json()
+    assert page["total"] == 2
+    assert page["has_more"] is False
 
 
 
