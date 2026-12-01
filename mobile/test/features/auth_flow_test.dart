@@ -48,7 +48,11 @@ void main() {
         child: const SafraApp(),
       ),
     );
-    await tester.tap(find.text('Create traveler account'));
+    await tester.ensureVisible(find.text('Create an account'));
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create your Safra account'), findsOneWidget);
+    await tester.tap(find.text('Traveler'));
     await tester.pumpAndSettle();
     expect(find.text('Join the journey'), findsOneWidget);
     await tester.ensureVisible(

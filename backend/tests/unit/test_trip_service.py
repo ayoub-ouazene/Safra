@@ -94,6 +94,33 @@ def test_agency_can_create_same_day_trip(client):
     assert created.json()["starts_at"] == created.json()["ends_at"]
 
 
+def test_company_signup_and_login_open_the_same_private_portal(client):
+    email = "company@example.com"
+    registered = agency_token(client, email)
+    login = client.post("/api/v1/auth/login", json={
+        "email": email, "password": "A-strong-test-password-123!",
+    })
+    assert login.status_code == 200
+    assert login.json()["account_type"] == "agency_owner"
+    assert login.json()["refresh_token"]
+    signed_in = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    other = agency_token(client, "second@example.com")
+    assert create_trip(client, other).status_code == 201
+
+    for headers in (registered, signed_in):
+        session = client.get("/api/v1/auth/session", headers=headers)
+        profile = client.get("/api/v1/agency/me", headers=headers)
+        trips = client.get("/api/v1/agency/trips", headers=headers)
+        assert (session.status_code, profile.status_code, trips.status_code) == (200, 200, 200)
+        assert session.json()["account_type"] == "agency_owner"
+        assert session.json()["account_status"] == "active"
+        with app.state.test_session_factory() as db:
+            agency = db.get(AgencyProfile, UUID(profile.json()["agency_id"]))
+            assert agency.owner_user_id == UUID(session.json()["user_id"])
+        assert profile.json()["verification_status"] == "unverified"
+        assert trips.json() == []
+
+
 def test_agency_can_create_update_and_list_own_drafts(client):
     agency = agency_token(client)
     created = create_trip(client, agency)
@@ -106,6 +133,42 @@ def test_agency_can_create_update_and_list_own_drafts(client):
     listed = client.get("/api/v1/agency/trips", headers=agency)
     assert listed.status_code == 200
     assert len(listed.json()) == 1
+
+
+def test_schedule_patch_recalculates_and_persists_inclusive_algerian_dates(client):
+    headers = agency_token(client)
+    schedule = {
+        "starts_at": "2030-12-29T23:30:00Z",  # Dec 30 in Algeria
+        "ends_at": "2031-01-02T20:00:00+01:00", "duration_days": 4,
+    }
+    assert create_trip(client, headers, **{**schedule, "duration_days": 5}).status_code == 422
+    created = create_trip(client, headers, **schedule)
+    assert created.status_code == 201
+    path = f"/api/v1/agency/trips/{created.json()['id']}"
+    for dates, expected in [
+        ({"starts_at": "2030-12-31T23:00:00Z"}, 2),
+        ({"ends_at": "2031-01-01T12:00:00+01:00"}, 1),
+        ({"ends_at": "2031-01-06T01:00:00+01:00", "duration_days": 6}, 6),
+    ]:
+        updated = client.patch(path, headers=headers, json=dates)
+        assert updated.status_code == 200
+        assert updated.json()["duration_days"] == expected
+    for invalid in [
+        {"duration_days": 4}, {"duration_days": None}, {"ends_at": None},
+        {"starts_at": "2031-01-07T00:00:00Z"}, {"starts_at": "2031-01-01"},
+        {"ends_at": "2032-01-06T00:00:00Z"},
+    ]:
+        assert client.patch(path, headers=headers, json=invalid).status_code == 422
+    persisted = client.get("/api/v1/agency/trips", headers=headers).json()[0]
+    assert persisted["duration_days"] == 6
+    with app.state.test_session_factory() as db:
+        trip = db.get(Trip, UUID(created.json()["id"]))
+        trip.status = "published"
+        trip.published_at = datetime.now(timezone.utc)
+        db.commit()
+    public = client.get("/api/v1/trips", params={"duration_days": 6})
+    assert public.status_code == 200
+    assert public.json()["items"][0]["trip"]["duration_days"] == 6
 
 
 def test_trip_draft_enforces_ownership_and_role(client):

@@ -7,7 +7,7 @@ class SafraSurfaceCard extends StatelessWidget {
   const SafraSurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(14),
     this.onTap,
     this.color,
   });
@@ -31,7 +31,9 @@ class SafraSurfaceCard extends StatelessWidget {
     );
     if (onTap == null) return card;
     return Material(
-      color: Colors.transparent,
+      color: color ?? SafraColors.surface,
+      borderRadius: SafraShapes.cardRadius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: SafraShapes.cardRadius,

@@ -9,7 +9,7 @@ from app.db.models import AgencyProfile, Notification
 from app.db.models_files import FileAsset
 from app.db.models_reservations import Reservation, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
-from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate
+from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
 
 
 class TripService:
@@ -32,24 +32,38 @@ class TripService:
         self.db.refresh(trip)
         return trip
 
-    def get_owned_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
-        trip = self.db.scalar(
+    def get_owned_trip(self, owner_user_id: UUID, trip_id: UUID, *, for_update: bool = False) -> Trip:
+        statement = (
             select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
                 Trip.id == trip_id, AgencyProfile.owner_user_id == owner_user_id,
             )
         )
+        if for_update:
+            statement = statement.with_for_update(of=Trip)
+        trip = self.db.scalar(statement)
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         return trip
 
     def update_draft(self, owner_user_id: UUID, trip_id: UUID, payload: TripUpdate) -> Trip:
-        trip = self.get_owned_trip(owner_user_id, trip_id)
+        trip = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
         if trip.status != "draft":
             raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be edited in the MVP.", status_code=409)
-        for key, value in payload.model_dump(exclude_unset=True).items():
+        changes = payload.model_dump(exclude_unset=True)
+        if changes.keys() & {"starts_at", "ends_at", "duration_days"}:
+            start = changes.get("starts_at", trip.starts_at)
+            end = changes.get("ends_at", trip.ends_at)
+            # SQLite reads UTC timestamps without their offsets.
+            try:
+                changes["duration_days"] = trip_duration_days(
+                    start if start.tzinfo else start.replace(tzinfo=timezone.utc),
+                    end if end.tzinfo else end.replace(tzinfo=timezone.utc),
+                    changes.get("duration_days"),
+                )
+            except ValueError as exc:
+                raise AppError("TRIP_DATE_INVALID", str(exc), status_code=422) from exc
+        for key, value in changes.items():
             setattr(trip, key, value)
-        if trip.starts_at > trip.ends_at:
-            raise AppError("TRIP_DATE_INVALID", "Trip end must not be before trip start.")
         if not trip.allow_companions and trip.max_participants_per_reservation != 1:
             raise AppError("PARTICIPANT_LIMIT_INVALID", "Set a participant limit of 1 when companions are disabled.")
         trip.updated_at = datetime.now(timezone.utc)

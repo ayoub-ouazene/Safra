@@ -4,6 +4,21 @@ import '../../theme/safra_colors.dart';
 import '../../theme/safra_shapes.dart';
 import '../../theme/safra_spacing.dart';
 import '../../theme/safra_typography.dart';
+import '../safra_status_badge.dart';
+
+abstract final class SafraFeedback {
+  static SnackBar success(String message) => _message(message, SafraStatusTone.positive);
+  static SnackBar error(String message) => _message(message, SafraStatusTone.negative);
+  static SnackBar warning(String message) => _message(message, SafraStatusTone.notice);
+  static SnackBar info(String message) => _message(message, SafraStatusTone.information);
+  static SnackBar status(String message, String status) =>
+      _message(message, SafraStatusTone.fromStatus(status));
+
+  static SnackBar _message(String message, SafraStatusTone tone) => SnackBar(
+    backgroundColor: tone.background,
+    content: Text(message, style: SafraTypography.body.copyWith(color: tone.foreground)),
+  );
+}
 
 class SafraErrorCard extends StatelessWidget {
   const SafraErrorCard({required this.message, this.onRetry, super.key});
@@ -14,7 +29,7 @@ class SafraErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: SafraColors.paleYellow,
+      color: SafraColors.errorSurface,
       elevation: 0,
       shape: const RoundedRectangleBorder(
         borderRadius: SafraShapes.cardRadius,
@@ -25,12 +40,13 @@ class SafraErrorCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message, style: SafraTypography.body),
+            Text(message, style: SafraTypography.body.copyWith(color: SafraColors.error)),
             if (onRetry != null) ...[
               const SizedBox(height: SafraSpacing.sm),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: SafraColors.error),
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
                   label: const Text('Try again'),

@@ -1,11 +1,12 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
+import '../../core/network/api_client.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'auth_layout.dart';
 import '../../providers/api_providers.dart';
-import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -49,22 +50,13 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             password: _passwordController.text,
             fullName: _nameController.text.trim(),
           );
-      if (mounted) {
-        ref.invalidate(identityProvider);
-        ref.invalidate(travelerProfileProvider);
-        ref.invalidate(myReservationsProvider);
-        ref.invalidate(notificationsProvider);
-        ref.read(sessionGateProvider).signedIn();
-        context.go('/traveler');
-      }
-    } on DioException catch (error) {
-      if (mounted) {
-        setState(
-          () => _error = error.response?.data is Map
-              ? 'Registration could not be completed.'
-              : 'The Safra service is unavailable.',
-        );
-      }
+      if (!mounted) return;
+      ref.invalidate(identityProvider);
+      ref.invalidate(travelerProfileProvider);
+      ref.invalidate(myReservationsProvider);
+      ref.invalidate(notificationsProvider);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Registration could not be completed.');
@@ -162,9 +154,17 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         ],
       ),
     ),
-    footer: TextButton(
-      onPressed: () => context.go('/login'),
-      child: const Text('Already have an account? Sign in'),
+    footer: Column(
+      children: [
+        TextButton(
+          onPressed: () => context.go('/login'),
+          child: const Text('Already have an account? Sign in'),
+        ),
+        TextButton(
+          onPressed: () => context.go('/register'),
+          child: const Text('Choose a different account type'),
+        ),
+      ],
     ),
   );
 }

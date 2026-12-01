@@ -8,13 +8,15 @@ import 'agency_repository.dart';
 
 export '../../core/network/api_client_provider.dart';
 
+final _agencyOwnerProvider = Provider<String?>((ref) {
+  final gate = ref.watch(sessionGateProvider);
+  gate.addListener(ref.invalidateSelf);
+  ref.onDispose(() => gate.removeListener(ref.invalidateSelf));
+  return gate.state == SessionState.agency ? gate.userId : null;
+});
+
 final agencyRepositoryProvider = Provider<AgencyRepository>((ref) {
-  // Account changes invalidate all cached Agency lists, profiles and details.
-  final owner = ref.watch(
-    sessionGateProvider.select(
-      (gate) => gate.state == SessionState.agency ? gate.userId : null,
-    ),
-  );
+  final owner = ref.watch(_agencyOwnerProvider);
   if (owner == null) {
     throw const ApiException('An Agency session is required.', 403);
   }
@@ -94,20 +96,29 @@ final agencyActionProvider =
     );
 
 class AgencyActionController extends StateNotifier<AsyncValue<void>> {
-  AgencyActionController(this._ref) : super(const AsyncData<void>(null));
+  AgencyActionController(this._ref) : super(const AsyncData<void>(null)) {
+    _ref.onDispose(() => _disposed = true);
+  }
 
   final Ref _ref;
+  bool _disposed = false;
+
+  Future<void> updateProfile(Map<String, dynamic> changes) async {
+    await run((repository) => repository.updateProfile(changes));
+    if (_disposed) return;
+    _ref.invalidate(agencyProfileProvider);
+  }
 
   Future<T> run<T>(
     Future<T> Function(AgencyRepository repository) action,
   ) async {
-    state = const AsyncLoading<void>();
+    if (!_disposed) state = const AsyncLoading<void>();
     try {
       final result = await action(_ref.read(agencyRepositoryProvider));
-      state = const AsyncData<void>(null);
+      if (!_disposed) state = const AsyncData<void>(null);
       return result;
     } catch (error, stackTrace) {
-      state = AsyncError<void>(error, stackTrace);
+      if (!_disposed) state = AsyncError<void>(error, stackTrace);
       rethrow;
     }
   }
@@ -121,9 +132,12 @@ final agencyReservationMutationProvider =
 
 class AgencyReservationMutationController
     extends StateNotifier<Map<String, bool>> {
-  AgencyReservationMutationController(this._ref) : super(const {});
+  AgencyReservationMutationController(this._ref) : super(const {}) {
+    _ref.onDispose(() => _disposed = true);
+  }
 
   final Ref _ref;
+  bool _disposed = false;
 
   Future<void> decide(
     String tripId,
@@ -131,19 +145,22 @@ class AgencyReservationMutationController
     String decision, {
     String? reason,
   }) async {
-    if (state[reservationId] == true) return;
+    if (_disposed || state[reservationId] == true) return;
     state = {...state, reservationId: true};
     try {
       await _ref
           .read(agencyRepositoryProvider)
           .decideReservation(reservationId, decision, reason: reason);
+      if (_disposed) return;
       _ref.invalidate(agencyReservationProvider(reservationId));
       _ref.invalidate(agencyTripsProvider);
       _ref.invalidate(agencyRecentReservationsProvider);
       _ref.invalidate(agencyReservationsProvider);
     } finally {
-      final next = {...state}..remove(reservationId);
-      state = next;
+      if (!_disposed) {
+        final next = {...state}..remove(reservationId);
+        state = next;
+      }
     }
   }
 }

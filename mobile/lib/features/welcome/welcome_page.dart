@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
@@ -23,41 +24,40 @@ class WelcomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: SafraLogo(size: 92),
-              ),
-              const SizedBox(height: 72),
-              Container(
-                height: 220,
-                decoration: BoxDecoration(
-                  color: SafraColors.sage,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Center(
-                  child: Image.asset(
-                    'assets/branding/safra_mini_logo.png',
-                    width: 116,
-                    height: 116,
+              const SizedBox(height: 28),
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 18,
                   ),
+                  decoration: BoxDecoration(
+                    color: SafraColors.warmSand,
+                    borderRadius: SafraShapes.cardRadius,
+                    border: Border.all(
+                      color: SafraColors.goldenYellow.withAlpha(45),
+                    ),
+                  ),
+                  child: const SafraLogo(size: 156),
                 ),
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: 32),
               const Text(
-                'Discover your next journey',
+                'Discover and share your next expedition',
                 style: SafraTypography.pageTitle,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               const Text(
-                'Explore memorable trips with trusted travel agencies across Algeria.',
+                'Travelers discover memorable trips. Agencies create and manage them. Safra brings both sides together across Algeria.',
                 style: SafraTypography.body,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: () => context.go('/register'),
-                child: const Text('Create traveler account'),
+                child: const Text('Create an account'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(

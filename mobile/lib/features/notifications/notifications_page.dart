@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
-import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_status_badge.dart';
+import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/notification_models.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -25,7 +27,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   void _showError() {
     if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(_Copy.readError)));
+          .showSnackBar(SafraFeedback.error(_Copy.readError));
     }
   }
 
@@ -33,6 +35,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     setState(() => _busy = true);
     try {
       await ref.read(notificationsRepositoryProvider).markAllRead();
+      if (!mounted) return;
       ref.invalidate(notificationsProvider);
     } catch (_) {
       _showError();
@@ -46,6 +49,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     try {
       if (!item.isRead) {
         await ref.read(notificationsRepositoryProvider).markRead(item.id);
+        if (!mounted) return;
         ref.invalidate(notificationsProvider);
       }
     } catch (_) {
@@ -115,15 +119,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         TextButton(
                           onPressed: () =>
                               ref.invalidate(notificationsProvider),
-                          child: const Text(_Copy.retry),
+                          child: const Text('Retry'),
                         ),
                       ],
                     ),
                     data: (items) => items.isEmpty
-                        ? const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 32),
-                            child: Text(_Copy.empty),
-                          )
+                        ? const SafraEmptyCard(message: _Copy.empty)
                         : Column(
                             children: [
                               Align(
@@ -140,76 +141,65 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                               ...items.map(
                                 (item) => Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
-                                  child: Material(
+                                  child: SafraSurfaceCard(
                                     color: item.isRead
                                         ? SafraColors.surface
-                                        : SafraColors.sage,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: SafraShapes.cardRadius,
-                                      side: const BorderSide(
-                                        color: SafraColors.line,
-                                      ),
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: InkWell(
-                                      onTap: _busy ? null : () => _open(item),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(16),
-                                        child: Column(
+                                        : SafraColors.infoSurface,
+                                    padding: const EdgeInsets.all(14),
+                                    onTap: _busy ? null : () => _open(item),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Icon(
-                                                  item.isRead
-                                                      ? Icons.notifications_none
-                                                      : Icons
-                                                            .mark_email_unread_outlined,
-                                                  color: SafraColors.primary,
-                                                  size: 20,
-                                                ),
-                                                const SizedBox(width: 12),
-                                                Expanded(
-                                                  child: Text(
-                                                    item.title,
-                                                    style: SafraTypography
-                                                        .cardTitle,
-                                                  ),
-                                                ),
-                                              ],
+                                            Icon(
+                                              item.isRead
+                                                  ? Icons.notifications_none
+                                                  : Icons
+                                                        .mark_email_unread_outlined,
+                                              color:
+                                                  SafraStatusTone.fromNotification(
+                                                    item.notificationType,
+                                                  ).foreground,
+                                              size: 20,
                                             ),
-                                            if (!item.isRead)
-                                              const Padding(
-                                                padding: EdgeInsets.only(
-                                                  top: 8,
-                                                ),
-                                                child: Text(
-                                                  _Copy.unread,
-                                                  style:
-                                                      SafraTypography.caption,
-                                                ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                item.title,
+                                                style:
+                                                    SafraTypography.cardTitle,
                                               ),
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              item.body,
-                                              style: SafraTypography.body,
-                                            ),
-                                            const SizedBox(height: 12),
-                                            Text(
-                                              MaterialLocalizations.of(context)
-                                                  .formatFullDate(
-                                                    item.createdAt.toUtc().add(
-                                                      const Duration(hours: 1),
-                                                    ),
-                                                  ),
-                                              style: SafraTypography.caption,
                                             ),
                                           ],
                                         ),
-                                      ),
+                                        if (!item.isRead)
+                                          const Padding(
+                                            padding: EdgeInsets.only(top: 8),
+                                            child: Text(
+                                              _Copy.unread,
+                                              style: SafraTypography.caption,
+                                            ),
+                                          ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          item.body,
+                                          style: SafraTypography.body,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          MaterialLocalizations.of(context)
+                                              .formatFullDate(
+                                                item.createdAt.toUtc().add(
+                                                  const Duration(hours: 1),
+                                                ),
+                                              ),
+                                          style: SafraTypography.caption,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -234,7 +224,6 @@ abstract final class _Copy {
   static const markAll = 'Mark all as read';
   static const error =
       'Notifications could not be loaded. Check your connection and sign-in status.';
-  static const retry = 'Retry';
   static const readError =
       'Could not mark notifications as read. Please try again.';
 }

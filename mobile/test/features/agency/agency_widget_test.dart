@@ -10,15 +10,13 @@ import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/agency/presentation/agency_widgets.dart';
 
 void main() {
-  testWidgets('uses Expedition in the Agency bottom navigation', (
-    tester,
-  ) async {
+  testWidgets('uses Trips in the Agency bottom navigation', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: AgencyBottomBar(currentIndex: 1))),
     );
 
-    expect(find.text('Expedition'), findsOneWidget);
-    expect(find.text('Trips'), findsNothing);
+    expect(find.text('Trips'), findsOneWidget);
+    expect(find.text('Expedition'), findsNothing);
   });
 
   testWidgets('renders the agency name in the dashboard greeting', (
@@ -46,6 +44,14 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
+    final metrics = find.text('Active trips');
+    final create = find.widgetWithText(FilledButton, 'Create New Expedition');
+    final trips = find.text('Active Trips');
+    expect(
+      tester.getTopLeft(metrics).dy,
+      lessThan(tester.getTopLeft(create).dy),
+    );
+    expect(tester.getTopLeft(create).dy, lessThan(tester.getTopLeft(trips).dy));
   });
 
   testWidgets(

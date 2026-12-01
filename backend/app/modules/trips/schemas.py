@@ -1,10 +1,26 @@
-﻿from datetime import datetime
+﻿from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.trips.catalog import categories_by_code, wilayas_by_code
+
+
+TripInstant = Annotated[AwareDatetime, AfterValidator(lambda instant: instant.astimezone(timezone.utc))]
+ALGERIA_TIME = timezone(timedelta(hours=1))
+
+
+def trip_duration_days(start: datetime, end: datetime, supplied: int | None) -> int:
+    if end < start:
+        raise ValueError("Trip end must not be before trip start")
+    days = (end.astimezone(ALGERIA_TIME).date() - start.astimezone(ALGERIA_TIME).date()).days + 1
+    if days > 365:
+        raise ValueError("Expeditions cannot exceed 365 calendar days")
+    if supplied is not None and supplied != days:
+        raise ValueError("Duration must match the inclusive start and end dates")
+    return days
 
 
 def _validate_wilaya_for_model(code: str) -> str:
@@ -31,8 +47,8 @@ class TripCreate(BaseModel):
     destination_wilaya_code: str = Field(pattern=r"^\d{2}$")
     destination_city: str = Field(min_length=1, max_length=120)
     destination_location: str = Field(min_length=1)
-    starts_at: datetime
-    ends_at: datetime
+    starts_at: TripInstant
+    ends_at: TripInstant
     duration_days: int = Field(ge=1, le=365)
     price_per_person_dzd: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
     capacity: int = Field(ge=1, le=10000)
@@ -47,10 +63,7 @@ class TripCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_trip(self):
-        if self.starts_at.tzinfo is None or self.ends_at.tzinfo is None:
-            raise ValueError("Trip datetimes must include a timezone")
-        if self.starts_at > self.ends_at:
-            raise ValueError("Trip end must not be before trip start")
+        trip_duration_days(self.starts_at, self.ends_at, self.duration_days)
         if not self.allow_companions and self.max_participants_per_reservation != 1:
             raise ValueError("Maximum participants must be 1 when companions are disabled")
         try:
@@ -72,8 +85,8 @@ class TripUpdate(BaseModel):
     destination_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
     destination_city: str | None = Field(default=None, min_length=1, max_length=120)
     destination_location: str | None = Field(default=None, min_length=1)
-    starts_at: datetime | None = None
-    ends_at: datetime | None = None
+    starts_at: TripInstant | None = None
+    ends_at: TripInstant | None = None
     duration_days: int | None = Field(default=None, ge=1, le=365)
     price_per_person_dzd: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     capacity: int | None = Field(default=None, ge=1, le=10000)
@@ -90,6 +103,9 @@ class TripUpdate(BaseModel):
     def validate_catalog_values(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one field to update")
+        for field in self.model_fields_set & {"starts_at", "ends_at", "duration_days"}:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
         for attr in ("departure_wilaya_code", "destination_wilaya_code"):
             code = getattr(self, attr)
             if code is not None:

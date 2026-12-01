@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
@@ -42,25 +43,37 @@ class AuthLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: SafraLogo(size: 104),
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Back',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_back),
+                      ),
+                      const Spacer(),
+                      const SafraLogo(size: 104),
+                      const Spacer(),
+                      const SizedBox(width: 48),
+                    ],
                   ),
-                  const SizedBox(height: 42),
+                  const SizedBox(height: 20),
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
-                      color: SafraColors.sage,
-                      borderRadius: BorderRadius.circular(20),
+                      color: SafraColors.softGold,
+                      borderRadius: SafraShapes.cardRadius,
                     ),
                     child: Row(
                       children: [
                         const CircleAvatar(
                           radius: 25,
-                          backgroundColor: SafraColors.surface,
+                          backgroundColor: SafraColors.softGold,
                           child: Icon(
                             Icons.explore_outlined,
-                            color: SafraColors.primary,
+                            color: SafraColors.noticeText,
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -73,19 +86,19 @@ class AuthLayout extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
                   Text(title, style: SafraTypography.pageTitle),
                   const SizedBox(height: 8),
                   Text(subtitle, style: SafraTypography.body),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
                   Material(
                     color: SafraColors.surface,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: SafraShapes.cardRadius,
                     child: Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: SafraColors.line),
-                        borderRadius: BorderRadius.circular(18),
+                      padding: const EdgeInsets.all(16),
+                      decoration: const BoxDecoration(
+                        border: Border.fromBorderSide(SafraShapes.border),
+                        borderRadius: SafraShapes.cardRadius,
                       ),
                       child: form,
                     ),

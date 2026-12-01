@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/safra_colors.dart';
+import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
+import '../../../core/widgets/safra_bottom_bar.dart';
+import '../../../core/widgets/safra_page_header.dart';
 
 abstract final class AgencyDesign {
   static const pagePadding = EdgeInsets.fromLTRB(20, 16, 20, 24);
@@ -12,13 +15,13 @@ abstract final class AgencyDesign {
   static const muted = SafraColors.muted;
   static const primary = SafraColors.primary;
   static const warning = SafraColors.goldenYellow;
-  static const danger = Color(0xFFB85A5A);
+  static const danger = SafraColors.error;
   static const border = SafraColors.line;
   static const cardRadius = BorderRadius.all(Radius.circular(12));
   static const controlRadius = BorderRadius.all(Radius.circular(10));
   static const smallRadius = BorderRadius.all(Radius.circular(8));
   static const shadow = <BoxShadow>[
-    BoxShadow(color: Color(0x12000000), blurRadius: 14, offset: Offset(0, 4)),
+    BoxShadow(color: Color(0x10000000), blurRadius: 12, offset: Offset(0, 3)),
   ];
 }
 
@@ -30,7 +33,6 @@ class AgencyPageScaffold extends StatelessWidget {
     this.showBack = true,
     this.actions = const [],
     this.floatingActionButton,
-    this.centerTitle = true,
     super.key,
   });
 
@@ -40,21 +42,12 @@ class AgencyPageScaffold extends StatelessWidget {
   final bool showBack;
   final List<Widget> actions;
   final Widget? floatingActionButton;
-  final bool centerTitle;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AgencyDesign.surface,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(66),
-        child: AgencyTopBar(
-          title: title,
-          showBack: showBack,
-          actions: actions,
-          centerTitle: centerTitle,
-        ),
-      ),
+      appBar: AgencyTopBar(title: title, showBack: showBack, actions: actions),
       body: SafeArea(top: false, child: body),
       bottomNavigationBar: currentIndex == null
           ? null
@@ -64,60 +57,44 @@ class AgencyPageScaffold extends StatelessWidget {
   }
 }
 
-class AgencyTopBar extends StatelessWidget {
+class AgencyTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AgencyTopBar({
     required this.title,
-    required this.showBack,
-    required this.actions,
-    required this.centerTitle,
+    this.showBack = true,
+    this.actions = const [],
+    this.onBack,
     super.key,
   });
 
   final String title;
   final bool showBack;
   final List<Widget> actions;
-  final bool centerTitle;
+  final VoidCallback? onBack;
 
   @override
-  Widget build(BuildContext context) {
-    final titleWidget = Text(
-      title,
-      style: SafraTypography.cardTitle.copyWith(
-        fontSize: 18,
-        color: AgencyDesign.text,
+  Size get preferredSize =>
+      const Size.fromHeight(SafraSpacing.md + SafraPageHeader.height);
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SafraSpacing.screen,
+        SafraSpacing.md,
+        SafraSpacing.screen,
+        0,
       ),
-      overflow: TextOverflow.ellipsis,
-    );
-    return Container(
-      color: AgencyDesign.surface,
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 44,
-            child: showBack
-                ? IconButton(
-                    tooltip: 'Back',
-                    padding: EdgeInsets.zero,
-                    onPressed: () => context.pop(),
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 19),
-                  )
-                : null,
-          ),
-          if (centerTitle)
-            Expanded(child: Center(child: titleWidget))
-          else
-            Expanded(child: titleWidget),
-          SizedBox(
-            width: actions.isEmpty ? 44 : null,
-            child: actions.isEmpty
-                ? null
-                : Row(mainAxisSize: MainAxisSize.min, children: actions),
-          ),
-        ],
+      child: SafraPageHeader(
+        title: title,
+        showBack: showBack,
+        actions: actions,
+        onBack:
+            onBack ??
+            (() => context.canPop() ? context.pop() : context.go('/agency')),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class AgencyBottomBar extends StatelessWidget {
@@ -129,7 +106,7 @@ class AgencyBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     const destinations = [
       (Icons.home_outlined, Icons.home, 'Home', '/agency'),
-      (Icons.map_outlined, Icons.map, 'Expedition', '/agency/trips'),
+      (Icons.map_outlined, Icons.map, 'Trips', '/agency/trips'),
       (
         Icons.notifications_none,
         Icons.notifications,
@@ -138,67 +115,17 @@ class AgencyBottomBar extends StatelessWidget {
       ),
       (Icons.person_outline, Icons.person, 'Profile', '/agency/profile'),
     ];
-    return Container(
-      height: 70,
-      decoration: const BoxDecoration(
-        color: AgencyDesign.surface,
-        border: Border(top: BorderSide(color: AgencyDesign.border)),
-      ),
-      child: Row(
-        children: [
-          for (var index = 0; index < destinations.length; index++)
-            Expanded(
-              child: _BottomBarItem(
-                icon: destinations[index].$1,
-                activeIcon: destinations[index].$2,
-                label: destinations[index].$3,
-                selected: index == currentIndex,
-                onTap: () => context.go(destinations[index].$4),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BottomBarItem extends StatelessWidget {
-  const _BottomBarItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = selected ? AgencyDesign.primary : AgencyDesign.muted;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(selected ? activeIcon : icon, color: color, size: 21),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: SafraTypography.caption.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return SafraBottomBar(
+      selectedIndex: currentIndex,
+      onDestinationSelected: (index) => context.go(destinations[index].$4),
+      destinations: [
+        for (final (icon, selectedIcon, label, _) in destinations)
+          NavigationDestination(
+            icon: Icon(icon),
+            selectedIcon: Icon(selectedIcon),
+            label: label,
+          ),
+      ],
     );
   }
 }
@@ -226,7 +153,7 @@ class AgencyPageBody extends StatelessWidget {
 class AgencyCard extends StatelessWidget {
   const AgencyCard({
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(14),
     this.color = AgencyDesign.surface,
     super.key,
   });
@@ -243,7 +170,6 @@ class AgencyCard extends StatelessWidget {
         color: color,
         borderRadius: AgencyDesign.cardRadius,
         border: Border.all(color: AgencyDesign.border),
-        boxShadow: color == AgencyDesign.surface ? AgencyDesign.shadow : null,
       ),
       child: child,
     );
@@ -326,14 +252,6 @@ class AgencyOutlineButton extends StatelessWidget {
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 18),
         label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AgencyDesign.primary,
-          side: const BorderSide(color: AgencyDesign.primary),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AgencyDesign.controlRadius,
-          ),
-          textStyle: SafraTypography.button,
-        ),
       ),
     );
   }
@@ -356,43 +274,6 @@ class AgencySectionHeading extends StatelessWidget {
     );
   }
 }
-
-class AgencyStatusPill extends StatelessWidget {
-  const AgencyStatusPill({
-    required this.label,
-    this.tone = AgencyStatusTone.neutral,
-    super.key,
-  });
-
-  final String label;
-  final AgencyStatusTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (tone) {
-      AgencyStatusTone.success => AgencyDesign.primary,
-      AgencyStatusTone.warning => AgencyDesign.warning,
-      AgencyStatusTone.danger => AgencyDesign.danger,
-      AgencyStatusTone.neutral => AgencyDesign.muted,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: const BorderRadius.all(Radius.circular(7)),
-      ),
-      child: Text(
-        label,
-        style: SafraTypography.caption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-enum AgencyStatusTone { success, warning, danger, neutral }
 
 class AgencySearchField extends StatelessWidget {
   const AgencySearchField({

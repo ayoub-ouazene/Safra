@@ -25,7 +25,7 @@ Future<bool> showWithdrawReservationDialog(
           child: const Text('Keep Reservation'),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: SafraColors.primary),
+          style: FilledButton.styleFrom(backgroundColor: SafraColors.error),
           onPressed: () => Navigator.pop(context, true),
           child: Text(confirmed ? 'Request Cancellation' : 'Withdraw'),
         ),

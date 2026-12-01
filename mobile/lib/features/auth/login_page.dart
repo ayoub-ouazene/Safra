@@ -1,12 +1,12 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/network/api_client.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/theme/safra_colors.dart';
 import 'auth_layout.dart';
 import '../../providers/api_providers.dart';
-import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -40,42 +40,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
     try {
-      final auth = await ref
+      await ref
           .read(authRepositoryProvider)
           .login(
             email: _emailController.text.trim(),
             password: _passwordController.text,
           );
-      if (mounted) {
-        if (auth.accountType != 'traveler') {
-          await ref.read(authRepositoryProvider).logout();
-          if (mounted) {
-            setState(
-              () => _error = 'Sign in with a traveler account to use this app.',
-            );
-          }
-          return;
-        }
-        ref.invalidate(identityProvider);
-        ref.invalidate(travelerProfileProvider);
-        ref.invalidate(myReservationsProvider);
-        ref.invalidate(notificationsProvider);
-        final destination = GoRouterState.of(context)
-            .uri
-            .queryParameters['from'];
-        final target =
-            destination != null &&
-                (destination == '/traveler' ||
-                    destination.startsWith('/traveler/'))
-            ? destination
-            : '/traveler';
-        final router = GoRouter.of(context);
-        ref.read(sessionGateProvider).signedIn();
-        router.go(target);
-      }
-    } on DioException catch (error) {
       if (!mounted) return;
-      setState(() => _error = _messageFor(error));
+      ref.invalidate(identityProvider);
+      ref.invalidate(travelerProfileProvider);
+      ref.invalidate(myReservationsProvider);
+      ref.invalidate(notificationsProvider);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Unable to sign in. Please try again.');
@@ -87,24 +65,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  String _messageFor(DioException error) {
-    final data = error.response?.data;
-    if (data is Map && data['error'] is Map) {
-      final message = (data['error'] as Map)['message'];
-      if (message is String && message.isNotEmpty) return message;
-    }
-    if (error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.connectionTimeout) {
-      return 'The Safra service is unavailable. Check the backend and try again.';
-    }
-    return 'Email or password is incorrect.';
-  }
-
   @override
   Widget build(BuildContext context) => AuthLayout(
-    eyebrow: 'YOUR NEXT JOURNEY STARTS HERE',
+    eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
     title: 'Welcome back',
-    subtitle: 'Sign in to explore trips and manage your requests.',
+    subtitle: 'Sign in to discover expeditions or manage the ones you publish.',
     form: Form(
       key: _formKey,
       child: Column(
@@ -169,9 +134,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ],
       ),
     ),
-    footer: TextButton(
-      onPressed: () => context.go('/register'),
-      child: const Text('New to Safra? Create a traveler account'),
+    footer: Column(
+      children: [
+        TextButton(
+          onPressed: () => context.go('/register'),
+          child: const Text('New to Safra? Create an account'),
+        ),
+        TextButton(
+          onPressed: () => context.go('/'),
+          child: const Text('Back to welcome'),
+        ),
+      ],
     ),
   );
 }
@@ -184,9 +157,9 @@ class _ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFE8E5),
+      color: SafraColors.errorSurface,
       borderRadius: BorderRadius.circular(10),
     ),
-    child: Text(message, style: SafraTypography.secondary),
+    child: Text(message, style: SafraTypography.secondary.copyWith(color: SafraColors.error)),
   );
 }

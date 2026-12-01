@@ -104,6 +104,12 @@ Cloudinary is the MVP object-storage provider. Use signed FastAPI uploads, persi
 
 ### Trip summary
 
+For domestic expeditions, `duration_days` counts calendar dates in Algeria
+(UTC+01:00), including both the start and end date. The range is 1 to 365 days.
+Create requests include the matching duration. A draft PATCH may send either
+date alone. The server recalculates using the other stored date and returns
+HTTP 422 for a conflicting duration or an end instant before the start.
+
 ```json
 {
   "id": "uuid",

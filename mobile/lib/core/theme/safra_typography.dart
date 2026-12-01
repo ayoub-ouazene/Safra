@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'safra_colors.dart';
+
 abstract final class SafraTypography {
   static const pageTitle = TextStyle(
     fontSize: 24,
@@ -22,11 +24,13 @@ abstract final class SafraTypography {
     fontWeight: FontWeight.w400,
   );
   static const secondary = TextStyle(
+    color: SafraColors.muted,
     fontSize: 13,
     height: 1.4,
     fontWeight: FontWeight.w400,
   );
   static const caption = TextStyle(
+    color: SafraColors.muted,
     fontSize: 12,
     height: 1.35,
     fontWeight: FontWeight.w400,

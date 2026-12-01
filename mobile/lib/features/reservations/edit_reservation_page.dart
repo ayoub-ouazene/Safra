@@ -88,9 +88,10 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
                   {...answer, 'participant_order': i + 1},
             ],
           );
+      if (!mounted) return;
       ref.invalidate(reservationDetailsProvider(reservation.id));
       ref.invalidate(myReservationsProvider);
-      if (mounted) Navigator.of(context).pop();
+      Navigator.of(context).pop();
     } catch (_) {
       if (mounted) {
         setState(

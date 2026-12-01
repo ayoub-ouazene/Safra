@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/feedback/async_state_widgets.dart';
 
 import '../../../core/theme/safra_spacing.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
+
+// Domestic expeditions use the Algeria calendar regardless of the device zone.
+const _algeriaOffset = Duration(hours: 1);
+
+DateTime _calendarDate(DateTime instant) {
+  final local = instant.toUtc().add(_algeriaOffset);
+  return DateTime.utc(local.year, local.month, local.day);
+}
+
+int expeditionDurationDays(DateTime start, DateTime end) =>
+    _calendarDate(end).difference(_calendarDate(start)).inDays + 1;
 
 class AgencyTripFormData {
   const AgencyTripFormData({
@@ -17,7 +29,6 @@ class AgencyTripFormData {
     required this.destinationLocation,
     required this.startsAt,
     required this.endsAt,
-    required this.durationDays,
     required this.price,
     required this.capacity,
     required this.allowCompanions,
@@ -39,7 +50,7 @@ class AgencyTripFormData {
   final String destinationLocation;
   final DateTime startsAt;
   final DateTime endsAt;
-  final int durationDays;
+  int get durationDays => expeditionDurationDays(startsAt, endsAt);
   final String price;
   final int capacity;
   final bool allowCompanions;
@@ -97,7 +108,6 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   late final TextEditingController _destinationLocation;
   late final TextEditingController _price;
   late final TextEditingController _capacity;
-  late final TextEditingController _duration;
   late final TextEditingController _schedule;
   late final TextEditingController _requirements;
   String? _departureWilaya;
@@ -111,6 +121,7 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   List<AgencyCatalogOption> _categories = const [];
   bool _loadingCatalogs = true;
   bool _submitting = false;
+  bool _submitted = false;
 
   @override
   void initState() {
@@ -126,7 +137,6 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     );
     _price = TextEditingController(text: trip?.price);
     _capacity = TextEditingController(text: trip?.capacity.toString());
-    _duration = TextEditingController(text: trip?.durationDays.toString());
     _schedule = TextEditingController(text: trip?.scheduleDescription);
     _requirements = TextEditingController(text: trip?.requirementsDescription);
     _departureWilaya = trip?.departureWilayaCode;
@@ -134,6 +144,13 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     _category = trip?.categoryCode;
     _startsAt = trip?.startsAt;
     _endsAt = trip?.endsAt;
+    if (_startsAt != null && _endsAt != null) {
+      final startDate = _calendarDate(_startsAt!);
+      final endDate = _calendarDate(_endsAt!);
+      if (endDate.isBefore(startDate)) {
+        _endsAt = null;
+      }
+    }
     _allowCompanions = trip?.allowCompanions ?? false;
     _maxParticipants = trip?.maxParticipantsPerReservation ?? 1;
     _loadCatalogs();
@@ -164,7 +181,6 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       _destinationLocation,
       _price,
       _capacity,
-      _duration,
       _schedule,
       _requirements,
     ]) {
@@ -245,29 +261,26 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           const SizedBox(height: SafraSpacing.lg),
           Row(
             children: [
-              Expanded(
-                child: _dateButton(
-                  'Starts',
-                  _startsAt,
-                  (value) => setState(() => _startsAt = value),
-                ),
-              ),
+              Expanded(child: _dateButton(isStart: true)),
               const SizedBox(width: SafraSpacing.sm),
-              Expanded(
-                child: _dateButton(
-                  'Ends',
-                  _endsAt,
-                  (value) => setState(() => _endsAt = value),
-                ),
-              ),
+              Expanded(child: _dateButton(isStart: false)),
             ],
           ),
           const SizedBox(height: SafraSpacing.lg),
-          _field(
-            _duration,
-            'Duration in days',
-            requiredField: true,
-            keyboardType: TextInputType.number,
+          InputDecorator(
+            isEmpty: false,
+            decoration: InputDecoration(
+              labelText: 'Duration in days',
+              helperText: 'Calculated automatically, including both dates.',
+              errorText: _dateError,
+            ),
+            child: Text(
+              _startsAt == null || _endsAt == null
+                  ? 'Select start and end dates'
+                  : _dateError == null
+                  ? '$_durationDays'
+                  : '—',
+            ),
           ),
           const SizedBox(height: SafraSpacing.lg),
           SwitchListTile.adaptive(
@@ -377,42 +390,77 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
         : null,
   );
 
-  Widget _dateButton(
-    String label,
-    DateTime? value,
-    ValueChanged<DateTime> onChanged,
-  ) => OutlinedButton.icon(
-    onPressed: () async {
-      final picked = await showDatePicker(
-        context: context,
-        firstDate: DateTime.now(),
-        lastDate: DateTime.now().add(const Duration(days: 730)),
-        initialDate: value ?? DateTime.now(),
-      );
-      if (picked != null) onChanged(picked);
-    },
-    icon: const Icon(Icons.calendar_today_outlined),
-    label: Text(
-      value == null ? label : '${value.day}/${value.month}/${value.year}',
-    ),
-  );
+  int? get _durationDays {
+    final start = _startsAt;
+    final end = _endsAt;
+    if (start == null || end == null || end.isBefore(start)) return null;
+    return expeditionDurationDays(start, end);
+  }
+
+  String? get _dateError {
+    if (_startsAt == null || _endsAt == null) {
+      return _submitted ? 'Both start and end dates are required.' : null;
+    }
+    if (_endsAt!.isBefore(_startsAt!)) {
+      return 'End date must not be before the start date.';
+    }
+    if (_durationDays! > 365) return 'Expeditions cannot exceed 365 days.';
+    return null;
+  }
+
+  Widget _dateButton({required bool isStart}) {
+    final instant = isStart ? _startsAt : _endsAt;
+    final date = instant == null ? null : _calendarDate(instant);
+    final label = isStart ? 'Starts' : 'Ends';
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final today = _calendarDate(DateTime.now());
+        // Keep dates on existing drafts selectable even after their start.
+        final original = isStart ? widget.trip?.startsAt : widget.trip?.endsAt;
+        final originalDate = original == null ? today : _calendarDate(original);
+        var first = originalDate.isBefore(today) ? originalDate : today;
+        if (!isStart && _startsAt != null) {
+          final start = _calendarDate(_startsAt!);
+          if (start.isAfter(first) || widget.trip != null) first = start;
+        }
+        var initial = date ?? first;
+        if (initial.isBefore(first)) initial = first;
+        final limit = today.add(const Duration(days: 730));
+        final picked = await showDatePicker(
+          context: context,
+          firstDate: first,
+          lastDate: initial.isAfter(limit) ? initial : limit,
+          initialDate: initial,
+        );
+        if (!mounted || picked == null) return;
+        final day = DateTime.utc(picked.year, picked.month, picked.day);
+        if (day == date) return;
+        final midnight = day.subtract(_algeriaOffset);
+        setState(() {
+          if (isStart) {
+            _startsAt = midnight;
+          } else {
+            // A same-day end can coincide with a pre-existing timed departure.
+            final start = _startsAt;
+            _endsAt = start != null && _calendarDate(start) == day
+                ? start
+                : midnight;
+          }
+        });
+      },
+      icon: const Icon(Icons.calendar_today_outlined),
+      label: Text(
+        date == null ? label : '$label: ${date.day}/${date.month}/${date.year}',
+      ),
+    );
+  }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    setState(() => _submitted = true);
+    final valid = _formKey.currentState!.validate();
     final startsAt = _startsAt;
     final endsAt = _endsAt;
-    if (startsAt == null || endsAt == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select start and end dates.')),
-      );
-      return;
-    }
-    if (endsAt.isBefore(startsAt)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('End date must not be before the start date.'),
-        ),
-      );
+    if (!valid || startsAt == null || endsAt == null || _dateError != null) {
       return;
     }
     final category = _category;
@@ -422,23 +470,15 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
         departureWilaya == null ||
         destinationWilaya == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a category and both Wilayas.')),
+        SafraFeedback.warning('Select a category and both Wilayas.'),
       );
       return;
     }
-    final duration = int.tryParse(_duration.text);
     final capacity = int.tryParse(_capacity.text);
     final price = double.tryParse(_price.text.replaceAll(',', ''));
-    if (duration == null ||
-        duration < 1 ||
-        capacity == null ||
-        capacity < 1 ||
-        price == null ||
-        price < 0) {
+    if (capacity == null || capacity < 1 || price == null || price < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter valid duration, capacity, and price values.'),
-        ),
+        SafraFeedback.warning('Enter valid capacity and price values.'),
       );
       return;
     }
@@ -457,13 +497,12 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           destinationLocation: _destinationLocation.text,
           startsAt: startsAt,
           endsAt: endsAt,
-          durationDays: duration,
           price: price.toStringAsFixed(2),
           capacity: capacity,
           allowCompanions: _allowCompanions,
           maxParticipants: _maxParticipants,
-          includedServices: const [],
-          excludedServices: const [],
+          includedServices: widget.trip?.includedServices ?? const [],
+          excludedServices: widget.trip?.excludedServices ?? const [],
           scheduleDescription: _schedule.text,
           requirementsDescription: _requirements.text,
         ),

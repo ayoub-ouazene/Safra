@@ -1,3 +1,4 @@
+import 'package:mobile/core/theme/safra_colors.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -112,7 +113,7 @@ void main() {
         .first;
     expect(
       tester.widget<Material>(unreadSurface).color,
-      const Color(0xFFDCEFE6),
+      SafraColors.infoSurface,
     );
     expect(tester.widget<Material>(readSurface).color, Colors.white);
   });

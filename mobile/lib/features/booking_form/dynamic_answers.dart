@@ -97,13 +97,10 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
 
   Future<void> upload(RegistrationFormField field) async {
     try {
-      final selection = await FilePicker.pickFiles(
-        withData: true,
-        allowMultiple: (field.maxFileCount ?? 1) > 1,
-      );
-      if (selection == null || !mounted) return;
+      final files = await FilePicker.pickFiles();
+      if (!mounted || files.isEmpty) return;
       final ids = widget.draft.fileIdsByField.putIfAbsent(field.id, () => []);
-      if (ids.length + selection.files.length > (field.maxFileCount ?? 1)) {
+      if (ids.length + files.length > (field.maxFileCount ?? 1)) {
         setState(
           () => error =
               'This question allows at most ${field.maxFileCount ?? 1} file(s).',
@@ -114,7 +111,8 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         uploading = true;
         error = null;
       });
-      for (final file in selection.files) {
+      for (final file in files) {
+        final bytes = await file.readAsBytes();
         final mime = switch (file.extension?.toLowerCase()) {
           'pdf' => 'application/pdf',
           'jpg' || 'jpeg' => 'image/jpeg',
@@ -122,14 +120,13 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
           'webp' => 'image/webp',
           _ => '',
         };
-        if (file.bytes == null ||
-            mime.isEmpty ||
+        if (mime.isEmpty ||
             (field.allowedMimeTypes.isNotEmpty &&
                 !field.allowedMimeTypes.contains(mime))) {
           throw const FormatException('Choose a permitted PDF or image file.');
         }
         final maxSize = field.validationJson['max_size_bytes'];
-        if (maxSize is num && file.size > maxSize) {
+        if (maxSize is num && bytes.length > maxSize) {
           throw const FormatException(
             'This file exceeds the question size limit.',
           );
@@ -139,7 +136,7 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
             .uploadReservationFile(
               filename: file.name,
               mimeType: mime,
-              bytes: file.bytes!,
+              bytes: bytes,
               idempotencyKey: const Uuid().v4(),
               tripId: widget.tripId,
               fieldId: field.id,
@@ -177,8 +174,12 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         ),
       FormField<bool>(
         validator: (_) => uploading ? 'Wait for uploads to finish.' : null,
-        builder: (state) =>
-            state.hasError ? Text(state.errorText!) : const SizedBox.shrink(),
+        builder: (state) => state.hasError
+            ? Text(
+                state.errorText!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              )
+            : const SizedBox.shrink(),
       ),
     ],
   );

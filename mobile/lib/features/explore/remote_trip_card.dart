@@ -12,12 +12,12 @@ class _CoverPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    color: SafraColors.sage,
+    color: SafraColors.background,
     alignment: Alignment.center,
     child: const Icon(
       Icons.landscape_outlined,
       size: 44,
-      color: SafraColors.primary,
+      color: SafraColors.terracotta,
     ),
   );
 }
@@ -30,7 +30,6 @@ class RemoteTripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final trip = result.trip;
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: SafraColors.surface,
         borderRadius: SafraShapes.cardRadius,
@@ -40,10 +39,9 @@ class RemoteTripCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: SafraShapes.cardRadius,
-            child: SizedBox(
-              height: 150,
-              width: double.infinity,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
               child: result.coverImageUrl != null
                   ? Image.network(
                       result.coverImageUrl!,
@@ -53,46 +51,64 @@ class RemoteTripCard extends StatelessWidget {
                   : const _CoverPlaceholder(),
             ),
           ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(trip.title, style: SafraTypography.cardTitle),
-              ),
-              const SizedBox(width: 8),
-              SafraStatusBadge(
-                result.availableSeats == 0
-                    ? 'Full'
-                    : '${result.availableSeats} places',
-                tone: result.availableSeats == 0
-                    ? SafraStatusTone.notice
-                    : SafraStatusTone.positive,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${trip.departureCity} to ${trip.destinationCity} · ${trip.durationDays} days',
-            style: SafraTypography.secondary,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${result.agencyName} · ${result.agencyVerificationStatus}',
-            style: SafraTypography.secondary,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '${trip.pricePerPersonDzd} DZD / person',
-            style: SafraTypography.sectionHeading.copyWith(
-              color: SafraColors.primary,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(trip.title, style: SafraTypography.cardTitle),
+                    ),
+                    const SizedBox(width: 8),
+                    SafraStatusBadge(
+                      result.availableSeats == 0
+                          ? 'Full'
+                          : '${result.availableSeats} places',
+                      tone: result.availableSeats == 0
+                          ? SafraStatusTone.notice
+                          : SafraStatusTone.positive,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${trip.departureCity} to ${trip.destinationCity} · ${trip.durationDays} days',
+                  style: SafraTypography.secondary,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${result.agencyName} · ${result.agencyVerificationStatus}',
+                  style: SafraTypography.secondary,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${trip.pricePerPersonDzd} DZD / person',
+                        style: SafraTypography.sectionHeading.copyWith(
+                          color: SafraColors.primary,
+                        ),
+                      ),
+                    ),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(64, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: () => context.push(
+                        '/traveler/trip-details?trip_id=${trip.id}',
+                      ),
+                      child: const Text('Details'),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () =>
-                context.push('/traveler/trip-details?trip_id=${trip.id}'),
-            child: const Text('See trip details'),
           ),
         ],
       ),

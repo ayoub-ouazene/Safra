@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_status_badge.dart';
+import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_theme.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
 import '../../providers/reservation_providers.dart';
@@ -47,9 +51,9 @@ class WaitingListPage extends ConsumerWidget {
                       style: SafraTypography.sectionHeading,
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    SafraStatusBadge(
                       'Status: ${reservation.status.replaceAll('_', ' ')}',
-                      style: SafraTypography.body,
+                      tone: SafraStatusTone.fromStatus(reservation.status),
                     ),
                     Text(
                       'Reference: ${reservation.referenceCode}',
@@ -62,6 +66,7 @@ class WaitingListPage extends ConsumerWidget {
                     ),
                     if (reservation.status == 'waitlisted')
                       OutlinedButton(
+                        style: safraOutlineButtonStyle(foreground: SafraColors.error),
                         onPressed: () async {
                           final leave = await showWithdrawReservationDialog(
                             context,
@@ -72,25 +77,20 @@ class WaitingListPage extends ConsumerWidget {
                             await ref
                                 .read(reservationsRepositoryProvider)
                                 .withdraw(reservationId);
+                            if (!context.mounted) return;
                             ref.invalidate(
                               reservationDetailsProvider(reservationId),
                             );
                             ref.invalidate(myReservationsProvider);
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('You left the waiting list'),
-                                ),
+                                SafraFeedback.info('You left the waiting list'),
                               );
                             }
                           } catch (_) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Unable to leave the waiting list.',
-                                  ),
-                                ),
+                                SafraFeedback.error('Unable to leave the waiting list.'),
                               );
                             }
                           }

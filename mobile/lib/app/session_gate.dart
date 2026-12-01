@@ -85,11 +85,6 @@ class SessionGate extends ChangeNotifier {
     }
   }
 
-  void signedIn() {
-    ++_checkId;
-    _setState(SessionState.traveler);
-  }
-
   void signedOut() {
     ++_checkId;
     _setState(SessionState.guest);

@@ -5,6 +5,7 @@ import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/features/trip_details/trip_details_page.dart';
 import 'package:mobile/providers/trip_providers.dart';
 import 'package:mobile/providers/reservation_providers.dart';
+import 'package:mobile/providers/reservation_detail_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -57,11 +58,14 @@ void main() {
           overrides: [
             tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
             myReservationsProvider.overrideWith((ref) async => [booking]),
+            reservationDetailsProvider('reservation-id').overrideWith((ref) async => null),
           ],
           child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
         ),
       );
       await tester.pump();
+      await tester.scrollUntilVisible(find.text('3 days'), 250);
+      expect(find.text('3 days'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.textContaining('View your pending review reservation'),
         300,

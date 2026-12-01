@@ -119,8 +119,8 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
             participantAnswers: answers,
             idempotencyKey: idempotencyKey,
           );
-      ref.invalidate(myReservationsProvider);
       if (!mounted) return;
+      ref.invalidate(myReservationsProvider);
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => RequestSubmittedPage(
@@ -176,7 +176,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
           if (error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(error!, style: const TextStyle(color: Colors.red)),
+              child: Text(error!, style: const TextStyle(color: SafraColors.error)),
             ),
           const SizedBox(height: 12),
           ElevatedButton(

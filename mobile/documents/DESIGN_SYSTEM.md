@@ -1,23 +1,36 @@
-# Safra Mobile Design System (from approved Safra Design PDF)
+# Safra Mobile Design System
 
-This file records the exact design foundation visible in `Safra Design.pdf` (single-page design board, heading `SAFRA · VISUAL DESIGN SYSTEM`). Do not invent replacement tokens during implementation.
+The original Safra design board and the Traveler and Agency screenshots guide the app's layout, typography and branding. The application palette below is shared by both portals. The official logo keeps its original green and gold artwork.
 
 ## Colors
 
-| Token | Hex | Intended use |
+| Token | Hex | Use |
 |---|---|---|
-| `ink` | `#24342F` | Main text/headings |
-| `muted` | `#66817A` | Secondary text and metadata |
-| `background` | `#F4F8F5` | Main app background |
-| `surface` | `#FFFFFF` | Cards, sheets, input surfaces |
-| `primary` | `#16806C` | Primary actions, active navigation |
-| `mint` | `#7ECFBC` | Supporting accent |
-| `sage` | `#DCEFE6` | Subtle selected backgrounds |
-| `goldenYellow` | `#E9B949` | Carefully used emphasis |
-| `paleYellow` | `#FFF4CD` | Soft notice/information background |
-| `line` | `#D7E7E0` | 1px borders/dividers |
+| `background` | `#FAF8F2` | Page canvas |
+| `surface` | `#FFFFFF` | Cards, inputs, dialogs and navigation |
+| `neutralSurface` | `#F1F0E8` | Disabled controls and draft or inactive surfaces |
+| `ink` | `#203C35` | Main text and headings |
+| `muted` | `#596F65` | Supporting text and inactive icons |
+| `line` | `#E5E5DA` | Dividers and borders |
+| `primary` | `#147D6B` | Actions, focus, selected tabs and prices |
+| `goldenYellow` | `#E9B44C` | Gold accent |
+| `warmSand` | `#F4E7D3` | Welcome and onboarding panels |
+| `sage` | `#E4F1EB` | Selected tabs, filters and profile avatars |
+| `softGold` | `#FFF1D2` | Pending requests and onboarding highlights |
+| `terracotta` | `#C87955` | Landscape icon when an expedition has no available photograph |
 
-Do not reintroduce the removed colors `#173B35` or `#F5C84C`. Use semantic tokens rather than hardcoded hex values in screen widgets.
+Use `SafraStatusTone.fromStatus` for backend statuses. Preserve the status label or icon with its color.
+
+| Meaning | Background | Text |
+|---|---|---|
+| Confirmed, approved, published, verified | `#E4F1EB` | `#147966` |
+| Pending review or cancellation requested | `#FFF1D2` | `#946200` |
+| Waiting list or information | `#EAF0FC` | `#365BA3` |
+| Rejected, cancelled or error | `#FDEBEC` | `#B83A3A` |
+| Draft, inactive or unverified | `#F1F0E8` | `#62695F` |
+| Featured or premium | `#FFF1D2` | `#946200` |
+
+All six text and background pairs meet 4.5:1 contrast. Muted sage text and success text use darker shades for small labels on ivory and mint. Enabled secondary actions have an emerald outline. Disabled actions use neutral text and borders. The shared bottom bar pairs a mint indicator with emerald selection.
 
 ## Typography
 
@@ -63,14 +76,7 @@ Create reusable components under `lib/core/widgets/`, not copies inside every fe
 
 ## Brand assets
 
-Place finalized assets in `assets/branding/`:
-
-- `safra_logo_primary.svg` (when approved/exported)
-- `safra_logo_arabic.svg` (if part of final brand kit)
-- `safra_logo_bilingual.svg` (if available)
-- `safra_app_icon.png` or generated platform icon source
-
-The current design PDF includes logo concepts at the top but is not a clean vector export. Do not crop a tiny screenshot and use it as a production logo. Import approved SVG/PNG exports from Figma when the logo is finalized.
+Both portals use `SafraLogo` with the official bilingual artwork in `assets/branding/safra_full_logo.svg`. Preserve its aspect ratio and original colors.
 
 ## Images and icons
 

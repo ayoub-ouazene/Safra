@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+
+import '../../core/widgets/feedback/async_state_widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_surface_card.dart';
 import '../../providers/api_providers.dart';
 import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
@@ -37,8 +41,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   void _error(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(SafraFeedback.error(message));
     }
   }
 
@@ -52,8 +55,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             fullName: _name.text.trim(),
             homeCity: _city.text.trim(),
           );
+      if (!mounted) return;
       ref.invalidate(travelerProfileProvider);
-      if (mounted) setState(() => _editing = false);
+      setState(() => _editing = false);
     } catch (_) {
       _error(_Copy.saveError);
     } finally {
@@ -65,19 +69,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     setState(() => _loggingOut = true);
     try {
       await ref.read(authRepositoryProvider).logout();
+      if (!mounted) return;
       ref.invalidate(identityProvider);
       ref.invalidate(travelerProfileProvider);
       ref.invalidate(myReservationsProvider);
       ref.invalidate(notificationsProvider);
       ref.read(sessionGateProvider).signedOut();
-      if (mounted) context.go('/login');
+      context.go('/login');
     } catch (_) {
+      if (!mounted) return;
       ref.invalidate(identityProvider);
       ref.invalidate(travelerProfileProvider);
       ref.invalidate(myReservationsProvider);
       ref.invalidate(notificationsProvider);
       ref.read(sessionGateProvider).signedOut();
-      if (mounted) context.go('/login');
+      context.go('/login');
     } finally {
       if (mounted) setState(() => _loggingOut = false);
     }
@@ -125,44 +131,37 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ],
                   )
                 else ...[
-                  Card(
-                    color: SafraColors.surface,
-                    elevation: 0,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: SafraColors.sage,
-                            child: Icon(
-                              Icons.person_outline,
-                              color: SafraColors.primary,
-                            ),
+                  SafraSurfaceCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: SafraColors.sage,
+                          child: Icon(
+                            Icons.person_outline,
+                            color: SafraColors.primary,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            person.fullName,
-                            style: SafraTypography.pageTitle,
-                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(person.fullName, style: SafraTypography.pageTitle),
+                        const SizedBox(height: 8),
+                        SelectableText(
+                          identity.value!.email,
+                          style: SafraTypography.secondary,
+                        ),
+                        if (person.homeCity != null ||
+                            person.homeWilayaCode != null) ...[
                           const SizedBox(height: 8),
-                          SelectableText(
-                            identity.value!.email,
-                            style: SafraTypography.body,
+                          Text(
+                            [
+                              person.homeWilayaCode,
+                              person.homeCity,
+                            ].whereType<String>().join(' · '),
+                            style: SafraTypography.secondary,
                           ),
-                          if (person.homeCity != null ||
-                              person.homeWilayaCode != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              [
-                                person.homeWilayaCode,
-                                person.homeCity,
-                              ].whereType<String>().join(' · '),
-                              style: SafraTypography.secondary,
-                            ),
-                          ],
                         ],
-                      ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 16),

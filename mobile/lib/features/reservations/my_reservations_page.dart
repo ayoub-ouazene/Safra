@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/reservation_providers.dart';
@@ -82,32 +84,28 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                   ),
                   child: const Center(child: CircularProgressIndicator()),
                 )
-              else if (reservations.hasError) ...[
-                Text(
-                  reservations.error is DioException &&
+              else if (reservations.hasError)
+                SafraErrorCard(
+                  message:
+                      reservations.error is DioException &&
                           (reservations.error as DioException)
                                   .response
                                   ?.statusCode ==
                               401
                       ? 'Sign in to see your reservations.'
                       : 'Unable to load reservations. Check your connection and retry.',
-                ),
-                if (reservations.error is DioException &&
-                    (reservations.error as DioException).response?.statusCode ==
-                        401)
-                  TextButton(
-                    onPressed: () => context.push('/login'),
-                    child: const Text('Sign in'),
-                  )
-                else
-                  TextButton(
-                    onPressed: () => ref.invalidate(myReservationsProvider),
-                    child: const Text('Retry'),
-                  ),
-              ] else if (filtered.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('No reservations in this category yet.'),
+                  onRetry:
+                      reservations.error is DioException &&
+                          (reservations.error as DioException)
+                                  .response
+                                  ?.statusCode ==
+                              401
+                      ? () => context.push('/login')
+                      : () => ref.invalidate(myReservationsProvider),
+                )
+              else if (filtered.isEmpty)
+                const SafraEmptyCard(
+                  message: 'No reservations in this category yet.',
                 )
               else
                 for (final reservation in filtered)
@@ -128,7 +126,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             children: [
                               const Icon(
                                 Icons.confirmation_number_outlined,
-                                color: SafraColors.primary,
+                                color: SafraColors.muted,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -148,16 +146,12 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              Chip(
-                                label: Text(
-                                  reservation.status.replaceAll('_', ' '),
-                                ),
-                                backgroundColor: SafraColors.sage,
+                              SafraStatusBadge(
+                                reservation.status.replaceAll('_', ' '),
+                                tone: SafraStatusTone.fromStatus(reservation.status),
                               ),
-                              Chip(
-                                label: Text(
-                                  '${reservation.seatCount} traveler${reservation.seatCount == 1 ? '' : 's'}',
-                                ),
+                              SafraStatusBadge(
+                                '${reservation.seatCount} traveler${reservation.seatCount == 1 ? '' : 's'}',
                               ),
                             ],
                           ),
@@ -187,4 +181,5 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
       ),
     );
   }
+
 }

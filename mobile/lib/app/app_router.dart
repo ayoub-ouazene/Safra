@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
+import '../features/auth/account_type_page.dart';
 import '../features/auth/login_page.dart';
+import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/filters/filter_page.dart';
 import '../features/shell/traveler_shell.dart';
@@ -55,12 +57,16 @@ String? _safeReturnPath(String? value) {
   return null;
 }
 
+String _roleDestination(Uri uri, String home) {
+  final target = _safeReturnPath(uri.queryParameters['from']);
+  if (target == null) return home;
+  final path = Uri.parse(target).path;
+  return path == home || path.startsWith('$home/') ? target : home;
+}
+
 String _loginRedirect(GoRouterState state) {
   final from = state.uri.toString();
-  return Uri(
-    path: '/login',
-    queryParameters: {'from': from},
-  ).toString();
+  return Uri(path: '/login', queryParameters: {'from': from}).toString();
 }
 
 GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
@@ -71,6 +77,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       final path = state.uri.path;
       final agencyRoute = _isAgencyRoute(path);
       final travelerRoute = _isTravelerRoute(path);
+      final publicAuthRoute =
+          path == '/login' ||
+          path == '/register' ||
+          path.startsWith('/register/');
 
       if (gate.state == SessionState.checking ||
           gate.state == SessionState.unavailable) {
@@ -83,28 +93,39 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       }
 
       if (path == '/session') {
-        if (gate.state == SessionState.agency) {
-          return _safeReturnPath(state.uri.queryParameters['from']) ?? '/agency';
+        final from = state.uri.queryParameters['from'];
+        final origin = Uri.tryParse(from ?? '');
+        final login =
+            origin != null &&
+            !origin.hasScheme &&
+            !origin.hasAuthority &&
+            origin.path == '/login';
+        if (gate.state == SessionState.agency ||
+            gate.state == SessionState.traveler) {
+          final home = gate.state == SessionState.agency
+              ? '/agency'
+              : '/traveler';
+          return login
+              ? _roleDestination(origin, home)
+              : _safeReturnPath(from) ?? home;
         }
-        if (gate.state == SessionState.traveler) {
-          return _safeReturnPath(state.uri.queryParameters['from']) ?? '/traveler';
-        }
+        if (login) return origin.toString();
         return '/';
       }
 
       if (gate.state == SessionState.agency) {
         if (travelerRoute) return '/';
-        if (path == '/' || path == '/login' || path == '/register') {
-          return '/agency';
+        if (path == '/' || publicAuthRoute) {
+          return _roleDestination(state.uri, '/agency');
         }
         return null;
       }
 
       if (gate.state == SessionState.traveler) {
         if (agencyRoute) return '/?blocked=agency';
-        if (path == '/' || path == '/login' || path == '/register') {
+        if (path == '/' || publicAuthRoute) {
           if (state.uri.queryParameters['blocked'] == 'agency') return null;
-          return '/traveler';
+          return _roleDestination(state.uri, '/traveler');
         }
         return null;
       }
@@ -146,9 +167,21 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       ),
       GoRoute(
         path: '/register',
+        pageBuilder: (context, state) =>
+            _pageTransition(key: state.pageKey, child: const AccountTypePage()),
+      ),
+      GoRoute(
+        path: '/register/traveler',
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
           child: const RegisterTravelerPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/register/agency',
+        pageBuilder: (context, state) => _pageTransition(
+          key: state.pageKey,
+          child: const RegisterAgencyPage(),
         ),
       ),
       GoRoute(
@@ -181,9 +214,8 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
           GoRoute(
             path: 'search-results',
             redirect: (context, state) {
-              final params = Map<String, String>.from(
-                state.uri.queryParameters,
-              )..remove('page');
+              final params = Map<String, String>.from(state.uri.queryParameters)
+                ..remove('page');
               return Uri(path: '/traveler', queryParameters: params).toString();
             },
           ),
@@ -264,6 +296,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       GoRoute(
         path: '/agency/profile',
         builder: (context, state) => const AgencyProfilePage(),
+      ),
+      GoRoute(
+        path: '/agency/profile/edit',
+        builder: (context, state) => const AgencyEditProfilePage(),
       ),
     ],
   );

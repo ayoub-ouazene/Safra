@@ -65,7 +65,7 @@ void main() {
       router.go('/traveler');
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, '/session');
-      session.signedIn();
+      session.setStateForTest(SessionState.traveler);
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, '/traveler');
     },

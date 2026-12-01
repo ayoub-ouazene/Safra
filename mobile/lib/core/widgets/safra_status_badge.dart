@@ -4,7 +4,42 @@ import '../theme/safra_colors.dart';
 import '../theme/safra_shapes.dart';
 import '../theme/safra_typography.dart';
 
-enum SafraStatusTone { neutral, positive, notice }
+enum SafraStatusTone {
+  neutral(SafraColors.neutralSurface, SafraColors.neutralText),
+  positive(SafraColors.sage, SafraColors.successText),
+  notice(SafraColors.softGold, SafraColors.noticeText),
+  information(SafraColors.infoSurface, SafraColors.infoText),
+  negative(SafraColors.errorSurface, SafraColors.error),
+  featured(SafraColors.softGold, SafraColors.noticeText);
+
+  const SafraStatusTone(this.background, this.foreground);
+  final Color background;
+  final Color foreground;
+
+  static SafraStatusTone fromNotification(String type) {
+    if (type == 'reservation_submitted') return notice;
+    if (type == 'trip_cancelled') return negative;
+    if (type.startsWith('reservation_')) {
+      final tone = fromStatus(type.substring('reservation_'.length));
+      if (tone != neutral) return tone;
+    }
+    return information;
+  }
+
+  static SafraStatusTone fromStatus(String value) =>
+      switch (value.toLowerCase()) {
+        'confirmed' || 'approved' || 'published' || 'verified' => positive,
+        'pending_review' || 'pending' || 'cancellation_requested' => notice,
+        'waitlisted' || 'waiting_list' || 'info' => information,
+        'rejected' ||
+        'cancelled' ||
+        'cancelled_by_traveler' ||
+        'cancelled_by_agency' ||
+        'error' => negative,
+        'featured' || 'premium' => featured,
+        _ => neutral,
+      };
+}
 
 class SafraStatusBadge extends StatelessWidget {
   const SafraStatusBadge(
@@ -20,31 +55,23 @@ class SafraStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = switch (tone) {
-      SafraStatusTone.positive => (SafraColors.sage, SafraColors.primary),
-      SafraStatusTone.notice => (
-        SafraColors.paleYellow,
-        const Color(0xFF8A6A12),
-      ),
-      SafraStatusTone.neutral => (SafraColors.background, SafraColors.ink),
-    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: colors.$1,
+        color: tone.background,
         borderRadius: SafraShapes.badgeRadius,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: colors.$2),
+            Icon(icon, size: 14, color: tone.foreground),
             const SizedBox(width: 4),
           ],
           Text(
             label,
             style: SafraTypography.caption.copyWith(
-              color: colors.$2,
+              color: tone.foreground,
               fontWeight: FontWeight.w600,
             ),
           ),

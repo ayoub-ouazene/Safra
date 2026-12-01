@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/api_providers.dart';
@@ -92,7 +94,6 @@ class _ReservationContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SafraSurfaceCard(
-          color: SafraColors.sage,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -103,10 +104,10 @@ class _ReservationContent extends ConsumerWidget {
                 style: SafraTypography.secondary,
               ),
               const SizedBox(height: 12),
-              Chip(
-                label: Text(details.status.replaceAll('_', ' ')),
-                avatar: const Icon(Icons.verified_outlined, size: 18),
-                backgroundColor: SafraColors.surface,
+              SafraStatusBadge(
+                details.status.replaceAll('_', ' '),
+                tone: SafraStatusTone.fromStatus(details.status),
+                icon: Icons.verified_outlined,
               ),
               const SizedBox(height: 10),
               Text(
@@ -417,21 +418,16 @@ class _ReservationContent extends ConsumerWidget {
                 await ref
                     .read(reservationsRepositoryProvider)
                     .withdraw(details.id);
+                if (!context.mounted) return;
                 ref.invalidate(reservationDetailsProvider(details.id));
                 ref.invalidate(myReservationsProvider);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Reservation status updated')),
-                  );
-                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SafraFeedback.success('Reservation status updated'),
+                );
               } catch (_) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Unable to change reservation status. Please try again.',
-                      ),
-                    ),
+                    SafraFeedback.error('Unable to change reservation status. Please try again.'),
                   );
                 }
               }
@@ -447,6 +443,7 @@ class _ReservationContent extends ConsumerWidget {
   }
 }
 
+
 class _DetailLine extends StatelessWidget {
   const _DetailLine({required this.icon, required this.text});
 
@@ -457,7 +454,7 @@ class _DetailLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, size: 20, color: SafraColors.primary),
+      Icon(icon, size: 20, color: SafraColors.muted),
       const SizedBox(width: 12),
       Expanded(child: Text(text, style: SafraTypography.body)),
     ],

@@ -293,12 +293,12 @@ class _TripImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 220,
     width: double.infinity,
-    color: SafraColors.sage,
+    color: SafraColors.background,
     alignment: Alignment.center,
     child: const Icon(
       Icons.landscape_outlined,
       size: 56,
-      color: SafraColors.primary,
+      color: SafraColors.terracotta,
     ),
   );
 }
@@ -342,7 +342,7 @@ class _AgencyCard extends StatelessWidget {
   Widget build(BuildContext context) => SafraSurfaceCard(
     child: Row(
       children: [
-        const Icon(Icons.business_outlined, color: SafraColors.primary),
+        const Icon(Icons.business_outlined, color: SafraColors.muted),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -358,9 +358,7 @@ class _AgencyCard extends StatelessWidget {
         ),
         SafraStatusBadge(
           verificationStatus,
-          tone: verificationStatus == 'verified'
-              ? SafraStatusTone.positive
-              : SafraStatusTone.neutral,
+          tone: SafraStatusTone.fromStatus(verificationStatus),
         ),
       ],
     ),

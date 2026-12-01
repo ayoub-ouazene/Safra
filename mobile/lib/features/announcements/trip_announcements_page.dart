@@ -57,7 +57,7 @@ class TripAnnouncementsPage extends ConsumerWidget {
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
                                         color: item.isUrgent
-                                            ? SafraColors.paleYellow
+                                            ? SafraColors.softGold
                                             : SafraColors.surface,
                                         borderRadius: SafraShapes.cardRadius,
                                         border: Border.all(
@@ -71,9 +71,9 @@ class TripAnnouncementsPage extends ConsumerWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           if (item.isUrgent)
-                                            const Text(
+                                            Text(
                                               _Copy.urgent,
-                                              style: SafraTypography.caption,
+                                              style: SafraTypography.caption.copyWith(color: SafraColors.noticeText),
                                             ),
                                           Text(
                                             item.title,

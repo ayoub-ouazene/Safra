@@ -205,6 +205,15 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: _tripList(),
+      ),
+    );
+  }
+
+  Widget _tripList() {
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification.metrics.extentAfter < 300 &&
@@ -282,7 +291,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               children: [
                 Expanded(
                   child: Text(
-                    '$_total trips',
+                    _total == 1 ? '1 trip' : '$_total trips',
                     style: SafraTypography.sectionHeading,
                   ),
                 ),

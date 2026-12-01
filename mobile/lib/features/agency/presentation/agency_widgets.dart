@@ -4,6 +4,7 @@ import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_shapes.dart';
 import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
+import '../../../core/widgets/safra_status_badge.dart';
 import '../agency_models.dart';
 
 class AgencyStatusBadge extends StatelessWidget {
@@ -13,30 +14,10 @@ class AgencyStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normalized = status.toLowerCase();
-    final color = switch (normalized) {
-      'published' || 'confirmed' => SafraColors.primary,
-      'pending_review' || 'draft' || 'waitlisted' => SafraColors.goldenYellow,
-      'cancelled' || 'rejected' || 'cancelled_by_agency' => Colors.redAccent,
-      _ => SafraColors.muted,
-    };
     final label = status.replaceAll('_', ' ');
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SafraSpacing.sm,
-        vertical: 5,
-      ),
-      decoration: BoxDecoration(
-        color: color.withAlpha(24),
-        borderRadius: SafraShapes.badgeRadius,
-      ),
-      child: Text(
-        label[0].toUpperCase() + label.substring(1),
-        style: SafraTypography.caption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    return SafraStatusBadge(
+      label.isEmpty ? label : label[0].toUpperCase() + label.substring(1),
+      tone: SafraStatusTone.fromStatus(status),
     );
   }
 }
@@ -75,19 +56,13 @@ class AgencyTripCard extends StatelessWidget {
         color: SafraColors.surface,
         borderRadius: SafraShapes.cardRadius,
         border: Border.all(color: SafraColors.line),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: InkWell(
         onTap: onTap,
         borderRadius: SafraShapes.cardRadius,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -189,34 +164,50 @@ class AgencyMetricCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
+    required this.tone,
+    required this.description,
     super.key,
   });
 
   final String label;
-  final String value;
+  final int? value;
   final IconData icon;
+  final SafraStatusTone tone;
+  final String description;
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(SafraSpacing.md),
+  Widget build(BuildContext context) => Expanded(
+    child: Tooltip(
+      message: description,
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: SafraColors.surface,
+          color: tone.background,
           borderRadius: SafraShapes.cardRadius,
-          border: Border.all(color: SafraColors.line),
+          border: Border.all(color: tone.foreground.withAlpha(30)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: SafraColors.primary, size: 20),
-            const SizedBox(height: SafraSpacing.sm),
-            Text(value, style: SafraTypography.sectionHeading),
-            const SizedBox(height: SafraSpacing.xs),
-            Text(label, style: SafraTypography.caption),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(SafraSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: tone.foreground, size: 20),
+              const SizedBox(height: SafraSpacing.sm),
+              Text(
+                value?.toString() ?? '\u2014',
+                semanticsLabel: value == null ? 'Unavailable' : null,
+                style: SafraTypography.sectionHeading.copyWith(
+                  color: tone.foreground,
+                ),
+              ),
+              const SizedBox(height: SafraSpacing.xs),
+              Text(
+                label,
+                style: SafraTypography.caption.copyWith(color: tone.foreground),
+              ),
+            ],
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
