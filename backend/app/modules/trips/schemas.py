@@ -168,6 +168,11 @@ class TripSearchResponse(BaseModel):
     has_more: bool
 
 
+class TripCover(BaseModel):
+    file_id: UUID
+    url: str
+
+
 class TripSearchFilters(BaseModel):
     query: str | None = Field(default=None, min_length=1, max_length=120)
     sort_by: str = Field(default='starts_soon', pattern='^(starts_soon|price_low_to_high|price_high_to_low|most_available)$')

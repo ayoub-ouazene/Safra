@@ -56,6 +56,7 @@ CREATE INDEX ix_file_assets_uploader ON file_assets (uploaded_by_user_id, create
 CREATE TABLE traveler_profiles (
     user_id                 UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     full_name               VARCHAR(160) NOT NULL,
+    date_of_birth           DATE,
     home_wilaya_code        CHAR(2),
     home_city               VARCHAR(120),
     avatar_asset_id         UUID REFERENCES file_assets(id) ON DELETE SET NULL,

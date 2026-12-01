@@ -74,7 +74,15 @@ def register(client, account_type: str) -> dict[str, str]:
     if account_type == "agency_owner":
         payload.update({"agency_name": "File Agency", "contact_phone_e164": "+213555123456"})
     else:
-        payload.update({"full_name": "File Traveler", "phone_e164": "+213555123456"})
+        payload.update(
+            {
+                "first_name": "File",
+                "last_name": "Traveler",
+                "date_of_birth": "1996-04-16",
+                "home_wilaya_code": "16",
+                "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+            }
+        )
     response = client.post(f"/api/v1/auth/register/{path}", json=payload)
     assert response.status_code == 201, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}

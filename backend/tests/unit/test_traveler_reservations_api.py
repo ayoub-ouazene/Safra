@@ -2,10 +2,12 @@ from uuid import uuid4
 
 from test_reservations_api import (
     agency_token,
-    client,
     publish_trip_with_form,
     reservation_payload,
     traveler_token,
+)
+from test_reservations_api import (
+    client as client,  # noqa: PLC0414 - expose the shared pytest fixture
 )
 
 
@@ -110,3 +112,71 @@ def test_confirmed_withdrawal_requires_agency_approval(client):
     )
     assert approved.status_code == 200
     assert approved.json()["status"] == "cancelled_by_traveler"
+
+
+def test_companion_seats_remain_occupied_until_owner_approves(client):
+    owner, outsider = agency_token(client), agency_token(client)
+    trip, form = publish_trip_with_form(
+        client,
+        owner,
+        capacity=2,
+        allow_companions=True,
+        max_participants_per_reservation=2,
+    )
+    booker, other = traveler_token(client), traveler_token(client)
+    group = reservation_payload(
+        form,
+        participants=[{"full_name": "Primary"}, {"full_name": "Companion"}],
+        key=str(uuid4()),
+    )
+    booking = client.post(
+        f"/api/v1/trips/{trip}/reservations", headers=booker, json=group
+    ).json()["id"]
+    waiting = submit(client, trip, form, other)["id"]
+
+    def decide(key, action, headers=owner):
+        return client.post(
+            f"/api/v1/agency/reservations/{key}/decision",
+            headers=headers,
+            json={"decision": action},
+        )
+
+    assert decide(booking, "confirm").status_code == 200
+    assert decide(waiting, "waitlist").status_code == 200
+    assert (
+        client.post(
+            f"/api/v1/reservations/{booking}/withdraw", headers=booker, json={}
+        ).status_code
+        == 200
+    )
+    assert client.get(f"/api/v1/trips/{trip}").json()["available_seats"] == 0
+    pending = client.get(
+        f"/api/v1/agency/trips/{trip}/reservations",
+        headers=owner,
+        params={"reservation_status": "cancellation_requested"},
+    )
+    assert pending.status_code == 200
+    assert [item["id"] for item in pending.json()] == [booking]
+    roster_url = f"/api/v1/agency/trips/{trip}/participants"
+    assert len(client.get(roster_url, headers=owner).json()) == 2
+    assert decide(booking, "approve_cancellation", outsider).status_code == 404
+    assert decide(booking, "approve_cancellation", booker).status_code == 403
+    assert decide(booking, "reject").status_code == 409
+    assert decide(waiting, "confirm").status_code == 409
+    assert decide(booking, "approve_cancellation").status_code == 200
+    assert decide(booking, "approve_cancellation").status_code == 409
+    assert client.get(f"/api/v1/trips/{trip}").json()["available_seats"] == 2
+    assert client.get(roster_url, headers=owner).json() == []
+    details = client.get(f"/api/v1/reservations/{booking}", headers=booker).json()
+    assert details["status"] == "cancelled_by_traveler"
+    assert details["status_history"][-1]["from_status"] == "cancellation_requested"
+    assert (
+        client.get(f"/api/v1/reservations/{waiting}", headers=other).json()["status"]
+        == "waitlisted"
+    )
+    assert any(
+        n["notification_type"] == "reservation_cancelled_by_traveler"
+        for n in client.get("/api/v1/me/notifications", headers=booker).json()
+    )
+    assert decide(waiting, "confirm").status_code == 200
+    assert client.get(f"/api/v1/trips/{trip}").json()["available_seats"] == 1

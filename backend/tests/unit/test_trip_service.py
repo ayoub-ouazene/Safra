@@ -177,9 +177,18 @@ def test_trip_draft_enforces_ownership_and_role(client):
     trip = create_trip(client, first_agency).json()
     forbidden = client.patch(f"/api/v1/agency/trips/{trip['id']}", headers=second_agency, json={"title": "Nope"})
     assert forbidden.status_code == 404
-    traveler = client.post("/api/v1/auth/register/traveler", json={
-        "email": "traveler@example.com", "password": "A-strong-test-password-123!", "full_name": "Traveler",
-    }).json()
+    traveler = client.post(
+        "/api/v1/auth/register/traveler",
+        json={
+            "email": "traveler@example.com",
+            "password": "A-strong-test-password-123!",
+            "first_name": "Test",
+            "last_name": "Traveler",
+            "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+            "date_of_birth": "1998-03-12",
+            "home_wilaya_code": "16",
+        },
+    ).json()
     traveler_headers = {"Authorization": f"Bearer {traveler['access_token']}"}
     assert create_trip(client, traveler_headers).status_code == 403
 

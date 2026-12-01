@@ -72,7 +72,7 @@ Never put Neon/PostgreSQL credentials in the Flutter app. The mobile app talks t
 - A confirmed traveler submits a cancellation request; the agency must approve it, with no rejection transition. Approval releases the seat and generates an in-app notification for the agency.
 - New reservation requests generate an agency notification.
 - Agency can inspect request details and form answers, manage participants, and view the waiting-list queue.
-- Trip `capacity` is total trip seats; each agency controls `max_participants_per_reservation` for a booker and companions. Only `confirmed` reservations consume seats; `pending_review` requests do not hold seats. The agency may confirm, reject, or waitlist pending requests individually or in bulk, before or after the trip is full. Confirmation rechecks capacity inside a transaction while locking the trip row.
+- Trip `capacity` is total trip seats; each agency controls `max_participants_per_reservation` for a booker and companions. Confirmed groups continue to consume seats while in `cancellation_requested` until the agency approves cancellation; `pending_review` requests do not hold seats. The agency may confirm, reject, or waitlist pending requests individually or in bulk, before or after the trip is full. Confirmation rechecks capacity inside a transaction while locking the trip row.
 - Waiting-list entries are ordered FIFO by `waitlisted_at`, then reservation ID. When an approved cancellation releases seats, the agency may notify waitlisted travelers individually and manually select and confirm a replacement. There is no automatic assignment or timed offer.
 
 ### 3.6 Announcements and notifications

@@ -1,7 +1,5 @@
-﻿from uuid import UUID
-
-from fastapi import APIRouter, Depends, File, Form, UploadFile
-from sqlalchemy.orm import Session
+﻿from typing import Annotated
+from uuid import UUID
 
 from app.core.dependencies import get_current_user
 from app.db.models import User
@@ -14,6 +12,8 @@ from app.modules.files.schemas import (
     UploadCompleteRequest,
 )
 from app.modules.files.service import CloudinaryFileService
+from fastapi import APIRouter, Depends, File, Form, UploadFile
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/files", tags=["files"])
 
@@ -22,8 +22,9 @@ router = APIRouter(prefix="/files", tags=["files"])
 async def upload_image(
     image: UploadFile = File(..., description="Image binary"),  # noqa: B008
     purpose: str = Form(..., description="Image purpose"),
-    trip_id: UUID | None = Form(default=None, description="Owned trip ID for trip images"),  # noqa: B008
+    trip_id: Annotated[UUID | None, Form(description="Owned trip ID for trip images")] = None,
     is_cover: bool = Form(default=False, description="Make this the trip cover image"),
+    replace_cover_id: Annotated[UUID | None, Form(description="Current cover asset to replace")] = None,
     user: User = Depends(get_current_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> ImageUploadResponse:
@@ -33,6 +34,7 @@ async def upload_image(
         purpose=purpose,
         trip_id=trip_id,
         is_cover=is_cover,
+        replace_cover_id=replace_cover_id,
     )
 
 

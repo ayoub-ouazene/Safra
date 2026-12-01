@@ -1,16 +1,38 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+import re
+
+from app.modules.profiles.validation import (
+    AlgerianPhone,
+    BirthDate,
+    ProfileName,
+    ResidenceWilaya,
+)
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class TravelerRegistration(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=12, max_length=128)
-    full_name: str = Field(min_length=1, max_length=160)
+    first_name: ProfileName
+    last_name: ProfileName
+    phone_e164: AlgerianPhone
+    date_of_birth: BirthDate
+    home_wilaya_code: ResidenceWilaya
+
+    @property
+    def full_name(self) -> str:
+        return f"{self.first_name} {self.last_name}"
+
+    @model_validator(mode="after")
+    def check_display_name(self):
+        if len(self.full_name) > 160:
+            raise ValueError("Combined name must be at most 160 characters")
+        return self
 
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: str) -> str:
         normalized = value.strip().lower()
-        if "@" not in normalized or normalized.startswith("@") or normalized.endswith("@"):
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", normalized):
             raise ValueError("Enter a valid email address")
         return normalized
 

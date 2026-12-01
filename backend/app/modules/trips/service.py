@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.db.models import AgencyProfile, Notification
 from app.db.models_files import FileAsset
+from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
 from app.db.models_reservations import Reservation, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
 from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
@@ -44,6 +45,25 @@ class TripService:
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         return trip
+
+    def get_cover(self, owner_user_id: UUID, trip_id: UUID) -> dict | None:
+        self.get_owned_trip(owner_user_id, trip_id)
+        asset = self.db.scalar(
+            select(FileAsset)
+            .join(TripMedia, TripMedia.file_asset_id == FileAsset.id)
+            .where(
+                TripMedia.trip_id == trip_id,
+                TripMedia.is_cover.is_(True),
+                FileAsset.purpose == "trip_image",
+                FileAsset.visibility == "public",
+                FileAsset.asset_status == "active",
+            )
+        )
+        return (
+            {"file_id": asset.id, "url": self._public_asset_url(asset)}
+            if asset
+            else None
+        )
 
     def update_draft(self, owner_user_id: UUID, trip_id: UUID, payload: TripUpdate) -> Trip:
         trip = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
@@ -135,7 +155,10 @@ class TripService:
     def list_public_trips(self, filters: TripSearchFilters) -> dict[str, object]:
         confirmed = (
             select(func.coalesce(func.sum(Reservation.seat_count), 0))
-            .where(Reservation.trip_id == Trip.id, Reservation.status == "confirmed")
+            .where(
+                Reservation.trip_id == Trip.id,
+                Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+            )
             .scalar_subquery()
         )
         statement = (
@@ -228,12 +251,15 @@ class TripService:
         }
 
     def public_trip_detail(self, trip_id: UUID) -> dict[str, object]:
-        confirmed = self.db.scalar(
-            select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
-                Reservation.trip_id == trip_id,
-                Reservation.status == "confirmed",
+        confirmed = (
+            self.db.scalar(
+                select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
+                    Reservation.trip_id == trip_id,
+                    Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+                )
             )
-        ) or 0
+            or 0
+        )
         row = self.db.execute(
             select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status)
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)

@@ -58,16 +58,39 @@ class CloudinaryFileService:
         purpose: str,
         trip_id: UUID | None = None,
         is_cover: bool = False,
+        replace_cover_id: UUID | None = None,
     ) -> ImageUploadResponse:
         mime_type = (upload.content_type or "").lower().split(";", 1)[0].strip()
         if mime_type not in IMAGE_MIME_TYPES:
             raise AppError("FILE_TYPE_NOT_ALLOWED", "Only JPEG, PNG, and WEBP images are supported.", status_code=422)
         if purpose not in {"trip_image", "agency_logo", "traveler_avatar"}:
             raise AppError("FILE_PURPOSE_INVALID", "This image purpose is not supported.", status_code=422)
+        existing_cover = None
+        if replace_cover_id is not None and (purpose != "trip_image" or not is_cover):
+            raise AppError(
+                "INVALID_COVER",
+                "Replacement applies only to trip covers.",
+                status_code=422,
+            )
         if purpose == "trip_image":
             if user.account_type != "agency_owner" or trip_id is None:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
             self._owned_trip(user.id, trip_id, lock=True)
+            existing_cover = self.db.scalar(
+                select(TripMedia).where(
+                    TripMedia.trip_id == trip_id, TripMedia.is_cover.is_(True)
+                )
+            )
+            if (
+                is_cover
+                and (existing_cover.file_asset_id if existing_cover else None)
+                != replace_cover_id
+            ):
+                raise AppError(
+                    "TRIP_COVER_ALREADY_EXISTS",
+                    "The cover changed. Reload it before replacing it.",
+                    status_code=409,
+                )
         elif purpose == "agency_logo" and user.account_type != "agency_owner":
             raise AppError("FORBIDDEN", "Only agency owners can upload an agency logo.", status_code=403)
         elif purpose == "traveler_avatar" and user.account_type != "traveler":
@@ -120,29 +143,9 @@ class CloudinaryFileService:
             created_at=now,
         )
         self.db.add(asset)
-        if purpose == "trip_image":
-            existing_cover = self.db.scalar(
-                select(TripMedia).where(
-                    TripMedia.trip_id == trip_id,
-                    TripMedia.is_cover.is_(True),
-                )
-            )
-            if existing_cover is not None and is_cover:
-                self.db.rollback()
-                try:
-                    cloudinary.uploader.destroy(
-                        cloudinary_public_id,
-                        resource_type="image",
-                        type="upload",
-                        invalidate=True,
-                    )
-                except Exception:
-                    _logger.exception("cloudinary_duplicate_image_cleanup_failed")
-                raise AppError(
-                    "TRIP_COVER_ALREADY_EXISTS",
-                    "This trip already has a cover image. Use the existing image or replace it explicitly.",
-                    status_code=409,
-                )
+        if replace_cover_id is not None:
+            existing_cover.file_asset_id = asset.id
+        elif purpose == "trip_image":
             next_sort_order = self.db.scalar(
                 select(func.coalesce(func.max(TripMedia.sort_order), -1) + 1).where(
                     TripMedia.trip_id == trip_id,

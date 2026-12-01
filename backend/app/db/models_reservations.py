@@ -8,6 +8,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.models import Base
 
 
+OCCUPIED_SEAT_STATUSES = ("confirmed", "cancellation_requested")
+
+
 class Reservation(Base):
     __tablename__ = "reservations"
     __table_args__ = (

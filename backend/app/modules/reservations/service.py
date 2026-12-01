@@ -14,6 +14,7 @@ from app.core.errors import AppError
 from app.db.models import AgencyProfile, Notification
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
+    OCCUPIED_SEAT_STATUSES,
     Reservation,
     ReservationAnswer,
     ReservationAnswerFile,
@@ -75,12 +76,15 @@ class ReservationService:
                 status_code=409,
             )
 
-        confirmed_seats = self.db.scalar(
-            select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
-                Reservation.trip_id == trip_id,
-                Reservation.status == "confirmed",
+        confirmed_seats = (
+            self.db.scalar(
+                select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
+                    Reservation.trip_id == trip_id,
+                    Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+                )
             )
-        ) or 0
+            or 0
+        )
         available = trip.capacity - int(confirmed_seats)
         if seat_count > available:
             raise AppError(
@@ -252,9 +256,15 @@ class ReservationService:
     def list_confirmed_participants(self, owner_user_id: UUID, trip_id: UUID) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
         rows = self.db.execute(
-            select(Reservation, ReservationParticipant).join(
-                ReservationParticipant, ReservationParticipant.reservation_id == Reservation.id
-            ).where(Reservation.trip_id == trip_id, Reservation.status == "confirmed")
+            select(Reservation, ReservationParticipant)
+            .join(
+                ReservationParticipant,
+                ReservationParticipant.reservation_id == Reservation.id,
+            )
+            .where(
+                Reservation.trip_id == trip_id,
+                Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+            )
             .order_by(Reservation.created_at, ReservationParticipant.participant_order)
         )
         return [{
@@ -301,15 +311,25 @@ class ReservationService:
             self.db.commit()
             self.db.refresh(reservation)
             return self._response(reservation)
-        if reservation.status != "pending_review":
-            raise AppError("RESERVATION_STATE_CONFLICT", "Only pending reservations can be decided.", status_code=409)
+        previous_status = reservation.status
+        if previous_status != "pending_review" and not (
+            previous_status == "waitlisted" and decision == "confirm"
+        ):
+            raise AppError(
+                "RESERVATION_STATE_CONFLICT",
+                "This decision is unavailable in the current state.",
+                status_code=409,
+            )
         if decision == "confirm":
-            confirmed = self.db.scalar(
-                select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
-                    Reservation.trip_id == trip.id,
-                    Reservation.status == "confirmed",
+            confirmed = (
+                self.db.scalar(
+                    select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
+                        Reservation.trip_id == trip.id,
+                        Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+                    )
                 )
-            ) or 0
+                or 0
+            )
             available = trip.capacity - int(confirmed)
             if reservation.seat_count > available:
                 raise AppError(
@@ -328,10 +348,17 @@ class ReservationService:
         reservation.rejection_reason = reason if new_status == "rejected" else None
         reservation.waitlisted_at = now if new_status == "waitlisted" else None
         reservation.updated_at = now
-        self.db.add(ReservationStatusHistory(
-            id=uuid4(), reservation_id=reservation.id, from_status="pending_review", to_status=new_status,
-            changed_by_user_id=owner_user_id, reason=reason, created_at=now,
-        ))
+        self.db.add(
+            ReservationStatusHistory(
+                id=uuid4(),
+                reservation_id=reservation.id,
+                from_status=previous_status,
+                to_status=new_status,
+                changed_by_user_id=owner_user_id,
+                reason=reason,
+                created_at=now,
+            )
+        )
         self._notify_traveler(reservation, trip, new_status, reason, now)
         self.db.commit()
         self.db.refresh(reservation)

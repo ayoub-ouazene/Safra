@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.errors import AppError
-from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession, User
+from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.modules.auth import service
 from app.modules.auth.schemas import AgencyRegistration, TravelerRegistration
 
@@ -22,12 +22,20 @@ def db_session():
 def test_register_traveler_creates_account_profile_and_session(db_session) -> None:
     result = service.register_traveler(
         db_session,
-        TravelerRegistration(email="Traveler@Example.com", password="A-strong-test-password-123!", full_name="Traveler"),
+        TravelerRegistration(
+            email="Traveler@Example.com",
+            password="A-strong-test-password-123!",
+            first_name=" Test ",
+            last_name="Traveler",
+            phone_e164="0555123456",
+            date_of_birth="1998-03-12",
+            home_wilaya_code="16",
+        ),
     )
     user = db_session.query(User).one()
     assert result["account_type"] == "traveler"
     assert user.email == "traveler@example.com"
-    assert user.traveler_profile.full_name == "Traveler"
+    assert user.traveler_profile.full_name == "Test Traveler"
     assert len(user.sessions) == 1
     assert user.sessions[0].refresh_token_hash != result["refresh_token"]
 
@@ -46,10 +54,45 @@ def test_register_agency_defaults_unverified(db_session) -> None:
 
 
 def test_duplicate_email_is_rejected_before_writing(db_session) -> None:
-    payload = TravelerRegistration(email="used@example.com", password="A-strong-test-password-123!", full_name="Traveler")
+    payload = TravelerRegistration(
+        email="used@example.com",
+        password="A-strong-test-password-123!",
+        first_name=" Test ",
+        last_name="Traveler",
+        phone_e164="0555123456",
+        date_of_birth="1998-03-12",
+        home_wilaya_code="16",
+    )
     service.register_traveler(db_session, payload)
     with pytest.raises(AppError) as error:
         service.register_traveler(db_session, payload)
     assert error.value.code == "ACCOUNT_ALREADY_EXISTS"
     assert db_session.query(User).count() == 1
 
+
+def test_legacy_traveler_can_login_and_complete_missing_fields(db_session):
+    from app.core.security import hash_password
+    from app.modules.profiles.schemas import TravelerProfileUpdate
+    from app.modules.profiles.service import update_traveler_profile
+
+    password = "A-strong-test-password-123!"
+    user = User(
+        account_type="traveler",
+        email="legacy@example.com",
+        password_hash=hash_password(password),
+    )
+    user.traveler_profile = TravelerProfile(full_name="Old Display Name")
+    db_session.add(user)
+    db_session.commit()
+    assert service.login(db_session, user.email, password)["account_type"] == "traveler"
+    profile = update_traveler_profile(
+        db_session,
+        user,
+        TravelerProfileUpdate(
+            phone_e164="0555123456", date_of_birth="1999-03-12", home_wilaya_code="01"
+        ),
+    )
+    assert (
+        profile.full_name == "Old Display Name"
+        and profile.phone_e164 == "+213555123456"
+    )

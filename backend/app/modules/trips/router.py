@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -8,7 +9,14 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import require_account_type
 from app.db.models import User
 from app.db.session import get_db
-from app.modules.trips.schemas import TripCreate, TripResponse, TripSearchFilters, TripSearchResponse, TripUpdate
+from app.modules.trips.schemas import (
+    TripCover,
+    TripCreate,
+    TripResponse,
+    TripSearchFilters,
+    TripSearchResponse,
+    TripUpdate,
+)
 from app.modules.trips.service import TripService
 
 router = APIRouter(tags=["trips"])
@@ -77,3 +85,12 @@ def publish_trip(trip_id: UUID, user: User = Depends(require_account_type("agenc
 @router.post("/agency/trips/{trip_id}/cancel", response_model=TripResponse)
 def cancel_trip(trip_id: UUID, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
     return TripService(db).cancel_trip(user.id, trip_id)
+
+
+@router.get("/agency/trips/{trip_id}/cover", response_model=TripCover | None)
+def get_agency_cover(
+    trip_id: UUID,
+    user: Annotated[User, Depends(require_account_type("agency_owner"))],
+    db: Annotated[Session, Depends(get_db)],
+):
+    return TripService(db).get_cover(user.id, trip_id)
