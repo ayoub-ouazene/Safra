@@ -178,13 +178,23 @@ flutter test
 flutter run
 ```
 
-The default API URL is `http://127.0.0.1:8000/api/v1`. Override it at build time:
+By default, `flutter run` connects to the deployed Safra API at `https://safra-woad.vercel.app/api/v1`. Debug, profile and release builds use the same default.
+
+To use a backend running on your computer, start it on port 8000 and run one of the following from `mobile`:
 
 ```powershell
+# Desktop or web
+flutter run --dart-define=SAFRA_API_URL=http://127.0.0.1:8000/api/v1
+
+# Android emulator
 flutter run --dart-define=SAFRA_API_URL=http://10.0.2.2:8000/api/v1
+
+# USB-connected Android phone with USB debugging enabled
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=SAFRA_API_URL=http://127.0.0.1:8000/api/v1
 ```
 
-Use `10.0.2.2` for the Android emulator when the backend runs on the host machine. Use the appropriate host address for a physical device.
+`SAFRA_API_BASE_URL` is also supported. If both defines are supplied, `SAFRA_API_URL` takes precedence for all clients, including token refresh. Stop and rerun Flutter to change the compiled URL.
 
 ## Testing
 
