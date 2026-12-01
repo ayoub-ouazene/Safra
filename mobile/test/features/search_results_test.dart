@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/widgets/safra_logo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/app.dart';
 import 'package:mobile/app/session_gate.dart';
@@ -11,6 +12,9 @@ import 'package:mobile/providers/api_providers.dart';
 
 void main() {
   testWidgets('Explore search remains on the Explore page', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 38);
+    addTearDown(tester.view.reset);
     final dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1'));
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -46,6 +50,14 @@ void main() {
       ),
     );
     expect(find.text('Explore Algeria'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Explore Algeria')).dy,
+      greaterThanOrEqualTo(38),
+    );
+    expect(
+      tester.getTopLeft(find.byType(SafraLogo)).dy,
+      greaterThanOrEqualTo(38),
+    );
     await tester.pump(const Duration(milliseconds: 350));
 
     await tester.pump(const Duration(milliseconds: 350));

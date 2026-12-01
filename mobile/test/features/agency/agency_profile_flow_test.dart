@@ -86,7 +86,7 @@ void main() {
     ]) {
       expect(find.text(value), findsOneWidget);
     }
-    expect(find.byTooltip('Sign out'), findsOneWidget);
+    expect(find.byTooltip('Sign out'), findsNothing);
     offline = true;
     container.invalidate(agencyProfileProvider);
     await tester.pumpAndSettle();

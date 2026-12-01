@@ -134,7 +134,7 @@ void main() {
         tester.getBottomLeft(find.byType(FloatingActionButton)).dy,
         lessThan(tester.getTopLeft(find.byType(SafraBottomBar)).dy),
       );
-      await tester.tap(find.text('Back'));
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
       expect(find.byType(AgencyDashboardPage), findsOneWidget);
     });

@@ -20,6 +20,8 @@ class _PendingProfileRepository extends ProfileRepository {
     String? fullName,
     String? homeWilayaCode,
     String? homeCity,
+    String? phone,
+    String? dateOfBirth,
   }) => updateCompleter.future;
 }
 
@@ -51,8 +53,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Change information'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save profile'));
     await tester.tap(find.text('Save profile'));
     await tester.pump();
 

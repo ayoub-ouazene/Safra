@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/widgets/feedback/async_state_widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/safra_spacing.dart';
@@ -43,40 +45,58 @@ class ReservationDetailsPage extends ConsumerWidget {
                   ),
                 ],
               )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  SafraSpacing.screen,
-                  12,
-                  SafraSpacing.screen,
-                  24,
-                ),
-                children: [
-                  const SafraPageHeader(
-                    title: 'Reservation Details',
-                    showBack: true,
+            : RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(myReservationsProvider);
+                  final tripId = state.valueOrNull?.trip.id;
+                  if (tripId != null) {
+                    ref.invalidate(tripDetailsProvider(tripId));
+                  }
+                  ref.invalidate(exploreTripsProvider);
+                  final details = reservationDetailsProvider(reservationId);
+                  ref.invalidate(details);
+                  try {
+                    await ref.read(details.future);
+                  } catch (_) {
+                    // The watched provider displays the failure and retry action.
+                  }
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    SafraSpacing.screen,
+                    12,
+                    SafraSpacing.screen,
+                    24,
                   ),
-                  const SizedBox(height: 16),
-                  state.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (_, _) => Column(
-                      children: [
-                        const Text(
-                          'Unable to load this reservation. Please sign in or retry.',
-                        ),
-                        TextButton(
-                          onPressed: () => ref.invalidate(
-                            reservationDetailsProvider(reservationId),
-                          ),
-                          child: const Text('Retry'),
-                        ),
-                      ],
+                  children: [
+                    const SafraPageHeader(
+                      title: 'Reservation Details',
+                      showBack: true,
                     ),
-                    data: (details) => details == null
-                        ? const Text('Reservation not found.')
-                        : _ReservationContent(details: details),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    state.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (_, _) => Column(
+                        children: [
+                          const Text(
+                            'Unable to load this reservation. Please sign in or retry.',
+                          ),
+                          TextButton(
+                            onPressed: () => ref.invalidate(
+                              reservationDetailsProvider(reservationId),
+                            ),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                      data: (details) => details == null
+                          ? const Text('Reservation not found.')
+                          : _ReservationContent(details: details),
+                    ),
+                  ],
+                ),
               ),
       ),
     );
@@ -427,7 +447,9 @@ class _ReservationContent extends ConsumerWidget {
               } catch (_) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SafraFeedback.error('Unable to change reservation status. Please try again.'),
+                    SafraFeedback.error(
+                      'Unable to change reservation status. Please try again.',
+                    ),
                   );
                 }
               }
@@ -442,7 +464,6 @@ class _ReservationContent extends ConsumerWidget {
     );
   }
 }
-
 
 class _DetailLine extends StatelessWidget {
   const _DetailLine({required this.icon, required this.text});

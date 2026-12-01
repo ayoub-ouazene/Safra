@@ -441,6 +441,12 @@ class AgencyUploadAuthorization {
   }
 }
 
+class AgencyTripCover {
+  const AgencyTripCover(this.fileId, this.url);
+  final String fileId;
+  final String url;
+}
+
 class AgencyImageUpload {
   const AgencyImageUpload({
     required this.fileId,

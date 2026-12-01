@@ -24,16 +24,22 @@ class TravelerProfile {
     required this.fullName,
     this.homeWilayaCode,
     this.homeCity,
+    this.phone,
+    this.birthDate,
   });
 
   final String fullName;
   final String? homeWilayaCode;
   final String? homeCity;
+  final String? phone;
+  final DateTime? birthDate;
 
   factory TravelerProfile.fromJson(Map<String, dynamic> json) =>
       TravelerProfile(
         fullName: json['full_name'] as String,
         homeWilayaCode: json['home_wilaya_code'] as String?,
         homeCity: json['home_city'] as String?,
+        phone: json['phone_e164'] as String?,
+        birthDate: DateTime.tryParse(json['date_of_birth'] as String? ?? ''),
       );
 }

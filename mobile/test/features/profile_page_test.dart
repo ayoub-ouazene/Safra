@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:mobile/features/profile/traveler_contact_fields.dart';
+import 'package:mobile/features/agency/agency_catalogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +82,8 @@ void main() {
   testWidgets('profile validates name and preserves edits on save failure', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1050));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final transport = _Transport()..fail = true;
     final dio = Dio()..httpClientAdapter = transport;
     await tester.pumpWidget(
@@ -100,13 +104,18 @@ void main() {
               homeCity: 'Algiers',
             ),
           ),
+          residenceWilayasProvider.overrideWith(
+            (ref) async => [
+              const AgencyCatalogOption(code: '16', label: 'Algiers'),
+            ],
+          ),
           profileRepositoryProvider.overrideWithValue(ProfileRepository(dio)),
         ],
         child: const MaterialApp(home: ProfilePage()),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Change information'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, '   ');
     await tester.ensureVisible(find.text('Save profile'));
@@ -119,7 +128,11 @@ void main() {
     await tester.ensureVisible(find.text('Save profile'));
     await tester.tap(find.text('Save profile'));
     await tester.pumpAndSettle();
-    expect(transport.submitted, {'full_name': 'Updated name', 'home_city': ''});
+    expect(transport.submitted, {
+      'full_name': 'Updated name',
+      'home_city': '',
+      'home_wilaya_code': '16',
+    });
     expect(find.textContaining('Profile was not saved'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
   });

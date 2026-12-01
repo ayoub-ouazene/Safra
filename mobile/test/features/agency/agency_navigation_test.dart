@@ -75,7 +75,14 @@ void main() {
                 .headers['Authorization'],
             'Bearer access',
           );
-          await tester.tap(find.byTooltip('Sign out'));
+          await tester.scrollUntilVisible(
+            find.text('Log Out'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.tap(find.text('Log Out'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Log out'));
           await tester.pumpAndSettle();
           expect(
             backend.requests.where((r) => r.path == '/auth/logout').single.data,

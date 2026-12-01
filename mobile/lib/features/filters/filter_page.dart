@@ -92,6 +92,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
     final choice = await showModalBottomSheet<String?>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(sheetContext).height * .72,

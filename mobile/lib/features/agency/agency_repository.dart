@@ -202,12 +202,20 @@ class AgencyRepository {
     );
   }
 
+  Future<AgencyTripCover?> fetchCover(String tripId) async {
+    final response = await _client.get('/agency/trips/$tripId/cover');
+    final data = response.data;
+    if (data == null || data == '') return null;
+    return AgencyTripCover(data['file_id'] as String, data['url'] as String);
+  }
+
   Future<AgencyImageUpload> uploadTripImage(
     String tripId,
     Uint8List bytes,
     String filename,
     String mimeType, {
     bool isCover = false,
+    String? replaceCoverId,
     ProgressCallback? onSendProgress,
   }) async {
     final response = await _client.uploadMultipart(
@@ -217,6 +225,7 @@ class AgencyRepository {
         'purpose': 'trip_image',
         'trip_id': tripId,
         'is_cover': isCover,
+        'replace_cover_id': ?replaceCoverId,
       }),
       onSendProgress: onSendProgress,
     );

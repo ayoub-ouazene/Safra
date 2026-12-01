@@ -190,7 +190,11 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     final selected = await showModalBottomSheet<Map<String, String>>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _WilayaPicker(wilayas: _wilayas),
+      useSafeArea: true,
+      builder: (sheet) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
+        child: _WilayaPicker(wilayas: _wilayas),
+      ),
     );
     if (!mounted || selected == null) return;
     setState(() {
@@ -205,10 +209,13 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
-        child: _tripList(),
+    return SafeArea(
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: _tripList(),
+        ),
       ),
     );
   }

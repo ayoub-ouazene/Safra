@@ -18,11 +18,19 @@ class AuthRepository {
   Future<AuthResponse> registerTraveler({
     required String email,
     required String password,
-    required String fullName,
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String dateOfBirth,
+    required String wilaya,
   }) => _authenticate('/auth/register/traveler', {
     'email': email,
     'password': password,
-    'full_name': fullName,
+    'first_name': firstName,
+    'last_name': lastName,
+    'phone_e164': phone,
+    'date_of_birth': dateOfBirth,
+    'home_wilaya_code': wilaya,
   });
 
   Future<AuthResponse> registerAgency({

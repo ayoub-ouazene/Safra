@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'auth_layout.dart';
+import '../profile/traveler_contact_fields.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
@@ -21,7 +22,12 @@ class RegisterTravelerPage extends ConsumerStatefulWidget {
 
 class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
+  final _phone = TextEditingController();
+  final _confirmation = TextEditingController();
+  DateTime? _birthDate;
+  String? _wilaya;
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _submitting = false;
@@ -30,7 +36,10 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
+    _phone.dispose();
+    _confirmation.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -48,7 +57,11 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
           .registerTraveler(
             email: _emailController.text.trim(),
             password: _passwordController.text,
-            fullName: _nameController.text.trim(),
+            firstName: _firstName.text.trim(),
+            lastName: _lastName.text.trim(),
+            phone: normalizedAlgerianPhone(_phone.text)!,
+            dateOfBirth: calendarDate(_birthDate!),
+            wilaya: _wilaya!,
           );
       if (!mounted) return;
       ref.invalidate(identityProvider);
@@ -85,20 +98,33 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             ),
             const SizedBox(height: 16),
           ],
-          TextFormField(
-            controller: _nameController,
-            textCapitalization: TextCapitalization.words,
-            autofillHints: const [AutofillHints.name],
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Full name',
-              prefixIcon: Icon(Icons.person_outline),
+          for (final (label, controller, hint) in [
+            ('First name', _firstName, AutofillHints.givenName),
+            ('Last name', _lastName, AutofillHints.familyName),
+          ]) ...[
+            TextFormField(
+              controller: controller,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: [hint],
+              decoration: InputDecoration(
+                labelText: label,
+                prefixIcon: const Icon(Icons.person_outline),
+              ),
+              validator: (v) {
+                if (!hasNameLetter(v ?? '')) {
+                  return 'Enter your ${label.toLowerCase()}';
+                }
+                if ((_firstName.text.trim().runes.length +
+                        _lastName.text.trim().runes.length +
+                        1) >
+                    160) {
+                  return 'Use at most 160 characters for your full name';
+                }
+                return null;
+              },
             ),
-            validator: (value) => value == null || value.trim().isEmpty
-                ? 'Enter your full name'
-                : null,
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
@@ -110,10 +136,19 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             ),
             validator: (value) =>
                 value == null ||
+                    value.trim().length > 254 ||
                     !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(value.trim())
                 ? 'Enter a valid email address'
                 : null,
+          ),
+          const SizedBox(height: 16),
+          TravelerContactFields(
+            phone: _phone,
+            birthDate: _birthDate,
+            wilaya: _wilaya,
+            onDate: (date) => setState(() => _birthDate = date),
+            onWilaya: (code) => setState(() => _wilaya = code),
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -134,8 +169,25 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
                 ),
               ),
             ),
-            validator: (value) => value == null || value.length < 12
-                ? 'Use at least 12 characters'
+            validator: (value) {
+              if (value == null || value.runes.length < 12) {
+                return 'Use at least 12 characters';
+              }
+              if (value.runes.length > 128) return 'Use at most 128 characters';
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _confirmation,
+            obscureText: !_showPassword,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: const InputDecoration(
+              labelText: 'Confirm password',
+              prefixIcon: Icon(Icons.lock_outline),
+            ),
+            validator: (v) => v != _passwordController.text || (v ?? '').isEmpty
+                ? 'Passwords must match'
                 : null,
           ),
           const SizedBox(height: 24),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/session_gate.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_client_provider.dart';
+import '../../providers/trip_providers.dart';
 import 'agency_models.dart';
 import 'agency_repository.dart';
 
@@ -42,6 +43,11 @@ final agencyRecentReservationsProvider =
         ..sort((left, right) => right.submittedAt.compareTo(left.submittedAt));
       return reservations.take(5).toList(growable: false);
     });
+
+final agencyCoverProvider = FutureProvider.autoDispose
+    .family<AgencyTripCover?, String>(
+      (ref, tripId) => ref.watch(agencyRepositoryProvider).fetchCover(tripId),
+    );
 
 final agencyTripProvider = FutureProvider.family<AgencyTrip, String>((
   ref,
@@ -156,6 +162,11 @@ class AgencyReservationMutationController
       _ref.invalidate(agencyTripsProvider);
       _ref.invalidate(agencyRecentReservationsProvider);
       _ref.invalidate(agencyReservationsProvider);
+      _ref.invalidate(tripDetailsProvider(tripId));
+      _ref.invalidate(exploreTripsProvider);
+      _ref.invalidate(agencyParticipantsProvider(tripId));
+      _ref.invalidate(agencyWaitingListProvider(tripId));
+      _ref.invalidate(agencyNotificationsProvider);
     } finally {
       if (!_disposed) {
         final next = {...state}..remove(reservationId);

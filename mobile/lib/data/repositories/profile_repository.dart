@@ -23,6 +23,8 @@ class ProfileRepository {
     String? fullName,
     String? homeWilayaCode,
     String? homeCity,
+    String? phone,
+    String? dateOfBirth,
   }) async {
     final response = await _dio.patch<Map<String, dynamic>>(
       '/me/traveler-profile',
@@ -30,6 +32,8 @@ class ProfileRepository {
         'full_name': ?fullName,
         'home_wilaya_code': ?homeWilayaCode,
         'home_city': ?homeCity,
+        'phone_e164': ?phone,
+        'date_of_birth': ?dateOfBirth,
       },
     );
     return TravelerProfile.fromJson(response.data!);

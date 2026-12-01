@@ -3,17 +3,16 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/feedback/async_state_widgets.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
+import 'traveler_contact_fields.dart';
+import '../../core/widgets/profile_logout_button.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../providers/api_providers.dart';
-import '../../app/app.dart';
 import '../../providers/profile_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/notification_providers.dart';
 
 final localNotificationPreferenceProvider = StateProvider<bool>((ref) => true);
 
@@ -30,12 +29,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   final _city = TextEditingController();
   bool _editing = false;
   bool _saving = false;
-  bool _loggingOut = false;
+  final _phone = TextEditingController();
+  DateTime? _birthDate;
+  String? _wilaya;
 
   @override
   void dispose() {
     _name.dispose();
     _city.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -54,38 +56,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           .updateTravelerProfile(
             fullName: _name.text.trim(),
             homeCity: _city.text.trim(),
+            phone: normalizedAlgerianPhone(_phone.text),
+            dateOfBirth: _birthDate == null ? null : calendarDate(_birthDate!),
+            homeWilayaCode: _wilaya,
           );
       if (!mounted) return;
       ref.invalidate(travelerProfileProvider);
       setState(() => _editing = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SafraFeedback.success('Profile updated'));
     } catch (_) {
       _error(_Copy.saveError);
     } finally {
       if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _logout() async {
-    setState(() => _loggingOut = true);
-    try {
-      await ref.read(authRepositoryProvider).logout();
-      if (!mounted) return;
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(notificationsProvider);
-      ref.read(sessionGateProvider).signedOut();
-      context.go('/login');
-    } catch (_) {
-      if (!mounted) return;
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(notificationsProvider);
-      ref.read(sessionGateProvider).signedOut();
-      context.go('/login');
-    } finally {
-      if (mounted) setState(() => _loggingOut = false);
     }
   }
 
@@ -96,6 +79,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final loading = identity.isLoading || profile.isLoading;
     final failed = identity.hasError || profile.hasError;
     final person = profile.valueOrNull;
+    final wilayas = ref.watch(residenceWilayasProvider).valueOrNull;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -150,17 +134,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           identity.value!.email,
                           style: SafraTypography.secondary,
                         ),
-                        if (person.homeCity != null ||
-                            person.homeWilayaCode != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            [
-                              person.homeWilayaCode,
-                              person.homeCity,
-                            ].whereType<String>().join(' · '),
-                            style: SafraTypography.secondary,
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -179,9 +152,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               labelText: _Copy.fullName,
                             ),
                             validator: (value) =>
-                                value == null || value.trim().isEmpty
+                                value == null || !hasNameLetter(value)
                                 ? _Copy.nameRequired
                                 : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TravelerContactFields(
+                            phone: _phone,
+                            birthDate: _birthDate,
+                            wilaya: _wilaya,
+                            enabled: !_saving,
+                            requiredFields: false,
+                            requirePhone: person.phone != null,
+                            onDate: (d) => setState(() => _birthDate = d),
+                            onWilaya: (w) => setState(() => _wilaya = w),
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
@@ -218,16 +202,62 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         ],
                       ),
                     )
-                  else
+                  else ...[
                     OutlinedButton.icon(
                       onPressed: () {
                         _name.text = person.fullName;
                         _city.text = person.homeCity ?? '';
+                        _phone.text = person.phone ?? '';
+                        _birthDate = person.birthDate;
+                        _wilaya = person.homeWilayaCode;
                         setState(() => _editing = true);
                       },
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text(_Copy.edit),
                     ),
+                    const SizedBox(height: 16),
+                    SafraSurfaceCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (label, value) in [
+                            ('Phone number', person.phone),
+                            (
+                              'Date of birth',
+                              person.birthDate == null
+                                  ? null
+                                  : MaterialLocalizations.of(context)
+                                        .formatMediumDate(person.birthDate!),
+                            ),
+                            (
+                              'Wilaya of residence',
+                              wilayas
+                                      ?.where(
+                                        (w) => w.code == person.homeWilayaCode,
+                                      )
+                                      .firstOrNull
+                                      ?.label ??
+                                  person.homeWilayaCode,
+                            ),
+                            ('Home city', person.homeCity),
+                          ])
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                label,
+                                style: SafraTypography.caption,
+                              ),
+                              subtitle: SelectableText(
+                                value?.isNotEmpty == true
+                                    ? value!
+                                    : 'Not provided',
+                                style: SafraTypography.body,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: 24),
                 const Text(
@@ -257,10 +287,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                OutlinedButton(
-                  onPressed: _saving || _loggingOut ? null : _logout,
-                  child: Text(_loggingOut ? _Copy.loggingOut : _Copy.logout),
-                ),
+                ProfileLogoutButton(enabled: !_saving),
               ],
             ),
           ),
@@ -299,7 +326,7 @@ abstract final class _Copy {
   static const cancel = 'Cancel';
   static const save = 'Save profile';
   static const saving = 'Saving…';
-  static const edit = 'Edit profile';
+  static const edit = 'Change information';
   static const settings = 'Device settings';
   static const notifications = 'Notification preference';
   static const localOnly =
@@ -307,8 +334,6 @@ abstract final class _Copy {
   static const help = 'How Safra works';
   static const helpBody =
       'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.';
-  static const logout = 'Log Out';
-  static const loggingOut = 'Signing out…';
   static const saveError =
       'Profile was not saved. Check your connection and try again.';
 }
