@@ -44,3 +44,11 @@ local_uploads/
 
 # Local planning notes
 SAFRA_IMPLEMENTATION_PLAN.md
+
+# Root-level Markdown notes and agent instructions
+/*.md
+**/AGENTS.md
+
+# Design reference folders
+/docs/design/agency/
+/docs/design/traveler/
