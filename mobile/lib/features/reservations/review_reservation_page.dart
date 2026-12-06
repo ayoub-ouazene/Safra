@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -167,6 +169,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
           _ReviewCard(
             title: 'Participants',
             text: widget.participants.map((p) => p.fullName).join('\n'),
+            translateContent: false,
           ),
           _ReviewCard(
             title: 'Total',
@@ -176,7 +179,10 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
           if (error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(error!, style: const TextStyle(color: SafraColors.error)),
+              child: LocalizedText(
+                error!,
+                style: const TextStyle(color: SafraColors.error),
+              ),
             ),
           const SizedBox(height: 12),
           ElevatedButton(
@@ -189,7 +195,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
                       color: SafraColors.surface,
                     ),
                   )
-                : const Text('Submit Reservation Request'),
+                : const LocalizedText('Submit Reservation Request'),
           ),
         ],
       ),
@@ -198,9 +204,14 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
 }
 
 class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.title, required this.text});
+  const _ReviewCard({
+    required this.title,
+    required this.text,
+    this.translateContent = true,
+  });
   final String title;
   final String text;
+  final bool translateContent;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -209,14 +220,18 @@ class _ReviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: SafraTypography.cardTitle.copyWith(
               color: SafraColors.primary,
             ),
           ),
           const SizedBox(height: 8),
-          Text(text, style: SafraTypography.body),
+          LocalizedText(
+            text,
+            translate: translateContent,
+            style: SafraTypography.body,
+          ),
         ],
       ),
     ),

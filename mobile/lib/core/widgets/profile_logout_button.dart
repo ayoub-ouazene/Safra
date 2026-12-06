@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,15 +25,15 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Log out of Safra?'),
+        title: const LocalizedText('Log out of Safra?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Log out'),
+            child: const LocalizedText('Log out'),
           ),
         ],
       ),
@@ -63,6 +65,6 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
   @override
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: !widget.enabled || _busy ? null : _logout,
-    child: Text(_busy ? 'Signing out...' : 'Log Out'),
+    child: LocalizedText(_busy ? 'Signing out...' : 'Log Out'),
   );
 }

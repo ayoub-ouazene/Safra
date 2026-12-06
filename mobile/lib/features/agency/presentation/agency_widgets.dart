@@ -1,3 +1,5 @@
+import '../../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/safra_colors.dart';
@@ -6,6 +8,8 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_status_badge.dart';
 import '../agency_models.dart';
+import '../../../l10n/translation_lookup.dart';
+import '../../../l10n/formatters.dart';
 
 class AgencyStatusBadge extends StatelessWidget {
   const AgencyStatusBadge({required this.status, super.key});
@@ -16,7 +20,10 @@ class AgencyStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = status.replaceAll('_', ' ');
     return SafraStatusBadge(
-      label.isEmpty ? label : label[0].toUpperCase() + label.substring(1),
+      translateUi(
+        context,
+        label.isEmpty ? label : label[0].toUpperCase() + label.substring(1),
+      ),
       tone: SafraStatusTone.fromStatus(status),
     );
   }
@@ -33,7 +40,7 @@ class AgencySectionTitle extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: SafraTypography.sectionHeading),
+        LocalizedText(title, style: SafraTypography.sectionHeading),
         ?action,
       ],
     );
@@ -49,7 +56,7 @@ class AgencyTripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateText =
-        '${_shortDate(trip.startsAt)} – ${_shortDate(trip.endsAt)}';
+        '${localizedShortDate(context, trip.startsAt)} – ${localizedShortDate(context, trip.endsAt)}';
     return Container(
       margin: const EdgeInsets.only(bottom: SafraSpacing.md),
       decoration: BoxDecoration(
@@ -69,7 +76,11 @@ class AgencyTripCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(trip.title, style: SafraTypography.cardTitle),
+                    child: LocalizedText(
+                      trip.title,
+                      translate: false,
+                      style: SafraTypography.cardTitle,
+                    ),
                   ),
                   AgencyStatusBadge(status: trip.status),
                 ],
@@ -85,7 +96,7 @@ class AgencyTripCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       '${trip.departureCity} → ${trip.destinationCity}',
                       style: SafraTypography.body,
                     ),
@@ -101,7 +112,7 @@ class AgencyTripCard extends StatelessWidget {
                     color: SafraColors.muted,
                   ),
                   const SizedBox(width: 4),
-                  Text(dateText, style: SafraTypography.secondary),
+                  LocalizedText(dateText, style: SafraTypography.secondary),
                 ],
               ),
               const SizedBox(height: SafraSpacing.md),
@@ -113,7 +124,7 @@ class AgencyTripCard extends StatelessWidget {
                     color: SafraColors.muted,
                   ),
                   const SizedBox(width: SafraSpacing.xs),
-                  Text(
+                  LocalizedText(
                     '${trip.capacity} spots',
                     style: SafraTypography.secondary.copyWith(
                       color: SafraColors.ink,
@@ -121,7 +132,7 @@ class AgencyTripCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
+                  LocalizedText(
                     '${trip.price} DZD / traveler',
                     style: SafraTypography.secondary.copyWith(
                       color: SafraColors.primary,
@@ -138,25 +149,6 @@ class AgencyTripCard extends StatelessWidget {
       ),
     );
   }
-
-  String _shortDate(DateTime value) =>
-      '${value.day.toString().padLeft(2, '0')} ${_month(value.month)}';
-
-  String _month(int value) => const [
-    '',
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ][value];
 }
 
 class AgencyMetricCard extends StatelessWidget {
@@ -178,7 +170,7 @@ class AgencyMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: Tooltip(
-      message: description,
+      message: translateUi(context, description),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: tone.background,
@@ -192,7 +184,7 @@ class AgencyMetricCard extends StatelessWidget {
             children: [
               Icon(icon, color: tone.foreground, size: 20),
               const SizedBox(height: SafraSpacing.sm),
-              Text(
+              LocalizedText(
                 value?.toString() ?? '\u2014',
                 semanticsLabel: value == null ? 'Unavailable' : null,
                 style: SafraTypography.sectionHeading.copyWith(
@@ -200,7 +192,7 @@ class AgencyMetricCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: SafraSpacing.xs),
-              Text(
+              LocalizedText(
                 label,
                 style: SafraTypography.caption.copyWith(color: tone.foreground),
               ),

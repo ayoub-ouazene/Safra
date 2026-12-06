@@ -1,3 +1,6 @@
+import '../../../l10n/translation_lookup.dart';
+import '../../../l10n/localized_text.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -46,12 +49,12 @@ class AgencyUploadTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       filename ?? 'Choose a cover image',
                       style: SafraTypography.cardTitle,
                     ),
                     const SizedBox(height: SafraSpacing.xs),
-                    Text(
+                    LocalizedText(
                       'JPEG, PNG or WEBP · up to 10 MB',
                       style: SafraTypography.secondary,
                     ),
@@ -97,7 +100,11 @@ class AgencyMediaPreview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: SafraSpacing.sm),
-        Text(filename, style: SafraTypography.secondary),
+        LocalizedText(
+          filename,
+          translate: false,
+          style: SafraTypography.secondary,
+        ),
       ],
     );
   }
@@ -127,13 +134,17 @@ class AgencyFormFieldEditor extends StatelessWidget {
           children: [
             TextFormField(
               initialValue: field.label,
-              decoration: const InputDecoration(labelText: 'Question label'),
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Question label'),
+              ),
               onChanged: (value) => onChanged(field.copyWith(label: value)),
             ),
             const SizedBox(height: SafraSpacing.md),
             DropdownButtonFormField<String>(
               initialValue: field.fieldType,
-              decoration: const InputDecoration(labelText: 'Field type'),
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Field type'),
+              ),
               items:
                   const [
                         'text',
@@ -147,8 +158,10 @@ class AgencyFormFieldEditor extends StatelessWidget {
                         'file',
                       ]
                       .map(
-                        (type) =>
-                            DropdownMenuItem(value: type, child: Text(type)),
+                        (type) => DropdownMenuItem(
+                          value: type,
+                          child: LocalizedText(type),
+                        ),
                       )
                       .toList(),
               onChanged: (value) {
@@ -161,15 +174,17 @@ class AgencyFormFieldEditor extends StatelessWidget {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: field.answerScope,
-                    decoration: const InputDecoration(labelText: 'Applies to'),
+                    decoration: InputDecoration(
+                      labelText: translateUi(context, 'Applies to'),
+                    ),
                     items: const [
                       DropdownMenuItem(
                         value: 'participant',
-                        child: Text('Each participant'),
+                        child: LocalizedText('Each participant'),
                       ),
                       DropdownMenuItem(
                         value: 'booking',
-                        child: Text('Booking'),
+                        child: LocalizedText('Booking'),
                       ),
                     ],
                     onChanged: (value) {
@@ -183,7 +198,7 @@ class AgencyFormFieldEditor extends StatelessWidget {
                 Expanded(
                   child: SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Required'),
+                    title: const LocalizedText('Required'),
                     value: field.required,
                     onChanged: (value) =>
                         onChanged(field.copyWith(required: value)),

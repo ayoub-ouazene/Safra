@@ -1,3 +1,6 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -46,7 +49,7 @@ class AuthLayout extends StatelessWidget {
                   Row(
                     children: [
                       IconButton(
-                        tooltip: 'Back',
+                        tooltip: translateUi(context, 'Back'),
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: const Icon(Icons.arrow_back),
                       ),
@@ -78,7 +81,7 @@ class AuthLayout extends StatelessWidget {
                         ),
                         const SizedBox(width: 14),
                         Expanded(
-                          child: Text(
+                          child: LocalizedText(
                             eyebrow,
                             style: SafraTypography.cardTitle,
                           ),
@@ -87,9 +90,9 @@ class AuthLayout extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Text(title, style: SafraTypography.pageTitle),
+                  LocalizedText(title, style: SafraTypography.pageTitle),
                   const SizedBox(height: 8),
-                  Text(subtitle, style: SafraTypography.body),
+                  LocalizedText(subtitle, style: SafraTypography.body),
                   const SizedBox(height: 20),
                   Material(
                     color: SafraColors.surface,

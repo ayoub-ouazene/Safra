@@ -1,0 +1,2070 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get french => 'Français';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get explore => 'استكشف';
+
+  @override
+  String get bookings => 'الحجوزات';
+
+  @override
+  String get alerts => 'التنبيهات';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get home => 'الرئيسية';
+
+  @override
+  String get trips => 'الرحلات';
+
+  @override
+  String get settings => 'إعدادات الجهاز';
+
+  @override
+  String get uiThereIsNotEnoughCapacityForThis =>
+      'لا توجد سعة كافية لهذا الطلب.';
+
+  @override
+  String get ui1Day => 'يوم واحد';
+
+  @override
+  String get ui1Trip => 'رحلة واحدة';
+
+  @override
+  String get uiA => 'أ';
+
+  @override
+  String get uiActive => 'نشط';
+
+  @override
+  String get uiActiveTrips => 'الرحلات النشطة';
+
+  @override
+  String get uiActiveTrips2 => 'الرحلات النشطة';
+
+  @override
+  String get uiAddAtLeastOneQuestion => 'أضف سؤالاً واحداً على الأقل.';
+
+  @override
+  String get uiAddCompanion => 'إضافة مرافق';
+
+  @override
+  String get uiAddQuestionField => 'إضافة سؤال';
+
+  @override
+  String get uiAddress => 'العنوان';
+
+  @override
+  String get uiAgencyName => 'اسم الوكالة';
+
+  @override
+  String get uiAgencyPortal => 'بوابة الوكالة';
+
+  @override
+  String get uiAgencyProfile => 'الملف الشخصي للوكالة';
+
+  @override
+  String get uiAll => 'الكل';
+
+  @override
+  String get uiAll2 => 'الكل';
+
+  @override
+  String get uiAllMyReservations => 'جميع حجوزاتي';
+
+  @override
+  String get uiAllowCompanions => 'السماح بالمرافقين';
+
+  @override
+  String get uiAlreadyHaveAnAccountSignIn => 'لديك حساب بالفعل؟ سجّل الدخول';
+
+  @override
+  String get uiAnAgencySessionIsRequired => 'يجب تسجيل الدخول بحساب وكالة.';
+
+  @override
+  String get uiAnnouncementPublished => 'تم نشر الإعلان';
+
+  @override
+  String get uiAnnouncementTitle => 'عنوان الإعلان';
+
+  @override
+  String get uiAnnouncementsCouldNotBeLoadedCheckYour =>
+      'تعذّر تحميل الإعلانات. تحقق من اتصالك وأن لديك حجزًا مؤكدًا.';
+
+  @override
+  String get uiAny => 'أي';
+
+  @override
+  String get uiAnyDestination => 'أي وجهة';
+
+  @override
+  String get uiAnyWilaya => 'أي ولاية';
+
+  @override
+  String get uiAppliesTo => 'ينطبق على';
+
+  @override
+  String get uiApplyFilters => 'تطبيق عوامل التصفية';
+
+  @override
+  String get uiApprove => 'الموافقة';
+
+  @override
+  String get uiApproveCancellation => 'الموافقة على الإلغاء';
+
+  @override
+  String get uiApproveCancellation2 => 'هل توافق على الإلغاء؟';
+
+  @override
+  String get uiApproved => 'تمت الموافقة عليه';
+
+  @override
+  String get uiApproving => 'جارٍ الموافقة...';
+
+  @override
+  String get uiApr => 'أبريل';
+
+  @override
+  String get uiAr => 'ar';
+
+  @override
+  String get uiAtLeast12Characters => 'ما لا يقل عن 12 حرفًا';
+
+  @override
+  String get uiAttachAFile => 'إرفاق ملف';
+
+  @override
+  String get uiAug => 'أغسطس';
+
+  @override
+  String get uiAvailable => 'متاح';
+
+  @override
+  String get uiAvailablePlaces => 'الأماكن المتاحة';
+
+  @override
+  String get uiBackToWelcome => 'العودة إلى صفحة الترحيب';
+
+  @override
+  String get uiBody => 'نص الرسالة';
+
+  @override
+  String get uiBooking => 'الحجز';
+
+  @override
+  String get uiBooking2 => 'الحجز';
+
+  @override
+  String get uiBothStartAndEndDatesAreRequired =>
+      'كلا تاريخي البدء والانتهاء مطلوبان.';
+
+  @override
+  String get uiBroadcastAnnouncement => 'نشر إعلان';
+
+  @override
+  String get uiBroadcastTripAnnouncement => 'نشر إعلان للرحلة';
+
+  @override
+  String get uiBuildYourNextExpedition => 'أنشئ رحلتك القادمة';
+
+  @override
+  String get uiCalculatedAutomaticallyIncludingBothDates =>
+      'يتم حسابه تلقائيًا، بما في ذلك كلا التاريخين.';
+
+  @override
+  String get uiCancel => 'إلغاء';
+
+  @override
+  String get uiCancelRequest => 'إلغاء الطلب';
+
+  @override
+  String get uiCancelTrip => 'إلغاء الرحلة';
+
+  @override
+  String get uiCancelTrip2 => 'إلغاء الرحلة؟';
+
+  @override
+  String get uiCancellationApproved => 'تمت الموافقة على الإلغاء';
+
+  @override
+  String get uiCancellationRequested => 'تم طلب الإلغاء';
+
+  @override
+  String get uiCancelled => 'تم الإلغاء';
+
+  @override
+  String get uiCancelled2 => 'تم الإلغاء';
+
+  @override
+  String get uiCapacity => 'السعة';
+
+  @override
+  String get uiCapacity2 => 'السعة';
+
+  @override
+  String get uiCapacityRemaining => 'السعة المتبقية';
+
+  @override
+  String get uiCategories => 'الفئات';
+
+  @override
+  String get uiCategory => 'الفئة';
+
+  @override
+  String get uiCategory2 => 'فئة';
+
+  @override
+  String get uiChangeInformation => 'تغيير المعلومات';
+
+  @override
+  String get uiChooseACoverImage => 'اختر صورة الغلاف';
+
+  @override
+  String get uiChooseADifferentAccountType => 'اختر نوع حساب مختلف';
+
+  @override
+  String get uiChooseADifferentImage => 'اختر صورة مختلفة';
+
+  @override
+  String get uiChooseAJpegPngOrWebpImage =>
+      'اختر صورة JPEG أو PNG أو WEBP بحجم يصل إلى 10 ميجابايت.';
+
+  @override
+  String get uiChooseAPermittedPdfOrImageFile =>
+      'اختر ملف PDF أو صورة مسموحًا به.';
+
+  @override
+  String get uiChooseAnAvailableOption => 'اختر خيارًا متاحًا.';
+
+  @override
+  String get uiChooseAnOption => 'اختر خيارًا';
+
+  @override
+  String get uiChooseAvailableOptions => 'اختر الخيارات المتاحة.';
+
+  @override
+  String get uiChooseDate => 'اختر التاريخ';
+
+  @override
+  String get uiChooseFile => 'اختر الملف';
+
+  @override
+  String get uiChooseImage => 'اختر الصورة';
+
+  @override
+  String get uiChooseTheExperienceThatFitsYourJourney =>
+      'اختر التجربة التي تناسب رحلتك.';
+
+  @override
+  String get uiChooseYourDateOfBirth => 'اختر تاريخ ميلادك';
+
+  @override
+  String get uiChooseYourWilaya => 'اختر ولايتك';
+
+  @override
+  String get uiCity => 'مدينة';
+
+  @override
+  String get uiCity2 => 'المدينة';
+
+  @override
+  String get uiClearSearch => 'مسح البحث';
+
+  @override
+  String get uiCode => 'الرمز';
+
+  @override
+  String get uiCompanyDetails => 'بيانات الشركة';
+
+  @override
+  String get uiCompleteTheTripInformationBeforePublishingDrafts =>
+      'أكمل معلومات الرحلة قبل النشر. يمكن تحديث المسودات لاحقا.';
+
+  @override
+  String get uiCompleted => 'اكتمل';
+
+  @override
+  String get uiConfigureRequiredAndOptionalTravelerFields =>
+      'حدّد حقول بيانات المسافر الإلزامية والاختيارية.';
+
+  @override
+  String get uiConfigureTravelerQuestions => 'إعداد أسئلة المسافر';
+
+  @override
+  String get uiConfirm => 'تأكيد';
+
+  @override
+  String get uiConfirm2 => 'تأكيد';
+
+  @override
+  String get uiConfirmFromWaitingList => 'التأكيد من قائمة الانتظار';
+
+  @override
+  String get uiConfirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get uiConfirmWaitingTraveler => 'تأكيد المسافر في قائمة الانتظار؟';
+
+  @override
+  String get uiConfirmed => 'مؤكد';
+
+  @override
+  String get uiConfirmed2 => 'مؤكّد';
+
+  @override
+  String get uiConfirmedTravelersInRecentReservations =>
+      'المسافرون المؤكدون في الحجوزات الأخيرة';
+
+  @override
+  String get uiConfirmedTravelersWillBeNotified =>
+      'سيتم إخطار المسافرين المؤكدين.';
+
+  @override
+  String get uiContactEmail => 'البريد الإلكتروني للتواصل';
+
+  @override
+  String get uiContactPhone => 'رقم هاتف التواصل';
+
+  @override
+  String get uiContinueToParticipants => 'المتابعة إلى المشاركين';
+
+  @override
+  String get uiCouldNotFinishServerSignOutCheck =>
+      'تعذر إنهاء تسجيل الخروج من الخادم. تحقق من اتصالك.';
+
+  @override
+  String get uiCouldNotLoadTripsCheckYourConnection =>
+      'تعذر تحميل الرحلات. تحقق من اتصالك وأعد المحاولة.';
+
+  @override
+  String get uiCouldNotMarkNotificationsAsReadPlease =>
+      'لا يمكن وضع علامة على الإشعارات كمقروءة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get uiCouldNotReadTheSelectedImage => 'لا يمكن قراءة الصورة المحددة.';
+
+  @override
+  String get uiCouldNotUpdateReservationReviewRequiredAnswers =>
+      'لا يمكن تحديث الحجز. قم بمراجعة الإجابات المطلوبة ثم أعد المحاولة.';
+
+  @override
+  String get uiCoverImageUploaded => 'تم رفع صورة الغلاف';
+
+  @override
+  String get uiCreateANewTrip => 'إنشاء رحلة جديدة';
+
+  @override
+  String get uiCreateAgencyAccount => 'إنشاء حساب الوكالة';
+
+  @override
+  String get uiCreateAnAccount => 'إنشاء حساب';
+
+  @override
+  String get uiCreateAnAgencyAccount => 'إنشاء حساب الوكالة';
+
+  @override
+  String get uiCreateAndPublishExpeditionsReviewReservationsAnd =>
+      'أنشئ الرحلات وانشرها، وراجع الحجوزات وأدر شؤون المسافرين.';
+
+  @override
+  String get uiCreateDraft => 'إنشاء مسودة';
+
+  @override
+  String get uiCreateNewExpedition => 'إنشاء رحلة استكشافية جديدة';
+
+  @override
+  String get uiCreatePassword => 'إنشاء كلمة المرور';
+
+  @override
+  String get uiCreateTravelerAccount => 'إنشاء حساب المسافر';
+
+  @override
+  String get uiCreateTrip => 'إنشاء رحلة';
+
+  @override
+  String get uiCreateYourSafraAccount => 'أنشئ حسابك في سفرة';
+
+  @override
+  String get uiCreateYourTravelerAccountToDiscoverTrips =>
+      'أنشئ حساب مسافر لاكتشاف الرحلات ومتابعة جميع طلباتك في مكان واحد.';
+
+  @override
+  String get uiCurrentTripDetailsUnavailableReservationDetailsAbove =>
+      'تفاصيل الرحلة الحالية غير متاحة؛ تفاصيل الحجز المذكورة أعلاه لا تزال متاحة.';
+
+  @override
+  String get uiDate => 'تاريخ';
+
+  @override
+  String get uiDateOfBirth => 'تاريخ الميلاد';
+
+  @override
+  String get uiDatesPriceAvailability => 'التواريخ والسعر والتوافر';
+
+  @override
+  String get uiDec => 'ديسمبر';
+
+  @override
+  String get uiDecision => 'القرار';
+
+  @override
+  String get uiDeparture => 'المغادرة';
+
+  @override
+  String get uiDeparture2 => 'المغادرة';
+
+  @override
+  String get uiDepartureWilaya => 'ولاية المغادرة';
+
+  @override
+  String get uiDepartureWilaya2 => 'ولاية المغادرة';
+
+  @override
+  String get uiDescription => 'الوصف';
+
+  @override
+  String get uiDescription2 => 'الوصف';
+
+  @override
+  String get uiDestination => 'الوجهة';
+
+  @override
+  String get uiDestination2 => 'الوجهة';
+
+  @override
+  String get uiDestinationWilaya => 'ولاية الوجهة';
+
+  @override
+  String get uiDetails => 'التفاصيل';
+
+  @override
+  String get uiDiscoverAlgeriaTogether => 'اكتشفوا الجزائر معًا';
+
+  @override
+  String get uiDiscoverAndShareYourNextExpedition =>
+      'اكتشف وشارك رحلتك القادمة';
+
+  @override
+  String get uiDiscoverExpeditionsBookTripsManageReservationsAnd =>
+      'استكشف الرحلات، واحجز مكانك، وأدر حجوزاتك، وتلقّ التحديثات.';
+
+  @override
+  String get uiDraft => 'مسودة';
+
+  @override
+  String get uiDuration => 'المدة';
+
+  @override
+  String get uiDuration2 => 'المدة';
+
+  @override
+  String get uiDurationInDays => 'المدة بالأيام';
+
+  @override
+  String get uiEachParticipant => 'كل مشارك';
+
+  @override
+  String get uiEditFormQuestions => 'تحرير أسئلة النموذج';
+
+  @override
+  String get uiEditProfile => 'تحرير الملف الشخصي';
+
+  @override
+  String get uiEditRequest => 'تحرير الطلب';
+
+  @override
+  String get uiEditTrip => 'تحرير الرحلة';
+
+  @override
+  String get uiEditTripLogisticsInclusions => 'تعديل ترتيبات الرحلة وما تشمله';
+
+  @override
+  String get uiEditingKeepsTheSameParticipantsAndForm =>
+      'عند تعديل الطلب، يبقى المشاركون وإصدار النموذج كما هما. ستراجع الوكالة التفاصيل المحدّثة.';
+
+  @override
+  String get uiEmail => 'البريد الإلكتروني';
+
+  @override
+  String get uiEmailAddress => 'عنوان البريد الإلكتروني';
+
+  @override
+  String get uiEn => 'en';
+
+  @override
+  String get uiEndDateMustNotBeBeforeThe =>
+      'يجب ألا يكون تاريخ الانتهاء قبل تاريخ البدء.';
+
+  @override
+  String get uiEnds => 'ينتهي';
+
+  @override
+  String get uiEnterAFullName => 'أدخل الاسم الكامل.';
+
+  @override
+  String get uiEnterALongerAnswer => 'أدخل إجابة أطول';
+
+  @override
+  String get uiEnterATitleAndMessage => 'أدخل عنوانًا ورسالة.';
+
+  @override
+  String get uiEnterAValidAlgerianPhoneNumber => 'أدخل رقم هاتف جزائري صالح';
+
+  @override
+  String get uiEnterAValidEmailAddress => 'أدخل عنوان بريد إلكتروني صالحًا';
+
+  @override
+  String get uiEnterAValidEmailAddress2 => 'أدخل عنوان بريد إلكتروني صالحًا.';
+
+  @override
+  String get uiEnterAValidInternationalPhoneNumber => 'أدخل رقم هاتف دولي صالح';
+
+  @override
+  String get uiEnterAValidNumber => 'أدخل رقمًا صالحًا.';
+
+  @override
+  String get uiEnterAnAnswer => 'أدخل إجابة';
+
+  @override
+  String get uiEnterValidCapacityAndPriceValues =>
+      'أدخل قيم السعة والسعر الصحيحة.';
+
+  @override
+  String get uiEnterYourAgencyName => 'أدخل اسم وكالتك';
+
+  @override
+  String get uiEnterYourFullName => 'أدخل اسمك الكامل.';
+
+  @override
+  String get uiEnterYourPassword => 'أدخل كلمة المرور الخاصة بك';
+
+  @override
+  String get uiError => 'خطأ';
+
+  @override
+  String get uiExpeditionsCannotExceed365Days =>
+      'لا يمكن أن تتجاوز الرحلات الاستكشافية 365 يومًا.';
+
+  @override
+  String get uiExploreAlgeria => 'اكتشف الجزائر';
+
+  @override
+  String get uiFeatured => 'مميزة';
+
+  @override
+  String get uiFeb => 'فبراير';
+
+  @override
+  String get uiFieldType => 'نوع الحقل';
+
+  @override
+  String get uiFields => 'الحقول';
+
+  @override
+  String get uiFile => 'ملف';
+
+  @override
+  String get uiFilterTrips => 'تصفية الرحلات';
+
+  @override
+  String get uiFilterTrips2 => 'تصفية الرحلات';
+
+  @override
+  String get uiFindAndManageYourExpeditions => 'ابحث عن رحلاتك وأدرها';
+
+  @override
+  String get uiFirstName => 'الاسم الأول';
+
+  @override
+  String get uiFolder => 'المجلد';
+
+  @override
+  String get uiFormBuilder => 'منشئ النموذج';
+
+  @override
+  String get uiFormPreview => 'معاينة النموذج';
+
+  @override
+  String get uiFormTitle => 'عنوان النموذج';
+
+  @override
+  String get uiFr => 'fr';
+
+  @override
+  String get uiFull => 'ممتلئة';
+
+  @override
+  String get uiFullName => 'الاسم الكامل';
+
+  @override
+  String get uiFullName2 => 'الاسم الكامل *';
+
+  @override
+  String get uiGoodMorning => 'صباح الخير';
+
+  @override
+  String get uiHereIsWhatIsHappeningWithYour =>
+      'إليك ما يحدث مع رحلاتك الاستكشافية.';
+
+  @override
+  String get uiHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get uiHomeCity => 'مدينة الإقامة';
+
+  @override
+  String get uiHomeCityOptional => 'مدينة الإقامة (اختياري)';
+
+  @override
+  String get uiHowSafraWorks => 'كيف تعمل سفرة';
+
+  @override
+  String get uiIConfirmTheseDetailsAreAccurate => 'أؤكد أن هذه التفاصيل دقيقة';
+
+  @override
+  String get uiId => 'معرف';
+
+  @override
+  String get uiImage => 'صورة';
+
+  @override
+  String get uiImportantUpdate => 'تحديث مهم';
+
+  @override
+  String get uiIncluded => 'مشمول';
+
+  @override
+  String get uiIncludedServices => 'الخدمات المشمولة';
+
+  @override
+  String get uiIndividualReservationsOnly => 'الحجوزات الفردية فقط';
+
+  @override
+  String get uiInfo => 'معلومات';
+
+  @override
+  String get uiInstructions => 'تعليمات';
+
+  @override
+  String get uiInstructions2 => 'تعليمات';
+
+  @override
+  String get uiInsufficientCapacity => 'لا توجد مقاعد كافية';
+
+  @override
+  String get uiJan => 'يناير';
+
+  @override
+  String get uiJoinTheJourney => 'انضم إلى الرحلة';
+
+  @override
+  String get uiJpeg => 'jpeg';
+
+  @override
+  String get uiJpegPngOrWebpUpTo10 =>
+      'JPEG أو PNG أو WEBP · ما يصل إلى 10 ميغابايت';
+
+  @override
+  String get uiJpg => 'jpg';
+
+  @override
+  String get uiJul => 'يوليو';
+
+  @override
+  String get uiJun => 'يونيو';
+
+  @override
+  String get uiKeepReservation => 'الإبقاء على الحجز';
+
+  @override
+  String get uiKeepReservation2 => 'الإبقاء على الحجز';
+
+  @override
+  String get uiKeepTravelersInformedWithAClearTrip =>
+      'إبقاء المسافرين على اطلاع بإعلان واضح عن الرحلة.';
+
+  @override
+  String get uiKeepTrip => 'الإبقاء على الرحلة';
+
+  @override
+  String get uiKeepYourExpeditionInformationAndRegistrationForms =>
+      'حدّث معلومات رحلتك ونموذج التسجيل قبل نشرها.';
+
+  @override
+  String get uiLabel => 'التسمية';
+
+  @override
+  String get uiLastName => 'اسم العائلة';
+
+  @override
+  String get uiLeaveWaitingList => 'مغادرة قائمة الانتظار';
+
+  @override
+  String get uiLetATravelerRegisterAdditionalParticipants =>
+      'اسمح للمسافر بتسجيل مشاركين إضافيين.';
+
+  @override
+  String get uiLiveTripServiceIsNotEnabledStart =>
+      'خدمة الرحلات غير مفعّلة. شغّل الخادم وفعّل وضع واجهة البرمجة.';
+
+  @override
+  String get uiLocalPreferenceForThisAppSessionOnly =>
+      'هذا الإعداد محلي لهذه الجلسة فقط. لن يفعّل الإشعارات الفورية أو يغيّر صندوق الإشعارات.';
+
+  @override
+  String get uiLogOut => 'تسجيل الخروج';
+
+  @override
+  String get uiLogOut2 => 'تسجيل الخروج';
+
+  @override
+  String get uiLogOutOfSafra => 'تسجيل الخروج من سفرة؟';
+
+  @override
+  String get uiManageExpedition => 'إدارة الرحلة';
+
+  @override
+  String get uiMar => 'مارس';
+
+  @override
+  String get uiMarkAllAsRead => 'وضع علامة على الكل كمقروءة';
+
+  @override
+  String get uiMarkAsUrgent => 'وضع علامة كعاجل';
+
+  @override
+  String get uiMax => 'الحد الأقصى';
+
+  @override
+  String get uiMaximumParticipantsPerReservation =>
+      'الحد الأقصى للمشاركين لكل حجز';
+
+  @override
+  String get uiMay => 'مايو';
+
+  @override
+  String get uiMessageToAcceptedTravelers => 'رسالة إلى المسافرين المقبولين';
+
+  @override
+  String get uiMin => 'الحد الأدنى';
+
+  @override
+  String get uiMostAvailable => 'الأكثر توفرا';
+
+  @override
+  String get uiMyExpeditions => 'رحلاتي';
+
+  @override
+  String get uiMyReservations => 'حجوزاتي';
+
+  @override
+  String get uiName => 'اسم';
+
+  @override
+  String get uiNewQuestion => 'سؤال جديد';
+
+  @override
+  String get uiNewToSafraCreateAnAccount => 'جديد في سفرة؟ أنشئ حسابًا';
+
+  @override
+  String get uiNoAlertsYet => 'لا توجد تنبيهات حتى الآن.';
+
+  @override
+  String get uiNoAnnouncementsHaveBeenPublishedForThis =>
+      'لم يتم نشر أي إعلانات لهذه الرحلة.';
+
+  @override
+  String get uiNoConfirmedParticipantsYet => 'لا يوجد مشاركون مؤكدون حتى الآن.';
+
+  @override
+  String get uiNoPriceRangeAvailableYet => 'لا يوجد نطاق سعري متاح بعد';
+
+  @override
+  String get uiNoPublishedRegistrationFormIsAvailable =>
+      'لا يتوفر نموذج تسجيل منشور.';
+
+  @override
+  String get uiNoReservationRequestsFound => 'لم يتم العثور على طلبات الحجز.';
+
+  @override
+  String get uiNoReservationRequestsYet => 'لا توجد طلبات حجز حتى الآن.';
+
+  @override
+  String get uiNoReservationsInThisCategoryYet =>
+      'لا توجد حجوزات في هذه الفئة بعد.';
+
+  @override
+  String get uiNoTripsMatchYourSearch => 'لا توجد رحلات تطابق بحثك.';
+
+  @override
+  String get uiNoTripsYet => 'لا توجد رحلات بعد.';
+
+  @override
+  String get uiNoTripsYetCreateYourFirstTrip =>
+      'لا توجد رحلات بعد. أنشئ رحلتك الأولى.';
+
+  @override
+  String get uiNotIncluded => 'غير مشمول';
+
+  @override
+  String get uiNotProvided => 'غير متوفر';
+
+  @override
+  String get uiNotificationPreference => 'تفضيلات الإشعارات';
+
+  @override
+  String get uiNotifications => 'الإشعارات';
+
+  @override
+  String get uiNotificationsCouldNotBeLoadedCheckYour =>
+      'تعذّر تحميل الإشعارات. تحقق من اتصالك وحالة تسجيل دخولك.';
+
+  @override
+  String get uiNov => 'نوفمبر';
+
+  @override
+  String get uiNumber => 'رقم';
+
+  @override
+  String get uiOccupancy0 => 'الإشغال: 0%';
+
+  @override
+  String get uiOct => 'أكتوبر';
+
+  @override
+  String get uiOfferOpenedSeatsToWaitingTravelersIn =>
+      'اعرض المقاعد المتاحة على المسافرين في قائمة الانتظار حسب ترتيبهم.';
+
+  @override
+  String get uiOfficialOneWayUpdatesFromYourTrip =>
+      'تحديثات رسمية أحادية الاتجاه من منظم رحلتك. لا تتم مشاركة هويات المشاركين.';
+
+  @override
+  String get uiOpenAnnouncementsFromAConfirmedReservationOr =>
+      'افتح الإعلانات من حجز مؤكد أو إشعار رحلة.';
+
+  @override
+  String get uiOptionalReason => 'سبب اختياري';
+
+  @override
+  String get uiParticipant => 'مشارك';
+
+  @override
+  String get uiParticipants => 'المشاركين';
+
+  @override
+  String get uiParticipants2 => 'المشاركون';
+
+  @override
+  String get uiParticipantsRoster => 'قائمة المشاركين';
+
+  @override
+  String get uiParticipantsRoster2 => 'قائمة المشاركين';
+
+  @override
+  String get uiPassword => 'كلمة المرور';
+
+  @override
+  String get uiPasswordsMustMatch => 'يجب أن تتطابق كلمات المرور';
+
+  @override
+  String get uiPdf => 'PDF';
+
+  @override
+  String get uiPending => 'قيد الانتظار';
+
+  @override
+  String get uiPending2 => 'قيد الانتظار';
+
+  @override
+  String get uiPendingRequestsInRecentReservations =>
+      'الطلبات المعلقة في الحجوزات الأخيرة';
+
+  @override
+  String get uiPendingReview => 'في انتظار المراجعة';
+
+  @override
+  String get uiPhone => 'هاتف';
+
+  @override
+  String get uiPhone213 => 'الهاتف (+213…)';
+
+  @override
+  String get uiPhoneNumber => 'رقم الهاتف';
+
+  @override
+  String get uiPhoneE164 => 'phone_e164';
+
+  @override
+  String get uiPlaceholder => 'النص الإرشادي';
+
+  @override
+  String get uiPlaces => 'الأماكن';
+
+  @override
+  String get uiPlanRequirements => 'الخطة والمتطلبات';
+
+  @override
+  String get uiPleaseCheckYourConnectionAndTryAgain =>
+      'يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get uiPng => 'png';
+
+  @override
+  String get uiPremium => 'مميّز';
+
+  @override
+  String get uiPreview => 'معاينة';
+
+  @override
+  String get uiPreviewPublicListing => 'معاينة عرض الرحلة للعموم';
+
+  @override
+  String get uiPrice => 'السعر';
+
+  @override
+  String get uiPriceDzd => 'السعر (دج)';
+
+  @override
+  String get uiPricePerPerson => 'السعر للشخص الواحد';
+
+  @override
+  String get uiPrice2 => 'السعر ↑';
+
+  @override
+  String get uiPrice3 => 'السعر ↓';
+
+  @override
+  String get uiPriceHighToLow => 'السعر: من الأعلى إلى الأدنى';
+
+  @override
+  String get uiPriceLowToHigh => 'السعر: من الأقل إلى الأعلى';
+
+  @override
+  String get uiPrimaryParticipantFullName => 'الاسم الكامل للمشارك الأساسي *';
+
+  @override
+  String get uiPrimaryTraveler => 'المسافر الأساسي';
+
+  @override
+  String get uiProfileDetailsAreUnavailableSignInOr =>
+      'تفاصيل الملف الشخصي غير متوفرة. قم بتسجيل الدخول أو تحقق من اتصالك.';
+
+  @override
+  String get uiProfileUpdated => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get uiProfileWasNotSavedCheckYourConnection =>
+      'لم يتم حفظ الملف الشخصي. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get uiPublicCoverImage => 'صورة الغلاف المعروضة للعموم';
+
+  @override
+  String get uiPublishAnnouncement => 'نشر إعلان';
+
+  @override
+  String get uiPublishExpeditionsAndManageEveryTravelerRequest =>
+      'انشر الرحلات وأدر طلبات المسافرين من مكان واحد.';
+
+  @override
+  String get uiPublishRegistrationForm => 'نشر استمارة التسجيل';
+
+  @override
+  String get uiPublishTrip => 'نشر الرحلة';
+
+  @override
+  String get uiPublished => 'منشورة';
+
+  @override
+  String get uiPublishedExpeditions => 'الرحلات المنشورة';
+
+  @override
+  String get uiPurpose => 'الغرض';
+
+  @override
+  String get uiQuery => 'الاستعلام';
+
+  @override
+  String get uiQuestionLabel => 'نص السؤال';
+
+  @override
+  String get uiRead => 'مقروء';
+
+  @override
+  String get uiReason => 'السبب';
+
+  @override
+  String get uiReasonForRejection => 'سبب الرفض';
+
+  @override
+  String get uiRecentRequests => 'الطلبات الأخيرة';
+
+  @override
+  String get uiRefreshRequests => 'تحديث الطلبات';
+
+  @override
+  String get uiRegistrationCouldNotBeCompleted => 'لا يمكن إكمال التسجيل.';
+
+  @override
+  String get uiRegistrationForm => 'نموذج التسجيل';
+
+  @override
+  String get uiRegistrationFormBuilder => 'منشئ نموذج التسجيل';
+
+  @override
+  String get uiRegistrationFormPublished => 'تم نشر نموذج التسجيل';
+
+  @override
+  String get uiRegistrationFormSaved => 'تم حفظ نموذج التسجيل';
+
+  @override
+  String get uiRegistrationQuestions => 'أسئلة التسجيل';
+
+  @override
+  String get uiReject => 'رفض';
+
+  @override
+  String get uiReject2 => 'رفض';
+
+  @override
+  String get uiRejectWithReason => 'رفض مع السبب';
+
+  @override
+  String get uiRejected => 'مرفوض';
+
+  @override
+  String get uiRejected2 => 'مرفوض';
+
+  @override
+  String get uiRemoveCompanion => 'إزالة المرافق';
+
+  @override
+  String get uiRemoveFile => 'إزالة الملف';
+
+  @override
+  String get uiRemoveSelection => 'إزالة التحديد';
+
+  @override
+  String get uiReplaceCover => 'استبدال صورة الغلاف';
+
+  @override
+  String get uiRequestAPlace => 'طلب مكان';
+
+  @override
+  String get uiRequestCancellation => 'طلب الإلغاء';
+
+  @override
+  String get uiRequestCancellation2 => 'طلب الإلغاء';
+
+  @override
+  String get uiRequestCancellation3 => 'طلب الإلغاء؟';
+
+  @override
+  String get uiRequestSent => 'تم إرسال الطلب';
+
+  @override
+  String get uiRequestUpdated => 'تم تحديث الطلب';
+
+  @override
+  String get uiRequests => 'الطلبات';
+
+  @override
+  String get uiRequired => 'مطلوب';
+
+  @override
+  String get uiRequirements => 'المتطلبات';
+
+  @override
+  String get uiReservationConfirmed => 'تم تأكيد الحجز';
+
+  @override
+  String get uiReservationDetails => 'تفاصيل الحجز';
+
+  @override
+  String get uiReservationNotFound => 'لم يتم العثور على الحجز.';
+
+  @override
+  String get uiReservationRejected => 'تم رفض الحجز';
+
+  @override
+  String get uiReservationRequest => 'طلب الحجز';
+
+  @override
+  String get uiReservationRequestSent => 'تم إرسال طلب الحجز';
+
+  @override
+  String get uiReservationStatusUpdated => 'تم تحديث حالة الحجز';
+
+  @override
+  String get uiResetAllFilters => 'إعادة ضبط جميع عوامل التصفية';
+
+  @override
+  String get uiRetry => 'أعد المحاولة';
+
+  @override
+  String get uiRetryLoadingWilayas => 'أعد محاولة تحميل الولايات';
+
+  @override
+  String get uiRetryReservationCheck => 'أعد محاولة التحقق من الحجز';
+
+  @override
+  String get uiReview => 'مراجعة';
+
+  @override
+  String get uiReviewParticipantRequests => 'مراجعة طلبات المشاركين';
+
+  @override
+  String get uiReviewRequestsAndMakeDecisions =>
+      'مراجعة الطلبات واتخاذ القرارات';
+
+  @override
+  String get uiReviewReservation => 'مراجعة الحجز';
+
+  @override
+  String get uiReviewReservation2 => 'مراجعة الحجز';
+
+  @override
+  String get uiRoute => 'المسار';
+
+  @override
+  String get uiSafra => 'سفرة';
+
+  @override
+  String get uiSaveChanges => 'حفظ التغييرات';
+
+  @override
+  String get uiSaveProfile => 'حفظ الملف الشخصي';
+
+  @override
+  String get uiSaveQuestion => 'حفظ السؤال';
+
+  @override
+  String get uiSaveRegistrationForm => 'حفظ استمارة التسجيل';
+
+  @override
+  String get uiSavedCover => 'الغلاف المحفوظ';
+
+  @override
+  String get uiSavedCoverImageCouldNotBeDisplayed =>
+      'لا يمكن عرض صورة الغلاف المحفوظة.';
+
+  @override
+  String get uiSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get uiSchedule => 'الجدول الزمني';
+
+  @override
+  String get uiScheduleDetails => 'تفاصيل الجدول الزمني';
+
+  @override
+  String get uiSearch58Wilayas => 'البحث بين 58 ولاية';
+
+  @override
+  String get uiSearchTravelerName => 'البحث عن اسم المسافر...';
+
+  @override
+  String get uiSearchTravelerName2 => 'البحث عن اسم المسافر…';
+
+  @override
+  String get uiSearchTrips => 'البحث عن رحلات';
+
+  @override
+  String get uiSearchTripsPlacesOrAgencies =>
+      'ابحث عن الرحلات أو الأماكن أو الوكالات';
+
+  @override
+  String get uiSeeReservationDetails => 'عرض تفاصيل الحجز';
+
+  @override
+  String get uiSeeWhatTravelersWillSee => 'اعرض ما سيراه المسافرون';
+
+  @override
+  String get uiSelectACategoryAndBothWilayas =>
+      'اختر الفئة وولايتي الانطلاق والوجهة.';
+
+  @override
+  String get uiSelectADate => 'حدد تاريخا';
+
+  @override
+  String get uiSelectStartAndEndDates => 'حدد تاريخي البدء والانتهاء';
+
+  @override
+  String get uiSelectedCover => 'الغلاف المختار';
+
+  @override
+  String get uiSendAnUpdateToConfirmedTravelers =>
+      'أرسل تحديثًا للمسافرين المؤكدين';
+
+  @override
+  String get uiSep => 'سبتمبر';
+
+  @override
+  String get uiServices => 'الخدمات';
+
+  @override
+  String get uiShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get uiSignIn => 'تسجيل الدخول';
+
+  @override
+  String get uiSignInToDiscoverExpeditionsOrManage =>
+      'سجّل الدخول لاستكشاف الرحلات أو إدارة ما نشرته منها.';
+
+  @override
+  String get uiSignInToRequestAPlaceOr =>
+      'قم بتسجيل الدخول لطلب مكان أو التحقق من الحجز الخاص بك.';
+
+  @override
+  String get uiSignInToSeeYourReservations => 'قم بتسجيل الدخول لرؤية حجوزاتك.';
+
+  @override
+  String get uiSignature => 'التوقيع';
+
+  @override
+  String get uiSigningOut => 'تسجيل الخروج...';
+
+  @override
+  String get uiSoonest => 'الأقرب موعدًا';
+
+  @override
+  String get uiSoonestDeparture => 'أقرب موعد مغادرة';
+
+  @override
+  String get uiSortTrips => 'فرز الرحلات';
+
+  @override
+  String get uiStarts => 'يبدأ';
+
+  @override
+  String get uiStatus => 'الحالة';
+
+  @override
+  String get uiStatusHistory => 'سجل الحالات';
+
+  @override
+  String get uiSubmitReservationRequest => 'تقديم طلب الحجز';
+
+  @override
+  String get uiT => 'ت';
+
+  @override
+  String get uiTargetExpeditionConfirmedTravelers =>
+      'الرحلة المستهدفة · المسافرون المؤكدون';
+
+  @override
+  String get uiText => 'نص';
+
+  @override
+  String get uiTextarea => 'نص متعدد الأسطر';
+
+  @override
+  String get uiTheAgencyReviewsWaitlistedRequestsAndChooses =>
+      'تراجع الوكالة طلبات قائمة الانتظار وتختار البدلاء يدويًا. لا يُخصّص أي مقعد تلقائيًا.';
+
+  @override
+  String get uiTheLocalWilayaCatalogIsUnavailableOr =>
+      'قائمة الولايات المحلية غير متاحة أو غير مكتملة.';
+
+  @override
+  String get uiTheRequestCouldNotBeSubmittedCheck =>
+      'لا يمكن تقديم الطلب. تحقق من الإجابات المطلوبة والملفات التي تم تحميلها، ثم حاول مرة أخرى.';
+
+  @override
+  String get uiTheWaitingListIsEmpty => 'قائمة الانتظار فارغة.';
+
+  @override
+  String get uiTheWilayaCatalogCouldNotBeLoaded =>
+      'تعذّر تحميل قائمة الولايات.';
+
+  @override
+  String get uiThisFileExceedsTheQuestionSizeLimit =>
+      'يتجاوز هذا الملف الحد الأقصى للحجم المسموح به لهذا السؤال.';
+
+  @override
+  String get uiThisIsHowTravelersWillSeeAnd =>
+      'هكذا سيرى المسافرون النموذج ويملؤونه.';
+
+  @override
+  String get uiThisReservationWillBeCancelledImmediatelyAnd =>
+      'سيتم إلغاء هذا الحجز على الفور ولا يمكن استعادته.';
+
+  @override
+  String get uiThisTripIsNotCurrentlyAvailable =>
+      'هذه الرحلة غير متوفرة حاليا.';
+
+  @override
+  String get uiThisWillTriggerAnUrgentNotificationFor =>
+      'سيؤدي هذا إلى إرسال إشعار عاجل للمسافرين.';
+
+  @override
+  String get uiTimestamp => 'الطابع الزمني';
+
+  @override
+  String get uiTitle => 'عنوان';
+
+  @override
+  String get uiTooManyFiles => 'عدد كبير جدًا من الملفات.';
+
+  @override
+  String get uiTotal => 'المجموع';
+
+  @override
+  String get uiTravelAgency => 'وكالة سفر';
+
+  @override
+  String get uiTravelTogether => 'السفر معا';
+
+  @override
+  String get uiTraveler => 'مسافر';
+
+  @override
+  String get uiTraveler2 => 'مسافر';
+
+  @override
+  String get uiTravelerProfile => 'الملف الشخصي للمسافر';
+
+  @override
+  String get uiTravelerRequest => 'طلب المسافر';
+
+  @override
+  String get uiTravelerViewSimulator => 'محاكي عرض المسافر';
+
+  @override
+  String get uiTravelersDiscoverMemorableTripsAgenciesCreateAnd =>
+      'يكتشف المسافرون رحلات لا تُنسى، وتنظمها الوكالات وتديرها. تربط سفرة بين الطرفين في أنحاء الجزائر.';
+
+  @override
+  String get uiTrip => 'رحلة';
+
+  @override
+  String get uiTrip2 => 'رحلة';
+
+  @override
+  String get uiTripAnnouncements => 'إعلانات الرحلة';
+
+  @override
+  String get uiTripAnnouncements2 => 'إعلانات الرحلة';
+
+  @override
+  String get uiTripCancelled => 'تم إلغاء الرحلة';
+
+  @override
+  String get uiTripDetails => 'تفاصيل الرحلة';
+
+  @override
+  String get uiTripDetailsUnavailable => 'تفاصيل الرحلة غير متاحة';
+
+  @override
+  String get uiTripHasStarted => 'بدأت الرحلة';
+
+  @override
+  String get uiTripManagement => 'إدارة الرحلة';
+
+  @override
+  String get uiTripMedia => 'وسائط الرحلة';
+
+  @override
+  String get uiTripNotFound => 'لم يتم العثور على الرحلة';
+
+  @override
+  String get uiTripPublished => 'تم نشر الرحلة';
+
+  @override
+  String get uiTripRegistration => 'التسجيل في الرحلة';
+
+  @override
+  String get uiTripTitle => 'عنوان الرحلة';
+
+  @override
+  String get uiTripsPublishedByTravelAgencies =>
+      'الرحلات التي تنشرها وكالات السفر';
+
+  @override
+  String get uiTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get uiUnableToChangeReservationStatusPleaseTry =>
+      'تعذّر تغيير حالة الحجز. حاول مرة أخرى.';
+
+  @override
+  String get uiUnableToLeaveTheWaitingList => 'تعذّرت مغادرة قائمة الانتظار.';
+
+  @override
+  String get uiUnableToLoadReservationRetry =>
+      'تعذّر تحميل الحجز. حاول مرة أخرى.';
+
+  @override
+  String get uiUnableToLoadReservationsCheckYourConnection =>
+      'تعذّر تحميل الحجوزات. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get uiUnableToLoadTheAgencyRegistrationForm =>
+      'تعذّر تحميل نموذج تسجيل الوكالة.';
+
+  @override
+  String get uiUnableToLoadThisReservationPleaseSign =>
+      'تعذّر تحميل هذا الحجز. سجّل الدخول أو حاول مرة أخرى.';
+
+  @override
+  String get uiUnableToLoadTripFiltersCheckYour =>
+      'تعذّر تحميل عوامل تصفية الرحلات. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get uiUnableToSignInPleaseTryAgain =>
+      'تعذّر تسجيل الدخول. حاول مرة أخرى.';
+
+  @override
+  String get uiUnavailable => 'غير متاح';
+
+  @override
+  String get uiUnread => 'غير مقروء';
+
+  @override
+  String get uiUnverified => 'غير موثّقة';
+
+  @override
+  String get uiUpdateTripDetails => 'تحديث تفاصيل الرحلة';
+
+  @override
+  String get uiUploadCover => 'رفع صورة الغلاف';
+
+  @override
+  String get uiUploadFailedCheckYourConnectionAndTry =>
+      'فشل رفع الملف. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get uiUploading => 'جارٍ الرفع...';
+
+  @override
+  String get uiUrl => 'الرابط';
+
+  @override
+  String get uiUseAValidDateInYyyyMm =>
+      'استخدم تاريخًا صالحًا بتنسيق YYYY-MM-DD.';
+
+  @override
+  String get uiUseAtLeast12Characters => 'استخدم 12 حرفًا على الأقل';
+
+  @override
+  String get uiUseAtMost128Characters => 'استخدم 128 حرفًا على الأكثر';
+
+  @override
+  String get uiUseAtMost160CharactersForYour =>
+      'استخدم 160 حرفًا على الأكثر لاسمك الكامل';
+
+  @override
+  String get uiUseInternationalFormatForExample213555123456 =>
+      'استخدم التنسيق الدولي، على سبيل المثال +213555123456';
+
+  @override
+  String get uiUseInternationalFormatForExample2135551234562 =>
+      'استخدم التنسيق الدولي، على سبيل المثال +213555123456.';
+
+  @override
+  String get uiUseInternationalPhoneFormat => 'استخدم تنسيق الهاتف الدولي.';
+
+  @override
+  String get uiValue => 'قيمة';
+
+  @override
+  String get uiVerified => 'موثّقة';
+
+  @override
+  String get uiViewAll => 'عرض الكل';
+
+  @override
+  String get uiViewConfirmedTravelers => 'عرض المسافرين المؤكدين';
+
+  @override
+  String get uiViewTheFifoWaitingQueue =>
+      'عرض قائمة الانتظار حسب ترتيب الطلبات';
+
+  @override
+  String get uiViewTripReservationDetails => 'عرض تفاصيل الرحلة والحجز';
+
+  @override
+  String get uiVisibility => 'الظهور';
+
+  @override
+  String get uiWaitForUploadsToFinish => 'انتظر حتى تنتهي عمليات التحميل.';
+
+  @override
+  String get uiWaitingList => 'قائمة الانتظار';
+
+  @override
+  String get uiWaitingListQueue => 'قائمة الانتظار';
+
+  @override
+  String get uiWaitlisted => 'على قائمة الانتظار';
+
+  @override
+  String get uiSingleChoice => 'اختيار واحد';
+
+  @override
+  String get uiMultipleChoice => 'اختيارات متعددة';
+
+  @override
+  String get uiWaitlisted2 => 'على قائمة الانتظار';
+
+  @override
+  String get uiWebp => 'webp';
+
+  @override
+  String get uiWebsite => 'موقع إلكتروني';
+
+  @override
+  String get uiWebsiteUrl => 'رابط الموقع الإلكتروني';
+
+  @override
+  String get uiWelcomeBack => 'مرحبًا بعودتك';
+
+  @override
+  String get uiWhereToBegin => 'من أين تبدأ';
+
+  @override
+  String get uiWilaya => 'ولاية';
+
+  @override
+  String get uiWilayaOfResidence => 'ولاية الإقامة';
+
+  @override
+  String get uiWilayas => 'الولايات';
+
+  @override
+  String get uiWithdraw => 'سحب';
+
+  @override
+  String get uiWithdrawReservation => 'سحب الحجز؟';
+
+  @override
+  String get uiYouHaveNoNotificationsYet => 'ليس لديك أي إشعارات حتى الآن.';
+
+  @override
+  String get uiYouLeftTheWaitingList => 'لقد غادرت قائمة الانتظار';
+
+  @override
+  String get uiYouExampleCom => 'you@example.com';
+
+  @override
+  String get uiYourRequests => 'طلباتك';
+
+  @override
+  String get uiYourReservationWillStayConfirmedUntilThe =>
+      'سيظل حجزك مؤكدًا حتى توافق الوكالة على طلب الإلغاء الخاص بك.';
+
+  @override
+  String get uiYourSafraJourneyStartsHere => 'رحلتك مع سفرة تبدأ هنا';
+
+  @override
+  String get uiYourTrip => 'رحلتك';
+
+  @override
+  String get tripCategorySahara => 'الصحراء';
+
+  @override
+  String get tripCategoryHiking => 'المشي الجبلي';
+
+  @override
+  String get tripCategoryCamping => 'التخييم';
+
+  @override
+  String get tripCategoryCultural => 'ثقافية';
+
+  @override
+  String get tripCategoryBeach => 'شاطئية';
+
+  @override
+  String get tripCategoryFamily => 'عائلية';
+
+  @override
+  String get tripCategorySchool => 'مدرسية';
+
+  @override
+  String get tripCategoryOthers => 'أخرى';
+
+  @override
+  String tripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رحلة',
+      few: '$count رحلات',
+      two: 'رحلتان',
+      one: 'رحلة واحدة',
+      zero: 'لا توجد رحلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مسافرًا',
+      few: '$count مسافرين',
+      two: 'مسافران',
+      one: 'مسافر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String participantCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشاركًا',
+      few: '$count مشاركين',
+      two: 'مشاركان',
+      one: 'مشارك واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقعدًا',
+      few: '$count مقاعد',
+      two: 'مقعدان',
+      one: 'مقعد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكانًا',
+      few: '$count أماكن',
+      two: 'مكانان',
+      one: 'مكان واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String availablePlaces(int available, int total) {
+    return 'الأماكن المتاحة: $available من $total';
+  }
+
+  @override
+  String pricePerTraveler(String price) {
+    return '$price دج / مسافر';
+  }
+
+  @override
+  String pricePerPerson(String price) {
+    return '$price دج / شخص';
+  }
+
+  @override
+  String pricePerTravelerLong(String price) {
+    return '$price دج لكل مسافر';
+  }
+
+  @override
+  String companionNumber(int number) {
+    return 'المرافق $number';
+  }
+
+  @override
+  String goodMorningName(String name) {
+    return 'صباح الخير، $name';
+  }
+
+  @override
+  String requestCount(int count) {
+    return 'الطلبات: $count';
+  }
+
+  @override
+  String confirmedTravelerCount(int count) {
+    return 'المسافرون المؤكدون: $count';
+  }
+
+  @override
+  String attachmentCount(int count) {
+    return 'المرفقات المرسلة: $count';
+  }
+
+  @override
+  String reservationReference(String code) {
+    return 'المرجع: $code';
+  }
+
+  @override
+  String bookingReference(String code) {
+    return 'مرجع الحجز: $code';
+  }
+
+  @override
+  String reservationStatus(String status) {
+    return 'الحالة: $status';
+  }
+
+  @override
+  String agencyStatus(String status) {
+    return 'حالة الوكالة: $status';
+  }
+
+  @override
+  String departureRoute(String departure, String destination, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$departure إلى $destination · $_temp0';
+  }
+
+  @override
+  String placeAvailable(int count) {
+    return 'الأماكن المتبقية: $count';
+  }
+
+  @override
+  String meetingPoint(String location) {
+    return 'نقطة اللقاء: $location';
+  }
+
+  @override
+  String agencyNameLabel(String name) {
+    return 'الوكالة: $name';
+  }
+
+  @override
+  String destinationLabel(String name) {
+    return 'الوجهة: $name';
+  }
+
+  @override
+  String startsLabel(String date) {
+    return 'البداية: $date';
+  }
+
+  @override
+  String endsLabel(String date) {
+    return 'النهاية: $date';
+  }
+
+  @override
+  String durationLabel(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return 'المدة: $_temp0';
+  }
+
+  @override
+  String pricePerTravelerLabel(String price) {
+    return 'السعر لكل مسافر: $price دج';
+  }
+
+  @override
+  String fieldRequired(String field) {
+    return 'حقل $field مطلوب.';
+  }
+
+  @override
+  String minimumValue(String value) {
+    return 'الحد الأدنى: $value';
+  }
+
+  @override
+  String maximumValue(String value) {
+    return 'الحد الأقصى: $value';
+  }
+
+  @override
+  String minimumLength(int count) {
+    return 'أدخل $count أحرف على الأقل.';
+  }
+
+  @override
+  String maximumLength(int count) {
+    return 'أدخل $count أحرف على الأكثر.';
+  }
+
+  @override
+  String fileLimit(int count) {
+    return 'الحد الأقصى للملفات المسموح بها لهذا السؤال: $count.';
+  }
+
+  @override
+  String enterField(String field) {
+    return 'أدخل $field';
+  }
+
+  @override
+  String selectField(String field) {
+    return 'اختر $field';
+  }
+
+  @override
+  String uploadedAttachment(int number) {
+    return 'المرفق المرسل $number';
+  }
+
+  @override
+  String get enterFirstName => 'أدخل اسمك الأول';
+
+  @override
+  String get enterLastName => 'أدخل اسم العائلة';
+
+  @override
+  String get newExpeditionStep => 'رحلة جديدة (1/3)';
+
+  @override
+  String get helpBody =>
+      'تربط سفرة المسافرين بمنظمي الرحلات الداخلية في الجزائر.\n\nتراجع الوكالة طلبات الحجز يدويًا. الطلبات قيد المراجعة لا تحجز مقاعد.\n\nيمكن للمسافرين المؤكدين قراءة إعلانات الرحلة. لا توجد دردشة بين المشاركين.\n\nلا تعالج سفرة المدفوعات أو المبالغ المستردة داخل التطبيق.\n\nيتطلب تعديل الملف الشخصي اتصالًا بالإنترنت. الإشعارات الفورية غير مفعلة في هذا الإصدار.';
+
+  @override
+  String submittedOn(String date) {
+    return 'أُرسل في $date';
+  }
+
+  @override
+  String departureCountdown(int days, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+      zero: 'أقل من يوم',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة',
+      few: '$hours ساعات',
+      two: 'ساعتين',
+      one: 'ساعة واحدة',
+    );
+    return 'المغادرة بعد $_temp0 و$_temp1';
+  }
+
+  @override
+  String requestSentCount(int count) {
+    return 'أُرسل طلبك إلى الوكالة للمراجعة اليدوية. عدد المشاركين: $count.';
+  }
+
+  @override
+  String requestApprovalSpots(int count) {
+    return 'الموافقة على الطلب (عدد المقاعد: $count)';
+  }
+
+  @override
+  String reserveSeats(int count, String code) {
+    return 'حجز المقاعد للمرجع $code (العدد: $count)؟';
+  }
+
+  @override
+  String waitQueueSpots(int count) {
+    return 'قائمة الانتظار · المقاعد: $count';
+  }
+
+  @override
+  String reservationWithStatus(String status) {
+    return 'عرض حجزك بحالة $status';
+  }
+
+  @override
+  String upToTravelers(int count) {
+    return 'الحد الأقصى للمسافرين بمن فيهم أنت: $count. يجيب كل مرافق عن أسئلة المشاركين نفسها.';
+  }
+
+  @override
+  String tripPriceRange(String minimum, String maximum) {
+    return 'أسعار الرحلات المنشورة: من $minimum إلى $maximum دج';
+  }
+
+  @override
+  String get uiAlgeria => 'الجزائر';
+
+  @override
+  String get uiDepartureCity => 'مدينة الانطلاق';
+
+  @override
+  String get uiDestinationCity => 'مدينة الوجهة';
+
+  @override
+  String get uiDepartureLocation => 'مكان الانطلاق';
+
+  @override
+  String get uiDestinationLocation => 'مكان الوجهة';
+
+  @override
+  String get uiDestinationWilaya2 => 'ولاية الوجهة';
+
+  @override
+  String get uiOptional => 'اختياري';
+
+  @override
+  String get uiNoPhone => 'لا يوجد رقم هاتف';
+
+  @override
+  String get uiQuestion => 'السؤال';
+
+  @override
+  String upToParticipantsPerRequest(int count) {
+    return 'الحد الأقصى للمشاركين في كل طلب: $count';
+  }
+
+  @override
+  String confirmedCapacity(int confirmed, int capacity) {
+    return 'المؤكدون: $confirmed/$capacity';
+  }
+
+  @override
+  String participantNumber(int number) {
+    return 'المشارك $number';
+  }
+
+  @override
+  String cancelReservedSeats(String code, int count) {
+    return 'إلغاء $code وإتاحة $count مقاعد محجوزة؟';
+  }
+
+  @override
+  String get nextActionPending =>
+      'انتظر مراجعة الوكالة. يمكنك تعديل هذا الطلب أو سحبه.';
+
+  @override
+  String get nextActionWaitlisted => 'ستتواصل معك الوكالة إذا توفر مكان.';
+
+  @override
+  String get nextActionConfirmed =>
+      'تم تأكيد مكانك. راجع تفاصيل نقطة اللقاء قبل المغادرة.';
+
+  @override
+  String get nextActionCancellation => 'طلب الإلغاء ينتظر موافقة الوكالة.';
+
+  @override
+  String get nextActionRejected => 'رفضت الوكالة هذا الطلب.';
+
+  @override
+  String get nextActionClosed => 'هذا الحجز مغلق.';
+
+  @override
+  String get uiUnableVerifySession =>
+      'تعذّر التحقق من جلستك. تحقق من اتصالك بالإنترنت.';
+
+  @override
+  String get uiSessionExpired => 'انتهت صلاحية جلستك.';
+
+  @override
+  String get uiSessionRefreshFailed => 'تعذّر تجديد جلستك.';
+
+  @override
+  String get uiRequestCouldNotBeCompleted => 'تعذّر إكمال الطلب.';
+
+  @override
+  String get uiCancellationRequestSubmitted => 'تم إرسال طلب الإلغاء';
+
+  @override
+  String get uiReservationCancelled => 'أُلغي الحجز';
+
+  @override
+  String get uiReservationWaitlisted => 'الحجز على قائمة الانتظار';
+
+  @override
+  String get uiReservationCancellationApproved =>
+      'تمت الموافقة على إلغاء الحجز';
+
+  @override
+  String get uiNewReservationRequest => 'طلب حجز جديد';
+
+  @override
+  String get statusCancelledByTraveler => 'ألغاه المسافر';
+
+  @override
+  String get statusCancelledByAgency => 'ألغته الوكالة';
+
+  @override
+  String notificationTripCancelled(String trip) {
+    return 'ألغت الوكالة الرحلة «$trip».';
+  }
+
+  @override
+  String notificationCancellationSubmitted(String trip) {
+    return 'تم إرسال طلب إلغاء للرحلة $trip.';
+  }
+
+  @override
+  String notificationReservationCancelled(String trip) {
+    return 'أُلغي حجزك للرحلة $trip.';
+  }
+
+  @override
+  String notificationReservationStatus(String trip, String status) {
+    return 'حالة حجزك للرحلة $trip الآن: $status.';
+  }
+
+  @override
+  String notificationNewRequest(String code, String trip) {
+    return 'تم إرسال الطلب $code للرحلة $trip.';
+  }
+
+  @override
+  String createAccountType(String type) {
+    return 'إنشاء حساب $type';
+  }
+}

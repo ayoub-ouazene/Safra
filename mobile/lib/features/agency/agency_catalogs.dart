@@ -1,12 +1,29 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../l10n/translation_lookup.dart';
 
 class AgencyCatalogOption {
-  const AgencyCatalogOption({required this.code, required this.label});
+  const AgencyCatalogOption({
+    required this.code,
+    required this.label,
+    this.labelFr,
+    this.labelAr,
+  });
 
   final String code;
   final String label;
+  final String? labelFr;
+  final String? labelAr;
+
+  String localizedLabel(BuildContext context) =>
+      switch (Localizations.localeOf(context).languageCode) {
+        'fr' => labelFr ?? translateUi(context, label),
+        'ar' => labelAr ?? translateUi(context, label),
+        _ => label,
+      };
 }
 
 Future<List<AgencyCatalogOption>> loadWilayas() async {
@@ -19,6 +36,8 @@ Future<List<AgencyCatalogOption>> loadWilayas() async {
         return AgencyCatalogOption(
           code: item['code'] as String,
           label: item['name'] as String,
+          labelFr: item['nameFr'] as String?,
+          labelAr: item['nameAr'] as String?,
         );
       })
       .toList(growable: false);

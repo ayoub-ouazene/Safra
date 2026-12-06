@@ -1,3 +1,8 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/ui_translation.dart';
+import '../../l10n/translation_lookup.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/feedback/async_state_widgets.dart';
@@ -80,19 +85,19 @@ class ReservationDetailsPage extends ConsumerWidget {
                           const Center(child: CircularProgressIndicator()),
                       error: (_, _) => Column(
                         children: [
-                          const Text(
+                          const LocalizedText(
                             'Unable to load this reservation. Please sign in or retry.',
                           ),
                           TextButton(
                             onPressed: () => ref.invalidate(
                               reservationDetailsProvider(reservationId),
                             ),
-                            child: const Text('Retry'),
+                            child: const LocalizedText('Retry'),
                           ),
                         ],
                       ),
                       data: (details) => details == null
-                          ? const Text('Reservation not found.')
+                          ? const LocalizedText('Reservation not found.')
                           : _ReservationContent(details: details),
                     ),
                   ],
@@ -117,9 +122,13 @@ class _ReservationContent extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(details.trip.title, style: SafraTypography.pageTitle),
+              LocalizedText(
+                details.trip.title,
+                translate: false,
+                style: SafraTypography.pageTitle,
+              ),
               const SizedBox(height: 8),
-              Text(
+              LocalizedText(
                 'Reference: ${details.referenceCode}',
                 style: SafraTypography.secondary,
               ),
@@ -130,12 +139,12 @@ class _ReservationContent extends ConsumerWidget {
                 icon: Icons.verified_outlined,
               ),
               const SizedBox(height: 10),
-              Text(
+              LocalizedText(
                 '${details.seatCount} traveler${details.seatCount == 1 ? '' : 's'}',
                 style: SafraTypography.secondary,
               ),
               const SizedBox(height: 8),
-              Text(details.nextAction, style: SafraTypography.body),
+              LocalizedText(details.nextAction, style: SafraTypography.body),
             ],
           ),
         ),
@@ -144,7 +153,10 @@ class _ReservationContent extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Your trip', style: SafraTypography.sectionHeading),
+              const LocalizedText(
+                'Your trip',
+                style: SafraTypography.sectionHeading,
+              ),
               const SizedBox(height: 14),
               if (trip?.media.where((item) => item.isCover).isNotEmpty ==
                   true) ...[
@@ -167,7 +179,11 @@ class _ReservationContent extends ConsumerWidget {
                 ),
               if (details.trip.description?.isNotEmpty == true) ...[
                 const SizedBox(height: 12),
-                Text(details.trip.description!, style: SafraTypography.body),
+                LocalizedText(
+                  details.trip.description!,
+                  translate: false,
+                  style: SafraTypography.body,
+                ),
               ],
               const Divider(height: 30),
               if (details.trip.departureLocation?.isNotEmpty == true)
@@ -185,7 +201,7 @@ class _ReservationContent extends ConsumerWidget {
               else if (tripState.isLoading)
                 const LinearProgressIndicator()
               else if (tripState.hasError)
-                const Text(
+                const LocalizedText(
                   'Current trip details unavailable; reservation details above are still available.',
                 ),
               const SizedBox(height: 12),
@@ -197,12 +213,14 @@ class _ReservationContent extends ConsumerWidget {
               const Divider(height: 30),
               _DetailLine(
                 icon: Icons.event_outlined,
-                text: 'Starts: ${details.trip.startsAt.toLocal()}',
+                text:
+                    'Starts: ${localizedDateTime(context, details.trip.startsAt)}',
               ),
               const SizedBox(height: 12),
               _DetailLine(
                 icon: Icons.event_available_outlined,
-                text: 'Ends: ${details.trip.endsAt.toLocal()}',
+                text:
+                    'Ends: ${localizedDateTime(context, details.trip.endsAt)}',
               ),
               if (trip != null) ...[
                 const SizedBox(height: 12),
@@ -239,24 +257,39 @@ class _ReservationContent extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Services', style: SafraTypography.sectionHeading),
+                const LocalizedText(
+                  'Services',
+                  style: SafraTypography.sectionHeading,
+                ),
                 if (trip!.includedServices.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text('Included', style: SafraTypography.secondary),
+                  const LocalizedText(
+                    'Included',
+                    style: SafraTypography.secondary,
+                  ),
                   ...trip.includedServices.map(
                     (service) => Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('• $service', style: SafraTypography.body),
+                      child: LocalizedText(
+                        '• $service',
+                        style: SafraTypography.body,
+                      ),
                     ),
                   ),
                 ],
                 if (trip.excludedServices.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text('Not included', style: SafraTypography.secondary),
+                  const LocalizedText(
+                    'Not included',
+                    style: SafraTypography.secondary,
+                  ),
                   ...trip.excludedServices.map(
                     (service) => Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('• $service', style: SafraTypography.body),
+                      child: LocalizedText(
+                        '• $service',
+                        style: SafraTypography.body,
+                      ),
                     ),
                   ),
                 ],
@@ -273,7 +306,7 @@ class _ReservationContent extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const LocalizedText(
                   'Plan & requirements',
                   style: SafraTypography.sectionHeading,
                 ),
@@ -282,8 +315,8 @@ class _ReservationContent extends ConsumerWidget {
                         ?.isNotEmpty ==
                     true) ...[
                   const SizedBox(height: 12),
-                  Text('Schedule', style: SafraTypography.secondary),
-                  Text(
+                  LocalizedText('Schedule', style: SafraTypography.secondary),
+                  LocalizedText(
                     details.trip.scheduleDescription ??
                         trip!.scheduleDescription!,
                     style: SafraTypography.body,
@@ -294,8 +327,11 @@ class _ReservationContent extends ConsumerWidget {
                         ?.isNotEmpty ==
                     true) ...[
                   const SizedBox(height: 12),
-                  Text('Requirements', style: SafraTypography.secondary),
-                  Text(
+                  LocalizedText(
+                    'Requirements',
+                    style: SafraTypography.secondary,
+                  ),
+                  LocalizedText(
                     details.trip.requirementsDescription ??
                         trip!.requirementsDescription!,
                     style: SafraTypography.body,
@@ -311,7 +347,7 @@ class _ReservationContent extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const LocalizedText(
                   'Participants',
                   style: SafraTypography.sectionHeading,
                 ),
@@ -336,8 +372,9 @@ class _ReservationContent extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   details.form!.title,
+                  translate: false,
                   style: SafraTypography.sectionHeading,
                 ),
                 const SizedBox(height: 8),
@@ -347,19 +384,20 @@ class _ReservationContent extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${details.form!.fields.where((field) => field.id == answer.fieldId).map((field) => field.label).firstOrNull ?? 'Question'}${answer.participantOrder == null ? '' : ' · Participant ${answer.participantOrder}'}',
+                        LocalizedText(
+                          '${details.form!.fields.where((field) => field.id == answer.fieldId).map((field) => field.label).firstOrNull ?? translateUi(context, 'Question')}${answer.participantOrder == null ? '' : ' · Participant ${answer.participantOrder}'}',
                           style: SafraTypography.secondary,
                         ),
                         if (answer.value != null)
-                          Text(
+                          LocalizedText(
                             answer.value is List
                                 ? (answer.value as List).join(', ')
                                 : '${answer.value}',
+                            translate: false,
                             style: SafraTypography.body,
                           ),
                         if (answer.fileIds.isNotEmpty)
-                          Text(
+                          LocalizedText(
                             '${answer.fileIds.length} attachment(s) submitted',
                             style: SafraTypography.caption,
                           ),
@@ -376,7 +414,7 @@ class _ReservationContent extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const LocalizedText(
                   'Status history',
                   style: SafraTypography.sectionHeading,
                 ),
@@ -386,7 +424,7 @@ class _ReservationContent extends ConsumerWidget {
                     child: _DetailLine(
                       icon: Icons.history_outlined,
                       text:
-                          '${event.toStatus.replaceAll('_', ' ')} · ${event.createdAt.toLocal()}${event.reason == null ? '' : '\n${event.reason}'}',
+                          '${localizedStatus(context, event.toStatus)} · ${localizedDateTime(context, event.createdAt)}${event.reason == null ? '' : '\n${event.reason}'}',
                     ),
                   ),
               ],
@@ -402,7 +440,7 @@ class _ReservationContent extends ConsumerWidget {
                 builder: (_) => TripAnnouncementsPage(tripId: details.trip.id),
               ),
             ),
-            label: const Text('Trip announcements'),
+            label: const LocalizedText('Trip announcements'),
           ),
         if (details.status == 'confirmed') const SizedBox(height: 12),
         if (const {'pending_review', 'waitlisted'}.contains(details.status) &&
@@ -415,7 +453,7 @@ class _ReservationContent extends ConsumerWidget {
                 builder: (_) => EditReservationPage(reservation: details),
               ),
             ),
-            label: const Text('Edit request'),
+            label: const LocalizedText('Edit request'),
           ),
         if (const {'pending_review', 'waitlisted'}.contains(details.status) &&
             details.form != null &&
@@ -454,7 +492,7 @@ class _ReservationContent extends ConsumerWidget {
                 }
               }
             },
-            label: Text(
+            label: LocalizedText(
               details.status == 'confirmed'
                   ? 'Request cancellation'
                   : 'Cancel request',
@@ -477,7 +515,7 @@ class _DetailLine extends StatelessWidget {
     children: [
       Icon(icon, size: 20, color: SafraColors.muted),
       const SizedBox(width: 12),
-      Expanded(child: Text(text, style: SafraTypography.body)),
+      Expanded(child: LocalizedText(text, style: SafraTypography.body)),
     ],
   );
 }
@@ -489,9 +527,12 @@ class _Countdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final remaining = startsAt.difference(DateTime.now());
     if (remaining.isNegative) {
-      return const Text('Trip has started', style: SafraTypography.secondary);
+      return const LocalizedText(
+        'Trip has started',
+        style: SafraTypography.secondary,
+      );
     }
-    return Text(
+    return LocalizedText(
       'Departure in ${remaining.inDays} days and ${remaining.inHours.remainder(24)} hours',
       style: SafraTypography.sectionHeading,
     );

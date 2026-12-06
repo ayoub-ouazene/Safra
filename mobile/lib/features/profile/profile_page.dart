@@ -1,3 +1,6 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/feedback/async_state_widgets.dart';
@@ -6,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'traveler_contact_fields.dart';
 import '../../core/widgets/profile_logout_button.dart';
+import '../../core/widgets/language_setting_tile.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
@@ -104,13 +108,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(_Copy.loadError),
+                      const LocalizedText(_Copy.loadError),
                       TextButton(
                         onPressed: () {
                           ref.invalidate(identityProvider);
                           ref.invalidate(travelerProfileProvider);
                         },
-                        child: const Text(_Copy.retry),
+                        child: const LocalizedText(_Copy.retry),
                       ),
                     ],
                   )
@@ -128,7 +132,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Text(person.fullName, style: SafraTypography.pageTitle),
+                        LocalizedText(
+                          person.fullName,
+                          translate: false,
+                          style: SafraTypography.pageTitle,
+                        ),
                         const SizedBox(height: 8),
                         SelectableText(
                           identity.value!.email,
@@ -148,12 +156,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             enabled: !_saving,
                             maxLength: 160,
                             textCapitalization: TextCapitalization.words,
-                            decoration: const InputDecoration(
-                              labelText: _Copy.fullName,
+                            decoration: InputDecoration(
+                              labelText: translateUi(context, _Copy.fullName),
                             ),
                             validator: (value) =>
                                 value == null || !hasNameLetter(value)
-                                ? _Copy.nameRequired
+                                ? translateUi(context, _Copy.nameRequired)
                                 : null,
                           ),
                           const SizedBox(height: 12),
@@ -173,8 +181,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             enabled: !_saving,
                             maxLength: 120,
                             textCapitalization: TextCapitalization.words,
-                            decoration: const InputDecoration(
-                              labelText: _Copy.city,
+                            decoration: InputDecoration(
+                              labelText: translateUi(context, _Copy.city),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -185,14 +193,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   onPressed: _saving
                                       ? null
                                       : () => setState(() => _editing = false),
-                                  child: const Text(_Copy.cancel),
+                                  child: const LocalizedText(_Copy.cancel),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: FilledButton(
                                   onPressed: _saving ? null : _save,
-                                  child: Text(
+                                  child: LocalizedText(
                                     _saving ? _Copy.saving : _Copy.save,
                                   ),
                                 ),
@@ -213,7 +221,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         setState(() => _editing = true);
                       },
                       icon: const Icon(Icons.edit_outlined),
-                      label: const Text(_Copy.edit),
+                      label: const LocalizedText(_Copy.edit),
                     ),
                     const SizedBox(height: 16),
                     SafraSurfaceCard(
@@ -236,21 +244,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                         (w) => w.code == person.homeWilayaCode,
                                       )
                                       .firstOrNull
-                                      ?.label ??
+                                      ?.localizedLabel(context) ??
                                   person.homeWilayaCode,
                             ),
                             ('Home city', person.homeCity),
                           ])
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: Text(
+                              title: LocalizedText(
                                 label,
                                 style: SafraTypography.caption,
                               ),
                               subtitle: SelectableText(
                                 value?.isNotEmpty == true
                                     ? value!
-                                    : 'Not provided',
+                                    : translateUi(context, 'Not provided'),
                                 style: SafraTypography.body,
                               ),
                             ),
@@ -260,14 +268,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ],
                 ],
                 const SizedBox(height: 24),
-                const Text(
+                const LocalizedText(
                   _Copy.settings,
                   style: SafraTypography.sectionHeading,
                 ),
+                const LanguageSettingTile(),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(_Copy.notifications),
-                  subtitle: const Text(_Copy.localOnly),
+                  title: const LocalizedText(_Copy.notifications),
+                  subtitle: const LocalizedText(_Copy.localOnly),
                   value: ref.watch(localNotificationPreferenceProvider),
                   onChanged: (value) =>
                       ref
@@ -280,7 +289,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.help_outline),
-                  title: const Text(_Copy.help),
+                  title: const LocalizedText(_Copy.help),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const _HelpPage()),
@@ -308,7 +317,7 @@ class _HelpPage extends StatelessWidget {
         children: const [
           SafraPageHeader(title: _Copy.help, showBack: true),
           SizedBox(height: 24),
-          Text(_Copy.helpBody, style: SafraTypography.body),
+          LocalizedText(_Copy.helpBody, style: SafraTypography.body),
         ],
       ),
     ),

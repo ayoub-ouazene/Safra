@@ -1,8 +1,11 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/safra_colors.dart';
 import '../theme/safra_typography.dart';
 import 'safra_logo.dart';
+import '../../l10n/l10n.dart';
 
 class SafraPageHeader extends StatelessWidget {
   const SafraPageHeader({
@@ -22,17 +25,18 @@ class SafraPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return SizedBox(
       height: height,
       child: Row(
         children: [
           if (showBack)
             SizedBox(
-              width: 72,
+              width: isRtl ? 82 : 72,
               child: TextButton.icon(
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back, size: 18),
-                label: const Text('Back'),
+                label: LocalizedText(context.l10n.back),
                 style: TextButton.styleFrom(
                   foregroundColor: SafraColors.neutralText,
                   padding: EdgeInsets.zero,
@@ -41,7 +45,7 @@ class SafraPageHeader extends StatelessWidget {
             ),
           if (showBack)
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 title ?? '',
                 style: SafraTypography.sectionHeading,
                 textAlign: TextAlign.center,
@@ -50,14 +54,19 @@ class SafraPageHeader extends StatelessWidget {
               ),
             )
           else if (title != null)
-            Expanded(child: Text(title!, style: SafraTypography.sectionHeading))
+            Expanded(
+              child: LocalizedText(
+                title!,
+                style: SafraTypography.sectionHeading,
+              ),
+            )
           else
             const Spacer(),
           ...actions,
           SizedBox(
-            width: showBack ? 72 : 58,
+            width: showBack ? (isRtl ? 82 : 72) : 58,
             child: const Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: SafraLogo(size: 58),
             ),
           ),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/localized_text.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
@@ -145,12 +148,12 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        const LocalizedText(
                           'Unable to verify your session. Check your connection.',
                         ),
                         TextButton(
                           onPressed: gate.check,
-                          child: const Text('Retry'),
+                          child: const LocalizedText('Retry'),
                         ),
                       ],
                     )

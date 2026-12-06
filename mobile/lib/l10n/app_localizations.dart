@@ -1,0 +1,3702 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @french.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get french;
+
+  /// No description provided for @arabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get arabic;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @explore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get explore;
+
+  /// No description provided for @bookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get bookings;
+
+  /// No description provided for @alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get alerts;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get trips;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Device settings'**
+  String get settings;
+
+  /// No description provided for @uiThereIsNotEnoughCapacityForThis.
+  ///
+  /// In en, this message translates to:
+  /// **' There is not enough capacity for this request.'**
+  String get uiThereIsNotEnoughCapacityForThis;
+
+  /// No description provided for @ui1Day.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get ui1Day;
+
+  /// No description provided for @ui1Trip.
+  ///
+  /// In en, this message translates to:
+  /// **'1 trip'**
+  String get ui1Trip;
+
+  /// No description provided for @uiA.
+  ///
+  /// In en, this message translates to:
+  /// **'A'**
+  String get uiA;
+
+  /// No description provided for @uiActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get uiActive;
+
+  /// No description provided for @uiActiveTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Trips'**
+  String get uiActiveTrips;
+
+  /// No description provided for @uiActiveTrips2.
+  ///
+  /// In en, this message translates to:
+  /// **'Active trips'**
+  String get uiActiveTrips2;
+
+  /// No description provided for @uiAddAtLeastOneQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one question.'**
+  String get uiAddAtLeastOneQuestion;
+
+  /// No description provided for @uiAddCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add companion'**
+  String get uiAddCompanion;
+
+  /// No description provided for @uiAddQuestionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question field'**
+  String get uiAddQuestionField;
+
+  /// No description provided for @uiAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get uiAddress;
+
+  /// No description provided for @uiAgencyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency name'**
+  String get uiAgencyName;
+
+  /// No description provided for @uiAgencyPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency Portal'**
+  String get uiAgencyPortal;
+
+  /// No description provided for @uiAgencyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency profile'**
+  String get uiAgencyProfile;
+
+  /// No description provided for @uiAll.
+  ///
+  /// In en, this message translates to:
+  /// **'all'**
+  String get uiAll;
+
+  /// No description provided for @uiAll2.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get uiAll2;
+
+  /// No description provided for @uiAllMyReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'All my reservations'**
+  String get uiAllMyReservations;
+
+  /// No description provided for @uiAllowCompanions.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow companions'**
+  String get uiAllowCompanions;
+
+  /// No description provided for @uiAlreadyHaveAnAccountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get uiAlreadyHaveAnAccountSignIn;
+
+  /// No description provided for @uiAnAgencySessionIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An Agency session is required.'**
+  String get uiAnAgencySessionIsRequired;
+
+  /// No description provided for @uiAnnouncementPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement published'**
+  String get uiAnnouncementPublished;
+
+  /// No description provided for @uiAnnouncementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement title'**
+  String get uiAnnouncementTitle;
+
+  /// No description provided for @uiAnnouncementsCouldNotBeLoadedCheckYour.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements could not be loaded. Check your connection and confirmed reservation access.'**
+  String get uiAnnouncementsCouldNotBeLoadedCheckYour;
+
+  /// No description provided for @uiAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get uiAny;
+
+  /// No description provided for @uiAnyDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Any destination'**
+  String get uiAnyDestination;
+
+  /// No description provided for @uiAnyWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Any wilaya'**
+  String get uiAnyWilaya;
+
+  /// No description provided for @uiAppliesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to'**
+  String get uiAppliesTo;
+
+  /// No description provided for @uiApplyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get uiApplyFilters;
+
+  /// No description provided for @uiApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get uiApprove;
+
+  /// No description provided for @uiApproveCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve cancellation'**
+  String get uiApproveCancellation;
+
+  /// No description provided for @uiApproveCancellation2.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve cancellation?'**
+  String get uiApproveCancellation2;
+
+  /// No description provided for @uiApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get uiApproved;
+
+  /// No description provided for @uiApproving.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving...'**
+  String get uiApproving;
+
+  /// No description provided for @uiApr.
+  ///
+  /// In en, this message translates to:
+  /// **'Apr'**
+  String get uiApr;
+
+  /// No description provided for @uiAr.
+  ///
+  /// In en, this message translates to:
+  /// **'ar'**
+  String get uiAr;
+
+  /// No description provided for @uiAtLeast12Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 12 characters'**
+  String get uiAtLeast12Characters;
+
+  /// No description provided for @uiAttachAFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file'**
+  String get uiAttachAFile;
+
+  /// No description provided for @uiAug.
+  ///
+  /// In en, this message translates to:
+  /// **'Aug'**
+  String get uiAug;
+
+  /// No description provided for @uiAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get uiAvailable;
+
+  /// No description provided for @uiAvailablePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Available places'**
+  String get uiAvailablePlaces;
+
+  /// No description provided for @uiBackToWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to welcome'**
+  String get uiBackToWelcome;
+
+  /// No description provided for @uiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'body'**
+  String get uiBody;
+
+  /// No description provided for @uiBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get uiBooking;
+
+  /// No description provided for @uiBooking2.
+  ///
+  /// In en, this message translates to:
+  /// **'booking'**
+  String get uiBooking2;
+
+  /// No description provided for @uiBothStartAndEndDatesAreRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Both start and end dates are required.'**
+  String get uiBothStartAndEndDatesAreRequired;
+
+  /// No description provided for @uiBroadcastAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast Announcement'**
+  String get uiBroadcastAnnouncement;
+
+  /// No description provided for @uiBroadcastTripAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast Trip Announcement'**
+  String get uiBroadcastTripAnnouncement;
+
+  /// No description provided for @uiBuildYourNextExpedition.
+  ///
+  /// In en, this message translates to:
+  /// **'BUILD YOUR NEXT EXPEDITION'**
+  String get uiBuildYourNextExpedition;
+
+  /// No description provided for @uiCalculatedAutomaticallyIncludingBothDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated automatically, including both dates.'**
+  String get uiCalculatedAutomaticallyIncludingBothDates;
+
+  /// No description provided for @uiCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get uiCancel;
+
+  /// No description provided for @uiCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get uiCancelRequest;
+
+  /// No description provided for @uiCancelTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel trip'**
+  String get uiCancelTrip;
+
+  /// No description provided for @uiCancelTrip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel trip?'**
+  String get uiCancelTrip2;
+
+  /// No description provided for @uiCancellationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation approved'**
+  String get uiCancellationApproved;
+
+  /// No description provided for @uiCancellationRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation requested'**
+  String get uiCancellationRequested;
+
+  /// No description provided for @uiCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get uiCancelled;
+
+  /// No description provided for @uiCancelled2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get uiCancelled2;
+
+  /// No description provided for @uiCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'capacity'**
+  String get uiCapacity;
+
+  /// No description provided for @uiCapacity2.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get uiCapacity2;
+
+  /// No description provided for @uiCapacityRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity remaining'**
+  String get uiCapacityRemaining;
+
+  /// No description provided for @uiCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'categories'**
+  String get uiCategories;
+
+  /// No description provided for @uiCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get uiCategory;
+
+  /// No description provided for @uiCategory2.
+  ///
+  /// In en, this message translates to:
+  /// **'category'**
+  String get uiCategory2;
+
+  /// No description provided for @uiChangeInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change information'**
+  String get uiChangeInformation;
+
+  /// No description provided for @uiChooseACoverImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover image'**
+  String get uiChooseACoverImage;
+
+  /// No description provided for @uiChooseADifferentAccountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different account type'**
+  String get uiChooseADifferentAccountType;
+
+  /// No description provided for @uiChooseADifferentImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different image'**
+  String get uiChooseADifferentImage;
+
+  /// No description provided for @uiChooseAJpegPngOrWebpImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG or WEBP image up to 10 MB.'**
+  String get uiChooseAJpegPngOrWebpImage;
+
+  /// No description provided for @uiChooseAPermittedPdfOrImageFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a permitted PDF or image file.'**
+  String get uiChooseAPermittedPdfOrImageFile;
+
+  /// No description provided for @uiChooseAnAvailableOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an available option.'**
+  String get uiChooseAnAvailableOption;
+
+  /// No description provided for @uiChooseAnOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an option'**
+  String get uiChooseAnOption;
+
+  /// No description provided for @uiChooseAvailableOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose available options.'**
+  String get uiChooseAvailableOptions;
+
+  /// No description provided for @uiChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get uiChooseDate;
+
+  /// No description provided for @uiChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get uiChooseFile;
+
+  /// No description provided for @uiChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get uiChooseImage;
+
+  /// No description provided for @uiChooseTheExperienceThatFitsYourJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the experience that fits your journey.'**
+  String get uiChooseTheExperienceThatFitsYourJourney;
+
+  /// No description provided for @uiChooseYourDateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your date of birth'**
+  String get uiChooseYourDateOfBirth;
+
+  /// No description provided for @uiChooseYourWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your wilaya'**
+  String get uiChooseYourWilaya;
+
+  /// No description provided for @uiCity.
+  ///
+  /// In en, this message translates to:
+  /// **'city'**
+  String get uiCity;
+
+  /// No description provided for @uiCity2.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get uiCity2;
+
+  /// No description provided for @uiClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get uiClearSearch;
+
+  /// No description provided for @uiCode.
+  ///
+  /// In en, this message translates to:
+  /// **'code'**
+  String get uiCode;
+
+  /// No description provided for @uiCompanyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Company details'**
+  String get uiCompanyDetails;
+
+  /// No description provided for @uiCompleteTheTripInformationBeforePublishingDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the trip information before publishing. Drafts can be updated later.'**
+  String get uiCompleteTheTripInformationBeforePublishingDrafts;
+
+  /// No description provided for @uiCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get uiCompleted;
+
+  /// No description provided for @uiConfigureRequiredAndOptionalTravelerFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure required and optional traveler fields.'**
+  String get uiConfigureRequiredAndOptionalTravelerFields;
+
+  /// No description provided for @uiConfigureTravelerQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure traveler questions'**
+  String get uiConfigureTravelerQuestions;
+
+  /// No description provided for @uiConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get uiConfirm;
+
+  /// No description provided for @uiConfirm2.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm'**
+  String get uiConfirm2;
+
+  /// No description provided for @uiConfirmFromWaitingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm from waiting list'**
+  String get uiConfirmFromWaitingList;
+
+  /// No description provided for @uiConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get uiConfirmPassword;
+
+  /// No description provided for @uiConfirmWaitingTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm waiting traveler?'**
+  String get uiConfirmWaitingTraveler;
+
+  /// No description provided for @uiConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed'**
+  String get uiConfirmed;
+
+  /// No description provided for @uiConfirmed2.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get uiConfirmed2;
+
+  /// No description provided for @uiConfirmedTravelersInRecentReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed travelers in recent reservations'**
+  String get uiConfirmedTravelersInRecentReservations;
+
+  /// No description provided for @uiConfirmedTravelersWillBeNotified.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed travelers will be notified.'**
+  String get uiConfirmedTravelersWillBeNotified;
+
+  /// No description provided for @uiContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email'**
+  String get uiContactEmail;
+
+  /// No description provided for @uiContactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone'**
+  String get uiContactPhone;
+
+  /// No description provided for @uiContinueToParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to participants'**
+  String get uiContinueToParticipants;
+
+  /// No description provided for @uiCouldNotFinishServerSignOutCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish server sign-out. Check your connection.'**
+  String get uiCouldNotFinishServerSignOutCheck;
+
+  /// No description provided for @uiCouldNotLoadTripsCheckYourConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load trips. Check your connection and retry.'**
+  String get uiCouldNotLoadTripsCheckYourConnection;
+
+  /// No description provided for @uiCouldNotMarkNotificationsAsReadPlease.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not mark notifications as read. Please try again.'**
+  String get uiCouldNotMarkNotificationsAsReadPlease;
+
+  /// No description provided for @uiCouldNotReadTheSelectedImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected image.'**
+  String get uiCouldNotReadTheSelectedImage;
+
+  /// No description provided for @uiCouldNotUpdateReservationReviewRequiredAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update reservation. Review required answers and retry.'**
+  String get uiCouldNotUpdateReservationReviewRequiredAnswers;
+
+  /// No description provided for @uiCoverImageUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image uploaded'**
+  String get uiCoverImageUploaded;
+
+  /// No description provided for @uiCreateANewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new trip'**
+  String get uiCreateANewTrip;
+
+  /// No description provided for @uiCreateAgencyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create agency account'**
+  String get uiCreateAgencyAccount;
+
+  /// No description provided for @uiCreateAnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get uiCreateAnAccount;
+
+  /// No description provided for @uiCreateAnAgencyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an agency account'**
+  String get uiCreateAnAgencyAccount;
+
+  /// No description provided for @uiCreateAndPublishExpeditionsReviewReservationsAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and publish expeditions, review reservations, and manage travelers.'**
+  String get uiCreateAndPublishExpeditionsReviewReservationsAnd;
+
+  /// No description provided for @uiCreateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Create draft'**
+  String get uiCreateDraft;
+
+  /// No description provided for @uiCreateNewExpedition.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Expedition'**
+  String get uiCreateNewExpedition;
+
+  /// No description provided for @uiCreatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get uiCreatePassword;
+
+  /// No description provided for @uiCreateTravelerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create traveler account'**
+  String get uiCreateTravelerAccount;
+
+  /// No description provided for @uiCreateTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create trip'**
+  String get uiCreateTrip;
+
+  /// No description provided for @uiCreateYourSafraAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your Safra account'**
+  String get uiCreateYourSafraAccount;
+
+  /// No description provided for @uiCreateYourTravelerAccountToDiscoverTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your traveler account to discover trips and keep every request in one place.'**
+  String get uiCreateYourTravelerAccountToDiscoverTrips;
+
+  /// No description provided for @uiCurrentTripDetailsUnavailableReservationDetailsAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Current trip details unavailable; reservation details above are still available.'**
+  String get uiCurrentTripDetailsUnavailableReservationDetailsAbove;
+
+  /// No description provided for @uiDate.
+  ///
+  /// In en, this message translates to:
+  /// **'date'**
+  String get uiDate;
+
+  /// No description provided for @uiDateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get uiDateOfBirth;
+
+  /// No description provided for @uiDatesPriceAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates, price & availability'**
+  String get uiDatesPriceAvailability;
+
+  /// No description provided for @uiDec.
+  ///
+  /// In en, this message translates to:
+  /// **'Dec'**
+  String get uiDec;
+
+  /// No description provided for @uiDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'decision'**
+  String get uiDecision;
+
+  /// No description provided for @uiDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'departure'**
+  String get uiDeparture;
+
+  /// No description provided for @uiDeparture2.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure'**
+  String get uiDeparture2;
+
+  /// No description provided for @uiDepartureWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure Wilaya'**
+  String get uiDepartureWilaya;
+
+  /// No description provided for @uiDepartureWilaya2.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure wilaya'**
+  String get uiDepartureWilaya2;
+
+  /// No description provided for @uiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'description'**
+  String get uiDescription;
+
+  /// No description provided for @uiDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get uiDescription2;
+
+  /// No description provided for @uiDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'destination'**
+  String get uiDestination;
+
+  /// No description provided for @uiDestination2.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get uiDestination2;
+
+  /// No description provided for @uiDestinationWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination wilaya'**
+  String get uiDestinationWilaya;
+
+  /// No description provided for @uiDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get uiDetails;
+
+  /// No description provided for @uiDiscoverAlgeriaTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'DISCOVER ALGERIA TOGETHER'**
+  String get uiDiscoverAlgeriaTogether;
+
+  /// No description provided for @uiDiscoverAndShareYourNextExpedition.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover and share your next expedition'**
+  String get uiDiscoverAndShareYourNextExpedition;
+
+  /// No description provided for @uiDiscoverExpeditionsBookTripsManageReservationsAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover expeditions, book trips, manage reservations, and receive updates.'**
+  String get uiDiscoverExpeditionsBookTripsManageReservationsAnd;
+
+  /// No description provided for @uiDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'draft'**
+  String get uiDraft;
+
+  /// No description provided for @uiDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'duration'**
+  String get uiDuration;
+
+  /// No description provided for @uiDuration2.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get uiDuration2;
+
+  /// No description provided for @uiDurationInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in days'**
+  String get uiDurationInDays;
+
+  /// No description provided for @uiEachParticipant.
+  ///
+  /// In en, this message translates to:
+  /// **'Each participant'**
+  String get uiEachParticipant;
+
+  /// No description provided for @uiEditFormQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit form questions'**
+  String get uiEditFormQuestions;
+
+  /// No description provided for @uiEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get uiEditProfile;
+
+  /// No description provided for @uiEditRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit request'**
+  String get uiEditRequest;
+
+  /// No description provided for @uiEditTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit trip'**
+  String get uiEditTrip;
+
+  /// No description provided for @uiEditTripLogisticsInclusions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Trip Logistics & Inclusions'**
+  String get uiEditTripLogisticsInclusions;
+
+  /// No description provided for @uiEditingKeepsTheSameParticipantsAndForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing keeps the same participants and form version. The agency will review your updated details.'**
+  String get uiEditingKeepsTheSameParticipantsAndForm;
+
+  /// No description provided for @uiEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'email'**
+  String get uiEmail;
+
+  /// No description provided for @uiEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get uiEmailAddress;
+
+  /// No description provided for @uiEn.
+  ///
+  /// In en, this message translates to:
+  /// **'en'**
+  String get uiEn;
+
+  /// No description provided for @uiEndDateMustNotBeBeforeThe.
+  ///
+  /// In en, this message translates to:
+  /// **'End date must not be before the start date.'**
+  String get uiEndDateMustNotBeBeforeThe;
+
+  /// No description provided for @uiEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get uiEnds;
+
+  /// No description provided for @uiEnterAFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full name.'**
+  String get uiEnterAFullName;
+
+  /// No description provided for @uiEnterALongerAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a longer answer'**
+  String get uiEnterALongerAnswer;
+
+  /// No description provided for @uiEnterATitleAndMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title and message.'**
+  String get uiEnterATitleAndMessage;
+
+  /// No description provided for @uiEnterAValidAlgerianPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Algerian phone number'**
+  String get uiEnterAValidAlgerianPhoneNumber;
+
+  /// No description provided for @uiEnterAValidEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get uiEnterAValidEmailAddress;
+
+  /// No description provided for @uiEnterAValidEmailAddress2.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get uiEnterAValidEmailAddress2;
+
+  /// No description provided for @uiEnterAValidInternationalPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid international phone number'**
+  String get uiEnterAValidInternationalPhoneNumber;
+
+  /// No description provided for @uiEnterAValidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number.'**
+  String get uiEnterAValidNumber;
+
+  /// No description provided for @uiEnterAnAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an answer'**
+  String get uiEnterAnAnswer;
+
+  /// No description provided for @uiEnterValidCapacityAndPriceValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid capacity and price values.'**
+  String get uiEnterValidCapacityAndPriceValues;
+
+  /// No description provided for @uiEnterYourAgencyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your agency name'**
+  String get uiEnterYourAgencyName;
+
+  /// No description provided for @uiEnterYourFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name.'**
+  String get uiEnterYourFullName;
+
+  /// No description provided for @uiEnterYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get uiEnterYourPassword;
+
+  /// No description provided for @uiError.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get uiError;
+
+  /// No description provided for @uiExpeditionsCannotExceed365Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Expeditions cannot exceed 365 days.'**
+  String get uiExpeditionsCannotExceed365Days;
+
+  /// No description provided for @uiExploreAlgeria.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Algeria'**
+  String get uiExploreAlgeria;
+
+  /// No description provided for @uiFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'featured'**
+  String get uiFeatured;
+
+  /// No description provided for @uiFeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Feb'**
+  String get uiFeb;
+
+  /// No description provided for @uiFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Field type'**
+  String get uiFieldType;
+
+  /// No description provided for @uiFields.
+  ///
+  /// In en, this message translates to:
+  /// **'fields'**
+  String get uiFields;
+
+  /// No description provided for @uiFile.
+  ///
+  /// In en, this message translates to:
+  /// **'file'**
+  String get uiFile;
+
+  /// No description provided for @uiFilterTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter trips'**
+  String get uiFilterTrips;
+
+  /// No description provided for @uiFilterTrips2.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Trips'**
+  String get uiFilterTrips2;
+
+  /// No description provided for @uiFindAndManageYourExpeditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and manage your expeditions'**
+  String get uiFindAndManageYourExpeditions;
+
+  /// No description provided for @uiFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get uiFirstName;
+
+  /// No description provided for @uiFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'folder'**
+  String get uiFolder;
+
+  /// No description provided for @uiFormBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Form Builder'**
+  String get uiFormBuilder;
+
+  /// No description provided for @uiFormPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Form Preview'**
+  String get uiFormPreview;
+
+  /// No description provided for @uiFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Form title'**
+  String get uiFormTitle;
+
+  /// No description provided for @uiFr.
+  ///
+  /// In en, this message translates to:
+  /// **'fr'**
+  String get uiFr;
+
+  /// No description provided for @uiFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get uiFull;
+
+  /// No description provided for @uiFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get uiFullName;
+
+  /// No description provided for @uiFullName2.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name *'**
+  String get uiFullName2;
+
+  /// No description provided for @uiGoodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get uiGoodMorning;
+
+  /// No description provided for @uiHereIsWhatIsHappeningWithYour.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is what is happening with your expeditions.'**
+  String get uiHereIsWhatIsHappeningWithYour;
+
+  /// No description provided for @uiHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get uiHidePassword;
+
+  /// No description provided for @uiHomeCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Home city'**
+  String get uiHomeCity;
+
+  /// No description provided for @uiHomeCityOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Home city (optional)'**
+  String get uiHomeCityOptional;
+
+  /// No description provided for @uiHowSafraWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How Safra works'**
+  String get uiHowSafraWorks;
+
+  /// No description provided for @uiIConfirmTheseDetailsAreAccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm these details are accurate'**
+  String get uiIConfirmTheseDetailsAreAccurate;
+
+  /// No description provided for @uiId.
+  ///
+  /// In en, this message translates to:
+  /// **'id'**
+  String get uiId;
+
+  /// No description provided for @uiImage.
+  ///
+  /// In en, this message translates to:
+  /// **'image'**
+  String get uiImage;
+
+  /// No description provided for @uiImportantUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Important update'**
+  String get uiImportantUpdate;
+
+  /// No description provided for @uiIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get uiIncluded;
+
+  /// No description provided for @uiIncludedServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Included services'**
+  String get uiIncludedServices;
+
+  /// No description provided for @uiIndividualReservationsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual reservations only'**
+  String get uiIndividualReservationsOnly;
+
+  /// No description provided for @uiInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'info'**
+  String get uiInfo;
+
+  /// No description provided for @uiInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'instructions'**
+  String get uiInstructions;
+
+  /// No description provided for @uiInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get uiInstructions2;
+
+  /// No description provided for @uiInsufficientCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'INSUFFICIENT_CAPACITY'**
+  String get uiInsufficientCapacity;
+
+  /// No description provided for @uiJan.
+  ///
+  /// In en, this message translates to:
+  /// **'Jan'**
+  String get uiJan;
+
+  /// No description provided for @uiJoinTheJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the journey'**
+  String get uiJoinTheJourney;
+
+  /// No description provided for @uiJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'jpeg'**
+  String get uiJpeg;
+
+  /// No description provided for @uiJpegPngOrWebpUpTo10.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG, PNG or WEBP · up to 10 MB'**
+  String get uiJpegPngOrWebpUpTo10;
+
+  /// No description provided for @uiJpg.
+  ///
+  /// In en, this message translates to:
+  /// **'jpg'**
+  String get uiJpg;
+
+  /// No description provided for @uiJul.
+  ///
+  /// In en, this message translates to:
+  /// **'Jul'**
+  String get uiJul;
+
+  /// No description provided for @uiJun.
+  ///
+  /// In en, this message translates to:
+  /// **'Jun'**
+  String get uiJun;
+
+  /// No description provided for @uiKeepReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reservation'**
+  String get uiKeepReservation;
+
+  /// No description provided for @uiKeepReservation2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Reservation'**
+  String get uiKeepReservation2;
+
+  /// No description provided for @uiKeepTravelersInformedWithAClearTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep travelers informed with a clear trip announcement.'**
+  String get uiKeepTravelersInformedWithAClearTrip;
+
+  /// No description provided for @uiKeepTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep trip'**
+  String get uiKeepTrip;
+
+  /// No description provided for @uiKeepYourExpeditionInformationAndRegistrationForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your expedition information and registration forms up to date before publishing.'**
+  String get uiKeepYourExpeditionInformationAndRegistrationForms;
+
+  /// No description provided for @uiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'label'**
+  String get uiLabel;
+
+  /// No description provided for @uiLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get uiLastName;
+
+  /// No description provided for @uiLeaveWaitingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave waiting list'**
+  String get uiLeaveWaitingList;
+
+  /// No description provided for @uiLetATravelerRegisterAdditionalParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Let a traveler register additional participants.'**
+  String get uiLetATravelerRegisterAdditionalParticipants;
+
+  /// No description provided for @uiLiveTripServiceIsNotEnabledStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Live trip service is not enabled. Start the backend and enable API mode.'**
+  String get uiLiveTripServiceIsNotEnabledStart;
+
+  /// No description provided for @uiLocalPreferenceForThisAppSessionOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Local preference for this app session only. Does not enable push delivery or change your inbox.'**
+  String get uiLocalPreferenceForThisAppSessionOnly;
+
+  /// No description provided for @uiLogOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get uiLogOut;
+
+  /// No description provided for @uiLogOut2.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get uiLogOut2;
+
+  /// No description provided for @uiLogOutOfSafra.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of Safra?'**
+  String get uiLogOutOfSafra;
+
+  /// No description provided for @uiManageExpedition.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Expedition'**
+  String get uiManageExpedition;
+
+  /// No description provided for @uiMar.
+  ///
+  /// In en, this message translates to:
+  /// **'Mar'**
+  String get uiMar;
+
+  /// No description provided for @uiMarkAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get uiMarkAllAsRead;
+
+  /// No description provided for @uiMarkAsUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as urgent'**
+  String get uiMarkAsUrgent;
+
+  /// No description provided for @uiMax.
+  ///
+  /// In en, this message translates to:
+  /// **'max'**
+  String get uiMax;
+
+  /// No description provided for @uiMaximumParticipantsPerReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum participants per reservation'**
+  String get uiMaximumParticipantsPerReservation;
+
+  /// No description provided for @uiMay.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get uiMay;
+
+  /// No description provided for @uiMessageToAcceptedTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Message to accepted travelers'**
+  String get uiMessageToAcceptedTravelers;
+
+  /// No description provided for @uiMin.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get uiMin;
+
+  /// No description provided for @uiMostAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Most available'**
+  String get uiMostAvailable;
+
+  /// No description provided for @uiMyExpeditions.
+  ///
+  /// In en, this message translates to:
+  /// **'My Expeditions'**
+  String get uiMyExpeditions;
+
+  /// No description provided for @uiMyReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'My Reservations'**
+  String get uiMyReservations;
+
+  /// No description provided for @uiName.
+  ///
+  /// In en, this message translates to:
+  /// **'name'**
+  String get uiName;
+
+  /// No description provided for @uiNewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'New question'**
+  String get uiNewQuestion;
+
+  /// No description provided for @uiNewToSafraCreateAnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Safra? Create an account'**
+  String get uiNewToSafraCreateAnAccount;
+
+  /// No description provided for @uiNoAlertsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts yet.'**
+  String get uiNoAlertsYet;
+
+  /// No description provided for @uiNoAnnouncementsHaveBeenPublishedForThis.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements have been published for this trip.'**
+  String get uiNoAnnouncementsHaveBeenPublishedForThis;
+
+  /// No description provided for @uiNoConfirmedParticipantsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No confirmed participants yet.'**
+  String get uiNoConfirmedParticipantsYet;
+
+  /// No description provided for @uiNoPriceRangeAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No price range available yet'**
+  String get uiNoPriceRangeAvailableYet;
+
+  /// No description provided for @uiNoPublishedRegistrationFormIsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No published registration form is available.'**
+  String get uiNoPublishedRegistrationFormIsAvailable;
+
+  /// No description provided for @uiNoReservationRequestsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No reservation requests found.'**
+  String get uiNoReservationRequestsFound;
+
+  /// No description provided for @uiNoReservationRequestsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reservation requests yet.'**
+  String get uiNoReservationRequestsYet;
+
+  /// No description provided for @uiNoReservationsInThisCategoryYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reservations in this category yet.'**
+  String get uiNoReservationsInThisCategoryYet;
+
+  /// No description provided for @uiNoTripsMatchYourSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips match your search.'**
+  String get uiNoTripsMatchYourSearch;
+
+  /// No description provided for @uiNoTripsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet.'**
+  String get uiNoTripsYet;
+
+  /// No description provided for @uiNoTripsYetCreateYourFirstTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet. Create your first trip.'**
+  String get uiNoTripsYetCreateYourFirstTrip;
+
+  /// No description provided for @uiNotIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not included'**
+  String get uiNotIncluded;
+
+  /// No description provided for @uiNotProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided'**
+  String get uiNotProvided;
+
+  /// No description provided for @uiNotificationPreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification preference'**
+  String get uiNotificationPreference;
+
+  /// No description provided for @uiNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get uiNotifications;
+
+  /// No description provided for @uiNotificationsCouldNotBeLoadedCheckYour.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications could not be loaded. Check your connection and sign-in status.'**
+  String get uiNotificationsCouldNotBeLoadedCheckYour;
+
+  /// No description provided for @uiNov.
+  ///
+  /// In en, this message translates to:
+  /// **'Nov'**
+  String get uiNov;
+
+  /// No description provided for @uiNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'number'**
+  String get uiNumber;
+
+  /// No description provided for @uiOccupancy0.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupancy: 0%'**
+  String get uiOccupancy0;
+
+  /// No description provided for @uiOct.
+  ///
+  /// In en, this message translates to:
+  /// **'Oct'**
+  String get uiOct;
+
+  /// No description provided for @uiOfferOpenedSeatsToWaitingTravelersIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer opened seats to waiting travelers in queue order.'**
+  String get uiOfferOpenedSeatsToWaitingTravelersIn;
+
+  /// No description provided for @uiOfficialOneWayUpdatesFromYourTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Official one-way updates from your trip organizer. No participant identities are shared.'**
+  String get uiOfficialOneWayUpdatesFromYourTrip;
+
+  /// No description provided for @uiOpenAnnouncementsFromAConfirmedReservationOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Open announcements from a confirmed reservation or a trip notification.'**
+  String get uiOpenAnnouncementsFromAConfirmedReservationOr;
+
+  /// No description provided for @uiOptionalReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional reason'**
+  String get uiOptionalReason;
+
+  /// No description provided for @uiParticipant.
+  ///
+  /// In en, this message translates to:
+  /// **'participant'**
+  String get uiParticipant;
+
+  /// No description provided for @uiParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'participants'**
+  String get uiParticipants;
+
+  /// No description provided for @uiParticipants2.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get uiParticipants2;
+
+  /// No description provided for @uiParticipantsRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants roster'**
+  String get uiParticipantsRoster;
+
+  /// No description provided for @uiParticipantsRoster2.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants Roster'**
+  String get uiParticipantsRoster2;
+
+  /// No description provided for @uiPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get uiPassword;
+
+  /// No description provided for @uiPasswordsMustMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords must match'**
+  String get uiPasswordsMustMatch;
+
+  /// No description provided for @uiPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'pdf'**
+  String get uiPdf;
+
+  /// No description provided for @uiPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get uiPending;
+
+  /// No description provided for @uiPending2.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get uiPending2;
+
+  /// No description provided for @uiPendingRequestsInRecentReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending requests in recent reservations'**
+  String get uiPendingRequestsInRecentReservations;
+
+  /// No description provided for @uiPendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get uiPendingReview;
+
+  /// No description provided for @uiPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'phone'**
+  String get uiPhone;
+
+  /// No description provided for @uiPhone213.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (+213…)'**
+  String get uiPhone213;
+
+  /// No description provided for @uiPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get uiPhoneNumber;
+
+  /// No description provided for @uiPhoneE164.
+  ///
+  /// In en, this message translates to:
+  /// **'phone_e164'**
+  String get uiPhoneE164;
+
+  /// No description provided for @uiPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'placeholder'**
+  String get uiPlaceholder;
+
+  /// No description provided for @uiPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get uiPlaces;
+
+  /// No description provided for @uiPlanRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan & requirements'**
+  String get uiPlanRequirements;
+
+  /// No description provided for @uiPleaseCheckYourConnectionAndTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again.'**
+  String get uiPleaseCheckYourConnectionAndTryAgain;
+
+  /// No description provided for @uiPng.
+  ///
+  /// In en, this message translates to:
+  /// **'png'**
+  String get uiPng;
+
+  /// No description provided for @uiPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'premium'**
+  String get uiPremium;
+
+  /// No description provided for @uiPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get uiPreview;
+
+  /// No description provided for @uiPreviewPublicListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview public listing'**
+  String get uiPreviewPublicListing;
+
+  /// No description provided for @uiPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get uiPrice;
+
+  /// No description provided for @uiPriceDzd.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (DZD)'**
+  String get uiPriceDzd;
+
+  /// No description provided for @uiPricePerPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per person'**
+  String get uiPricePerPerson;
+
+  /// No description provided for @uiPrice2.
+  ///
+  /// In en, this message translates to:
+  /// **'Price ↑'**
+  String get uiPrice2;
+
+  /// No description provided for @uiPrice3.
+  ///
+  /// In en, this message translates to:
+  /// **'Price ↓'**
+  String get uiPrice3;
+
+  /// No description provided for @uiPriceHighToLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get uiPriceHighToLow;
+
+  /// No description provided for @uiPriceLowToHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get uiPriceLowToHigh;
+
+  /// No description provided for @uiPrimaryParticipantFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary participant full name *'**
+  String get uiPrimaryParticipantFullName;
+
+  /// No description provided for @uiPrimaryTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary traveler'**
+  String get uiPrimaryTraveler;
+
+  /// No description provided for @uiProfileDetailsAreUnavailableSignInOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile details are unavailable. Sign in or check your connection.'**
+  String get uiProfileDetailsAreUnavailableSignInOr;
+
+  /// No description provided for @uiProfileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get uiProfileUpdated;
+
+  /// No description provided for @uiProfileWasNotSavedCheckYourConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile was not saved. Check your connection and try again.'**
+  String get uiProfileWasNotSavedCheckYourConnection;
+
+  /// No description provided for @uiPublicCoverImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Public cover image'**
+  String get uiPublicCoverImage;
+
+  /// No description provided for @uiPublishAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish announcement'**
+  String get uiPublishAnnouncement;
+
+  /// No description provided for @uiPublishExpeditionsAndManageEveryTravelerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish expeditions and manage every traveler request in one place.'**
+  String get uiPublishExpeditionsAndManageEveryTravelerRequest;
+
+  /// No description provided for @uiPublishRegistrationForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish registration form'**
+  String get uiPublishRegistrationForm;
+
+  /// No description provided for @uiPublishTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish trip'**
+  String get uiPublishTrip;
+
+  /// No description provided for @uiPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'published'**
+  String get uiPublished;
+
+  /// No description provided for @uiPublishedExpeditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Published expeditions'**
+  String get uiPublishedExpeditions;
+
+  /// No description provided for @uiPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'purpose'**
+  String get uiPurpose;
+
+  /// No description provided for @uiQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'query'**
+  String get uiQuery;
+
+  /// No description provided for @uiQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question label'**
+  String get uiQuestionLabel;
+
+  /// No description provided for @uiRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get uiRead;
+
+  /// No description provided for @uiReason.
+  ///
+  /// In en, this message translates to:
+  /// **'reason'**
+  String get uiReason;
+
+  /// No description provided for @uiReasonForRejection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get uiReasonForRejection;
+
+  /// No description provided for @uiRecentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Requests'**
+  String get uiRecentRequests;
+
+  /// No description provided for @uiRefreshRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh requests'**
+  String get uiRefreshRequests;
+
+  /// No description provided for @uiRegistrationCouldNotBeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration could not be completed.'**
+  String get uiRegistrationCouldNotBeCompleted;
+
+  /// No description provided for @uiRegistrationForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration form'**
+  String get uiRegistrationForm;
+
+  /// No description provided for @uiRegistrationFormBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration Form Builder'**
+  String get uiRegistrationFormBuilder;
+
+  /// No description provided for @uiRegistrationFormPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration form published'**
+  String get uiRegistrationFormPublished;
+
+  /// No description provided for @uiRegistrationFormSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration form saved'**
+  String get uiRegistrationFormSaved;
+
+  /// No description provided for @uiRegistrationQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration Questions'**
+  String get uiRegistrationQuestions;
+
+  /// No description provided for @uiReject.
+  ///
+  /// In en, this message translates to:
+  /// **'reject'**
+  String get uiReject;
+
+  /// No description provided for @uiReject2.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get uiReject2;
+
+  /// No description provided for @uiRejectWithReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject with reason'**
+  String get uiRejectWithReason;
+
+  /// No description provided for @uiRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get uiRejected;
+
+  /// No description provided for @uiRejected2.
+  ///
+  /// In en, this message translates to:
+  /// **'rejected'**
+  String get uiRejected2;
+
+  /// No description provided for @uiRemoveCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove companion'**
+  String get uiRemoveCompanion;
+
+  /// No description provided for @uiRemoveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get uiRemoveFile;
+
+  /// No description provided for @uiRemoveSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove selection'**
+  String get uiRemoveSelection;
+
+  /// No description provided for @uiReplaceCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace cover'**
+  String get uiReplaceCover;
+
+  /// No description provided for @uiRequestAPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a place'**
+  String get uiRequestAPlace;
+
+  /// No description provided for @uiRequestCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Cancellation'**
+  String get uiRequestCancellation;
+
+  /// No description provided for @uiRequestCancellation2.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancellation'**
+  String get uiRequestCancellation2;
+
+  /// No description provided for @uiRequestCancellation3.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Cancellation?'**
+  String get uiRequestCancellation3;
+
+  /// No description provided for @uiRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get uiRequestSent;
+
+  /// No description provided for @uiRequestUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Request updated'**
+  String get uiRequestUpdated;
+
+  /// No description provided for @uiRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get uiRequests;
+
+  /// No description provided for @uiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get uiRequired;
+
+  /// No description provided for @uiRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements'**
+  String get uiRequirements;
+
+  /// No description provided for @uiReservationConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation confirmed'**
+  String get uiReservationConfirmed;
+
+  /// No description provided for @uiReservationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation Details'**
+  String get uiReservationDetails;
+
+  /// No description provided for @uiReservationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation not found.'**
+  String get uiReservationNotFound;
+
+  /// No description provided for @uiReservationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation rejected'**
+  String get uiReservationRejected;
+
+  /// No description provided for @uiReservationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation request'**
+  String get uiReservationRequest;
+
+  /// No description provided for @uiReservationRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation Request Sent'**
+  String get uiReservationRequestSent;
+
+  /// No description provided for @uiReservationStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation status updated'**
+  String get uiReservationStatusUpdated;
+
+  /// No description provided for @uiResetAllFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all filters'**
+  String get uiResetAllFilters;
+
+  /// No description provided for @uiRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get uiRetry;
+
+  /// No description provided for @uiRetryLoadingWilayas.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry loading wilayas'**
+  String get uiRetryLoadingWilayas;
+
+  /// No description provided for @uiRetryReservationCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry reservation check'**
+  String get uiRetryReservationCheck;
+
+  /// No description provided for @uiReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get uiReview;
+
+  /// No description provided for @uiReviewParticipantRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Review participant requests'**
+  String get uiReviewParticipantRequests;
+
+  /// No description provided for @uiReviewRequestsAndMakeDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review requests and make decisions'**
+  String get uiReviewRequestsAndMakeDecisions;
+
+  /// No description provided for @uiReviewReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Reservation'**
+  String get uiReviewReservation;
+
+  /// No description provided for @uiReviewReservation2.
+  ///
+  /// In en, this message translates to:
+  /// **'Review reservation'**
+  String get uiReviewReservation2;
+
+  /// No description provided for @uiRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get uiRoute;
+
+  /// No description provided for @uiSafra.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra'**
+  String get uiSafra;
+
+  /// No description provided for @uiSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get uiSaveChanges;
+
+  /// No description provided for @uiSaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get uiSaveProfile;
+
+  /// No description provided for @uiSaveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save question'**
+  String get uiSaveQuestion;
+
+  /// No description provided for @uiSaveRegistrationForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save registration form'**
+  String get uiSaveRegistrationForm;
+
+  /// No description provided for @uiSavedCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved cover'**
+  String get uiSavedCover;
+
+  /// No description provided for @uiSavedCoverImageCouldNotBeDisplayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved cover image could not be displayed.'**
+  String get uiSavedCoverImageCouldNotBeDisplayed;
+
+  /// No description provided for @uiSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get uiSaving;
+
+  /// No description provided for @uiSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get uiSchedule;
+
+  /// No description provided for @uiScheduleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule details'**
+  String get uiScheduleDetails;
+
+  /// No description provided for @uiSearch58Wilayas.
+  ///
+  /// In en, this message translates to:
+  /// **'Search 58 Wilayas'**
+  String get uiSearch58Wilayas;
+
+  /// No description provided for @uiSearchTravelerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search traveler name...'**
+  String get uiSearchTravelerName;
+
+  /// No description provided for @uiSearchTravelerName2.
+  ///
+  /// In en, this message translates to:
+  /// **'Search traveler name…'**
+  String get uiSearchTravelerName2;
+
+  /// No description provided for @uiSearchTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trips'**
+  String get uiSearchTrips;
+
+  /// No description provided for @uiSearchTripsPlacesOrAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trips, places, or agencies'**
+  String get uiSearchTripsPlacesOrAgencies;
+
+  /// No description provided for @uiSeeReservationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See reservation details'**
+  String get uiSeeReservationDetails;
+
+  /// No description provided for @uiSeeWhatTravelersWillSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See what travelers will see'**
+  String get uiSeeWhatTravelersWillSee;
+
+  /// No description provided for @uiSelectACategoryAndBothWilayas.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category and both Wilayas.'**
+  String get uiSelectACategoryAndBothWilayas;
+
+  /// No description provided for @uiSelectADate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get uiSelectADate;
+
+  /// No description provided for @uiSelectStartAndEndDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Select start and end dates'**
+  String get uiSelectStartAndEndDates;
+
+  /// No description provided for @uiSelectedCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected cover'**
+  String get uiSelectedCover;
+
+  /// No description provided for @uiSendAnUpdateToConfirmedTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an update to confirmed travelers'**
+  String get uiSendAnUpdateToConfirmedTravelers;
+
+  /// No description provided for @uiSep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sep'**
+  String get uiSep;
+
+  /// No description provided for @uiServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get uiServices;
+
+  /// No description provided for @uiShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get uiShowPassword;
+
+  /// No description provided for @uiSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get uiSignIn;
+
+  /// No description provided for @uiSignInToDiscoverExpeditionsOrManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to discover expeditions or manage the ones you publish.'**
+  String get uiSignInToDiscoverExpeditionsOrManage;
+
+  /// No description provided for @uiSignInToRequestAPlaceOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to request a place or check your reservation.'**
+  String get uiSignInToRequestAPlaceOr;
+
+  /// No description provided for @uiSignInToSeeYourReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your reservations.'**
+  String get uiSignInToSeeYourReservations;
+
+  /// No description provided for @uiSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'signature'**
+  String get uiSignature;
+
+  /// No description provided for @uiSigningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out...'**
+  String get uiSigningOut;
+
+  /// No description provided for @uiSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Soonest'**
+  String get uiSoonest;
+
+  /// No description provided for @uiSoonestDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Soonest departure'**
+  String get uiSoonestDeparture;
+
+  /// No description provided for @uiSortTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Trips'**
+  String get uiSortTrips;
+
+  /// No description provided for @uiStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get uiStarts;
+
+  /// No description provided for @uiStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get uiStatus;
+
+  /// No description provided for @uiStatusHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Status history'**
+  String get uiStatusHistory;
+
+  /// No description provided for @uiSubmitReservationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Reservation Request'**
+  String get uiSubmitReservationRequest;
+
+  /// No description provided for @uiT.
+  ///
+  /// In en, this message translates to:
+  /// **'T'**
+  String get uiT;
+
+  /// No description provided for @uiTargetExpeditionConfirmedTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Target expedition · confirmed travelers'**
+  String get uiTargetExpeditionConfirmedTravelers;
+
+  /// No description provided for @uiText.
+  ///
+  /// In en, this message translates to:
+  /// **'text'**
+  String get uiText;
+
+  /// No description provided for @uiTextarea.
+  ///
+  /// In en, this message translates to:
+  /// **'textarea'**
+  String get uiTextarea;
+
+  /// No description provided for @uiTheAgencyReviewsWaitlistedRequestsAndChooses.
+  ///
+  /// In en, this message translates to:
+  /// **'The agency reviews waitlisted requests and chooses replacements manually. No seat is assigned automatically.'**
+  String get uiTheAgencyReviewsWaitlistedRequestsAndChooses;
+
+  /// No description provided for @uiTheLocalWilayaCatalogIsUnavailableOr.
+  ///
+  /// In en, this message translates to:
+  /// **'The local Wilaya catalog is unavailable or incomplete.'**
+  String get uiTheLocalWilayaCatalogIsUnavailableOr;
+
+  /// No description provided for @uiTheRequestCouldNotBeSubmittedCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be submitted. Check required answers and uploaded files, then try again.'**
+  String get uiTheRequestCouldNotBeSubmittedCheck;
+
+  /// No description provided for @uiTheWaitingListIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The waiting list is empty.'**
+  String get uiTheWaitingListIsEmpty;
+
+  /// No description provided for @uiTheWilayaCatalogCouldNotBeLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The wilaya catalog could not be loaded.'**
+  String get uiTheWilayaCatalogCouldNotBeLoaded;
+
+  /// No description provided for @uiThisFileExceedsTheQuestionSizeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This file exceeds the question size limit.'**
+  String get uiThisFileExceedsTheQuestionSizeLimit;
+
+  /// No description provided for @uiThisIsHowTravelersWillSeeAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how travelers will see and fill out the form.'**
+  String get uiThisIsHowTravelersWillSeeAnd;
+
+  /// No description provided for @uiThisReservationWillBeCancelledImmediatelyAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation will be cancelled immediately and cannot be restored.'**
+  String get uiThisReservationWillBeCancelledImmediatelyAnd;
+
+  /// No description provided for @uiThisTripIsNotCurrentlyAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is not currently available.'**
+  String get uiThisTripIsNotCurrentlyAvailable;
+
+  /// No description provided for @uiThisWillTriggerAnUrgentNotificationFor.
+  ///
+  /// In en, this message translates to:
+  /// **'This will trigger an urgent notification for travelers.'**
+  String get uiThisWillTriggerAnUrgentNotificationFor;
+
+  /// No description provided for @uiTimestamp.
+  ///
+  /// In en, this message translates to:
+  /// **'timestamp'**
+  String get uiTimestamp;
+
+  /// No description provided for @uiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'title'**
+  String get uiTitle;
+
+  /// No description provided for @uiTooManyFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many files.'**
+  String get uiTooManyFiles;
+
+  /// No description provided for @uiTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get uiTotal;
+
+  /// No description provided for @uiTravelAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel agency'**
+  String get uiTravelAgency;
+
+  /// No description provided for @uiTravelTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel together'**
+  String get uiTravelTogether;
+
+  /// No description provided for @uiTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler'**
+  String get uiTraveler;
+
+  /// No description provided for @uiTraveler2.
+  ///
+  /// In en, this message translates to:
+  /// **'traveler'**
+  String get uiTraveler2;
+
+  /// No description provided for @uiTravelerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler Profile'**
+  String get uiTravelerProfile;
+
+  /// No description provided for @uiTravelerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler request'**
+  String get uiTravelerRequest;
+
+  /// No description provided for @uiTravelerViewSimulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler View Simulator'**
+  String get uiTravelerViewSimulator;
+
+  /// No description provided for @uiTravelersDiscoverMemorableTripsAgenciesCreateAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelers discover memorable trips. Agencies create and manage them. Safra brings both sides together across Algeria.'**
+  String get uiTravelersDiscoverMemorableTripsAgenciesCreateAnd;
+
+  /// No description provided for @uiTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'trip'**
+  String get uiTrip;
+
+  /// No description provided for @uiTrip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get uiTrip2;
+
+  /// No description provided for @uiTripAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip announcements'**
+  String get uiTripAnnouncements;
+
+  /// No description provided for @uiTripAnnouncements2.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Announcements'**
+  String get uiTripAnnouncements2;
+
+  /// No description provided for @uiTripCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip cancelled'**
+  String get uiTripCancelled;
+
+  /// No description provided for @uiTripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Details'**
+  String get uiTripDetails;
+
+  /// No description provided for @uiTripDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details unavailable'**
+  String get uiTripDetailsUnavailable;
+
+  /// No description provided for @uiTripHasStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip has started'**
+  String get uiTripHasStarted;
+
+  /// No description provided for @uiTripManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip management'**
+  String get uiTripManagement;
+
+  /// No description provided for @uiTripMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip media'**
+  String get uiTripMedia;
+
+  /// No description provided for @uiTripNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip not found'**
+  String get uiTripNotFound;
+
+  /// No description provided for @uiTripPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip published'**
+  String get uiTripPublished;
+
+  /// No description provided for @uiTripRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Registration'**
+  String get uiTripRegistration;
+
+  /// No description provided for @uiTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip title'**
+  String get uiTripTitle;
+
+  /// No description provided for @uiTripsPublishedByTravelAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips published by travel agencies'**
+  String get uiTripsPublishedByTravelAgencies;
+
+  /// No description provided for @uiTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get uiTryAgain;
+
+  /// No description provided for @uiUnableToChangeReservationStatusPleaseTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to change reservation status. Please try again.'**
+  String get uiUnableToChangeReservationStatusPleaseTry;
+
+  /// No description provided for @uiUnableToLeaveTheWaitingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to leave the waiting list.'**
+  String get uiUnableToLeaveTheWaitingList;
+
+  /// No description provided for @uiUnableToLoadReservationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load reservation. Retry'**
+  String get uiUnableToLoadReservationRetry;
+
+  /// No description provided for @uiUnableToLoadReservationsCheckYourConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load reservations. Check your connection and retry.'**
+  String get uiUnableToLoadReservationsCheckYourConnection;
+
+  /// No description provided for @uiUnableToLoadTheAgencyRegistrationForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the agency registration form.'**
+  String get uiUnableToLoadTheAgencyRegistrationForm;
+
+  /// No description provided for @uiUnableToLoadThisReservationPleaseSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this reservation. Please sign in or retry.'**
+  String get uiUnableToLoadThisReservationPleaseSign;
+
+  /// No description provided for @uiUnableToLoadTripFiltersCheckYour.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load trip filters. Check your connection and retry.'**
+  String get uiUnableToLoadTripFiltersCheckYour;
+
+  /// No description provided for @uiUnableToSignInPleaseTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to sign in. Please try again.'**
+  String get uiUnableToSignInPleaseTryAgain;
+
+  /// No description provided for @uiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get uiUnavailable;
+
+  /// No description provided for @uiUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get uiUnread;
+
+  /// No description provided for @uiUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'unverified'**
+  String get uiUnverified;
+
+  /// No description provided for @uiUpdateTripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Update trip details'**
+  String get uiUpdateTripDetails;
+
+  /// No description provided for @uiUploadCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cover'**
+  String get uiUploadCover;
+
+  /// No description provided for @uiUploadFailedCheckYourConnectionAndTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Check your connection and try again.'**
+  String get uiUploadFailedCheckYourConnectionAndTry;
+
+  /// No description provided for @uiUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get uiUploading;
+
+  /// No description provided for @uiUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'url'**
+  String get uiUrl;
+
+  /// No description provided for @uiUseAValidDateInYyyyMm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a valid date in YYYY-MM-DD format.'**
+  String get uiUseAValidDateInYyyyMm;
+
+  /// No description provided for @uiUseAtLeast12Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 12 characters'**
+  String get uiUseAtLeast12Characters;
+
+  /// No description provided for @uiUseAtMost128Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 128 characters'**
+  String get uiUseAtMost128Characters;
+
+  /// No description provided for @uiUseAtMost160CharactersForYour.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 160 characters for your full name'**
+  String get uiUseAtMost160CharactersForYour;
+
+  /// No description provided for @uiUseInternationalFormatForExample213555123456.
+  ///
+  /// In en, this message translates to:
+  /// **'Use international format, for example +213555123456'**
+  String get uiUseInternationalFormatForExample213555123456;
+
+  /// No description provided for @uiUseInternationalFormatForExample2135551234562.
+  ///
+  /// In en, this message translates to:
+  /// **'Use international format, for example +213555123456.'**
+  String get uiUseInternationalFormatForExample2135551234562;
+
+  /// No description provided for @uiUseInternationalPhoneFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Use international phone format.'**
+  String get uiUseInternationalPhoneFormat;
+
+  /// No description provided for @uiValue.
+  ///
+  /// In en, this message translates to:
+  /// **'value'**
+  String get uiValue;
+
+  /// No description provided for @uiVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'verified'**
+  String get uiVerified;
+
+  /// No description provided for @uiViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get uiViewAll;
+
+  /// No description provided for @uiViewConfirmedTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'View confirmed travelers'**
+  String get uiViewConfirmedTravelers;
+
+  /// No description provided for @uiViewTheFifoWaitingQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'View the FIFO waiting queue'**
+  String get uiViewTheFifoWaitingQueue;
+
+  /// No description provided for @uiViewTripReservationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip & reservation details'**
+  String get uiViewTripReservationDetails;
+
+  /// No description provided for @uiVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'visibility'**
+  String get uiVisibility;
+
+  /// No description provided for @uiWaitForUploadsToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for uploads to finish.'**
+  String get uiWaitForUploadsToFinish;
+
+  /// No description provided for @uiWaitingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting List'**
+  String get uiWaitingList;
+
+  /// No description provided for @uiWaitingListQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting List Queue'**
+  String get uiWaitingListQueue;
+
+  /// No description provided for @uiWaitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlisted'**
+  String get uiWaitlisted;
+
+  /// No description provided for @uiSingleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'single_choice'**
+  String get uiSingleChoice;
+
+  /// No description provided for @uiMultipleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'multiple_choice'**
+  String get uiMultipleChoice;
+
+  /// No description provided for @uiWaitlisted2.
+  ///
+  /// In en, this message translates to:
+  /// **'waitlisted'**
+  String get uiWaitlisted2;
+
+  /// No description provided for @uiWebp.
+  ///
+  /// In en, this message translates to:
+  /// **'webp'**
+  String get uiWebp;
+
+  /// No description provided for @uiWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get uiWebsite;
+
+  /// No description provided for @uiWebsiteUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Website URL'**
+  String get uiWebsiteUrl;
+
+  /// No description provided for @uiWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get uiWelcomeBack;
+
+  /// No description provided for @uiWhereToBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to begin'**
+  String get uiWhereToBegin;
+
+  /// No description provided for @uiWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilaya'**
+  String get uiWilaya;
+
+  /// No description provided for @uiWilayaOfResidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilaya of residence'**
+  String get uiWilayaOfResidence;
+
+  /// No description provided for @uiWilayas.
+  ///
+  /// In en, this message translates to:
+  /// **'wilayas'**
+  String get uiWilayas;
+
+  /// No description provided for @uiWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get uiWithdraw;
+
+  /// No description provided for @uiWithdrawReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Reservation?'**
+  String get uiWithdrawReservation;
+
+  /// No description provided for @uiYouHaveNoNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no notifications yet.'**
+  String get uiYouHaveNoNotificationsYet;
+
+  /// No description provided for @uiYouLeftTheWaitingList.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the waiting list'**
+  String get uiYouLeftTheWaitingList;
+
+  /// No description provided for @uiYouExampleCom.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get uiYouExampleCom;
+
+  /// No description provided for @uiYourRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get uiYourRequests;
+
+  /// No description provided for @uiYourReservationWillStayConfirmedUntilThe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reservation will stay confirmed until the agency approves your cancellation request.'**
+  String get uiYourReservationWillStayConfirmedUntilThe;
+
+  /// No description provided for @uiYourSafraJourneyStartsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SAFRA JOURNEY STARTS HERE'**
+  String get uiYourSafraJourneyStartsHere;
+
+  /// No description provided for @uiYourTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip'**
+  String get uiYourTrip;
+
+  /// No description provided for @tripCategorySahara.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahara'**
+  String get tripCategorySahara;
+
+  /// No description provided for @tripCategoryHiking.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiking'**
+  String get tripCategoryHiking;
+
+  /// No description provided for @tripCategoryCamping.
+  ///
+  /// In en, this message translates to:
+  /// **'Camping'**
+  String get tripCategoryCamping;
+
+  /// No description provided for @tripCategoryCultural.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultural'**
+  String get tripCategoryCultural;
+
+  /// No description provided for @tripCategoryBeach.
+  ///
+  /// In en, this message translates to:
+  /// **'Beach'**
+  String get tripCategoryBeach;
+
+  /// No description provided for @tripCategoryFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get tripCategoryFamily;
+
+  /// No description provided for @tripCategorySchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get tripCategorySchool;
+
+  /// No description provided for @tripCategoryOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get tripCategoryOthers;
+
+  /// No description provided for @tripCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String tripCount(int count);
+
+  /// No description provided for @dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String dayCount(int count);
+
+  /// No description provided for @travelerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 traveler} other{{count} travelers}}'**
+  String travelerCount(int count);
+
+  /// No description provided for @participantCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 participant} other{{count} participants}}'**
+  String participantCount(int count);
+
+  /// No description provided for @spotCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot} other{{count} spots}}'**
+  String spotCount(int count);
+
+  /// No description provided for @placeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place} other{{count} places}}'**
+  String placeCount(int count);
+
+  /// No description provided for @availablePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{available} of {total} places available'**
+  String availablePlaces(int available, int total);
+
+  /// No description provided for @pricePerTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} DZD / traveler'**
+  String pricePerTraveler(String price);
+
+  /// No description provided for @pricePerPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} DZD / person'**
+  String pricePerPerson(String price);
+
+  /// No description provided for @pricePerTravelerLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} DZD per traveler'**
+  String pricePerTravelerLong(String price);
+
+  /// No description provided for @companionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Companion {number}'**
+  String companionNumber(int number);
+
+  /// No description provided for @goodMorningName.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String goodMorningName(String name);
+
+  /// No description provided for @requestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Requests'**
+  String requestCount(int count);
+
+  /// No description provided for @confirmedTravelerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Confirmed Travelers'**
+  String confirmedTravelerCount(int count);
+
+  /// No description provided for @attachmentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attachment(s) submitted'**
+  String attachmentCount(int count);
+
+  /// No description provided for @reservationReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {code}'**
+  String reservationReference(String code);
+
+  /// No description provided for @bookingReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking reference: {code}'**
+  String bookingReference(String code);
+
+  /// No description provided for @reservationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String reservationStatus(String status);
+
+  /// No description provided for @agencyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency status: {status}'**
+  String agencyStatus(String status);
+
+  /// No description provided for @departureRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'{departure} to {destination} · {days} days'**
+  String departureRoute(String departure, String destination, int days);
+
+  /// No description provided for @placeAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} places left'**
+  String placeAvailable(int count);
+
+  /// No description provided for @meetingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting point: {location}'**
+  String meetingPoint(String location);
+
+  /// No description provided for @agencyNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency: {name}'**
+  String agencyNameLabel(String name);
+
+  /// No description provided for @destinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination: {name}'**
+  String destinationLabel(String name);
+
+  /// No description provided for @startsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts: {date}'**
+  String startsLabel(String date);
+
+  /// No description provided for @endsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends: {date}'**
+  String endsLabel(String date);
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration: {days} days'**
+  String durationLabel(int days);
+
+  /// No description provided for @pricePerTravelerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per traveler: {price} DZD'**
+  String pricePerTravelerLabel(String price);
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required.'**
+  String fieldRequired(String field);
+
+  /// No description provided for @minimumValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum: {value}'**
+  String minimumValue(String value);
+
+  /// No description provided for @maximumValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum: {value}'**
+  String maximumValue(String value);
+
+  /// No description provided for @minimumLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least {count} characters.'**
+  String minimumLength(int count);
+
+  /// No description provided for @maximumLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at most {count} characters.'**
+  String maximumLength(int count);
+
+  /// No description provided for @fileLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This question allows at most {count} file(s).'**
+  String fileLimit(int count);
+
+  /// No description provided for @enterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {field}'**
+  String enterField(String field);
+
+  /// No description provided for @selectField.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {field}'**
+  String selectField(String field);
+
+  /// No description provided for @uploadedAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded attachment {number}'**
+  String uploadedAttachment(int number);
+
+  /// No description provided for @enterFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your first name'**
+  String get enterFirstName;
+
+  /// No description provided for @enterLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your last name'**
+  String get enterLastName;
+
+  /// No description provided for @newExpeditionStep.
+  ///
+  /// In en, this message translates to:
+  /// **'New Expedition (1/3)'**
+  String get newExpeditionStep;
+
+  /// No description provided for @helpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.'**
+  String get helpBody;
+
+  /// No description provided for @submittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {date}'**
+  String submittedOn(String date);
+
+  /// No description provided for @departureCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure in {days} days and {hours} hours'**
+  String departureCountdown(int days, int hours);
+
+  /// No description provided for @requestSentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request for {count} participants has been sent to the agency for manual review.'**
+  String requestSentCount(int count);
+
+  /// No description provided for @requestApprovalSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve request ({count} spots)'**
+  String requestApprovalSpots(int count);
+
+  /// No description provided for @reserveSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve {count} seats for {code}?'**
+  String reserveSeats(int count, String code);
+
+  /// No description provided for @waitQueueSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} spots · Waiting queue'**
+  String waitQueueSpots(int count);
+
+  /// No description provided for @reservationWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'View your {status} reservation'**
+  String reservationWithStatus(String status);
+
+  /// No description provided for @upToTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} travelers, including you. Each companion answers the same participant questions.'**
+  String upToTravelers(int count);
+
+  /// No description provided for @tripPriceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Published trip prices: {minimum} to {maximum} DZD'**
+  String tripPriceRange(String minimum, String maximum);
+
+  /// No description provided for @uiAlgeria.
+  ///
+  /// In en, this message translates to:
+  /// **'Algeria'**
+  String get uiAlgeria;
+
+  /// No description provided for @uiDepartureCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure city'**
+  String get uiDepartureCity;
+
+  /// No description provided for @uiDestinationCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination city'**
+  String get uiDestinationCity;
+
+  /// No description provided for @uiDepartureLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure location'**
+  String get uiDepartureLocation;
+
+  /// No description provided for @uiDestinationLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination location'**
+  String get uiDestinationLocation;
+
+  /// No description provided for @uiDestinationWilaya2.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination Wilaya'**
+  String get uiDestinationWilaya2;
+
+  /// No description provided for @uiOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get uiOptional;
+
+  /// No description provided for @uiNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone'**
+  String get uiNoPhone;
+
+  /// No description provided for @uiQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get uiQuestion;
+
+  /// No description provided for @upToParticipantsPerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} participants per request'**
+  String upToParticipantsPerRequest(int count);
+
+  /// No description provided for @confirmedCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'{confirmed}/{capacity} confirmed'**
+  String confirmedCapacity(int confirmed, int capacity);
+
+  /// No description provided for @participantNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant {number}'**
+  String participantNumber(int number);
+
+  /// No description provided for @cancelReservedSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {code} and release {count} reserved seat(s)?'**
+  String cancelReservedSeats(String code, int count);
+
+  /// No description provided for @nextActionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for agency review. You may edit or withdraw this request.'**
+  String get nextActionPending;
+
+  /// No description provided for @nextActionWaitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'The agency will contact you if a place becomes available.'**
+  String get nextActionWaitlisted;
+
+  /// No description provided for @nextActionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is confirmed. Check the meeting details before departure.'**
+  String get nextActionConfirmed;
+
+  /// No description provided for @nextActionCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting agency approval of your cancellation.'**
+  String get nextActionCancellation;
+
+  /// No description provided for @nextActionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The agency declined this request.'**
+  String get nextActionRejected;
+
+  /// No description provided for @nextActionClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation is closed.'**
+  String get nextActionClosed;
+
+  /// No description provided for @uiUnableVerifySession.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to verify your session. Check your connection.'**
+  String get uiUnableVerifySession;
+
+  /// No description provided for @uiSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired.'**
+  String get uiSessionExpired;
+
+  /// No description provided for @uiSessionRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session could not be refreshed.'**
+  String get uiSessionRefreshFailed;
+
+  /// No description provided for @uiRequestCouldNotBeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be completed.'**
+  String get uiRequestCouldNotBeCompleted;
+
+  /// No description provided for @uiCancellationRequestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation request submitted'**
+  String get uiCancellationRequestSubmitted;
+
+  /// No description provided for @uiReservationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation cancelled'**
+  String get uiReservationCancelled;
+
+  /// No description provided for @uiReservationWaitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation waitlisted'**
+  String get uiReservationWaitlisted;
+
+  /// No description provided for @uiReservationCancellationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation cancellation approved'**
+  String get uiReservationCancellationApproved;
+
+  /// No description provided for @uiNewReservationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'New reservation request'**
+  String get uiNewReservationRequest;
+
+  /// No description provided for @statusCancelledByTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by traveler'**
+  String get statusCancelledByTraveler;
+
+  /// No description provided for @statusCancelledByAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by agency'**
+  String get statusCancelledByAgency;
+
+  /// No description provided for @notificationTripCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip \'{trip}\' has been cancelled by the agency.'**
+  String notificationTripCancelled(String trip);
+
+  /// No description provided for @notificationCancellationSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'A cancellation request was submitted for {trip}.'**
+  String notificationCancellationSubmitted(String trip);
+
+  /// No description provided for @notificationReservationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reservation for {trip} was cancelled.'**
+  String notificationReservationCancelled(String trip);
+
+  /// No description provided for @notificationReservationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reservation for {trip} is now {status}.'**
+  String notificationReservationStatus(String trip, String status);
+
+  /// No description provided for @notificationNewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} was submitted for {trip}.'**
+  String notificationNewRequest(String code, String trip);
+
+  /// No description provided for @createAccountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a {type} account'**
+  String createAccountType(String type);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

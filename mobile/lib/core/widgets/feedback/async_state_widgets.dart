@@ -1,3 +1,5 @@
+import '../../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/safra_colors.dart';
@@ -7,16 +9,23 @@ import '../../theme/safra_typography.dart';
 import '../safra_status_badge.dart';
 
 abstract final class SafraFeedback {
-  static SnackBar success(String message) => _message(message, SafraStatusTone.positive);
-  static SnackBar error(String message) => _message(message, SafraStatusTone.negative);
-  static SnackBar warning(String message) => _message(message, SafraStatusTone.notice);
-  static SnackBar info(String message) => _message(message, SafraStatusTone.information);
+  static SnackBar success(String message) =>
+      _message(message, SafraStatusTone.positive);
+  static SnackBar error(String message) =>
+      _message(message, SafraStatusTone.negative);
+  static SnackBar warning(String message) =>
+      _message(message, SafraStatusTone.notice);
+  static SnackBar info(String message) =>
+      _message(message, SafraStatusTone.information);
   static SnackBar status(String message, String status) =>
       _message(message, SafraStatusTone.fromStatus(status));
 
   static SnackBar _message(String message, SafraStatusTone tone) => SnackBar(
     backgroundColor: tone.background,
-    content: Text(message, style: SafraTypography.body.copyWith(color: tone.foreground)),
+    content: LocalizedText(
+      message,
+      style: SafraTypography.body.copyWith(color: tone.foreground),
+    ),
   );
 }
 
@@ -40,16 +49,21 @@ class SafraErrorCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message, style: SafraTypography.body.copyWith(color: SafraColors.error)),
+            LocalizedText(
+              message,
+              style: SafraTypography.body.copyWith(color: SafraColors.error),
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: SafraSpacing.sm),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: SafraColors.error),
+                  style: TextButton.styleFrom(
+                    foregroundColor: SafraColors.error,
+                  ),
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Try again'),
+                  label: const LocalizedText('Try again'),
                 ),
               ),
             ],
@@ -84,7 +98,7 @@ class SafraEmptyCard extends StatelessWidget {
               size: 32,
             ),
             const SizedBox(height: SafraSpacing.sm),
-            Text(
+            LocalizedText(
               message,
               style: SafraTypography.body,
               textAlign: TextAlign.center,

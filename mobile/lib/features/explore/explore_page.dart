@@ -1,3 +1,7 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/catalog_labels.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -243,7 +247,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           children: [
             const SafraPageHeader(title: 'Explore Algeria'),
             const SizedBox(height: 4),
-            const Text(
+            const LocalizedText(
               'Trips published by travel agencies',
               style: SafraTypography.secondary,
             ),
@@ -272,10 +276,13 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     onSubmitted: (_) => _loadTrips(reset: true),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search trips, places, or agencies',
+                      hintText: translateUi(
+                        context,
+                        'Search trips, places, or agencies',
+                      ),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: translateUi(context, 'Clear search'),
                         onPressed: () {
                           _searchController.clear();
                           _loadTrips(reset: true);
@@ -287,7 +294,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 ),
                 const SizedBox(width: 10),
                 IconButton.filledTonal(
-                  tooltip: 'Filter trips',
+                  tooltip: translateUi(context, 'Filter trips'),
                   onPressed: () => context.push('/traveler/filters'),
                   icon: const Icon(Icons.tune),
                 ),
@@ -297,7 +304,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     _total == 1 ? '1 trip' : '$_total trips',
                     style: SafraTypography.sectionHeading,
                   ),
@@ -316,19 +323,19 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     items: const [
                       DropdownMenuItem(
                         value: 'starts_soon',
-                        child: Text('Soonest'),
+                        child: LocalizedText('Soonest'),
                       ),
                       DropdownMenuItem(
                         value: 'price_low_to_high',
-                        child: Text('Price ↑'),
+                        child: LocalizedText('Price ↑'),
                       ),
                       DropdownMenuItem(
                         value: 'price_high_to_low',
-                        child: Text('Price ↓'),
+                        child: LocalizedText('Price ↓'),
                       ),
                       DropdownMenuItem(
                         value: 'most_available',
-                        child: Text('Available'),
+                        child: LocalizedText('Available'),
                       ),
                     ],
                   ),
@@ -336,7 +343,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               ],
             ),
             if (_minPrice != null && _maxPrice != null)
-              Text(
+              LocalizedText(
                 'Published trip prices: $_minPrice to $_maxPrice DZD',
                 style: SafraTypography.caption,
               ),
@@ -352,11 +359,11 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             else if (_error != null)
               Column(
                 children: [
-                  Text(_error!, style: SafraTypography.secondary),
+                  LocalizedText(_error!, style: SafraTypography.secondary),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: () => _loadTrips(reset: true),
-                    child: const Text('Retry'),
+                    child: const LocalizedText('Retry'),
                   ),
                 ],
               )
@@ -364,7 +371,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32),
-                  child: Text(
+                  child: LocalizedText(
                     'No trips match your search.',
                     style: SafraTypography.secondary,
                   ),
@@ -394,7 +401,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   String _wilayaLabel(String? code, String fallback) {
     if (code == null) return fallback;
     for (final item in _wilayas) {
-      if (item['code'] == code) return '${item['code']}  -  ${item['name']}';
+      if (item['code'] == code) {
+        return '${item['code']}  -  ${wilayaName(context, item)}';
+      }
     }
     return fallback;
   }
@@ -409,7 +418,7 @@ class _LocationButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton.icon(
     onPressed: onTap,
     icon: const Icon(Icons.location_on_outlined, size: 18),
-    label: Text(label),
+    label: LocalizedText(label),
     style: TextButton.styleFrom(
       foregroundColor: SafraColors.primary,
       padding: EdgeInsets.zero,
@@ -432,9 +441,10 @@ class _WilayaPickerState extends State<_WilayaPicker> {
   Widget build(BuildContext context) {
     final matches = widget.wilayas
         .where(
-          (item) => '${item['code']} ${item['name']}'.toLowerCase().contains(
-            query.toLowerCase(),
-          ),
+          (item) =>
+              '${item['code']} ${item['name']} ${item['nameFr']} ${item['nameAr']}'
+                  .toLowerCase()
+                  .contains(query.toLowerCase()),
         )
         .toList(growable: false);
     return SafeArea(
@@ -446,9 +456,9 @@ class _WilayaPickerState extends State<_WilayaPicker> {
               padding: const EdgeInsets.all(16),
               child: TextField(
                 onChanged: (value) => setState(() => query = value),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search),
-                  hintText: 'Search 58 Wilayas',
+                  hintText: translateUi(context, 'Search 58 Wilayas'),
                 ),
               ),
             ),
@@ -458,7 +468,9 @@ class _WilayaPickerState extends State<_WilayaPicker> {
                 itemBuilder: (context, index) {
                   final wilaya = matches[index];
                   return ListTile(
-                    title: Text('${wilaya['code']}  -  ${wilaya['name']}'),
+                    title: LocalizedText(
+                      '${wilaya['code']}  -  ${wilayaName(context, wilaya)}',
+                    ),
                     onTap: () => Navigator.pop(context, wilaya),
                   );
                 },

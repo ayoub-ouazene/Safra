@@ -1,5 +1,9 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../core/widgets/feedback/async_state_widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/safra_spacing.dart';
@@ -37,16 +41,16 @@ class WaitingListPage extends ConsumerWidget {
               error: (_, _) => TextButton(
                 onPressed: () =>
                     ref.invalidate(reservationDetailsProvider(reservationId)),
-                child: const Text('Unable to load reservation. Retry'),
+                child: const LocalizedText('Unable to load reservation. Retry'),
               ),
               data: (reservation) {
                 if (reservation == null) {
-                  return const Text('Reservation not found.');
+                  return const LocalizedText('Reservation not found.');
                 }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       reservation.trip.title,
                       style: SafraTypography.sectionHeading,
                     ),
@@ -55,18 +59,20 @@ class WaitingListPage extends ConsumerWidget {
                       'Status: ${reservation.status.replaceAll('_', ' ')}',
                       tone: SafraStatusTone.fromStatus(reservation.status),
                     ),
-                    Text(
+                    LocalizedText(
                       'Reference: ${reservation.referenceCode}',
                       style: SafraTypography.secondary,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    const LocalizedText(
                       'The agency reviews waitlisted requests and chooses replacements manually. No seat is assigned automatically.',
                       style: SafraTypography.body,
                     ),
                     if (reservation.status == 'waitlisted')
                       OutlinedButton(
-                        style: safraOutlineButtonStyle(foreground: SafraColors.error),
+                        style: safraOutlineButtonStyle(
+                          foreground: SafraColors.error,
+                        ),
                         onPressed: () async {
                           final leave = await showWithdrawReservationDialog(
                             context,
@@ -90,12 +96,14 @@ class WaitingListPage extends ConsumerWidget {
                           } catch (_) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SafraFeedback.error('Unable to leave the waiting list.'),
+                                SafraFeedback.error(
+                                  'Unable to leave the waiting list.',
+                                ),
                               );
                             }
                           }
                         },
-                        child: const Text('Leave waiting list'),
+                        child: const LocalizedText('Leave waiting list'),
                       ),
                   ],
                 );

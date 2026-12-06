@@ -1,3 +1,5 @@
+import '../../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,6 +8,7 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_bottom_bar.dart';
 import '../../../core/widgets/safra_page_header.dart';
+import '../../../l10n/translation_lookup.dart';
 
 abstract final class AgencyDesign {
   static const pagePadding = EdgeInsets.fromLTRB(20, 16, 20, 24);
@@ -123,7 +126,7 @@ class AgencyBottomBar extends StatelessWidget {
           NavigationDestination(
             icon: Icon(icon),
             selectedIcon: Icon(selectedIcon),
-            label: label,
+            label: translateUi(context, label),
           ),
       ],
     );
@@ -209,7 +212,7 @@ class AgencyPrimaryButton extends StatelessWidget {
                 Icon(icon, size: 18),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              LocalizedText(label),
             ],
           );
     return SizedBox(
@@ -251,7 +254,7 @@ class AgencyOutlineButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 18),
-        label: Text(label),
+        label: LocalizedText(label),
       ),
     );
   }
@@ -268,7 +271,9 @@ class AgencySectionHeading extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(child: Text(title, style: SafraTypography.sectionHeading)),
+        Expanded(
+          child: LocalizedText(title, style: SafraTypography.sectionHeading),
+        ),
         ?action,
       ],
     );
@@ -290,7 +295,7 @@ class AgencySearchField extends StatelessWidget {
     return TextField(
       onChanged: onChanged,
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: translateUi(context, hintText),
         prefixIcon: const Icon(Icons.search, size: 20),
         filled: true,
         fillColor: AgencyDesign.surface,
@@ -327,7 +332,7 @@ class AgencyMetricTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             value,
             style: SafraTypography.pageTitle.copyWith(
               fontSize: 26,
@@ -335,7 +340,7 @@ class AgencyMetricTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          LocalizedText(
             label,
             style: SafraTypography.caption.copyWith(color: AgencyDesign.muted),
           ),
@@ -373,7 +378,7 @@ class AgencyActionRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     title,
                     style: SafraTypography.body.copyWith(
                       fontWeight: FontWeight.w600,
@@ -381,7 +386,7 @@ class AgencyActionRow extends StatelessWidget {
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 3),
-                    Text(subtitle!, style: SafraTypography.caption),
+                    LocalizedText(subtitle!, style: SafraTypography.caption),
                   ],
                 ],
               ),

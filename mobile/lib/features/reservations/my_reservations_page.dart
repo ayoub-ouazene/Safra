@@ -1,3 +1,7 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/translation_lookup.dart';
+
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
@@ -47,7 +51,10 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
             children: [
               const SafraPageHeader(title: 'My Reservations'),
               const SizedBox(height: 12),
-              const Text('Your requests', style: SafraTypography.pageTitle),
+              const LocalizedText(
+                'Your requests',
+                style: SafraTypography.pageTitle,
+              ),
               const SizedBox(height: 16),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -65,8 +72,9 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text(
-                            '${choice.$2}${choice.$1 == null ? ' (${items.length})' : ' (${items.where((item) => item.status == choice.$1).length})'}',
+                          label: LocalizedText(
+                            '${translateUi(context, choice.$2)}${choice.$1 == null ? ' (${items.length})' : ' (${items.where((item) => item.status == choice.$1).length})'}',
+                            translate: false,
                           ),
                           selected: status == choice.$1,
                           onSelected: (_) => setState(() => status = choice.$1),
@@ -130,7 +138,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                               ),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text(
+                                child: LocalizedText(
                                   reservation.referenceCode,
                                   style: SafraTypography.cardTitle,
                                 ),
@@ -148,7 +156,9 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             children: [
                               SafraStatusBadge(
                                 reservation.status.replaceAll('_', ' '),
-                                tone: SafraStatusTone.fromStatus(reservation.status),
+                                tone: SafraStatusTone.fromStatus(
+                                  reservation.status,
+                                ),
                               ),
                               SafraStatusBadge(
                                 '${reservation.seatCount} traveler${reservation.seatCount == 1 ? '' : 's'}',
@@ -156,14 +166,14 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          Text(
-                            'Submitted ${reservation.submittedAt.toLocal()}',
+                          LocalizedText(
+                            'Submitted ${localizedDateTime(context, reservation.submittedAt)}',
                             style: SafraTypography.caption,
                           ),
                           const SizedBox(height: 12),
                           const Align(
                             alignment: Alignment.centerRight,
-                            child: Text(
+                            child: LocalizedText(
                               'See reservation details',
                               style: TextStyle(
                                 color: SafraColors.primary,
@@ -181,5 +191,4 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
       ),
     );
   }
-
 }
