@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
 import '../../core/network/connectivity_service.dart';
+import '../../features/notifications/push_controller.dart';
 import 'feedback/async_state_widgets.dart';
 
 class ProfileLogoutButton extends ConsumerStatefulWidget {
@@ -24,15 +27,15 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Log out of Safra?'),
+        title: const LocalizedText('Log out of Safra?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Log out'),
+            child: const LocalizedText('Log out'),
           ),
         ],
       ),
@@ -41,7 +44,9 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final logout = ref
+      final push = ref.read(pushControllerProvider);
+      await push.signOut();
+      await ref
           .read(authRepositoryProvider)
           .logout(
             localOnly: !ref.read(connectivityServiceProvider).canUseBackend,
@@ -51,7 +56,6 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
       ref.invalidate(notificationsProvider);
       ref.invalidate(myReservationsProvider);
       ref.invalidate(reservationDetailsProvider);
-      await logout;
     } catch (_) {
       if (messenger.mounted) {
         messenger.showSnackBar(
@@ -68,6 +72,6 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
   @override
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: !widget.enabled || _busy ? null : _logout,
-    child: Text(_busy ? 'Signing out...' : 'Log Out'),
+    child: LocalizedText(_busy ? 'Signing out...' : 'Log Out'),
   );
 }

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "106228842566",
+    "project_id": "safra-786e8",
+    "storage_bucket": "safra-786e8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:106228842566:android:cf42e45f8dd13b81bf8a47",
+        "android_client_info": {
+          "package_name": "com.example.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA73_R8JBPTcf3J4ZqSXfghoEKU8c9OM-g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:106228842566:android:160dbb61a5809ce8bf8a47",
+        "android_client_info": {
+          "package_name": "com.safra.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA73_R8JBPTcf3J4ZqSXfghoEKU8c9OM-g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

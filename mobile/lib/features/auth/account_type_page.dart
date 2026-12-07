@@ -1,3 +1,7 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +28,7 @@ class AccountTypePage extends StatelessWidget {
             Row(
               children: [
                 IconButton(
-                  tooltip: 'Back',
+                  tooltip: translateUi(context, 'Back'),
                   onPressed: () => context.go('/'),
                   icon: const Icon(Icons.arrow_back),
                 ),
@@ -35,13 +39,13 @@ class AccountTypePage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 32),
-            const Text(
+            const LocalizedText(
               'Create your Safra account',
               style: SafraTypography.pageTitle,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
-            const Text(
+            const LocalizedText(
               'Choose the experience that fits your journey.',
               style: SafraTypography.body,
               textAlign: TextAlign.center,
@@ -64,7 +68,7 @@ class AccountTypePage extends StatelessWidget {
             Center(
               child: TextButton(
                 onPressed: () => context.go('/login'),
-                child: const Text('Already have an account? Sign in'),
+                child: const LocalizedText('Already have an account? Sign in'),
               ),
             ),
           ],
@@ -91,7 +95,7 @@ class _AccountTypeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Create a $title account',
+      label: context.l10n.createAccountType(translateUi(context, title)),
       child: Material(
         color: SafraColors.surface,
         borderRadius: const BorderRadius.all(Radius.circular(14)),
@@ -121,9 +125,12 @@ class _AccountTypeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: SafraTypography.cardTitle),
+                      LocalizedText(title, style: SafraTypography.cardTitle),
                       const SizedBox(height: 6),
-                      Text(description, style: SafraTypography.secondary),
+                      LocalizedText(
+                        description,
+                        style: SafraTypography.secondary,
+                      ),
                     ],
                   ),
                 ),

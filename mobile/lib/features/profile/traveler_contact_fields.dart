@@ -1,3 +1,6 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,22 +57,23 @@ class TravelerContactFields extends ConsumerWidget {
           enabled: enabled,
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumber],
-          decoration: const InputDecoration(
-            labelText: 'Phone number',
-            hintText: '0555 12 34 56',
+          decoration: InputDecoration(
+            labelText: translateUi(context, 'Phone number'),
+            hintText: translateUi(context, '0555 12 34 56'),
           ),
           validator: (v) =>
               !requiredFields && !requirePhone && (v ?? '').trim().isEmpty
               ? null
               : normalizedAlgerianPhone(v ?? '') == null
-              ? 'Enter a valid Algerian phone number'
+              ? translateUi(context, 'Enter a valid Algerian phone number')
               : null,
         ),
         const SizedBox(height: 16),
         FormField<DateTime>(
           initialValue: birthDate,
-          validator: (d) =>
-              requiredFields && d == null ? 'Choose your date of birth' : null,
+          validator: (d) => requiredFields && d == null
+              ? translateUi(context, 'Choose your date of birth')
+              : null,
           builder: (field) => InkWell(
             onTap: !enabled
                 ? null
@@ -91,11 +95,11 @@ class TravelerContactFields extends ConsumerWidget {
                   },
             child: InputDecorator(
               decoration: InputDecoration(
-                labelText: 'Date of birth',
+                labelText: translateUi(context, 'Date of birth'),
                 errorText: field.errorText,
                 suffixIcon: const Icon(Icons.calendar_today_outlined),
               ),
-              child: Text(
+              child: LocalizedText(
                 birthDate == null
                     ? 'Choose date'
                     : MaterialLocalizations.of(context)
@@ -108,24 +112,29 @@ class TravelerContactFields extends ConsumerWidget {
         DropdownButtonFormField<String>(
           initialValue: catalog.asData == null ? null : wilaya,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Wilaya of residence'),
+          decoration: InputDecoration(
+            labelText: translateUi(context, 'Wilaya of residence'),
+          ),
           items: [
             for (final w
                 in catalog.valueOrNull ?? const <AgencyCatalogOption>[])
               DropdownMenuItem(
                 value: w.code,
-                child: Text('${w.code} - ${w.label}'),
+                child: LocalizedText(
+                  '${w.code} - ${w.localizedLabel(context)}',
+                ),
               ),
           ],
-          validator: (_) =>
-              requiredFields && wilaya == null ? 'Choose your wilaya' : null,
+          validator: (_) => requiredFields && wilaya == null
+              ? translateUi(context, 'Choose your wilaya')
+              : null,
           onChanged: enabled && catalog.hasValue ? onWilaya : null,
         ),
         if (catalog.isLoading) const LinearProgressIndicator(),
         if (catalog.hasError)
           TextButton(
             onPressed: () => ref.invalidate(residenceWilayasProvider),
-            child: const Text('Retry loading wilayas'),
+            child: const LocalizedText('Retry loading wilayas'),
           ),
       ],
     );

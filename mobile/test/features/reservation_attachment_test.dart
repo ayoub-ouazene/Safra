@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/models/registration_models.dart';
@@ -13,6 +14,7 @@ import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/agency/agency_models.dart';
 import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/features/agency/presentation/attachment_opener.dart';
 import 'package:mobile/features/booking_form/dynamic_answers.dart';
 import 'package:mobile/features/companions/participant_draft.dart';
@@ -361,6 +363,33 @@ void main() {
     pending.complete(Uint8List.fromList([1, 2, 3]));
     await tester.pumpAndSettle();
     expect(opener.launches, 1);
+  });
+
+  testWidgets('French attachment actions keep the original filename', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          agencyReservationProvider('r').overrideWith(
+            (ref) async => _reservation('application/pdf'),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: AgencyReservationDetailPage(reservationId: 'r'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('travel.pdf'), findsOneWidget);
+    expect(find.text('Appuyez pour ouvrir'), findsOneWidget);
+    expect(find.byTooltip('Télécharger la pièce jointe'), findsOneWidget);
   });
 }
 

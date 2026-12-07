@@ -1,3 +1,7 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/catalog_labels.dart';
+import '../../l10n/formatters.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -83,7 +87,9 @@ class _FilterPageState extends ConsumerState<FilterPage> {
   String _wilayaLabel(String? code) {
     if (code == null) return 'Any wilaya';
     for (final item in _wilayas) {
-      if (item['code'] == code) return '${item['code']} · ${item['name']}';
+      if (item['code'] == code) {
+        return '${item['code']} · ${wilayaName(context, item)}';
+      }
     }
     return code;
   }
@@ -99,7 +105,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
           child: Column(
             children: [
               ListTile(
-                title: Text(
+                title: LocalizedText(
                   departure ? 'Departure wilaya' : 'Destination wilaya',
                 ),
               ),
@@ -107,12 +113,14 @@ class _FilterPageState extends ConsumerState<FilterPage> {
                 child: ListView(
                   children: [
                     ListTile(
-                      title: const Text('Any wilaya'),
+                      title: const LocalizedText('Any wilaya'),
                       onTap: () => Navigator.pop(sheetContext, ''),
                     ),
                     for (final item in _wilayas)
                       ListTile(
-                        title: Text('${item['code']} · ${item['name']}'),
+                        title: LocalizedText(
+                          '${item['code']} · ${wilayaName(context, item)}',
+                        ),
                         onTap: () =>
                             Navigator.pop(sheetContext, item['code'] as String),
                       ),
@@ -176,101 +184,110 @@ class _FilterPageState extends ConsumerState<FilterPage> {
               child: const Center(child: CircularProgressIndicator()),
             )
           else if (_error != null) ...[
-            Text(_error!, style: SafraTypography.secondary),
-            OutlinedButton(onPressed: _load, child: const Text('Retry')),
+            LocalizedText(_error!, style: SafraTypography.secondary),
+            OutlinedButton(
+              onPressed: _load,
+              child: const LocalizedText('Retry'),
+            ),
           ] else ...[
-            Text('Where to begin', style: SafraTypography.sectionHeading),
+            LocalizedText(
+              'Where to begin',
+              style: SafraTypography.sectionHeading,
+            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Departure wilaya'),
-              subtitle: Text(_wilayaLabel(_departure)),
+              title: const LocalizedText('Departure wilaya'),
+              subtitle: LocalizedText(_wilayaLabel(_departure)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _pickWilaya(departure: true),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Destination wilaya'),
-              subtitle: Text(_wilayaLabel(_destination)),
+              title: const LocalizedText('Destination wilaya'),
+              subtitle: LocalizedText(_wilayaLabel(_destination)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _pickWilaya(departure: false),
             ),
             const SizedBox(height: 16),
-            Text('Category', style: SafraTypography.sectionHeading),
+            LocalizedText('Category', style: SafraTypography.sectionHeading),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('All'),
+                  label: const LocalizedText('All'),
                   selected: _category == null,
                   onSelected: (_) => setState(() => _category = null),
                 ),
                 for (final category in _categories)
                   ChoiceChip(
-                    label: Text(
-                      category[0].toUpperCase() + category.substring(1),
-                    ),
+                    label: LocalizedText(tripCategoryName(context, category)),
                     selected: _category == category,
                     onSelected: (_) => setState(() => _category = category),
                   ),
               ],
             ),
             const SizedBox(height: 20),
-            Text('Duration', style: SafraTypography.sectionHeading),
+            LocalizedText('Duration', style: SafraTypography.sectionHeading),
             Wrap(
               spacing: 8,
               children: [
                 for (final duration in <int?>[null, 1, 2, 3, 4, 5, 7])
                   ChoiceChip(
-                    label: Text(duration == null ? 'Any' : '$duration days'),
+                    label: LocalizedText(
+                      duration == null ? 'Any' : '$duration days',
+                    ),
                     selected: _duration == duration,
                     onSelected: (_) => setState(() => _duration = duration),
                   ),
               ],
             ),
             const SizedBox(height: 20),
-            Text('Price per person', style: SafraTypography.sectionHeading),
+            LocalizedText(
+              'Price per person',
+              style: SafraTypography.sectionHeading,
+            ),
             if (_ceiling > _floor) ...[
               RangeSlider(
                 values: _prices!,
                 min: _floor,
                 max: _ceiling,
                 labels: RangeLabels(
-                  '${_prices!.start.toStringAsFixed(0)} DZD',
-                  '${_prices!.end.toStringAsFixed(0)} DZD',
+                  localizedDzd(context, _prices!.start.toStringAsFixed(0)),
+                  localizedDzd(context, _prices!.end.toStringAsFixed(0)),
                 ),
                 onChanged: (range) => setState(() => _prices = range),
               ),
-              Text(
-                '${_prices!.start.toStringAsFixed(0)} – ${_prices!.end.toStringAsFixed(0)} DZD',
+              LocalizedText(
+                '${_prices!.start.toStringAsFixed(0)} – ${localizedDzd(context, _prices!.end.toStringAsFixed(0))}',
                 style: SafraTypography.secondary,
               ),
             ] else
-              Text(
+              LocalizedText(
                 'No price range available yet',
                 style: SafraTypography.secondary,
               ),
             const SizedBox(height: 20),
-            Text('Sort Trips', style: SafraTypography.sectionHeading),
+            LocalizedText('Sort Trips', style: SafraTypography.sectionHeading),
             DropdownButtonFormField<String>(
               key: ValueKey(_sort),
               initialValue: _sort,
               items: const [
                 DropdownMenuItem(
                   value: 'starts_soon',
-                  child: Text('Soonest departure'),
+                  child: LocalizedText('Soonest departure'),
                 ),
                 DropdownMenuItem(
                   value: 'price_low_to_high',
-                  child: Text('Price: low to high'),
+                  child: LocalizedText('Price: low to high'),
                 ),
                 DropdownMenuItem(
                   value: 'price_high_to_low',
-                  child: Text('Price: high to low'),
+                  child: LocalizedText('Price: high to low'),
                 ),
                 DropdownMenuItem(
                   value: 'most_available',
-                  child: Text('Most available'),
+                  child: LocalizedText('Most available'),
                 ),
               ],
               onChanged: (sort) {
@@ -280,7 +297,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _apply,
-              child: const Text('Apply filters'),
+              child: const LocalizedText('Apply filters'),
             ),
             TextButton(
               onPressed: () => setState(() {
@@ -291,7 +308,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
                 _sort = 'starts_soon';
                 _prices = RangeValues(_floor, _ceiling);
               }),
-              child: const Text('Reset all filters'),
+              child: const LocalizedText('Reset all filters'),
             ),
           ],
         ],

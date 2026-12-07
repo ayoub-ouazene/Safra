@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/safra_colors.dart';
@@ -68,7 +70,7 @@ class SafraStatusBadge extends StatelessWidget {
             Icon(icon, size: 14, color: tone.foreground),
             const SizedBox(width: 4),
           ],
-          Text(
+          LocalizedText(
             label,
             style: SafraTypography.caption.copyWith(
               color: tone.foreground,

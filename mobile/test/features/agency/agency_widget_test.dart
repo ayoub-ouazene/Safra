@@ -4,6 +4,7 @@ import '../../support/session_backend.dart';
 
 import 'package:mobile/providers/notification_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +14,7 @@ import 'package:mobile/features/agency/presentation/agency_design.dart';
 import 'package:mobile/features/agency/presentation/agency_forms.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/agency/presentation/agency_widgets.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('uses Trips in the Agency bottom navigation', (tester) async {
@@ -244,6 +246,60 @@ void main() {
       expect(response['version_status'], 'published');
     },
   );
+
+  testWidgets('French form editor localizes actions and keeps saved question text', (
+    tester,
+  ) async {
+    final form = AgencyForm.fromJson({
+      'id': 'v1',
+      'trip_id': 't',
+      'version_number': 1,
+      'title': 'Documents',
+      'version_status': 'published',
+      'is_current': true,
+      'fields': [
+        {
+          'id': 'f1',
+          'field_key': 'proof',
+          'label': 'Evidence',
+          'field_type': 'text',
+          'answer_scope': 'booking',
+          'is_required': true,
+          'sort_order': 0,
+          'is_active': true,
+        },
+      ],
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [agencyFormProvider('t').overrideWith((ref) async => form)],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: AgencyFormBuilderPage(tripId: 't'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Questions d\'inscription'), findsOneWidget);
+    expect(
+      find.text('Publiez les modifications pour mettre à jour les questions des nouvelles réservations.'),
+      findsOneWidget,
+    );
+    expect(find.text('Evidence'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Enregistrer le brouillon'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Enregistrer le brouillon'), findsOneWidget);
+  });
 
   testWidgets(
     'agency sees the historical label and submitted file on a reservation',

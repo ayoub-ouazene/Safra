@@ -1,3 +1,6 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -126,12 +129,12 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             maxLength: 180,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Agency name',
-              prefixIcon: Icon(Icons.business_outlined),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Agency name'),
+              prefixIcon: const Icon(Icons.business_outlined),
             ),
             validator: (value) => value == null || value.trim().isEmpty
-                ? 'Enter your agency name'
+                ? translateUi(context, 'Enter your agency name')
                 : null,
           ),
           const SizedBox(height: 16),
@@ -139,15 +142,15 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             controller: _phone,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Contact phone',
-              helperText: 'Example +213555123456',
-              prefixIcon: Icon(Icons.phone_outlined),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Contact phone'),
+              helperText: translateUi(context, 'Example +213555123456'),
+              prefixIcon: const Icon(Icons.phone_outlined),
             ),
             validator: (value) =>
                 value == null ||
                     !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value.trim())
-                ? 'Enter a valid international phone number'
+                ? translateUi(context, 'Enter a valid international phone number')
                 : null,
           ),
           const SizedBox(height: 16),
@@ -156,15 +159,15 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             maxLength: 254,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Email address',
-              prefixIcon: Icon(Icons.mail_outline),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Email address'),
+              prefixIcon: const Icon(Icons.mail_outline),
             ),
             validator: (value) =>
                 value == null ||
                     !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(value.trim())
-                ? 'Enter a valid email address'
+                ? translateUi(context, 'Enter a valid email address')
                 : null,
           ),
           const SizedBox(height: 16),
@@ -173,11 +176,11 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             obscureText: !_showPassword,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: 'Create password',
-              helperText: 'At least 12 characters',
+              labelText: translateUi(context, 'Create password'),
+              helperText: translateUi(context, 'At least 12 characters'),
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                tooltip: translateUi(context, _showPassword ? 'Hide password' : 'Show password'),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
                 icon: Icon(
                   _showPassword
@@ -188,19 +191,19 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             ),
             validator: (value) =>
                 value == null || (value.length < 12 || value.length > 128)
-                ? 'Use 12 to 128 characters'
+                ? translateUi(context, 'Use 12 to 128 characters')
                 : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _confirmation,
             obscureText: !_showPassword,
-            decoration: const InputDecoration(labelText: 'Confirm password'),
+            decoration: InputDecoration(labelText: translateUi(context, 'Confirm password')),
             validator: (value) =>
-                value != _password.text ? 'Passwords must match' : null,
+                value != _password.text ? translateUi(context, 'Passwords must match') : null,
           ),
           const SizedBox(height: 24),
-          Text(
+          LocalizedText(
             'Agency profile (optional)',
             style: Theme.of(context).textTheme.titleMedium,
           ),
@@ -208,7 +211,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           DropdownButtonFormField<String>(
             initialValue: _wilaya,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Wilaya'),
+            decoration: InputDecoration(labelText: translateUi(context, 'Wilaya')),
             items: [
               for (final w
                   in ref.watch(residenceWilayasProvider).valueOrNull ??
@@ -226,7 +229,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             const SizedBox(height: 16),
             TextFormField(
               controller: controller,
-              decoration: InputDecoration(labelText: label),
+              decoration: InputDecoration(labelText: translateUi(context, label)),
               maxLength: controller == _city ? 120 : null,
               maxLines: controller == _description ? 3 : 1,
               keyboardType: controller == _website
@@ -245,14 +248,14 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Create agency account'),
+                : const LocalizedText('Create agency account'),
           ),
         ],
       ),
     ),
     footer: TextButton(
       onPressed: () => context.go('/login'),
-      child: const Text('Already have an account? Sign in'),
+      child: const LocalizedText('Already have an account? Sign in'),
     ),
   );
 }
@@ -262,7 +265,7 @@ class _ErrorText extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => LocalizedText(
     message,
     style: TextStyle(color: Theme.of(context).colorScheme.error),
   );

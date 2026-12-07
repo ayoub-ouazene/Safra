@@ -15,6 +15,10 @@ import 'package:go_router/go_router.dart';
 
 import 'traveler_contact_fields.dart';
 import '../../core/widgets/profile_logout_button.dart';
+import '../../core/widgets/language_setting_tile.dart';
+import '../../core/widgets/push_setting_tile.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
@@ -65,13 +69,13 @@ class ProfilePage extends ConsumerWidget {
                       : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(_Copy.loadError),
+                      const LocalizedText(_Copy.loadError),
                       TextButton(
                         onPressed: () {
                           ref.invalidate(identityProvider);
                           ref.invalidate(travelerProfileProvider);
                         },
-                        child: const Text(_Copy.retry),
+                        child: const LocalizedText(_Copy.retry),
                       ),
                     ],
                   )
@@ -89,7 +93,11 @@ class ProfilePage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Text(person.fullName, style: SafraTypography.pageTitle),
+                        LocalizedText(
+                          person.fullName,
+                          translate: false,
+                          style: SafraTypography.pageTitle,
+                        ),
                         const SizedBox(height: 8),
                         SelectableText(
                           identity.value!.email,
@@ -102,7 +110,7 @@ class ProfilePage extends ConsumerWidget {
                   OutlinedButton.icon(
                     onPressed: () => context.push('/traveler/profile/edit'),
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text(_Copy.edit),
+                    label: const LocalizedText(_Copy.edit),
                   ),
                   const SizedBox(height: 16),
                   SafraSurfaceCard(
@@ -132,11 +140,11 @@ class ProfilePage extends ConsumerWidget {
                         ])
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text(label, style: SafraTypography.caption),
+                            title: LocalizedText(label, style: SafraTypography.caption),
                             subtitle: SelectableText(
                               value?.isNotEmpty == true
                                   ? value!
-                                  : 'Not provided',
+                                  : translateUi(context, 'Not provided'),
                               style: SafraTypography.body,
                             ),
                           ),
@@ -145,27 +153,16 @@ class ProfilePage extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 24),
-                const Text(
+                const LocalizedText(
                   _Copy.settings,
                   style: SafraTypography.sectionHeading,
                 ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(_Copy.notifications),
-                  subtitle: const Text(_Copy.localOnly),
-                  value: ref.watch(localNotificationPreferenceProvider),
-                  onChanged: (value) =>
-                      ref
-                              .read(
-                                localNotificationPreferenceProvider.notifier,
-                              )
-                              .state =
-                          value,
-                ),
+                const LanguageSettingTile(),
+                const PushSettingTile(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.help_outline),
-                  title: const Text(_Copy.help),
+                  title: const LocalizedText(_Copy.help),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const _HelpPage()),
@@ -319,12 +316,12 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
                                 enabled: !_saving,
                                 maxLength: 160,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(
-                                  labelText: _Copy.fullName,
+                                decoration: InputDecoration(
+                                  labelText: translateUi(context, _Copy.fullName),
                                 ),
                                 validator: (value) =>
                                     value == null || !hasNameLetter(value)
-                                    ? _Copy.nameRequired
+                                    ? translateUi(context, _Copy.nameRequired)
                                     : null,
                               ),
                               const SizedBox(height: 12),
@@ -344,19 +341,19 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
                                 enabled: !_saving,
                                 maxLength: 120,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(
-                                  labelText: _Copy.city,
+                                decoration: InputDecoration(
+                                  labelText: translateUi(context, _Copy.city),
                                 ),
                               ),
                               const SizedBox(height: 12),
                               OutlinedButton(
                                 onPressed: _saving ? null : _returnToProfile,
-                                child: const Text(_Copy.cancel),
+                                child: const LocalizedText(_Copy.cancel),
                               ),
                               const SizedBox(height: 8),
                               FilledButton(
                                 onPressed: _saving ? null : _save,
-                                child: Text(
+                                child: LocalizedText(
                                   _saving ? _Copy.saving : _Copy.save,
                                 ),
                               ),
@@ -385,7 +382,7 @@ class _HelpPage extends StatelessWidget {
         children: const [
           SafraPageHeader(title: _Copy.help, showBack: true),
           SizedBox(height: 24),
-          Text(_Copy.helpBody, style: SafraTypography.body),
+          LocalizedText(_Copy.helpBody, style: SafraTypography.body),
         ],
       ),
     ),
@@ -405,12 +402,9 @@ abstract final class _Copy {
   static const saving = 'Saving…';
   static const edit = 'Change information';
   static const settings = 'Device settings';
-  static const notifications = 'Notification preference';
-  static const localOnly =
-      'Local preference for this app session only. Does not enable push delivery or change your inbox.';
   static const help = 'How Safra works';
   static const helpBody =
-      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.';
+      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.';
   static const saveError =
       'Profile was not saved. Check your connection and try again.';
 }

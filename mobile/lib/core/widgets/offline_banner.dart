@@ -4,6 +4,7 @@ import '../network/connectivity_service.dart';
 import '../theme/safra_colors.dart';
 import '../theme/safra_spacing.dart';
 import '../theme/safra_typography.dart';
+import '../../l10n/localized_text.dart';
 
 class SafraOfflineBanner extends StatelessWidget {
   const SafraOfflineBanner({required this.status, super.key});
@@ -57,7 +58,7 @@ class SafraOfflineBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       title,
                       style: SafraTypography.body.copyWith(
                         color: foreground,
@@ -65,7 +66,7 @@ class SafraOfflineBanner extends StatelessWidget {
                       ),
                     ),
                     if (detail.isNotEmpty)
-                      Text(
+                      LocalizedText(
                         detail,
                         style: SafraTypography.caption.copyWith(
                           color: foreground,
@@ -100,9 +101,9 @@ class SafraOfflineEmptyCard extends StatelessWidget {
             size: 32,
           ),
           const SizedBox(height: SafraSpacing.sm),
-          Text("You're offline", style: SafraTypography.sectionHeading),
+          LocalizedText("You're offline", style: SafraTypography.sectionHeading),
           const SizedBox(height: SafraSpacing.sm),
-          const Text(
+          const LocalizedText(
             "This information hasn't been saved on your device yet. Connect to the internet to load it.",
             textAlign: TextAlign.center,
           ),
@@ -111,7 +112,7 @@ class SafraOfflineEmptyCard extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: const LocalizedText('Try again'),
             ),
           ],
         ],

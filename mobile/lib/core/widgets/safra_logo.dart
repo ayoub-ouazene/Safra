@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/safra_colors.dart';
+import '../../l10n/l10n.dart';
 
 class SafraLogo extends StatelessWidget {
   const SafraLogo({super.key, this.size = 52});
@@ -13,7 +14,7 @@ class SafraLogo extends StatelessWidget {
     final height = size * 94 / 144;
     return Semantics(
       image: true,
-      label: 'Safra',
+      label: context.l10n.uiSafra,
       child: SvgPicture.asset(
         'assets/branding/safra_full_logo.svg',
         width: size,

@@ -1,0 +1,984 @@
+{
+  "@@locale": "en",
+  "language": "Language",
+  "english": "English",
+  "french": "Français",
+  "arabic": "العربية",
+  "back": "Back",
+  "explore": "Explore",
+  "bookings": "Bookings",
+  "alerts": "Alerts",
+  "profile": "Profile",
+  "home": "Home",
+  "trips": "Trips",
+  "settings": "Device settings",
+  "uiThereIsNotEnoughCapacityForThis": " There is not enough capacity for this request.",
+  "ui1Day": "1 day",
+  "ui1Trip": "1 trip",
+  "uiA": "A",
+  "uiActive": "active",
+  "uiActiveTrips": "Active Trips",
+  "uiActiveTrips2": "Active trips",
+  "uiAddAtLeastOneQuestion": "Add at least one question.",
+  "uiAddCompanion": "Add companion",
+  "uiAddQuestionField": "Add question field",
+  "uiAddress": "Address",
+  "uiAgencyName": "Agency name",
+  "uiAgencyPortal": "Agency Portal",
+  "uiAgencyProfile": "Agency profile",
+  "uiAll": "all",
+  "uiAll2": "All",
+  "uiAllMyReservations": "All my reservations",
+  "uiAllowCompanions": "Allow companions",
+  "uiAlreadyHaveAnAccountSignIn": "Already have an account? Sign in",
+  "uiAnAgencySessionIsRequired": "An Agency session is required.",
+  "uiAnnouncementPublished": "Announcement published",
+  "uiAnnouncementTitle": "Announcement title",
+  "uiAnnouncementsCouldNotBeLoadedCheckYour": "Announcements could not be loaded. Check your connection and confirmed reservation access.",
+  "uiAny": "Any",
+  "uiAnyDestination": "Any destination",
+  "uiAnyWilaya": "Any wilaya",
+  "uiAppliesTo": "Applies to",
+  "uiApplyFilters": "Apply filters",
+  "uiApprove": "Approve",
+  "uiApproveCancellation": "Approve cancellation",
+  "uiApproveCancellation2": "Approve cancellation?",
+  "uiApproved": "approved",
+  "uiApproving": "Approving...",
+  "uiApr": "Apr",
+  "uiAr": "ar",
+  "uiAtLeast12Characters": "At least 12 characters",
+  "uiAttachAFile": "Attach a file",
+  "uiAug": "Aug",
+  "uiAvailable": "Available",
+  "uiAvailablePlaces": "Available places",
+  "uiBackToWelcome": "Back to welcome",
+  "uiBody": "body",
+  "uiBooking": "Booking",
+  "uiBooking2": "booking",
+  "uiBothStartAndEndDatesAreRequired": "Both start and end dates are required.",
+  "uiBroadcastAnnouncement": "Broadcast Announcement",
+  "uiBroadcastTripAnnouncement": "Broadcast Trip Announcement",
+  "uiBuildYourNextExpedition": "BUILD YOUR NEXT EXPEDITION",
+  "uiCalculatedAutomaticallyIncludingBothDates": "Calculated automatically, including both dates.",
+  "uiCancel": "Cancel",
+  "uiCancelRequest": "Cancel request",
+  "uiCancelTrip": "Cancel trip",
+  "uiCancelTrip2": "Cancel trip?",
+  "uiCancellationApproved": "Cancellation approved",
+  "uiCancellationRequested": "Cancellation requested",
+  "uiCancelled": "cancelled",
+  "uiCancelled2": "Cancelled",
+  "uiCapacity": "capacity",
+  "uiCapacity2": "Capacity",
+  "uiCapacityRemaining": "Capacity remaining",
+  "uiCategories": "categories",
+  "uiCategory": "Category",
+  "uiCategory2": "category",
+  "uiChangeInformation": "Change information",
+  "uiChooseACoverImage": "Choose a cover image",
+  "uiChooseADifferentAccountType": "Choose a different account type",
+  "uiChooseADifferentImage": "Choose a different image",
+  "uiChooseAJpegPngOrWebpImage": "Choose a JPEG, PNG or WEBP image up to 10 MB.",
+  "uiChooseAPermittedPdfOrImageFile": "Choose a permitted PDF or image file.",
+  "uiChooseAnAvailableOption": "Choose an available option.",
+  "uiChooseAnOption": "Choose an option",
+  "uiChooseAvailableOptions": "Choose available options.",
+  "uiChooseDate": "Choose date",
+  "uiChooseFile": "Choose file",
+  "uiChooseImage": "Choose image",
+  "uiChooseTheExperienceThatFitsYourJourney": "Choose the experience that fits your journey.",
+  "uiChooseYourDateOfBirth": "Choose your date of birth",
+  "uiChooseYourWilaya": "Choose your wilaya",
+  "uiCity": "city",
+  "uiCity2": "City",
+  "uiClearSearch": "Clear search",
+  "uiCode": "code",
+  "uiCompanyDetails": "Company details",
+  "uiCompleteTheTripInformationBeforePublishingDrafts": "Complete the trip information before publishing. Drafts can be updated later.",
+  "uiCompleted": "completed",
+  "uiConfigureRequiredAndOptionalTravelerFields": "Configure required and optional traveler fields.",
+  "uiConfigureTravelerQuestions": "Configure traveler questions",
+  "uiConfirm": "Confirm",
+  "uiConfirm2": "confirm",
+  "uiConfirmFromWaitingList": "Confirm from waiting list",
+  "uiConfirmPassword": "Confirm password",
+  "uiConfirmWaitingTraveler": "Confirm waiting traveler?",
+  "uiConfirmed": "confirmed",
+  "uiConfirmed2": "Confirmed",
+  "uiConfirmedTravelersInRecentReservations": "Confirmed travelers in recent reservations",
+  "uiConfirmedTravelersWillBeNotified": "Confirmed travelers will be notified.",
+  "uiContactEmail": "Contact email",
+  "uiContactPhone": "Contact phone",
+  "uiContinueToParticipants": "Continue to participants",
+  "uiCouldNotFinishServerSignOutCheck": "Could not finish server sign-out. Check your connection.",
+  "uiCouldNotLoadTripsCheckYourConnection": "Could not load trips. Check your connection and retry.",
+  "uiCouldNotMarkNotificationsAsReadPlease": "Could not mark notifications as read. Please try again.",
+  "uiCouldNotReadTheSelectedImage": "Could not read the selected image.",
+  "uiCouldNotUpdateReservationReviewRequiredAnswers": "Could not update reservation. Review required answers and retry.",
+  "uiCoverImageUploaded": "Cover image uploaded",
+  "uiCreateANewTrip": "Create a new trip",
+  "uiCreateAgencyAccount": "Create agency account",
+  "uiCreateAnAccount": "Create an account",
+  "uiCreateAnAgencyAccount": "Create an agency account",
+  "uiCreateAndPublishExpeditionsReviewReservationsAnd": "Create and publish expeditions, review reservations, and manage travelers.",
+  "uiCreateDraft": "Create draft",
+  "uiCreateNewExpedition": "Create New Expedition",
+  "uiCreatePassword": "Create password",
+  "uiCreateTravelerAccount": "Create traveler account",
+  "uiCreateTrip": "Create trip",
+  "uiCreateYourSafraAccount": "Create your Safra account",
+  "uiCreateYourTravelerAccountToDiscoverTrips": "Create your traveler account to discover trips and keep every request in one place.",
+  "uiCurrentTripDetailsUnavailableReservationDetailsAbove": "Current trip details unavailable; reservation details above are still available.",
+  "uiDate": "date",
+  "uiDateOfBirth": "Date of birth",
+  "uiDatesPriceAvailability": "Dates, price & availability",
+  "uiDec": "Dec",
+  "uiDecision": "decision",
+  "uiDeparture": "departure",
+  "uiDeparture2": "Departure",
+  "uiDepartureWilaya": "Departure Wilaya",
+  "uiDepartureWilaya2": "Departure wilaya",
+  "uiDescription": "description",
+  "uiDescription2": "Description",
+  "uiDestination": "destination",
+  "uiDestination2": "Destination",
+  "uiDestinationWilaya": "Destination wilaya",
+  "uiDetails": "Details",
+  "uiDiscoverAlgeriaTogether": "DISCOVER ALGERIA TOGETHER",
+  "uiDiscoverAndShareYourNextExpedition": "Discover and share your next expedition",
+  "uiDiscoverExpeditionsBookTripsManageReservationsAnd": "Discover expeditions, book trips, manage reservations, and receive updates.",
+  "uiDraft": "draft",
+  "uiDuration": "duration",
+  "uiDuration2": "Duration",
+  "uiDurationInDays": "Duration in days",
+  "uiEachParticipant": "Each participant",
+  "uiEditFormQuestions": "Edit form questions",
+  "uiEditProfile": "Edit profile",
+  "uiEditRequest": "Edit request",
+  "uiEditTrip": "Edit trip",
+  "uiEditTripLogisticsInclusions": "Edit Trip Logistics & Inclusions",
+  "uiEditingKeepsTheSameParticipantsAndForm": "Editing keeps the same participants and form version. The agency will review your updated details.",
+  "uiEmail": "email",
+  "uiEmailAddress": "Email address",
+  "uiEn": "en",
+  "uiEndDateMustNotBeBeforeThe": "End date must not be before the start date.",
+  "uiEnds": "Ends",
+  "uiEnterAFullName": "Enter a full name.",
+  "uiEnterALongerAnswer": "Enter a longer answer",
+  "uiEnterATitleAndMessage": "Enter a title and message.",
+  "uiEnterAValidAlgerianPhoneNumber": "Enter a valid Algerian phone number",
+  "uiEnterAValidEmailAddress": "Enter a valid email address",
+  "uiEnterAValidEmailAddress2": "Enter a valid email address.",
+  "uiEnterAValidInternationalPhoneNumber": "Enter a valid international phone number",
+  "uiEnterAValidNumber": "Enter a valid number.",
+  "uiEnterAnAnswer": "Enter an answer",
+  "uiEnterValidCapacityAndPriceValues": "Enter valid capacity and price values.",
+  "uiEnterYourAgencyName": "Enter your agency name",
+  "uiEnterYourFullName": "Enter your full name.",
+  "uiEnterYourPassword": "Enter your password",
+  "uiError": "error",
+  "uiExpeditionsCannotExceed365Days": "Expeditions cannot exceed 365 days.",
+  "uiExploreAlgeria": "Explore Algeria",
+  "uiFeatured": "featured",
+  "uiFeb": "Feb",
+  "uiFieldType": "Field type",
+  "uiFields": "fields",
+  "uiFile": "file",
+  "uiFilterTrips": "Filter trips",
+  "uiFilterTrips2": "Filter Trips",
+  "uiFindAndManageYourExpeditions": "Find and manage your expeditions",
+  "uiFirstName": "First name",
+  "uiFolder": "folder",
+  "uiFormBuilder": "Form Builder",
+  "uiFormPreview": "Form Preview",
+  "uiFormTitle": "Form title",
+  "uiFr": "fr",
+  "uiFull": "Full",
+  "uiFullName": "Full name",
+  "uiFullName2": "Full name *",
+  "uiGoodMorning": "Good morning",
+  "uiHereIsWhatIsHappeningWithYour": "Here is what is happening with your expeditions.",
+  "uiHidePassword": "Hide password",
+  "uiHomeCity": "Home city",
+  "uiHomeCityOptional": "Home city (optional)",
+  "uiHowSafraWorks": "How Safra works",
+  "uiIConfirmTheseDetailsAreAccurate": "I confirm these details are accurate",
+  "uiId": "id",
+  "uiImage": "image",
+  "uiImportantUpdate": "Important update",
+  "uiIncluded": "Included",
+  "uiIncludedServices": "Included services",
+  "uiIndividualReservationsOnly": "Individual reservations only",
+  "uiInfo": "info",
+  "uiInstructions": "instructions",
+  "uiInstructions2": "Instructions",
+  "uiInsufficientCapacity": "INSUFFICIENT_CAPACITY",
+  "uiJan": "Jan",
+  "uiJoinTheJourney": "Join the journey",
+  "uiJpeg": "jpeg",
+  "uiJpegPngOrWebpUpTo10": "JPEG, PNG or WEBP · up to 10 MB",
+  "uiJpg": "jpg",
+  "uiJul": "Jul",
+  "uiJun": "Jun",
+  "uiKeepReservation": "Keep reservation",
+  "uiKeepReservation2": "Keep Reservation",
+  "uiKeepTravelersInformedWithAClearTrip": "Keep travelers informed with a clear trip announcement.",
+  "uiKeepTrip": "Keep trip",
+  "uiKeepYourExpeditionInformationAndRegistrationForms": "Keep your expedition information and registration forms up to date before publishing.",
+  "uiLabel": "label",
+  "uiLastName": "Last name",
+  "uiLeaveWaitingList": "Leave waiting list",
+  "uiLetATravelerRegisterAdditionalParticipants": "Let a traveler register additional participants.",
+  "uiLiveTripServiceIsNotEnabledStart": "Live trip service is not enabled. Start the backend and enable API mode.",
+  "uiLocalPreferenceForThisAppSessionOnly": "Local preference for this app session only. Does not enable push delivery or change your inbox.",
+  "uiLogOut": "Log Out",
+  "uiLogOut2": "Log out",
+  "uiLogOutOfSafra": "Log out of Safra?",
+  "uiManageExpedition": "Manage Expedition",
+  "uiMar": "Mar",
+  "uiMarkAllAsRead": "Mark all as read",
+  "uiMarkAsUrgent": "Mark as urgent",
+  "uiMax": "max",
+  "uiMaximumParticipantsPerReservation": "Maximum participants per reservation",
+  "uiMay": "May",
+  "uiMessageToAcceptedTravelers": "Message to accepted travelers",
+  "uiMin": "min",
+  "uiMostAvailable": "Most available",
+  "uiMyExpeditions": "My Expeditions",
+  "uiMyReservations": "My Reservations",
+  "uiName": "name",
+  "uiNewQuestion": "New question",
+  "uiNewToSafraCreateAnAccount": "New to Safra? Create an account",
+  "uiNoAlertsYet": "No alerts yet.",
+  "uiNoAnnouncementsHaveBeenPublishedForThis": "No announcements have been published for this trip.",
+  "uiNoConfirmedParticipantsYet": "No confirmed participants yet.",
+  "uiNoPriceRangeAvailableYet": "No price range available yet",
+  "uiNoPublishedRegistrationFormIsAvailable": "No published registration form is available.",
+  "uiNoReservationRequestsFound": "No reservation requests found.",
+  "uiNoReservationRequestsYet": "No reservation requests yet.",
+  "uiNoReservationsInThisCategoryYet": "No reservations in this category yet.",
+  "uiNoTripsMatchYourSearch": "No trips match your search.",
+  "uiNoTripsYet": "No trips yet.",
+  "uiNoTripsYetCreateYourFirstTrip": "No trips yet. Create your first trip.",
+  "uiNotIncluded": "Not included",
+  "uiNotProvided": "Not provided",
+  "uiNotificationPreference": "Notification preference",
+  "pushNotifications": "Push notifications",
+  "pushNotificationsDescription": "Receive reservation and trip updates on this device.",
+  "pushPermissionBlocked": "Notifications are blocked. Enable them in your device settings.",
+  "pushSettingsError": "Could not update notification settings. Try again.",
+  "uiNotifications": "Notifications",
+  "uiNotificationsCouldNotBeLoadedCheckYour": "Notifications could not be loaded. Check your connection and sign-in status.",
+  "uiNov": "Nov",
+  "uiNumber": "number",
+  "uiOccupancy0": "Occupancy: 0%",
+  "uiOct": "Oct",
+  "uiOfferOpenedSeatsToWaitingTravelersIn": "Offer opened seats to waiting travelers in queue order.",
+  "uiOfficialOneWayUpdatesFromYourTrip": "Official one-way updates from your trip organizer. No participant identities are shared.",
+  "uiOpenAnnouncementsFromAConfirmedReservationOr": "Open announcements from a confirmed reservation or a trip notification.",
+  "uiOptionalReason": "Optional reason",
+  "uiParticipant": "participant",
+  "uiParticipants": "participants",
+  "uiParticipants2": "Participants",
+  "uiParticipantsRoster": "Participants roster",
+  "uiParticipantsRoster2": "Participants Roster",
+  "uiPassword": "Password",
+  "uiPasswordsMustMatch": "Passwords must match",
+  "uiPdf": "pdf",
+  "uiPending": "Pending",
+  "uiPending2": "pending",
+  "uiPendingRequestsInRecentReservations": "Pending requests in recent reservations",
+  "uiPendingReview": "Pending review",
+  "uiPhone": "phone",
+  "uiPhone213": "Phone (+213…)",
+  "uiPhoneNumber": "Phone number",
+  "uiPhoneE164": "phone_e164",
+  "uiPlaceholder": "placeholder",
+  "uiPlaces": "Places",
+  "uiPlanRequirements": "Plan & requirements",
+  "uiPleaseCheckYourConnectionAndTryAgain": "Please check your connection and try again.",
+  "uiPng": "png",
+  "uiPremium": "premium",
+  "uiPreview": "Preview",
+  "uiPreviewPublicListing": "Preview public listing",
+  "uiPrice": "Price",
+  "uiPriceDzd": "Price (DZD)",
+  "uiPricePerPerson": "Price per person",
+  "uiPrice2": "Price ↑",
+  "uiPrice3": "Price ↓",
+  "uiPriceHighToLow": "Price: high to low",
+  "uiPriceLowToHigh": "Price: low to high",
+  "uiPrimaryParticipantFullName": "Primary participant full name *",
+  "uiPrimaryTraveler": "Primary traveler",
+  "uiProfileDetailsAreUnavailableSignInOr": "Profile details are unavailable. Sign in or check your connection.",
+  "uiProfileUpdated": "Profile updated",
+  "uiProfileWasNotSavedCheckYourConnection": "Profile was not saved. Check your connection and try again.",
+  "uiPublicCoverImage": "Public cover image",
+  "uiPublishAnnouncement": "Publish announcement",
+  "uiPublishExpeditionsAndManageEveryTravelerRequest": "Publish expeditions and manage every traveler request in one place.",
+  "uiPublishRegistrationForm": "Publish registration form",
+  "uiPublishTrip": "Publish trip",
+  "uiPublished": "published",
+  "uiPublishedExpeditions": "Published expeditions",
+  "uiPurpose": "purpose",
+  "uiQuery": "query",
+  "uiQuestionLabel": "Question label",
+  "uiRead": "Read",
+  "uiReason": "reason",
+  "uiReasonForRejection": "Reason for rejection",
+  "uiRecentRequests": "Recent Requests",
+  "uiRefreshRequests": "Refresh requests",
+  "uiRegistrationCouldNotBeCompleted": "Registration could not be completed.",
+  "uiRegistrationForm": "Registration form",
+  "uiRegistrationFormBuilder": "Registration Form Builder",
+  "uiRegistrationFormPublished": "Registration form published",
+  "uiRegistrationFormSaved": "Registration form saved",
+  "uiRegistrationQuestions": "Registration Questions",
+  "uiReject": "reject",
+  "uiReject2": "Reject",
+  "uiRejectWithReason": "Reject with reason",
+  "uiRejected": "Rejected",
+  "uiRejected2": "rejected",
+  "uiRemoveCompanion": "Remove companion",
+  "uiRemoveFile": "Remove file",
+  "uiRemoveSelection": "Remove selection",
+  "uiReplaceCover": "Replace cover",
+  "uiRequestAPlace": "Request a place",
+  "uiRequestCancellation": "Request Cancellation",
+  "uiRequestCancellation2": "Request cancellation",
+  "uiRequestCancellation3": "Request Cancellation?",
+  "uiRequestSent": "Request sent",
+  "uiRequestUpdated": "Request updated",
+  "uiRequests": "Requests",
+  "uiRequired": "Required",
+  "uiRequirements": "Requirements",
+  "uiReservationConfirmed": "Reservation confirmed",
+  "uiReservationDetails": "Reservation Details",
+  "uiReservationNotFound": "Reservation not found.",
+  "uiReservationRejected": "Reservation rejected",
+  "uiReservationRequest": "Reservation request",
+  "uiReservationRequestSent": "Reservation Request Sent",
+  "uiReservationStatusUpdated": "Reservation status updated",
+  "uiResetAllFilters": "Reset all filters",
+  "uiRetry": "Retry",
+  "uiRetryLoadingWilayas": "Retry loading wilayas",
+  "uiRetryReservationCheck": "Retry reservation check",
+  "uiReview": "Review",
+  "uiReviewParticipantRequests": "Review participant requests",
+  "uiReviewRequestsAndMakeDecisions": "Review requests and make decisions",
+  "uiReviewReservation": "Review Reservation",
+  "uiReviewReservation2": "Review reservation",
+  "uiRoute": "Route",
+  "uiSafra": "Safra",
+  "uiSaveChanges": "Save changes",
+  "uiSaveProfile": "Save profile",
+  "uiSaveQuestion": "Save question",
+  "uiSaveRegistrationForm": "Save registration form",
+  "uiSavedCover": "Saved cover",
+  "uiSavedCoverImageCouldNotBeDisplayed": "Saved cover image could not be displayed.",
+  "uiSaving": "Saving…",
+  "uiSchedule": "Schedule",
+  "uiScheduleDetails": "Schedule details",
+  "uiSearch58Wilayas": "Search 58 Wilayas",
+  "uiSearchTravelerName": "Search traveler name...",
+  "uiSearchTravelerName2": "Search traveler name…",
+  "uiSearchTrips": "Search trips",
+  "uiSearchTripsPlacesOrAgencies": "Search trips, places, or agencies",
+  "uiSeeReservationDetails": "See reservation details",
+  "uiSeeWhatTravelersWillSee": "See what travelers will see",
+  "uiSelectACategoryAndBothWilayas": "Select a category and both Wilayas.",
+  "uiSelectADate": "Select a date",
+  "uiSelectStartAndEndDates": "Select start and end dates",
+  "uiSelectedCover": "Selected cover",
+  "uiSendAnUpdateToConfirmedTravelers": "Send an update to confirmed travelers",
+  "uiSep": "Sep",
+  "uiServices": "Services",
+  "uiShowPassword": "Show password",
+  "uiSignIn": "Sign in",
+  "uiSignInToDiscoverExpeditionsOrManage": "Sign in to discover expeditions or manage the ones you publish.",
+  "uiSignInToRequestAPlaceOr": "Sign in to request a place or check your reservation.",
+  "uiSignInToSeeYourReservations": "Sign in to see your reservations.",
+  "uiSignature": "signature",
+  "uiSigningOut": "Signing out...",
+  "uiSoonest": "Soonest",
+  "uiSoonestDeparture": "Soonest departure",
+  "uiSortTrips": "Sort Trips",
+  "uiStarts": "Starts",
+  "uiStatus": "status",
+  "uiStatusHistory": "Status history",
+  "uiSubmitReservationRequest": "Submit Reservation Request",
+  "uiT": "T",
+  "uiTargetExpeditionConfirmedTravelers": "Target expedition · confirmed travelers",
+  "uiText": "text",
+  "uiTextarea": "textarea",
+  "uiTheAgencyReviewsWaitlistedRequestsAndChooses": "The agency reviews waitlisted requests and chooses replacements manually. No seat is assigned automatically.",
+  "uiTheLocalWilayaCatalogIsUnavailableOr": "The local Wilaya catalog is unavailable or incomplete.",
+  "uiTheRequestCouldNotBeSubmittedCheck": "The request could not be submitted. Check required answers and uploaded files, then try again.",
+  "uiTheWaitingListIsEmpty": "The waiting list is empty.",
+  "uiTheWilayaCatalogCouldNotBeLoaded": "The wilaya catalog could not be loaded.",
+  "uiThisFileExceedsTheQuestionSizeLimit": "This file exceeds the question size limit.",
+  "uiThisIsHowTravelersWillSeeAnd": "This is how travelers will see and fill out the form.",
+  "uiThisReservationWillBeCancelledImmediatelyAnd": "This reservation will be cancelled immediately and cannot be restored.",
+  "uiThisTripIsNotCurrentlyAvailable": "This trip is not currently available.",
+  "uiThisWillTriggerAnUrgentNotificationFor": "This will trigger an urgent notification for travelers.",
+  "uiTimestamp": "timestamp",
+  "uiTitle": "title",
+  "uiTooManyFiles": "Too many files.",
+  "uiTotal": "Total",
+  "uiTravelAgency": "Travel agency",
+  "uiTravelTogether": "Travel together",
+  "uiTraveler": "Traveler",
+  "uiTraveler2": "traveler",
+  "uiTravelerProfile": "Traveler Profile",
+  "uiTravelerRequest": "Traveler request",
+  "uiTravelerViewSimulator": "Traveler View Simulator",
+  "uiTravelersDiscoverMemorableTripsAgenciesCreateAnd": "Travelers discover memorable trips. Agencies create and manage them. Safra brings both sides together across Algeria.",
+  "uiTrip": "trip",
+  "uiTrip2": "Trip",
+  "uiTripAnnouncements": "Trip announcements",
+  "uiTripAnnouncements2": "Trip Announcements",
+  "uiTripCancelled": "Trip cancelled",
+  "uiTripDetails": "Trip Details",
+  "uiTripDetailsUnavailable": "Trip details unavailable",
+  "uiTripHasStarted": "Trip has started",
+  "uiTripManagement": "Trip management",
+  "uiTripMedia": "Trip media",
+  "uiTripNotFound": "Trip not found",
+  "uiTripPublished": "Trip published",
+  "uiTripRegistration": "Trip Registration",
+  "uiTripTitle": "Trip title",
+  "uiTripsPublishedByTravelAgencies": "Trips published by travel agencies",
+  "uiTryAgain": "Try again",
+  "uiUnableToChangeReservationStatusPleaseTry": "Unable to change reservation status. Please try again.",
+  "uiUnableToLeaveTheWaitingList": "Unable to leave the waiting list.",
+  "uiUnableToLoadReservationRetry": "Unable to load reservation. Retry",
+  "uiUnableToLoadReservationsCheckYourConnection": "Unable to load reservations. Check your connection and retry.",
+  "uiUnableToLoadTheAgencyRegistrationForm": "Unable to load the agency registration form.",
+  "uiUnableToLoadThisReservationPleaseSign": "Unable to load this reservation. Please sign in or retry.",
+  "uiUnableToLoadTripFiltersCheckYour": "Unable to load trip filters. Check your connection and retry.",
+  "uiUnableToSignInPleaseTryAgain": "Unable to sign in. Please try again.",
+  "uiUnavailable": "Unavailable",
+  "uiUnread": "Unread",
+  "uiUnverified": "unverified",
+  "uiUpdateTripDetails": "Update trip details",
+  "uiUploadCover": "Upload cover",
+  "uiUploadFailedCheckYourConnectionAndTry": "Upload failed. Check your connection and try again.",
+  "uiUploading": "Uploading...",
+  "uiUrl": "url",
+  "uiUseAValidDateInYyyyMm": "Use a valid date in YYYY-MM-DD format.",
+  "uiUseAtLeast12Characters": "Use at least 12 characters",
+  "uiUseAtMost128Characters": "Use at most 128 characters",
+  "uiUseAtMost160CharactersForYour": "Use at most 160 characters for your full name",
+  "uiUseInternationalFormatForExample213555123456": "Use international format, for example +213555123456",
+  "uiUseInternationalFormatForExample2135551234562": "Use international format, for example +213555123456.",
+  "uiUseInternationalPhoneFormat": "Use international phone format.",
+  "uiValue": "value",
+  "uiVerified": "verified",
+  "uiViewAll": "View all",
+  "uiViewConfirmedTravelers": "View confirmed travelers",
+  "uiViewTheFifoWaitingQueue": "View the FIFO waiting queue",
+  "uiViewTripReservationDetails": "View trip & reservation details",
+  "uiVisibility": "visibility",
+  "uiWaitForUploadsToFinish": "Wait for uploads to finish.",
+  "uiWaitingList": "Waiting List",
+  "uiWaitingListQueue": "Waiting List Queue",
+  "uiWaitlisted": "Waitlisted",
+  "uiSingleChoice": "single_choice",
+  "uiMultipleChoice": "multiple_choice",
+  "uiWaitlisted2": "waitlisted",
+  "uiWebp": "webp",
+  "uiWebsite": "Website",
+  "uiWebsiteUrl": "Website URL",
+  "uiWelcomeBack": "Welcome back",
+  "uiWhereToBegin": "Where to begin",
+  "uiWilaya": "Wilaya",
+  "uiWilayaOfResidence": "Wilaya of residence",
+  "uiWilayas": "wilayas",
+  "uiWithdraw": "Withdraw",
+  "uiWithdrawReservation": "Withdraw Reservation?",
+  "uiYouHaveNoNotificationsYet": "You have no notifications yet.",
+  "uiYouLeftTheWaitingList": "You left the waiting list",
+  "uiYouExampleCom": "you@example.com",
+  "uiYourRequests": "Your requests",
+  "uiYourReservationWillStayConfirmedUntilThe": "Your reservation will stay confirmed until the agency approves your cancellation request.",
+  "uiYourSafraJourneyStartsHere": "YOUR SAFRA JOURNEY STARTS HERE",
+  "uiYourTrip": "Your trip",
+  "tripCategorySahara": "Sahara",
+  "tripCategoryHiking": "Hiking",
+  "tripCategoryCamping": "Camping",
+  "tripCategoryCultural": "Cultural",
+  "tripCategoryBeach": "Beach",
+  "tripCategoryFamily": "Family",
+  "tripCategorySchool": "School",
+  "tripCategoryOthers": "Others",
+  "tripCount": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelerCount": "{count, plural, =1{1 traveler} other{{count} travelers}}",
+  "@travelerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "participantCount": "{count, plural, =1{1 participant} other{{count} participants}}",
+  "@participantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spotCount": "{count, plural, =1{1 spot} other{{count} spots}}",
+  "@spotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@placeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "availablePlaces": "{available} of {total} places available",
+  "@availablePlaces": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerTraveler": "{price} DZD / traveler",
+  "@pricePerTraveler": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerPerson": "{price} DZD / person",
+  "@pricePerPerson": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerTravelerLong": "{price} DZD per traveler",
+  "@pricePerTravelerLong": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "companionNumber": "Companion {number}",
+  "@companionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "goodMorningName": "Good morning, {name}",
+  "@goodMorningName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestCount": "{count} Requests",
+  "@requestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmedTravelerCount": "{count} Confirmed Travelers",
+  "@confirmedTravelerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attachmentCount": "{count} attachment(s) submitted",
+  "@attachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationReference": "Reference: {code}",
+  "@reservationReference": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingReference": "Booking reference: {code}",
+  "@bookingReference": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationStatus": "Status: {status}",
+  "@reservationStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyStatus": "Agency status: {status}",
+  "@agencyStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "departureRoute": "{departure} to {destination} · {days} days",
+  "@departureRoute": {
+    "placeholders": {
+      "departure": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "placeAvailable": "{count} places left",
+  "@placeAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingPoint": "Meeting point: {location}",
+  "@meetingPoint": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyNameLabel": "Agency: {name}",
+  "@agencyNameLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "destinationLabel": "Destination: {name}",
+  "@destinationLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startsLabel": "Starts: {date}",
+  "@startsLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsLabel": "Ends: {date}",
+  "@endsLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLabel": "Duration: {days} days",
+  "@durationLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerTravelerLabel": "Price per traveler: {price} DZD",
+  "@pricePerTravelerLabel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldRequired": "{field} is required.",
+  "@fieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumValue": "Minimum: {value}",
+  "@minimumValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "maximumValue": "Maximum: {value}",
+  "@maximumValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumLength": "Enter at least {count} characters.",
+  "@minimumLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maximumLength": "Enter at most {count} characters.",
+  "@maximumLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileLimit": "This question allows at most {count} file(s).",
+  "@fileLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enterField": "Enter {field}",
+  "@enterField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "selectField": "Select {field}",
+  "@selectField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadedAttachment": "Uploaded attachment {number}",
+  "@uploadedAttachment": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "enterFirstName": "Enter your first name",
+  "enterLastName": "Enter your last name",
+  "newExpeditionStep": "New Expedition (1/3)",
+  "helpBody": "Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.",
+  "submittedOn": "Submitted {date}",
+  "@submittedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "departureCountdown": "Departure in {days} days and {hours} hours",
+  "@departureCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "requestSentCount": "Your request for {count} participants has been sent to the agency for manual review.",
+  "@requestSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestApprovalSpots": "Approve request ({count} spots)",
+  "@requestApprovalSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reserveSeats": "Reserve {count} seats for {code}?",
+  "@reserveSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "waitQueueSpots": "{count} spots · Waiting queue",
+  "@waitQueueSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationWithStatus": "View your {status} reservation",
+  "@reservationWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "upToTravelers": "Up to {count} travelers, including you. Each companion answers the same participant questions.",
+  "@upToTravelers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripPriceRange": "Published trip prices: {minimum} to {maximum} DZD",
+  "@tripPriceRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlgeria": "Algeria",
+  "uiDepartureCity": "Departure city",
+  "uiDestinationCity": "Destination city",
+  "uiDepartureLocation": "Departure location",
+  "uiDestinationLocation": "Destination location",
+  "uiDestinationWilaya2": "Destination Wilaya",
+  "uiOptional": "Optional",
+  "uiNoPhone": "No phone",
+  "uiQuestion": "Question",
+  "uiWaitlisted": "Waitlisted",
+  "upToParticipantsPerRequest": "Up to {count} participants per request",
+  "@upToParticipantsPerRequest": {"placeholders": {"count": {"type": "int"}}},
+  "confirmedCapacity": "{confirmed}/{capacity} confirmed",
+  "@confirmedCapacity": {"placeholders": {"confirmed": {"type": "int"}, "capacity": {"type": "int"}}},
+  "participantNumber": "Participant {number}",
+  "@participantNumber": {"placeholders": {"number": {"type": "int"}}},
+  "cancelReservedSeats": "Cancel {code} and release {count} reserved seat(s)?",
+  "@cancelReservedSeats": {"placeholders": {"code": {"type": "String"}, "count": {"type": "int"}}},
+  "nextActionPending": "Wait for agency review. You may edit or withdraw this request.",
+  "nextActionWaitlisted": "The agency will contact you if a place becomes available.",
+  "nextActionConfirmed": "Your place is confirmed. Check the meeting details before departure.",
+  "nextActionCancellation": "Awaiting agency approval of your cancellation.",
+  "nextActionRejected": "The agency declined this request.",
+  "nextActionClosed": "This reservation is closed.",
+  "uiUnableVerifySession": "Unable to verify your session. Check your connection.",
+  "uiSessionExpired": "Your session has expired.",
+  "uiSessionRefreshFailed": "Your session could not be refreshed.",
+  "uiRequestCouldNotBeCompleted": "The request could not be completed.",
+  "uiCancellationRequestSubmitted": "Cancellation request submitted",
+  "uiReservationCancelled": "Reservation cancelled",
+  "uiReservationWaitlisted": "Reservation waitlisted",
+  "uiReservationCancellationApproved": "Reservation cancellation approved",
+  "uiNewReservationRequest": "New reservation request",
+  "statusCancelledByTraveler": "Cancelled by traveler",
+  "statusCancelledByAgency": "Cancelled by agency",
+  "notificationTripCancelled": "The trip '{trip}' has been cancelled by the agency.",
+  "@notificationTripCancelled": {"placeholders": {"trip": {"type": "String"}}},
+  "notificationCancellationSubmitted": "A cancellation request was submitted for {trip}.",
+  "@notificationCancellationSubmitted": {"placeholders": {"trip": {"type": "String"}}},
+  "notificationReservationCancelled": "Your reservation for {trip} was cancelled.",
+  "@notificationReservationCancelled": {"placeholders": {"trip": {"type": "String"}}},
+  "notificationReservationStatus": "Your reservation for {trip} is now {status}.",
+  "@notificationReservationStatus": {"placeholders": {"trip": {"type": "String"}, "status": {"type": "String"}}},
+  "notificationNewRequest": "{code} was submitted for {trip}.",
+  "@notificationNewRequest": {"placeholders": {"code": {"type": "String"}, "trip": {"type": "String"}}},
+  "createAccountType": "Create a {type} account",
+  "@createAccountType": {"placeholders": {"type": {"type": "String"}}},
+  "integrationOffline": "You're offline",
+  "integrationSavedInformation": "Showing previously saved information.",
+  "integrationBackendUnavailable": "Safra can't connect right now",
+  "integrationSynchronizing": "Synchronizing your information...",
+  "integrationCacheEmpty": "This information hasn't been saved on your device yet. Connect to the internet to load it.",
+  "integrationCacheMiss": "This information has not been saved on this device. Connect to the internet to load it.",
+  "integrationBackOnlineUpdated": "You're back online. Information updated.",
+  "integrationBackOnline": "You're back online.",
+  "integrationOfflineAction": "Connect to the internet to complete this action.",
+  "integrationAttachmentOffline": "Connect to the internet to open or download this attachment.",
+  "integrationNoPreview": "No preview is available for this file type. Use Download instead.",
+  "integrationNoOpenApp": "No app can open this file. Use Download instead.",
+  "integrationTapToOpen": "Tap to open",
+  "integrationDownloadAttachment": "Download attachment",
+  "integrationAttachmentForbidden": "You do not have access to this attachment.",
+  "integrationAttachmentMissing": "This attachment is no longer available.",
+  "integrationAttachmentError": "Could not open the attachment. Check your connection and try again.",
+  "integrationPublishChanges": "Publish changes to update questions for new reservations.",
+  "integrationSaveDraft": "Save draft",
+  "integrationAgencyProfileOptional": "Agency profile (optional)",
+  "integrationAgencyDescription": "Agency description",
+  "integrationPhoneExample": "Example +213555123456",
+  "integrationSavedTripWarning": "Saved trip details. Places and prices may have changed. Connect before requesting a place.",
+  "integrationMarkReadOffline": "Connect to the internet to mark notifications as read.",
+  "integrationVerifySessionOffline": "Connect to the internet to verify your session or sign in.",
+  "integrationImageDisplayError": "This image could not be displayed.",
+  "integrationPushRegistrationPending": "This device could not be registered yet. Safra will retry when connected.",
+  "integrationLastSynced": "Last synchronized {day} at {time}",
+  "@integrationLastSynced": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "integrationToday": "today",
+  "integrationSavedTripCount": "{count} saved trips",
+  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}}
+}

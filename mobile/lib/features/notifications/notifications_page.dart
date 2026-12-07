@@ -1,3 +1,6 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/notification_copy.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -140,11 +143,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(_Copy.error),
+                        const LocalizedText(_Copy.error),
                         TextButton(
                           onPressed: () =>
                               ref.invalidate(notificationsProvider),
-                          child: const Text('Retry'),
+                          child: const LocalizedText('Retry'),
                         ),
                       ],
                     ),
@@ -162,7 +165,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                             !ref.read(connectivityServiceProvider).canUseBackend
                                         ? null
                                         : _markAll,
-                                    child: const Text(_Copy.markAll),
+                                    child: const LocalizedText(_Copy.markAll),
                                   ),
                                 ),
                               ),
@@ -196,8 +199,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                             ),
                                             const SizedBox(width: 12),
                                             Expanded(
-                                              child: Text(
-                                                item.title,
+                                              child: LocalizedText(
+                                                localizedNotificationTitle(
+                                                  context,
+                                                  item.notificationType,
+                                                  item.title,
+                                                ),
+                                                translate: false,
                                                 style:
                                                     SafraTypography.cardTitle,
                                               ),
@@ -207,18 +215,23 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                         if (!item.isRead)
                                           const Padding(
                                             padding: EdgeInsets.only(top: 8),
-                                            child: Text(
+                                            child: LocalizedText(
                                               _Copy.unread,
                                               style: SafraTypography.caption,
                                             ),
                                           ),
                                         const SizedBox(height: 8),
-                                        Text(
-                                          item.body,
+                                        LocalizedText(
+                                          localizedNotificationBody(
+                                            context,
+                                            item.notificationType,
+                                            item.body,
+                                          ),
+                                          translate: false,
                                           style: SafraTypography.body,
                                         ),
                                         const SizedBox(height: 12),
-                                        Text(
+                                        LocalizedText(
                                           MaterialLocalizations.of(context)
                                               .formatFullDate(
                                                 item.createdAt.toUtc().add(

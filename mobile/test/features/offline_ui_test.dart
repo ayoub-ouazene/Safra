@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/offline_cache_service.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
@@ -30,6 +32,34 @@ void main() {
       ),
     );
     expect(find.text("Safra can't connect right now"), findsOneWidget);
+  });
+
+  testWidgets('Arabic offline banner and empty state use RTL translated copy', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: Column(
+            children: [
+              SafraOfflineBanner(status: SafraConnection.offline),
+              SafraOfflineEmptyCard(),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('أنت غير متصل بالإنترنت'), findsNWidgets(2));
+    expect(find.text('عرض المعلومات المحفوظة سابقًا.'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.byType(SafraOfflineBanner))), TextDirection.rtl);
   });
 
   testWidgets('an uncached reservation list has an offline empty state', (

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/localized_text.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
@@ -7,6 +10,8 @@ import '../features/auth/login_page.dart';
 import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/filters/filter_page.dart';
+import '../features/announcements/trip_announcements_page.dart';
+import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/profile/profile_page.dart';
 import '../features/trip_details/trip_details_page.dart';
@@ -146,12 +151,12 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        const LocalizedText(
                           'Connect to the internet to verify your session or sign in.',
                         ),
                         TextButton(
                           onPressed: gate.check,
-                          child: const Text('Retry'),
+                          child: const LocalizedText('Retry'),
                         ),
                       ],
                     )
@@ -198,6 +203,19 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
           );
         },
         routes: [
+          GoRoute(
+            path: 'reservations/:reservationId',
+            builder: (context, state) => ReservationDetailsPage(
+              reservationId: state.pathParameters['reservationId']!,
+            ),
+          ),
+          GoRoute(
+            path: 'trips/:tripId/announcements/:announcementId',
+            builder: (context, state) => TripAnnouncementsPage(
+              tripId: state.pathParameters['tripId'],
+              announcementId: state.pathParameters['announcementId'],
+            ),
+          ),
           GoRoute(
             path: 'trip-details',
             pageBuilder: (context, state) => _pageTransition(

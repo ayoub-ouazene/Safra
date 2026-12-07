@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/offline_cache_providers.dart';
 import '../theme/safra_typography.dart';
+import '../../l10n/l10n.dart';
 
 class LastSyncedLabel extends ConsumerWidget {
   const LastSyncedLabel({required this.scope, super.key});
@@ -20,10 +21,10 @@ class LastSyncedLabel extends ConsumerWidget {
         local.year == now.year &&
             local.month == now.month &&
             local.day == now.day
-        ? 'today'
+        ? context.l10n.integrationToday
         : '${local.day}/${local.month}/${local.year}';
     return Text(
-      'Last synchronized $day at $time',
+      context.l10n.integrationLastSynced(day, time),
       style: SafraTypography.caption,
     );
   }

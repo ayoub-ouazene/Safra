@@ -1,3 +1,6 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/formatters.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -100,16 +103,20 @@ class _TripDetailsContent extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(trip.title, style: SafraTypography.pageTitle),
+              LocalizedText(
+                trip.title,
+                translate: false,
+                style: SafraTypography.pageTitle,
+              ),
               const SizedBox(height: 8),
-              Text(trip.description, style: SafraTypography.body),
+              LocalizedText(trip.description, translate: false, style: SafraTypography.body),
               ListenableBuilder(
                 listenable: connection,
                 builder: (context, _) => connection.canUseBackend
                     ? const SizedBox.shrink()
                     : const Padding(
                         padding: EdgeInsets.only(top: 8),
-                        child: Text(
+                        child: LocalizedText(
                           'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
                           style: SafraTypography.caption,
                         ),
@@ -133,8 +140,8 @@ class _TripDetailsContent extends ConsumerWidget {
               _InfoCard(
                 title: 'Dates, price & availability',
                 rows: [
-                  ('Starts', _dateTime(trip.startsAt)),
-                  ('Ends', _dateTime(trip.endsAt)),
+                  ('Starts', localizedDateTime(context, trip.startsAt)),
+                  ('Ends', localizedDateTime(context, trip.endsAt)),
                   ('Duration', '${trip.durationDays} days'),
                   ('Price', '${trip.pricePerPersonDzd} DZD / traveler'),
                   (
@@ -181,14 +188,14 @@ class _TripDetailsContent extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      '${trip.pricePerPersonDzd} DZD',
+                    LocalizedText(
+                      localizedDzd(context, trip.pricePerPersonDzd),
                       style: SafraTypography.sectionHeading.copyWith(
                         color: SafraColors.primary,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    LocalizedText(
                       trip.allowCompanions
                           ? 'Up to ${trip.maxParticipantsPerReservation} participants per request'
                           : 'Individual reservations only',
@@ -205,7 +212,7 @@ class _TripDetailsContent extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        label: Text(
+                        label: LocalizedText(
                           'View your ${existing.status.replaceAll('_', ' ')} reservation',
                         ),
                       )
@@ -214,17 +221,19 @@ class _TripDetailsContent extends ConsumerWidget {
                     else if (reservations.hasError)
                       Column(
                         children: [
-                          const Text(
+                          const LocalizedText(
                             'Sign in to request a place or check your reservation.',
                           ),
                           TextButton(
                             onPressed: () => context.push('/login'),
-                            child: const Text('Sign in'),
+                            child: const LocalizedText('Sign in'),
                           ),
                           TextButton(
                             onPressed: () =>
                                 ref.invalidate(myReservationsProvider),
-                            child: const Text('Retry reservation check'),
+                            child: const LocalizedText(
+                              'Retry reservation check',
+                            ),
                           ),
                         ],
                       )
@@ -245,7 +254,7 @@ class _TripDetailsContent extends ConsumerWidget {
                                 ),
                               )
                             : null,
-                        child: const Text('Request a place'),
+                        child: const LocalizedText('Request a place'),
                         ),
                       ),
                   ],
@@ -256,11 +265,6 @@ class _TripDetailsContent extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  String _dateTime(DateTime value) {
-    final local = value.toLocal();
-    return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
   }
 }
 
@@ -288,9 +292,9 @@ class _MessageState extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: SafraTypography.sectionHeading),
+                LocalizedText(title, style: SafraTypography.sectionHeading),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   message,
                   textAlign: TextAlign.center,
                   style: SafraTypography.secondary,
@@ -299,7 +303,7 @@ class _MessageState extends StatelessWidget {
                   const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: onRetry,
-                    child: const Text('Retry'),
+                    child: const LocalizedText('Retry'),
                   ),
                 ],
               ],
@@ -337,7 +341,7 @@ class _InfoCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: SafraTypography.cardTitle),
+        LocalizedText(title, style: SafraTypography.cardTitle),
         const SizedBox(height: 10),
         ...rows.map(
           (row) => Padding(
@@ -347,9 +351,11 @@ class _InfoCard extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 92,
-                  child: Text(row.$1, style: SafraTypography.caption),
+                  child: LocalizedText(row.$1, style: SafraTypography.caption),
                 ),
-                Expanded(child: Text(row.$2, style: SafraTypography.body)),
+                Expanded(
+                  child: LocalizedText(row.$2, style: SafraTypography.body),
+                ),
               ],
             ),
           ),
@@ -373,8 +379,12 @@ class _AgencyCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: SafraTypography.cardTitle),
-              Text(
+              LocalizedText(
+                name,
+                translate: false,
+                style: SafraTypography.cardTitle,
+              ),
+              LocalizedText(
                 'Agency status: $verificationStatus',
                 style: SafraTypography.secondary,
               ),
@@ -399,7 +409,7 @@ class _BulletCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: SafraTypography.cardTitle),
+        LocalizedText(title, style: SafraTypography.cardTitle),
         const SizedBox(height: 8),
         ...values.map(
           (value) => Padding(
@@ -407,8 +417,10 @@ class _BulletCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('• '),
-                Expanded(child: Text(value, style: SafraTypography.body)),
+                const LocalizedText('• '),
+                Expanded(
+                  child: LocalizedText(value, style: SafraTypography.body),
+                ),
               ],
             ),
           ),
@@ -427,9 +439,9 @@ class _TextCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: SafraTypography.cardTitle),
+        LocalizedText(title, style: SafraTypography.cardTitle),
         const SizedBox(height: 8),
-        Text(text, style: SafraTypography.body),
+        LocalizedText(text, style: SafraTypography.body),
       ],
     ),
   );

@@ -1,3 +1,7 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/ui_translation.dart';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -175,14 +179,14 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         ),
       if (uploading) const LinearProgressIndicator(),
       if (error != null)
-        Text(
+        LocalizedText(
           error!,
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       FormField<bool>(
         validator: (_) => uploading ? 'Wait for uploads to finish.' : null,
         builder: (state) => state.hasError
-            ? Text(
+            ? LocalizedText(
                 state.errorText!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               )
@@ -193,11 +197,15 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
 
   Widget _field(RegistrationFormField field) {
     final label = '${field.label}${field.isRequired ? ' *' : ''}';
-    String? validate(dynamic value) => validateAnswer(
-      field,
-      value,
-      widget.draft.fileIdsByField[field.id] ?? const [],
-    );
+    String? validate(dynamic value) {
+      final error = validateAnswer(
+        field,
+        value,
+        widget.draft.fileIdsByField[field.id] ?? const [],
+      );
+      return error == null ? null : translateVisibleUi(context, error);
+    }
+
     final value = widget.draft.answers[field.id];
     if (field.fieldType == 'file') {
       final ids = widget.draft.fileIdsByField[field.id] ?? const <String>[];
@@ -206,25 +214,26 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         builder: (state) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label),
-            if (field.helpText != null) Text(field.helpText!),
+            LocalizedText(label),
+            if (field.helpText != null)
+              LocalizedText(field.helpText!, translate: false),
             OutlinedButton.icon(
               onPressed: uploading || ids.length >= (field.maxFileCount ?? 1)
                   ? null
                   : () => upload(field),
               icon: const Icon(Icons.upload_file),
-              label: const Text('Choose file'),
+              label: const LocalizedText('Choose file'),
             ),
             for (var i = 0; i < ids.length; i++)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(
+                title: LocalizedText(
                   i < (names[field.id]?.length ?? 0)
                       ? names[field.id]![i]
                       : 'Uploaded attachment ${i + 1}',
                 ),
                 trailing: IconButton(
-                  tooltip: 'Remove file',
+                  tooltip: translateUi(context, 'Remove file'),
                   icon: const Icon(Icons.close),
                   onPressed: uploading
                       ? null
@@ -237,7 +246,7 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
                 ),
               ),
             if (state.hasError)
-              Text(
+              LocalizedText(
                 state.errorText!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -259,7 +268,7 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
           for (var i = 0; i < field.optionValues.length; i++)
             DropdownMenuItem(
               value: field.optionValues[i],
-              child: Text(field.optionLabels[i]),
+              child: LocalizedText(field.optionLabels[i], translate: false),
             ),
         ],
         onChanged: (v) => widget.draft.answers[field.id] = v,
@@ -272,12 +281,13 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         builder: (state) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label),
-            if (field.helpText != null) Text(field.helpText!),
+            LocalizedText(label),
+            if (field.helpText != null)
+              LocalizedText(field.helpText!, translate: false),
             for (var i = 0; i < field.optionValues.length; i++)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(field.optionLabels[i]),
+                title: LocalizedText(field.optionLabels[i], translate: false),
                 value: state.value!.contains(field.optionValues[i]),
                 onChanged: (checked) {
                   final next = List<String>.of(state.value!);
@@ -289,7 +299,7 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
                 },
               ),
             if (state.hasError)
-              Text(
+              LocalizedText(
                 state.errorText!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),

@@ -1,4 +1,9 @@
+import '../../../l10n/translation_lookup.dart';
+import '../../../l10n/ui_translation.dart';
+import '../../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/widgets/feedback/async_state_widgets.dart';
 
 import '../../../core/theme/safra_spacing.dart';
@@ -196,12 +201,12 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(
+          LocalizedText(
             widget.trip == null ? 'Create a new trip' : 'Edit trip',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: SafraSpacing.sm),
-          Text(
+          LocalizedText(
             'Complete the trip information before publishing. Drafts can be updated later.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -270,11 +275,16 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           InputDecorator(
             isEmpty: false,
             decoration: InputDecoration(
-              labelText: 'Duration in days',
-              helperText: 'Calculated automatically, including both dates.',
-              errorText: _dateError,
+              labelText: translateUi(context, 'Duration in days'),
+              helperText: translateUi(
+                context,
+                'Calculated automatically, including both dates.',
+              ),
+              errorText: _dateError == null
+                  ? null
+                  : translateUi(context, _dateError!),
             ),
-            child: Text(
+            child: LocalizedText(
               _startsAt == null || _endsAt == null
                   ? 'Select start and end dates'
                   : _dateError == null
@@ -285,8 +295,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           const SizedBox(height: SafraSpacing.lg),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Allow companions'),
-            subtitle: const Text(
+            title: const LocalizedText('Allow companions'),
+            subtitle: const LocalizedText(
               'Let a traveler register additional participants.',
             ),
             value: _allowCompanions,
@@ -299,14 +309,17 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
             const SizedBox(height: SafraSpacing.sm),
             DropdownButtonFormField<int>(
               initialValue: _maxParticipants,
-              decoration: const InputDecoration(
-                labelText: 'Maximum participants per reservation',
+              decoration: InputDecoration(
+                labelText: translateUi(
+                  context,
+                  'Maximum participants per reservation',
+                ),
               ),
               items: List.generate(10, (index) => index + 1)
                   .map(
                     (value) => DropdownMenuItem(
                       value: value,
-                      child: Text('$value participants'),
+                      child: LocalizedText('$value participants'),
                     ),
                   )
                   .toList(),
@@ -327,7 +340,9 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(widget.trip == null ? 'Create draft' : 'Save changes'),
+                : LocalizedText(
+                    widget.trip == null ? 'Create draft' : 'Save changes',
+                  ),
           ),
         ],
       ),
@@ -343,7 +358,7 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      LocalizedText(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: SafraSpacing.sm),
       _dropdown('$label Wilaya', selected, _wilayas, onChanged),
       const SizedBox(height: SafraSpacing.sm),
@@ -360,13 +375,16 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     ValueChanged<String?> onChanged,
   ) => DropdownButtonFormField<String>(
     initialValue: options.any((option) => option.code == value) ? value : null,
-    decoration: InputDecoration(labelText: label),
-    validator: (selected) => selected == null ? 'Select $label' : null,
+    decoration: InputDecoration(labelText: translateUi(context, label)),
+    validator: (selected) =>
+        selected == null ? translateVisibleUi(context, 'Select $label') : null,
     items: options
         .map(
           (option) => DropdownMenuItem(
             value: option.code,
-            child: Text('${option.code} · ${option.label}'),
+            child: LocalizedText(
+              '${option.code} · ${option.localizedLabel(context)}',
+            ),
           ),
         )
         .toList(),
@@ -383,10 +401,11 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     controller: controller,
     maxLines: maxLines,
     keyboardType: keyboardType,
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: translateUi(context, label)),
     validator: requiredField
-        ? (value) =>
-              value == null || value.trim().isEmpty ? 'Enter $label' : null
+        ? (value) => value == null || value.trim().isEmpty
+              ? translateVisibleUi(context, 'Enter $label')
+              : null
         : null,
   );
 
@@ -449,8 +468,10 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
         });
       },
       icon: const Icon(Icons.calendar_today_outlined),
-      label: Text(
-        date == null ? label : '$label: ${date.day}/${date.month}/${date.year}',
+      label: LocalizedText(
+        date == null
+            ? label
+            : '$label: ${Localizations.localeOf(context).languageCode == 'en' ? '${date.day}/${date.month}/${date.year}' : MaterialLocalizations.of(context).formatShortDate(date)}',
       ),
     );
   }

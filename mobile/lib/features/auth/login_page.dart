@@ -1,3 +1,6 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -84,16 +87,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Email address',
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Email address'),
               prefixIcon: Icon(Icons.mail_outline),
-              hintText: 'you@example.com',
+              hintText: translateUi(context, 'you@example.com'),
             ),
             validator: (value) =>
                 value == null ||
                     !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(value.trim())
-                ? 'Enter a valid email address'
+                ? translateUi(context, 'Enter a valid email address')
                 : null,
           ),
           const SizedBox(height: 18),
@@ -103,10 +106,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             autofillHints: const [AutofillHints.password],
             onFieldSubmitted: (_) => _submit(),
             decoration: InputDecoration(
-              labelText: 'Password',
+              labelText: translateUi(context, 'Password'),
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                tooltip: translateUi(
+                  context,
+                  _showPassword ? 'Hide password' : 'Show password',
+                ),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
                 icon: Icon(
                   _showPassword
@@ -115,8 +121,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
               ),
             ),
-            validator: (value) =>
-                value == null || value.isEmpty ? 'Enter your password' : null,
+            validator: (value) => value == null || value.isEmpty
+                ? translateUi(context, 'Enter your password')
+                : null,
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -129,7 +136,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Sign in'),
+                : const LocalizedText('Sign in'),
           ),
         ],
       ),
@@ -138,11 +145,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       children: [
         TextButton(
           onPressed: () => context.go('/register'),
-          child: const Text('New to Safra? Create an account'),
+          child: const LocalizedText('New to Safra? Create an account'),
         ),
         TextButton(
           onPressed: () => context.go('/'),
-          child: const Text('Back to welcome'),
+          child: const LocalizedText('Back to welcome'),
         ),
       ],
     ),
@@ -160,6 +167,9 @@ class _ErrorBanner extends StatelessWidget {
       color: SafraColors.errorSurface,
       borderRadius: BorderRadius.circular(10),
     ),
-    child: Text(message, style: SafraTypography.secondary.copyWith(color: SafraColors.error)),
+    child: LocalizedText(
+      message,
+      style: SafraTypography.secondary.copyWith(color: SafraColors.error),
+    ),
   );
 }

@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,13 +45,13 @@ class WelcomePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-              const Text(
+              const LocalizedText(
                 'Discover and share your next expedition',
                 style: SafraTypography.pageTitle,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              const Text(
+              const LocalizedText(
                 'Travelers discover memorable trips. Agencies create and manage them. Safra brings both sides together across Algeria.',
                 style: SafraTypography.body,
                 textAlign: TextAlign.center,
@@ -57,12 +59,12 @@ class WelcomePage extends StatelessWidget {
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: () => context.go('/register'),
-                child: const Text('Create an account'),
+                child: const LocalizedText('Create an account'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => context.push('/login'),
-                child: const Text('Sign in'),
+                child: const LocalizedText('Sign in'),
               ),
             ],
           ),

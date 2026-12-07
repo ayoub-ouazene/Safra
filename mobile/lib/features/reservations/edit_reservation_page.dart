@@ -1,3 +1,6 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_client.dart';
@@ -119,12 +122,12 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
             children: [
               const SafraPageHeader(title: 'Edit request', showBack: true),
               const SizedBox(height: 12),
-              Text(
+              LocalizedText(
                 reservation.trip.title,
                 style: SafraTypography.sectionHeading,
               ),
               const SizedBox(height: 12),
-              const Text(
+              const LocalizedText(
                 'Editing keeps the same participants and form version. The agency will review your updated details.',
                 style: SafraTypography.secondary,
               ),
@@ -136,19 +139,19 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
+                        LocalizedText(
                           i == 0 ? 'Primary traveler' : 'Companion $i',
                           style: SafraTypography.cardTitle,
                         ),
                         const SizedBox(height: 14),
                         TextFormField(
                           initialValue: participants[i].fullName,
-                          decoration: const InputDecoration(
-                            labelText: 'Full name *',
+                          decoration: InputDecoration(
+                            labelText: translateUi(context, 'Full name *'),
                           ),
                           validator: (text) =>
                               text == null || text.trim().isEmpty
-                              ? 'Enter a full name.'
+                              ? translateUi(context, 'Enter a full name.')
                               : null,
                           onChanged: (text) => participants[i].fullName = text,
                         ),
@@ -170,7 +173,7 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
+                      LocalizedText(
                         reservation.form!.title,
                         style: SafraTypography.cardTitle,
                       ),
@@ -188,14 +191,14 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
                 const SizedBox(height: 18),
               ],
               if (error != null)
-                Text(
+                LocalizedText(
                   error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: saving ? null : save,
-                child: Text(saving ? 'Saving…' : 'Save changes'),
+                child: LocalizedText(saving ? 'Saving…' : 'Save changes'),
               ),
             ],
           ),

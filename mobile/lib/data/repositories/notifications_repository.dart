@@ -9,6 +9,24 @@ class NotificationsRepository {
   final Dio _dio;
   final OfflineCacheService? cache;
 
+  Future<String> registerDevice({
+    required String fcmToken,
+    required String platform,
+  }) async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/me/push-devices',
+      data: {
+        'fcm_token': fcmToken,
+        'platform': platform,
+      },
+    );
+    return response.data!['id'] as String;
+  }
+
+  Future<void> revokeDevice(String deviceId) async {
+    await _dio.delete<void>('/me/push-devices/$deviceId');
+  }
+
   Future<List<AppNotification>> list({bool unreadOnly = false}) async {
     Future<dynamic> remote() async => (await _dio.get<List<dynamic>>(
       '/me/notifications',

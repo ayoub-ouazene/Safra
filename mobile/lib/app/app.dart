@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/theme/safra_theme.dart';
 import '../core/network/connectivity_service.dart';
@@ -10,7 +11,11 @@ import '../core/storage/offline_cache_service.dart';
 import '../core/widgets/offline_banner.dart';
 import '../core/widgets/feedback/async_state_widgets.dart';
 import '../providers/offline_cache_providers.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/l10n.dart';
+import '../features/notifications/push_controller.dart';
 import 'app_router.dart';
+import 'locale_controller.dart';
 import 'session_gate.dart';
 
 export 'session_gate.dart' show sessionGateProvider;
@@ -68,6 +73,9 @@ class _SafraAppState extends ConsumerState<SafraApp> {
         _gate!.state == SessionState.traveler ||
         _gate!.state == SessionState.agency;
     final refreshed = authenticated ? await _cache!.synchronizeObserved() : 0;
+    if (authenticated) {
+      await ref.read(pushControllerProvider).synchronizeAfterReconnect();
+    }
     if (!mounted) return;
     connection.setSynchronizing(false);
     _messengerKey.currentState?.showSnackBar(
@@ -111,10 +119,20 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   @override
   Widget build(BuildContext context) {
     final connection = ref.watch(connectivityServiceProvider);
+    final router = ref.watch(appRouterProvider);
+    ref.read(pushControllerProvider).attachRouter(router);
     return MaterialApp.router(
-      title: 'Safra',
+      onGenerateTitle: (context) => context.l10n.uiSafra,
       theme: buildSafraTheme(),
-      routerConfig: ref.watch(appRouterProvider),
+      locale: ref.watch(localeControllerProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      routerConfig: router,
       scaffoldMessengerKey: _messengerKey,
       builder: (context, child) => ListenableBuilder(
         listenable: connection,
