@@ -141,6 +141,8 @@ Edit `backend/.env` and set at least:
 
 Use an application/pool-compatible PostgreSQL URL for `DATABASE_URL`. Use a migration-compatible direct URL for `MIGRATION_DATABASE_URL` when Neon pooling requires one. Never put database or Cloudinary secrets in the Flutter app or in source control.
 
+For push delivery, set `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete service account JSON in the backend runtime environment. The backend does not read a credential file from `backend/secrets/`. Set `CRON_SECRET` in Vercel Production for the protected daily retry job configured in `backend/vercel.json`. Push is opt-in from either profile page; reservation, trip, and announcement events create inbox records and per-device delivery jobs in one transaction. The backend makes an immediate best-effort send and retries pending jobs through the cron endpoint. Push titles and bodies remain backend-generated English text until dynamic content localization is implemented.
+
 Start the API:
 
 ```powershell
@@ -250,4 +252,4 @@ Integration tests may require environment-specific Neon or Cloudinary configurat
 
 The backend foundation, authentication, profiles, trip APIs, dynamic forms, reservation workflows, announcements, notification inbox, and Cloudinary upload authorization have been implemented. Database migrations and unit/integration test suites are present.
 
-FCM credentials and the asynchronous push delivery worker are not configured in the repository. Local SQLite/Drift caching and offline synchronization are defined but require the remaining mobile implementation.
+The mobile FCM client, backend delivery worker, and database migration are implemented. The production database has been migrated; the backend sender will become live after the next GitHub-triggered Vercel deployment. Physical Android/iOS push delivery remains to be verified.

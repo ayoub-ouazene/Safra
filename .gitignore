@@ -5,6 +5,7 @@
 *.pem
 *.key
 service-account*.json
+/backend/secrets/
 
 # Flutter/Dart
 .dart_tool/

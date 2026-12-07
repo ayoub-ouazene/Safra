@@ -1,6 +1,7 @@
 from uuid import UUID
+import secrets
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
@@ -13,6 +14,8 @@ from app.modules.notifications.schemas import (
     PushDeviceResponse,
 )
 from app.modules.notifications.service import NotificationService
+from app.modules.notifications.push_delivery import dispatch_pending_notifications
+from app.core.config import get_settings
 
 router = APIRouter(tags=["notifications"])
 
@@ -60,3 +63,12 @@ def revoke_push_device(
 ) -> Response:
     NotificationService(db).revoke_device(user.id, device_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/internal/push-dispatch", include_in_schema=False)
+def dispatch_push_queue(request: Request) -> dict[str, int]:
+    secret = get_settings().cron_secret
+    supplied = request.headers.get("authorization", "")
+    if not secret or not secrets.compare_digest(supplied, f"Bearer {secret}"):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return {"processed": dispatch_pending_notifications(limit=100)}

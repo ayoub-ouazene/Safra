@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     cloudinary_api_secret: str = ""
     cloudinary_secure: bool = True
     cloudinary_upload_folder: str = "safra"
+    firebase_service_account_json: str = ""
+    cron_secret: str = ""
     access_token_expire_minutes: int = Field(default=15, ge=1, le=1440)
     refresh_token_expire_days: int = Field(default=30, ge=1, le=365)
     access_token_algorithm: str = "HS256"

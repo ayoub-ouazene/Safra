@@ -11,6 +11,7 @@ from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
 from app.db.models_reservations import Reservation, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
 from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
+from app.modules.notifications.enqueue import add_notification
 
 
 class TripService:
@@ -134,13 +135,13 @@ class TripService:
             Reservation.status.in_(["pending_review", "confirmed", "waitlisted", "cancellation_requested"]),
         )))
         for reservation in reservations:
-            self.db.add(Notification(
+            add_notification(self.db, Notification(
                 id=uuid4(), recipient_user_id=reservation.booker_user_id,
                 notification_type="trip_cancelled", title="Trip cancelled",
                 body=f"The trip '{trip.title}' has been cancelled by the agency.",
                 data_json={"trip_id": str(trip.id), "reservation_id": str(reservation.id)},
                 related_trip_id=trip.id, related_reservation_id=reservation.id,
-                push_status="skipped", created_at=now,
+                created_at=now,
             ))
         self.db.commit()
         self.db.refresh(trip)

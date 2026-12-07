@@ -23,7 +23,7 @@ from app.db.models_reservations import (
 )
 from app.db.models_trips import Trip, TripMedia
 from app.db.models_announcements import TripAnnouncement
-from app.db.models_notifications import PushDevice
+from app.db.models_notifications import PushDelivery, PushDevice
 from app.main import app
 
 
@@ -61,7 +61,7 @@ def client(monkeypatch):
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripFormVersion.__table__, TripFormField.__table__,
         Reservation.__table__, ReservationParticipant.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
-        ReservationStatusHistory.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__,
+        ReservationStatusHistory.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
     for table in tables:
         if "id" in table.c:

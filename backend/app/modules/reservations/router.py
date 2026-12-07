@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_account_type
@@ -16,6 +16,7 @@ from app.modules.reservations.schemas import (
     ReservationWithdrawalRequest,
 )
 from app.modules.reservations.service import ReservationService
+from app.modules.notifications.push_delivery import dispatch_pending_notifications
 
 router = APIRouter(tags=["reservations"])
 
@@ -24,10 +25,13 @@ router = APIRouter(tags=["reservations"])
 def submit_reservation(
     trip_id: UUID,
     data: ReservationCreateRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(require_account_type("traveler")),
     db: Session = Depends(get_db),
 ) -> dict:
-    return ReservationService(db).submit(user.id, trip_id, data)
+    result = ReservationService(db).submit(user.id, trip_id, data)
+    background_tasks.add_task(dispatch_pending_notifications)
+    return result
 
 
 @router.get("/me/reservations", response_model=list[ReservationListItem])
@@ -52,20 +56,26 @@ def get_my_reservation(
 def edit_my_reservation(
     reservation_id: UUID,
     data: ReservationCreateRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(require_account_type("traveler")),
     db: Session = Depends(get_db),
 ) -> dict:
-    return ReservationService(db).edit(user.id, reservation_id, data)
+    result = ReservationService(db).edit(user.id, reservation_id, data)
+    background_tasks.add_task(dispatch_pending_notifications)
+    return result
 
 
 @router.post("/reservations/{reservation_id}/withdraw", response_model=ReservationResponse)
 def withdraw_my_reservation(
     reservation_id: UUID,
     data: ReservationWithdrawalRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(require_account_type("traveler")),
     db: Session = Depends(get_db),
 ) -> dict:
-    return ReservationService(db).withdraw(user.id, reservation_id, data.reason)
+    result = ReservationService(db).withdraw(user.id, reservation_id, data.reason)
+    background_tasks.add_task(dispatch_pending_notifications)
+    return result
 
 
 @router.get("/agency/trips/{trip_id}/reservations", response_model=list[ReservationListItem])
@@ -91,10 +101,13 @@ def get_agency_reservation(
 def decide_agency_reservation(
     reservation_id: UUID,
     data: ReservationDecisionRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(require_account_type("agency_owner")),
     db: Session = Depends(get_db),
 ) -> dict:
-    return ReservationService(db).decide(user.id, reservation_id, data.decision, data.reason)
+    result = ReservationService(db).decide(user.id, reservation_id, data.decision, data.reason)
+    background_tasks.add_task(dispatch_pending_notifications)
+    return result
 
 
 @router.get("/agency/trips/{trip_id}/participants", response_model=list[ConfirmedParticipantResponse])

@@ -10,6 +10,7 @@ from app.db.models_announcements import TripAnnouncement
 from app.db.models_reservations import Reservation
 from app.db.models_trips import Trip
 from app.modules.announcements.schemas import AnnouncementCreateRequest
+from app.modules.notifications.enqueue import add_notification
 
 
 class AnnouncementService:
@@ -50,7 +51,7 @@ class AnnouncementService:
             Reservation.status == "confirmed",
         )))
         for recipient_id in recipients:
-            self.db.add(Notification(
+            add_notification(self.db, Notification(
                 id=uuid4(),
                 recipient_user_id=recipient_id,
                 notification_type="trip_announcement",
@@ -59,7 +60,6 @@ class AnnouncementService:
                 data_json={"trip_id": str(trip.id), "announcement_id": str(announcement.id)},
                 related_trip_id=trip.id,
                 related_announcement_id=announcement.id,
-                push_status="skipped",
                 created_at=now,
             ))
         self.db.commit()
