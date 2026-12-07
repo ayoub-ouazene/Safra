@@ -25,6 +25,7 @@ from app.db.models_reservations import (
 )
 from app.db.models_trips import Trip
 from app.modules.reservations.schemas import AnswerInput, ParticipantAnswerInput, ReservationCreateRequest
+from app.modules.notifications.enqueue import add_notification
 
 
 class ReservationService:
@@ -236,11 +237,11 @@ class ReservationService:
         if new_status == "cancellation_requested":
             owner_id = self.db.scalar(select(AgencyProfile.owner_user_id).where(AgencyProfile.id == trip.agency_id))
             if owner_id is not None:
-                self.db.add(Notification(
+                add_notification(self.db, Notification(
                     id=uuid4(), recipient_user_id=owner_id, notification_type=notification_type,
                     title=title, body=body, data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
                     related_trip_id=trip.id, related_reservation_id=reservation.id,
-                    push_status="skipped", created_at=now,
+                    created_at=now,
                 ))
         self.db.commit()
         self.db.refresh(reservation)
@@ -392,13 +393,13 @@ class ReservationService:
             "waitlisted": "Reservation waitlisted",
             "cancelled_by_traveler": "Reservation cancellation approved",
         }
-        self.db.add(Notification(
+        add_notification(self.db, Notification(
             id=uuid4(), recipient_user_id=reservation.booker_user_id,
             notification_type=f"reservation_{status}", title=titles[status],
             body=reason or f"Your reservation for {trip.title} is now {status.replace('_', ' ')}.",
             data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id), "status": status},
             related_trip_id=trip.id, related_reservation_id=reservation.id,
-            push_status="skipped", created_at=now,
+            created_at=now,
         ))
 
     def _validate_answers(
@@ -598,7 +599,7 @@ class ReservationService:
         owner_id = self.db.scalar(select(AgencyProfile.owner_user_id).where(AgencyProfile.id == trip.agency_id))
         if owner_id is None:
             return
-        self.db.add(Notification(
+        add_notification(self.db, Notification(
             id=uuid4(),
             recipient_user_id=owner_id,
             notification_type="reservation_submitted",
@@ -607,7 +608,6 @@ class ReservationService:
             data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
             related_trip_id=trip.id,
             related_reservation_id=reservation.id,
-            push_status="skipped",
             created_at=now,
         ))
 

@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_account_type
@@ -18,6 +18,7 @@ from app.modules.trips.schemas import (
     TripUpdate,
 )
 from app.modules.trips.service import TripService
+from app.modules.notifications.push_delivery import dispatch_pending_notifications
 
 router = APIRouter(tags=["trips"])
 
@@ -83,8 +84,10 @@ def publish_trip(trip_id: UUID, user: User = Depends(require_account_type("agenc
 
 
 @router.post("/agency/trips/{trip_id}/cancel", response_model=TripResponse)
-def cancel_trip(trip_id: UUID, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
-    return TripService(db).cancel_trip(user.id, trip_id)
+def cancel_trip(trip_id: UUID, background_tasks: BackgroundTasks, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
+    result = TripService(db).cancel_trip(user.id, trip_id)
+    background_tasks.add_task(dispatch_pending_notifications)
+    return result
 
 
 @router.get("/agency/trips/{trip_id}/cover", response_model=TripCover | None)
