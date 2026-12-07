@@ -264,6 +264,10 @@
   "uiNotIncluded": "Not included",
   "uiNotProvided": "Not provided",
   "uiNotificationPreference": "Notification preference",
+  "pushNotifications": "Push notifications",
+  "pushNotificationsDescription": "Receive reservation and trip updates on this device.",
+  "pushPermissionBlocked": "Notifications are blocked. Enable them in your device settings.",
+  "pushSettingsError": "Could not update notification settings. Try again.",
   "uiNotifications": "Notifications",
   "uiNotificationsCouldNotBeLoadedCheckYour": "Notifications could not be loaded. Check your connection and sign-in status.",
   "uiNov": "Nov",
@@ -816,7 +820,7 @@
   "enterFirstName": "Enter your first name",
   "enterLastName": "Enter your last name",
   "newExpeditionStep": "New Expedition (1/3)",
-  "helpBody": "Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.",
+  "helpBody": "Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.",
   "submittedOn": "Submitted {date}",
   "@submittedOn": {
     "placeholders": {

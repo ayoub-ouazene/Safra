@@ -1684,6 +1684,30 @@ abstract class AppLocalizations {
   /// **'Notification preference'**
   String get uiNotificationPreference;
 
+  /// No description provided for @pushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get pushNotifications;
+
+  /// No description provided for @pushNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive reservation and trip updates on this device.'**
+  String get pushNotificationsDescription;
+
+  /// No description provided for @pushPermissionBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked. Enable them in your device settings.'**
+  String get pushPermissionBlocked;
+
+  /// No description provided for @pushSettingsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update notification settings. Try again.'**
+  String get pushSettingsError;
+
   /// No description provided for @uiNotifications.
   ///
   /// In en, this message translates to:
@@ -3391,7 +3415,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBody.
   ///
   /// In en, this message translates to:
-  /// **'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.'**
+  /// **'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.'**
   String get helpBody;
 
   /// No description provided for @submittedOn.

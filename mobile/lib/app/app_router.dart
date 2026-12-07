@@ -10,6 +10,8 @@ import '../features/auth/login_page.dart';
 import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/filters/filter_page.dart';
+import '../features/announcements/trip_announcements_page.dart';
+import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
@@ -200,6 +202,19 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
           );
         },
         routes: [
+          GoRoute(
+            path: 'reservations/:reservationId',
+            builder: (context, state) => ReservationDetailsPage(
+              reservationId: state.pathParameters['reservationId']!,
+            ),
+          ),
+          GoRoute(
+            path: 'trips/:tripId/announcements/:announcementId',
+            builder: (context, state) => TripAnnouncementsPage(
+              tripId: state.pathParameters['tripId'],
+              announcementId: state.pathParameters['announcementId'],
+            ),
+          ),
           GoRoute(
             path: 'trip-details',
             pageBuilder: (context, state) => _pageTransition(

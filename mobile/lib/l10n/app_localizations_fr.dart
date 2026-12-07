@@ -854,6 +854,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiNotificationPreference => 'Préférence de notification';
 
   @override
+  String get pushNotifications => 'Notifications push';
+
+  @override
+  String get pushNotificationsDescription =>
+      'Recevez les mises à jour des réservations et des voyages sur cet appareil.';
+
+  @override
+  String get pushPermissionBlocked =>
+      'Les notifications sont bloquées. Activez-les dans les paramètres de votre appareil.';
+
+  @override
+  String get pushSettingsError =>
+      'Impossible de modifier les paramètres de notification. Réessayez.';
+
+  @override
   String get uiNotifications => 'Notifications';
 
   @override
@@ -1873,7 +1888,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpBody =>
-      'Safra met en relation les voyageurs et les organisateurs de voyages en Algérie.\n\nLes demandes de réservation sont examinées manuellement par l’agence. Les demandes en attente ne réservent pas de places.\n\nLes voyageurs confirmés peuvent lire les annonces de leur voyage. Il n’y a pas de discussion entre participants.\n\nSafra ne traite pas les paiements ni les remboursements dans l’application.\n\nLa modification du profil nécessite une connexion. Les notifications push ne sont pas configurées dans cette version.';
+      'Safra met en relation les voyageurs et les organisateurs de voyages en Algérie.\n\nLes demandes de réservation sont examinées manuellement par l’agence. Les demandes en attente ne réservent pas de places.\n\nLes voyageurs confirmés peuvent lire les annonces de leur voyage. Il n’y a pas de discussion entre participants.\n\nSafra ne traite pas les paiements ni les remboursements dans l’application.\n\nLa modification du profil nécessite une connexion. Vous pouvez activer les notifications push dans les paramètres de l’appareil.';
 
   @override
   String submittedOn(String date) {

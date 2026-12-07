@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'traveler_contact_fields.dart';
 import '../../core/widgets/profile_logout_button.dart';
 import '../../core/widgets/language_setting_tile.dart';
+import '../../core/widgets/push_setting_tile.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
@@ -17,8 +18,6 @@ import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/profile_providers.dart';
-
-final localNotificationPreferenceProvider = StateProvider<bool>((ref) => true);
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -273,19 +272,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   style: SafraTypography.sectionHeading,
                 ),
                 const LanguageSettingTile(),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const LocalizedText(_Copy.notifications),
-                  subtitle: const LocalizedText(_Copy.localOnly),
-                  value: ref.watch(localNotificationPreferenceProvider),
-                  onChanged: (value) =>
-                      ref
-                              .read(
-                                localNotificationPreferenceProvider.notifier,
-                              )
-                              .state =
-                          value,
-                ),
+                const PushSettingTile(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.help_outline),
@@ -337,12 +324,9 @@ abstract final class _Copy {
   static const saving = 'Saving…';
   static const edit = 'Change information';
   static const settings = 'Device settings';
-  static const notifications = 'Notification preference';
-  static const localOnly =
-      'Local preference for this app session only. Does not enable push delivery or change your inbox.';
   static const help = 'How Safra works';
   static const helpBody =
-      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.';
+      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.';
   static const saveError =
       'Profile was not saved. Check your connection and try again.';
 }

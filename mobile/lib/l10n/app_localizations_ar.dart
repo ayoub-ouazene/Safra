@@ -838,6 +838,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiNotificationPreference => 'تفضيلات الإشعارات';
 
   @override
+  String get pushNotifications => 'الإشعارات الفورية';
+
+  @override
+  String get pushNotificationsDescription =>
+      'استقبل تحديثات الحجوزات والرحلات على هذا الجهاز.';
+
+  @override
+  String get pushPermissionBlocked =>
+      'الإشعارات محظورة. فعّلها من إعدادات جهازك.';
+
+  @override
+  String get pushSettingsError =>
+      'تعذّر تغيير إعدادات الإشعارات. حاول مرة أخرى.';
+
+  @override
   String get uiNotifications => 'الإشعارات';
 
   @override
@@ -1872,7 +1887,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get helpBody =>
-      'تربط سفرة المسافرين بمنظمي الرحلات الداخلية في الجزائر.\n\nتراجع الوكالة طلبات الحجز يدويًا. الطلبات قيد المراجعة لا تحجز مقاعد.\n\nيمكن للمسافرين المؤكدين قراءة إعلانات الرحلة. لا توجد دردشة بين المشاركين.\n\nلا تعالج سفرة المدفوعات أو المبالغ المستردة داخل التطبيق.\n\nيتطلب تعديل الملف الشخصي اتصالًا بالإنترنت. الإشعارات الفورية غير مفعلة في هذا الإصدار.';
+      'تربط سفرة المسافرين بمنظمي الرحلات الداخلية في الجزائر.\n\nتراجع الوكالة طلبات الحجز يدويًا. الطلبات قيد المراجعة لا تحجز مقاعد.\n\nيمكن للمسافرين المؤكدين قراءة إعلانات الرحلة. لا توجد دردشة بين المشاركين.\n\nلا تعالج سفرة المدفوعات أو المبالغ المستردة داخل التطبيق.\n\nيتطلب تعديل الملف الشخصي اتصالًا بالإنترنت. يمكنك تفعيل الإشعارات الفورية من إعدادات الجهاز.';
 
   @override
   String submittedOn(String date) {

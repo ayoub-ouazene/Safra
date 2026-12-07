@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../core/theme/safra_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
+import '../features/notifications/push_controller.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
@@ -23,6 +24,8 @@ class SafraApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+    ref.watch(pushControllerProvider).attachRouter(router);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.uiSafra,
       theme: buildSafraTheme(),
@@ -34,7 +37,7 @@ class SafraApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      routerConfig: ref.watch(appRouterProvider),
+      routerConfig: router,
       debugShowCheckedModeBanner: false,
     );
   }

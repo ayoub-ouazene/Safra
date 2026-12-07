@@ -7,6 +7,26 @@ class NotificationsRepository {
 
   final Dio _dio;
 
+  Future<String> registerDevice({
+    required String installationId,
+    required String platform,
+    required String locale,
+  }) async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/me/push-devices',
+      data: {
+        'firebase_installation_id': installationId,
+        'platform': platform,
+        'locale': locale,
+      },
+    );
+    return response.data!['id'] as String;
+  }
+
+  Future<void> revokeDevice(String deviceId) async {
+    await _dio.delete<void>('/me/push-devices/$deviceId');
+  }
+
   Future<List<AppNotification>> list({bool unreadOnly = false}) async {
     final response = await _dio.get<List<dynamic>>(
       '/me/notifications',

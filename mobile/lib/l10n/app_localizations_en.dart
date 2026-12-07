@@ -843,6 +843,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiNotificationPreference => 'Notification preference';
 
   @override
+  String get pushNotifications => 'Push notifications';
+
+  @override
+  String get pushNotificationsDescription =>
+      'Receive reservation and trip updates on this device.';
+
+  @override
+  String get pushPermissionBlocked =>
+      'Notifications are blocked. Enable them in your device settings.';
+
+  @override
+  String get pushSettingsError =>
+      'Could not update notification settings. Try again.';
+
+  @override
   String get uiNotifications => 'Notifications';
 
   @override
@@ -1850,7 +1865,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBody =>
-      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.';
+      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.';
 
   @override
   String submittedOn(String date) {

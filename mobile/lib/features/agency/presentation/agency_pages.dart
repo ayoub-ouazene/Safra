@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/profile_logout_button.dart';
 import '../../../core/widgets/language_setting_tile.dart';
+import '../../../core/widgets/push_setting_tile.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/safra_colors.dart';
@@ -599,6 +600,7 @@ class AgencyProfilePage extends ConsumerWidget {
             style: SafraTypography.sectionHeading,
           ),
           const LanguageSettingTile(),
+          const PushSettingTile(),
           const SizedBox(height: SafraSpacing.section),
           const ProfileLogoutButton(),
         ],
@@ -2031,23 +2033,30 @@ class AgencyAlertsPage extends ConsumerWidget {
                     localizedNotificationBody(context, item.type, item.body),
                     translate: false,
                   ),
-                  onTap: item.readAt == null
-                      ? () async {
-                          try {
-                            await ref
-                                .read(agencyRepositoryProvider)
-                                .markNotificationRead(item.id);
-                            if (!context.mounted) return;
-                            ref.invalidate(agencyNotificationsProvider);
-                          } on ApiException catch (error) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SafraFeedback.error(error.message),
-                              );
-                            }
-                          }
+                  onTap: () async {
+                    if (item.readAt == null) {
+                      try {
+                        await ref
+                            .read(agencyRepositoryProvider)
+                            .markNotificationRead(item.id);
+                        if (!context.mounted) return;
+                        ref.invalidate(agencyNotificationsProvider);
+                      } on ApiException catch (error) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SafraFeedback.error(error.message));
                         }
-                      : null,
+                      }
+                    }
+                    if (!context.mounted) return;
+                    if (item.reservationId != null) {
+                      context.push(
+                        '/agency/reservations/${item.reservationId}',
+                      );
+                    } else if (item.tripId != null) {
+                      context.push('/agency/trips/${item.tripId}');
+                    }
+                  },
                 ),
               );
             },

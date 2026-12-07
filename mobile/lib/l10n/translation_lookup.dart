@@ -309,6 +309,13 @@ String translateUi(BuildContext context, String source) {
     'Not included' => l10n.uiNotIncluded,
     'Not provided' => l10n.uiNotProvided,
     'Notification preference' => l10n.uiNotificationPreference,
+    'Push notifications' => l10n.pushNotifications,
+    'Receive reservation and trip updates on this device.' =>
+      l10n.pushNotificationsDescription,
+    'Notifications are blocked. Enable them in your device settings.' =>
+      l10n.pushPermissionBlocked,
+    'Could not update notification settings. Try again.' =>
+      l10n.pushSettingsError,
     'Notifications' => l10n.uiNotifications,
     'Notifications could not be loaded. Check your connection and sign-in status.' =>
       l10n.uiNotificationsCouldNotBeLoadedCheckYour,
@@ -595,7 +602,7 @@ String translateUi(BuildContext context, String source) {
     'Enter your first name' => l10n.enterFirstName,
     'Enter your last name' => l10n.enterLastName,
     'New Expedition (1/3)' => l10n.newExpeditionStep,
-    'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push delivery is not configured in this version.' =>
+    'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.' =>
       l10n.helpBody,
     'Algeria' => l10n.uiAlgeria,
     'Departure city' => l10n.uiDepartureCity,
