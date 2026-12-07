@@ -13,6 +13,7 @@ import '../data/repositories/notifications_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/repositories/reservations_repository.dart';
 import '../data/repositories/trips_repository.dart';
+import 'offline_cache_providers.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>(
   (ref) => const TokenStorage(FlutterSecureStorage()),
@@ -30,26 +31,51 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(apiClientProvider)),
 );
 
-final tripsRepositoryProvider = Provider<TripsRepository>(
-  (ref) => TripsRepository(ref.watch(dioProvider)),
-);
+final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
+  ref.watch(cacheRevisionProvider);
+  return TripsRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
+});
 
 final filesRepositoryProvider = Provider<FilesRepository>(
-  (ref) => FilesRepository(ref.watch(dioProvider)),
+  (ref) => FilesRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  ),
 );
 
-final notificationsRepositoryProvider = Provider<NotificationsRepository>(
-  (ref) => NotificationsRepository(ref.watch(dioProvider)),
-);
+final notificationsRepositoryProvider = Provider<NotificationsRepository>((
+  ref,
+) {
+  ref.watch(cacheRevisionProvider);
+  return NotificationsRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
+});
 
-final formsRepositoryProvider = Provider<FormsRepository>(
-  (ref) => FormsRepository(ref.watch(dioProvider)),
-);
+final formsRepositoryProvider = Provider<FormsRepository>((ref) {
+  ref.watch(cacheRevisionProvider);
+  return FormsRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
+});
 
-final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => ProfileRepository(ref.watch(dioProvider)),
-);
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  ref.watch(cacheRevisionProvider);
+  return ProfileRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
+});
 
-final reservationsRepositoryProvider = Provider<ReservationsRepository>(
-  (ref) => ReservationsRepository(ref.watch(dioProvider)),
-);
+final reservationsRepositoryProvider = Provider<ReservationsRepository>((ref) {
+  ref.watch(cacheRevisionProvider);
+  return ReservationsRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
+});

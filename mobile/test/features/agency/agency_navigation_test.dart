@@ -12,6 +12,7 @@ import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/welcome/welcome_page.dart';
 
 import '../../support/session_backend.dart';
+import '../../support/offline_test_overrides.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -50,7 +51,7 @@ void main() {
                 },
         );
         final container = ProviderContainer(
-          overrides: [apiClientProvider.overrideWithValue(backend.client)],
+          overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
         );
         final gate = container.read(sessionGateProvider);
         final router = buildAppRouter(gate, initialLocation: '/agency/profile');
@@ -142,7 +143,7 @@ void main() {
         },
       );
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client)],
+        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
       );
       final router = buildAppRouter(
         container.read(sessionGateProvider),

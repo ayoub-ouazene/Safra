@@ -13,6 +13,7 @@ class UploadAuthorizationRequest(BaseModel):
     trip_id: UUID | None = None
     reservation_id: UUID | None = None
     field_id: UUID | None = None
+    prevent_overwrite: bool = False
     idempotency_key: UUID
 
     model_config = ConfigDict(extra="forbid")
@@ -58,6 +59,7 @@ class UploadCompleteRequest(BaseModel):
     trip_id: UUID | None = None
     reservation_id: UUID | None = None
     field_id: UUID | None = None
+    prevent_overwrite: bool = False
     idempotency_key: UUID
 
     model_config = ConfigDict(extra="forbid")

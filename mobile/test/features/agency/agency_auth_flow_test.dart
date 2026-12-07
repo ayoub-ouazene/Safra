@@ -13,6 +13,7 @@ import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 
 import '../../support/session_backend.dart';
+import '../../support/offline_test_overrides.dart';
 
 void main() {
   for (final signup in [true, false]) {
@@ -24,6 +25,10 @@ void main() {
       final path = signup ? '/auth/register/agency' : '/auth/login';
       final backend = SessionBackend((request) {
         if (request.path == path) {
+          if (signup) {
+            expect(request.data['city'], 'Oran');
+            expect(request.data.containsKey('description'), isFalse);
+          }
           return (
             signup ? 201 : 200,
             {
@@ -51,7 +56,7 @@ void main() {
         };
       });
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client)],
+        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
       );
       addTearDown(() {
         container.dispose();
@@ -72,14 +77,30 @@ void main() {
         if (signup) ...['Atlas', '+213555123456'],
         'portal@example.com',
         'fixture-only-password',
+        if (signup) 'fixture-only-password',
       ];
       for (var i = 0; i < inputs.length; i++) {
+        await tester.ensureVisible(fields.at(i));
         await tester.enterText(fields.at(i), inputs[i]);
       }
       final submit = find.widgetWithText(
         ElevatedButton,
         signup ? 'Create agency account' : 'Sign in',
       );
+      if (signup) {
+        final city = find.widgetWithText(TextFormField, 'City');
+        await tester.ensureVisible(city);
+        await tester.enterText(city, 'Oran');
+        await tester.ensureVisible(fields.at(4));
+        await tester.enterText(fields.at(4), 'different password');
+        await tester.ensureVisible(submit);
+        await tester.tap(submit);
+        await tester.pump();
+        expect(find.text('Passwords must match'), findsOneWidget);
+        expect(backend.requests, isEmpty);
+        await tester.ensureVisible(fields.at(4));
+        await tester.enterText(fields.at(4), 'fixture-only-password');
+      }
       await tester.ensureVisible(submit);
       await tester.tap(submit);
       await tester.pump();
@@ -168,7 +189,7 @@ void main() {
         },
       );
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client)],
+        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
       );
       final gate = container.read(sessionGateProvider);
       addTearDown(() {

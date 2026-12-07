@@ -14,6 +14,7 @@ import 'package:mobile/app/app.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
+import '../support/offline_test_overrides.dart';
 
 void main() {
   testWidgets(
@@ -119,6 +120,7 @@ void main() {
         overrides: [
           dioProvider.overrideWithValue(dio),
           sessionGateProvider.overrideWithValue(gate),
+          ...offlineTestOverrides(),
         ],
         child: const SafraApp(),
       ),

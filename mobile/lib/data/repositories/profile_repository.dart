@@ -1,22 +1,40 @@
 import 'package:dio/dio.dart';
 
+import '../../core/storage/offline_cache_service.dart';
 import '../models/profile_models.dart';
 
 class ProfileRepository {
-  const ProfileRepository(this._dio);
+  const ProfileRepository(this._dio, {this.cache});
 
   final Dio _dio;
+  final OfflineCacheService? cache;
 
   Future<Identity> getIdentity() async {
-    final response = await _dio.get<Map<String, dynamic>>('/me');
-    return Identity.fromJson(response.data!);
+    Future<dynamic> remote() async =>
+        (await _dio.get<Map<String, dynamic>>('/me')).data!;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'identity',
+            scopeKey: 'me',
+            remote: remote,
+            validate: (value) => Identity.fromJson(value as Map<String, dynamic>),
+          ) as Map<String, dynamic>;
+    return Identity.fromJson(payload);
   }
 
   Future<TravelerProfile> getTravelerProfile() async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/me/traveler-profile',
-    );
-    return TravelerProfile.fromJson(response.data!);
+    Future<dynamic> remote() async =>
+        (await _dio.get<Map<String, dynamic>>('/me/traveler-profile')).data!;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'traveler_profile',
+            scopeKey: 'me',
+            remote: remote,
+            validate: (value) => TravelerProfile.fromJson(value as Map<String, dynamic>),
+          ) as Map<String, dynamic>;
+    return TravelerProfile.fromJson(payload);
   }
 
   Future<TravelerProfile> updateTravelerProfile({
@@ -26,6 +44,7 @@ class ProfileRepository {
     String? phone,
     String? dateOfBirth,
   }) async {
+    cache?.guardMutation();
     final response = await _dio.patch<Map<String, dynamic>>(
       '/me/traveler-profile',
       data: {
@@ -36,6 +55,7 @@ class ProfileRepository {
         'date_of_birth': ?dateOfBirth,
       },
     );
+    cache?.invalidateCollections(['traveler_profile', 'identity']);
     return TravelerProfile.fromJson(response.data!);
   }
 }

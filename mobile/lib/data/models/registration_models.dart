@@ -43,7 +43,9 @@ class RegistrationFormField {
         isActive: json['is_active'] as bool? ?? true,
         optionsJson: json['options_json'] is List
             ? List<dynamic>.from(json['options_json'] as List)
-            : const [],
+            : List<dynamic>.from(
+                (json['options_json'] as Map?)?['options'] ?? const [],
+              ),
         allowedMimeTypes: List<String>.from(
           json['allowed_mime_types'] as List<dynamic>? ?? const [],
         ),

@@ -1,11 +1,21 @@
+import '../../../l10n/translation_lookup.dart';
+import '../../../l10n/ui_translation.dart';
+import '../../../l10n/formatters.dart';
+import '../../../l10n/localized_text.dart';
+
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/widgets/profile_logout_button.dart';
+import '../../../core/widgets/language_setting_tile.dart';
+import '../../../core/widgets/push_setting_tile.dart';
+import '../../../l10n/l10n.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_theme.dart';
@@ -14,13 +24,19 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
 import '../../../core/widgets/safra_status_badge.dart';
+import '../../../core/widgets/last_synced_label.dart';
+import '../../../providers/offline_cache_providers.dart';
 import '../../../providers/trip_providers.dart';
+import '../../../providers/api_providers.dart';
+import '../../notifications/notifications_page.dart';
+import '../../../data/models/reservation_models.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_forms.dart';
 import 'agency_widgets.dart';
+import 'attachment_opener.dart';
 
 class AgencyDashboardPage extends ConsumerWidget {
   const AgencyDashboardPage({super.key});
@@ -47,15 +63,15 @@ class AgencyDashboardPage extends ConsumerWidget {
           padding: AgencyDesign.pagePadding.copyWith(bottom: 32),
           children: [
             profile.when(
-              loading: () => Text(
+              loading: () => LocalizedText(
                 'Good morning',
                 style: SafraTypography.pageTitle.copyWith(fontSize: 22),
               ),
-              error: (_, _) => Text(
+              error: (_, _) => LocalizedText(
                 'Good morning',
                 style: SafraTypography.pageTitle.copyWith(fontSize: 22),
               ),
-              data: (value) => Text(
+              data: (value) => LocalizedText(
                 'Good morning, ${value.name}',
                 style: SafraTypography.pageTitle.copyWith(fontSize: 22),
                 maxLines: 2,
@@ -63,12 +79,13 @@ class AgencyDashboardPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            LocalizedText(
               'Here is what is happening with your expeditions.',
               style: SafraTypography.secondary.copyWith(
                 color: AgencyDesign.muted,
               ),
             ),
+            const LastSyncedLabel(scope: CacheScopeKey('agency_trips', 'all')),
             const SizedBox(height: SafraSpacing.lg),
             profile.when(
               loading: () => const LinearProgressIndicator(),
@@ -87,7 +104,7 @@ class AgencyDashboardPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () => context.push('/agency/trips/new'),
               icon: const Icon(Icons.add),
-              label: const Text('Create New Expedition'),
+              label: const LocalizedText('Create New Expedition'),
             ),
             const SizedBox(height: SafraSpacing.section),
             trips.when(
@@ -110,7 +127,7 @@ class AgencyDashboardPage extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       'Keep your expedition information and registration forms up to date before publishing.',
                       style: SafraTypography.secondary.copyWith(
                         color: AgencyDesign.text,
@@ -161,7 +178,7 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
         backgroundColor: AgencyDesign.primary,
         foregroundColor: SafraColors.surface,
         icon: const Icon(Icons.add),
-        label: const Text('Create New Expedition'),
+        label: const LocalizedText('Create New Expedition'),
       ),
       body: trips.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -193,7 +210,7 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
               120,
             ),
             children: [
-              Text(
+              LocalizedText(
                 'Find and manage your expeditions',
                 style: SafraTypography.secondary.copyWith(
                   color: AgencyDesign.muted,
@@ -201,7 +218,7 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
               ),
               const SizedBox(height: SafraSpacing.sm),
               AgencySearchField(
-                hintText: 'Search trips',
+                hintText: translateUi(context, 'Search trips'),
                 onChanged: (value) => setState(() => _query = value),
               ),
               const SizedBox(height: SafraSpacing.md),
@@ -221,7 +238,7 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
                           end: SafraSpacing.sm,
                         ),
                         child: ChoiceChip(
-                          label: Text(
+                          label: LocalizedText(
                             filter == 'all' ? 'All' : _titleCase(filter),
                           ),
                           selected: _filter == filter,
@@ -253,7 +270,7 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
                       ? FilledButton.icon(
                           onPressed: () => context.push('/agency/trips/new'),
                           icon: const Icon(Icons.add),
-                          label: const Text('Create trip'),
+                          label: const LocalizedText('Create trip'),
                         )
                       : null,
                 )
@@ -414,14 +431,14 @@ class AgencyTripManagementPage extends ConsumerWidget {
               FilledButton.icon(
                 onPressed: () => _publish(context, ref, value),
                 icon: const Icon(Icons.publish),
-                label: const Text('Publish trip'),
+                label: const LocalizedText('Publish trip'),
               )
             else if (value.status == 'published')
               OutlinedButton.icon(
                 style: safraOutlineButtonStyle(foreground: SafraColors.error),
                 onPressed: () => _cancel(context, ref, value),
                 icon: const Icon(Icons.cancel_outlined),
-                label: const Text('Cancel trip'),
+                label: const LocalizedText('Cancel trip'),
               ),
           ],
         ),
@@ -461,19 +478,21 @@ class AgencyTripManagementPage extends ConsumerWidget {
         await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Cancel trip?'),
-            content: const Text('Confirmed travelers will be notified.'),
+            title: const LocalizedText('Cancel trip?'),
+            content: const LocalizedText(
+              'Confirmed travelers will be notified.',
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Keep trip'),
+                child: const LocalizedText('Keep trip'),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: SafraColors.error,
                 ),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Cancel trip'),
+                child: const LocalizedText('Cancel trip'),
               ),
             ],
           ),
@@ -526,10 +545,10 @@ class AgencyProfilePage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.go('/agency/profile/edit'),
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit profile'),
+                label: const LocalizedText('Edit profile'),
               ),
               const SizedBox(height: SafraSpacing.section),
-              const Text(
+              const LocalizedText(
                 'Company details',
                 style: SafraTypography.sectionHeading,
               ),
@@ -545,7 +564,7 @@ class AgencyProfilePage extends ConsumerWidget {
                         wilayas
                                 .where((w) => w.code == agency.wilayaCode)
                                 .firstOrNull
-                                ?.label ??
+                                ?.localizedLabel(context) ??
                             agency.wilayaCode,
                       ),
                       ('City', agency.city),
@@ -561,12 +580,15 @@ class AgencyProfilePage extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(label, style: SafraTypography.caption),
+                            LocalizedText(
+                              label,
+                              style: SafraTypography.caption,
+                            ),
                             const SizedBox(height: SafraSpacing.xs),
                             SelectableText(
                               value?.trim().isNotEmpty == true
                                   ? value!
-                                  : 'Not provided',
+                                  : translateUi(context, 'Not provided'),
                               style: SafraTypography.body.copyWith(
                                 color: SafraColors.ink,
                               ),
@@ -580,6 +602,13 @@ class AgencyProfilePage extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: SafraSpacing.section),
+          LocalizedText(
+            context.l10n.settings,
+            style: SafraTypography.sectionHeading,
+          ),
+          const LanguageSettingTile(),
+          const PushSettingTile(),
           const SizedBox(height: SafraSpacing.section),
           const ProfileLogoutButton(),
         ],
@@ -606,6 +635,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
   late final TextEditingController _description;
   late final TextEditingController _website;
   String? _wilaya;
+  late AgencyProfile _original;
   bool _initialized = false;
   bool _saving = false;
 
@@ -659,6 +689,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
         data: (value) {
           if (!_initialized) {
             _initialized = true;
+            _original = value;
             _name.text = value.name;
             _email.text = value.email ?? '';
             _phone.text = value.phone;
@@ -683,7 +714,11 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: SafraSpacing.lg),
-                _field(_phone, 'Contact phone', enabled: false),
+                _field(
+                  _phone,
+                  'Contact phone',
+                  keyboardType: TextInputType.phone,
+                ),
                 const SizedBox(height: SafraSpacing.lg),
                 if (wilayas.isNotEmpty)
                   DropdownButtonFormField<String>(
@@ -691,12 +726,16 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                     initialValue: wilayas.any((item) => item.code == _wilaya)
                         ? _wilaya
                         : null,
-                    decoration: const InputDecoration(labelText: 'Wilaya'),
+                    decoration: InputDecoration(
+                      labelText: translateUi(context, 'Wilaya'),
+                    ),
                     items: wilayas
                         .map(
                           (item) => DropdownMenuItem(
                             value: item.code,
-                            child: Text('${item.code} · ${item.label}'),
+                            child: LocalizedText(
+                              '${item.code} · ${item.localizedLabel(context)}',
+                            ),
                           ),
                         )
                         .toList(),
@@ -719,7 +758,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                   onPressed: _saving
                       ? null
                       : () => context.go('/agency/profile'),
-                  child: const Text('Cancel'),
+                  child: const LocalizedText('Cancel'),
                 ),
                 const SizedBox(height: SafraSpacing.sm),
                 FilledButton(
@@ -730,7 +769,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save changes'),
+                      : const LocalizedText('Save changes'),
                 ),
               ],
             ),
@@ -744,19 +783,38 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     TextEditingController controller,
     String label, {
     bool requiredField = false,
-    bool enabled = true,
+
     int maxLines = 1,
     TextInputType? keyboardType,
   }) => TextFormField(
     controller: controller,
-    enabled: enabled,
+    enabled: !_saving,
     maxLines: maxLines,
     keyboardType: keyboardType,
     decoration: InputDecoration(labelText: label),
-    validator: requiredField
-        ? (value) =>
-              value == null || value.trim().isEmpty ? 'Enter $label' : null
+    maxLength: controller == _name
+        ? 180
+        : controller == _city
+        ? 120
+        : controller == _email
+        ? 254
         : null,
+    validator: (value) {
+      final text = value?.trim() ?? '';
+      if (requiredField && text.isEmpty) return 'Enter $label';
+      if (controller == _phone &&
+          text != _original.phone &&
+          !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(text)) {
+        return 'Enter a valid international phone number';
+      }
+      if (controller == _email &&
+          text.isNotEmpty &&
+          text != _original.email &&
+          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
+        return 'Enter a valid email address';
+      }
+      return null;
+    },
   );
 
   Future<void> _save() async {
@@ -765,8 +823,13 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     try {
       await ref.read(agencyActionProvider.notifier).updateProfile({
         'agency_name': _name.text.trim(),
-        'contact_email': _email.text.trim().isEmpty ? null : _email.text.trim(),
-        'wilaya_code': _wilaya,
+        if (_phone.text.trim() != _original.phone)
+          'contact_phone_e164': _phone.text.trim(),
+        if (_email.text.trim() != (_original.email ?? ''))
+          'contact_email': _email.text.trim().isEmpty
+              ? null
+              : _email.text.trim(),
+        if (_wilaya != _original.wilayaCode) 'wilaya_code': _wilaya,
         'city': _city.text.trim().isEmpty ? null : _city.text.trim(),
         'address_text': _address.text.trim().isEmpty
             ? null
@@ -822,7 +885,7 @@ class _AgencyReservationsPageState
         title: 'Requests',
         actions: [
           IconButton(
-            tooltip: 'Refresh requests',
+            tooltip: translateUi(context, 'Refresh requests'),
             icon: const Icon(Icons.refresh),
             onPressed: () {
               ref.invalidate(agencyReservationsProvider(query));
@@ -854,7 +917,7 @@ class _AgencyReservationsPageState
           return ListView(
             padding: const EdgeInsets.all(SafraSpacing.screen),
             children: [
-              Text(
+              LocalizedText(
                 '${items.length} Requests',
                 style: SafraTypography.sectionHeading,
               ),
@@ -867,9 +930,12 @@ class _AgencyReservationsPageState
                     color: SafraColors.muted,
                   ),
                   const SizedBox(width: 6),
-                  Text('Capacity remaining', style: SafraTypography.secondary),
+                  LocalizedText(
+                    'Capacity remaining',
+                    style: SafraTypography.secondary,
+                  ),
                   const Spacer(),
-                  Text(
+                  LocalizedText(
                     available?.toString() ?? '\u2014',
                     style: SafraTypography.cardTitle,
                   ),
@@ -877,7 +943,7 @@ class _AgencyReservationsPageState
               ),
               const SizedBox(height: SafraSpacing.md),
               AgencySearchField(
-                hintText: 'Search traveler name…',
+                hintText: translateUi(context, 'Search traveler name…'),
                 onChanged: (value) => setState(() => _search = value),
               ),
               const SizedBox(height: SafraSpacing.md),
@@ -898,7 +964,7 @@ class _AgencyReservationsPageState
                           end: SafraSpacing.sm,
                         ),
                         child: ChoiceChip(
-                          label: Text(
+                          label: LocalizedText(
                             status == null ? 'All' : _titleCase(status),
                           ),
                           selected: _status == status,
@@ -985,7 +1051,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
         data: (item) => ListView(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           children: [
-            Text(
+            LocalizedText(
               item.participants.isEmpty
                   ? (item.tripTitle ?? 'Reservation request')
                   : item.participants.first.fullName,
@@ -994,20 +1060,24 @@ class AgencyReservationDetailPage extends ConsumerWidget {
             const SizedBox(height: SafraSpacing.sm),
             Row(
               children: [
-                Text(item.referenceCode, style: SafraTypography.secondary),
+                LocalizedText(
+                  item.referenceCode,
+                  translate: false,
+                  style: SafraTypography.secondary,
+                ),
                 const Spacer(),
                 AgencyStatusBadge(status: item.status),
               ],
             ),
             const SizedBox(height: SafraSpacing.section),
-            Text(
+            LocalizedText(
               '${item.seatCount} spot(s)',
               style: SafraTypography.sectionHeading,
             ),
             if (item.participants.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: SafraSpacing.xs),
-                child: Text(
+                child: LocalizedText(
                   'Traveler request',
                   style: SafraTypography.secondary,
                 ),
@@ -1017,9 +1087,11 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               Card(
                 elevation: 0,
                 child: ListTile(
-                  leading: CircleAvatar(child: Text('${participant.order}')),
-                  title: Text(participant.fullName),
-                  subtitle: Text(
+                  leading: CircleAvatar(
+                    child: LocalizedText('${participant.order}'),
+                  ),
+                  title: LocalizedText(participant.fullName, translate: false),
+                  subtitle: LocalizedText(
                     [
                       participant.phone,
                       participant.email,
@@ -1027,23 +1099,51 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                   ),
                 ),
               ),
+            for (final answer in item.answers)
+              AgencyCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.questionLabels[answer.fieldId] ??
+                          'Registration answer',
+                      style: SafraTypography.cardTitle,
+                    ),
+                    if (answer.participantOrder != null)
+                      Text(
+                        'Participant ${answer.participantOrder}',
+                        style: SafraTypography.caption,
+                      ),
+                    if (answer.value != null)
+                      Text(
+                        answer.value is List
+                            ? (answer.value as List).join(', ')
+                            : answer.value.toString(),
+                      ),
+                    for (final file in answer.files)
+                      _AttachmentTile(file: file),
+                  ],
+                ),
+              ),
             if (item.nextAction != null) ...[
               const SizedBox(height: SafraSpacing.lg),
-              Text(item.nextAction!, style: SafraTypography.secondary),
+              LocalizedText(item.nextAction!, style: SafraTypography.secondary),
             ],
             if (item.status == 'cancellation_requested')
               FilledButton(
                 onPressed: busy
                     ? null
                     : () => _decide(context, ref, item, 'approve_cancellation'),
-                child: Text(busy ? 'Approving...' : 'Approve cancellation'),
+                child: LocalizedText(
+                  busy ? 'Approving...' : 'Approve cancellation',
+                ),
               ),
             if (item.status == 'waitlisted')
               FilledButton(
                 onPressed: busy
                     ? null
                     : () => _decide(context, ref, item, 'confirm'),
-                child: const Text('Confirm from waiting list'),
+                child: const LocalizedText('Confirm from waiting list'),
               ),
             if (item.status == 'pending_review') ...[
               const SizedBox(height: SafraSpacing.section),
@@ -1051,7 +1151,9 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                 onPressed: busy
                     ? null
                     : () => _decide(context, ref, item, 'confirm'),
-                child: Text('Approve request (${item.seatCount} spots)'),
+                child: LocalizedText(
+                  'Approve request (${item.seatCount} spots)',
+                ),
               ),
               const SizedBox(height: SafraSpacing.sm),
               OutlinedButton(
@@ -1059,7 +1161,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                 onPressed: busy
                     ? null
                     : () => _decide(context, ref, item, 'reject'),
-                child: const Text('Reject with reason'),
+                child: const LocalizedText('Reject with reason'),
               ),
             ],
           ],
@@ -1082,18 +1184,18 @@ class AgencyReservationDetailPage extends ConsumerWidget {
       final confirm = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: const Text('Confirm waiting traveler?'),
-          content: Text(
+          title: const LocalizedText('Confirm waiting traveler?'),
+          content: LocalizedText(
             'Reserve ${item.seatCount} seat(s) for ${item.referenceCode}?',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('Cancel'),
+              child: const LocalizedText('Cancel'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Confirm'),
+              child: const LocalizedText('Confirm'),
             ),
           ],
         ),
@@ -1123,21 +1225,23 @@ class AgencyReservationDetailPage extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reason for rejection'),
+        title: const LocalizedText('Reason for rejection'),
         content: TextField(
           controller: controller,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Optional reason'),
+          decoration: InputDecoration(
+            hintText: translateUi(context, 'Optional reason'),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: SafraColors.error),
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Reject'),
+            child: const LocalizedText('Reject'),
           ),
         ],
       ),
@@ -1145,6 +1249,183 @@ class AgencyReservationDetailPage extends ConsumerWidget {
     controller.dispose();
     return result;
   }
+}
+
+class _AttachmentTile extends ConsumerStatefulWidget {
+  const _AttachmentTile({required this.file});
+  final AnswerAttachment file;
+
+  @override
+  ConsumerState<_AttachmentTile> createState() => _AttachmentTileState();
+}
+
+class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
+  bool _busy = false;
+
+  static const _imageTypes = {'image/jpeg', 'image/png', 'image/webp'};
+
+  Future<void> _open() async {
+    if (_busy) return;
+    final file = widget.file;
+    final mimeType = file.mimeType.toLowerCase();
+    if (!_imageTypes.contains(mimeType) &&
+        !AttachmentOpener.canOpenNatively(mimeType)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SafraFeedback.error(
+          'No preview is available for this file type. Use Download instead.',
+        ),
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final bytes = await ref
+          .read(filesRepositoryProvider)
+          .downloadAttachment(file.id);
+      if (!mounted) return;
+      if (_imageTypes.contains(mimeType)) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => _AttachmentImagePreview(file: file, bytes: bytes),
+          ),
+        );
+      } else {
+        final opened = await ref
+            .read(attachmentOpenerProvider)
+            .open(file, bytes);
+        if (mounted && !opened) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SafraFeedback.error(
+              'No app can open this file. Use Download instead.',
+            ),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SafraFeedback.error(_attachmentError(error)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _download() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final file = widget.file;
+      final bytes = await ref
+          .read(filesRepositoryProvider)
+          .downloadAttachment(file.id);
+      if (!mounted) return;
+      await FilePicker.saveFile(
+        fileName: file.filename.split(RegExp(r'[/\\]')).last,
+        bytes: bytes,
+        mimeType: file.mimeType,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SafraFeedback.error(_attachmentError(error)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final file = widget.file;
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        onTap: _busy ? null : _open,
+        leading: Icon(
+          _imageTypes.contains(file.mimeType.toLowerCase())
+              ? Icons.image_outlined
+              : file.mimeType.toLowerCase() == 'application/pdf'
+              ? Icons.picture_as_pdf_outlined
+              : Icons.insert_drive_file_outlined,
+        ),
+        title: Text(file.filename),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                file.mimeType,
+                if (file.sizeBytes != null)
+                  '${(file.sizeBytes! / 1024).toStringAsFixed(1)} KB',
+              ].join(' / '),
+            ),
+            LocalizedText('Tap to open', style: SafraTypography.caption),
+          ],
+        ),
+        trailing: _busy
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : IconButton(
+                tooltip: translateUi(context, 'Download attachment'),
+                onPressed: _download,
+                icon: const Icon(Icons.download_outlined),
+              ),
+      ),
+    );
+  }
+}
+
+String _attachmentError(Object error) {
+  if (error is ApiException && error.code == 'OFFLINE_ACTION') {
+    return 'Connect to the internet to open or download this attachment.';
+  }
+  final statusCode = error is ApiException
+      ? error.statusCode
+      : error is DioException
+      ? error.response?.statusCode
+      : null;
+  if (statusCode != null) {
+    if (statusCode == 403) return 'You do not have access to this attachment.';
+    if (statusCode == 404) return 'This attachment is no longer available.';
+  }
+  return 'Could not open the attachment. Check your connection and try again.';
+}
+
+class _AttachmentImagePreview extends StatelessWidget {
+  const _AttachmentImagePreview({required this.file, required this.bytes});
+
+  final AnswerAttachment file;
+  final Uint8List bytes;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    appBar: AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      title: Text(file.filename, overflow: TextOverflow.ellipsis),
+    ),
+    body: SafeArea(
+      child: Center(
+        child: InteractiveViewer(
+          minScale: 0.8,
+          maxScale: 5,
+          child: Image.memory(
+            bytes,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const LocalizedText(
+              'This image could not be displayed.',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class AgencyParticipantsPage extends ConsumerStatefulWidget {
@@ -1190,17 +1471,17 @@ class _AgencyParticipantsPageState
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       '${items.length} Confirmed Travelers',
                       style: SafraTypography.sectionHeading,
                     ),
                   ),
-                  Text('Capacity', style: SafraTypography.secondary),
+                  LocalizedText('Capacity', style: SafraTypography.secondary),
                 ],
               ),
               const SizedBox(height: SafraSpacing.md),
               AgencySearchField(
-                hintText: 'Search traveler name...',
+                hintText: translateUi(context, 'Search traveler name...'),
                 onChanged: (value) => setState(() => _query = value),
               ),
               const SizedBox(height: SafraSpacing.lg),
@@ -1219,20 +1500,21 @@ class _AgencyParticipantsPageState
                           radius: 16,
                           backgroundColor: SafraColors.neutralSurface,
                           foregroundColor: SafraColors.neutralText,
-                          child: Text('${participant.order}'),
+                          child: LocalizedText('${participant.order}'),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              LocalizedText(
                                 participant.fullName,
                                 style: SafraTypography.cardTitle,
                               ),
                               const SizedBox(height: 3),
-                              Text(
-                                '${participant.referenceCode} · ${participant.phone ?? 'No phone'}',
+                              LocalizedText(
+                                '${participant.referenceCode} · ${participant.phone ?? translateUi(context, 'No phone')}',
+                                translate: false,
                                 style: SafraTypography.secondary,
                               ),
                             ],
@@ -1279,13 +1561,16 @@ class AgencyWaitingListPage extends ConsumerWidget {
                   color: SafraColors.infoText,
                 ),
                 const SizedBox(width: 8),
-                Text('Available places', style: SafraTypography.secondary),
+                LocalizedText(
+                  'Available places',
+                  style: SafraTypography.secondary,
+                ),
                 const Spacer(),
-                Text('—', style: SafraTypography.sectionHeading),
+                LocalizedText('—', style: SafraTypography.sectionHeading),
               ],
             ),
             const SizedBox(height: SafraSpacing.sm),
-            Text(
+            LocalizedText(
               'Offer opened seats to waiting travelers in queue order.',
               style: SafraTypography.secondary,
             ),
@@ -1307,19 +1592,19 @@ class AgencyWaitingListPage extends ConsumerWidget {
                           radius: 16,
                           backgroundColor: SafraColors.neutralSurface,
                           foregroundColor: SafraColors.neutralText,
-                          child: Text('${index + 1}'),
+                          child: LocalizedText('${index + 1}'),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              LocalizedText(
                                 items[index].referenceCode,
                                 style: SafraTypography.cardTitle,
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              LocalizedText(
                                 '${items[index].seatCount} spot(s) · Waiting queue',
                                 style: SafraTypography.secondary,
                               ),
@@ -1330,7 +1615,7 @@ class AgencyWaitingListPage extends ConsumerWidget {
                           onPressed: () => context.push(
                             '/agency/reservations/${items[index].id}',
                           ),
-                          child: const Text('Review'),
+                          child: const LocalizedText('Review'),
                         ),
                       ],
                     ),
@@ -1357,7 +1642,20 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   final _instructions = TextEditingController();
   final List<AgencyFormFieldDraft> _fields = [];
   bool _initialized = false;
+  String? _revision;
   bool _saving = false;
+  bool _dirty = false;
+
+  void _change(VoidCallback edit) {
+    setState(() {
+      edit();
+      _dirty = true;
+    });
+  }
+
+  void _textChanged(String _) {
+    if (!_dirty) setState(() => _dirty = true);
+  }
 
   @override
   void dispose() {
@@ -1369,6 +1667,14 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   @override
   Widget build(BuildContext context) {
     final loaded = ref.watch(agencyFormProvider(widget.tripId));
+    final savedForm = loaded.valueOrNull;
+    if (!_initialized && savedForm != null) {
+      _initialized = true;
+      _revision = savedForm.revision;
+      _title.text = savedForm.title;
+      _instructions.text = savedForm.instructions ?? '';
+      _fields.addAll(savedForm.fields.map(AgencyFormFieldDraft.fromModel));
+    }
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'Form Builder',
@@ -1384,7 +1690,7 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                       fields: _fields,
                     ),
                   ),
-            child: const Text('Preview'),
+            child: const LocalizedText('Preview'),
           ),
         ],
       ),
@@ -1399,78 +1705,98 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
           ),
         ),
         data: (form) {
-          if (!_initialized) {
-            _initialized = true;
-            _title.text = form.title;
-            _instructions.text = form.instructions ?? '';
-            _fields.addAll(form.fields.map(AgencyFormFieldDraft.fromModel));
-          }
-          return ListView(
-            padding: const EdgeInsets.all(SafraSpacing.screen),
-            children: [
-              Text(
-                'Registration Questions',
-                style: SafraTypography.pageTitle.copyWith(fontSize: 22),
-              ),
-              const SizedBox(height: SafraSpacing.sm),
-              Text(
-                'Configure required and optional traveler fields.',
-                style: SafraTypography.body,
-              ),
-              const SizedBox(height: SafraSpacing.section),
-              TextField(
-                controller: _title,
-                decoration: const InputDecoration(labelText: 'Form title'),
-              ),
-              const SizedBox(height: SafraSpacing.lg),
-              TextField(
-                controller: _instructions,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Instructions'),
-              ),
-              const SizedBox(height: SafraSpacing.section),
-              for (var index = 0; index < _fields.length; index++)
-                _FormFieldCard(
-                  field: _fields[index],
-                  onEdit: () => _editField(index),
-                  onDelete: () => setState(() => _fields.removeAt(index)),
+          return AbsorbPointer(
+            absorbing: _saving,
+            child: ListView(
+              padding: const EdgeInsets.all(SafraSpacing.screen),
+              children: [
+                LocalizedText(
+                  'Registration Questions',
+                  style: SafraTypography.pageTitle.copyWith(fontSize: 22),
                 ),
-              const SizedBox(height: SafraSpacing.md),
-              OutlinedButton.icon(
-                onPressed: _addField,
-                icon: const Icon(Icons.add),
-                label: const Text('Add question field'),
-              ),
-              const SizedBox(height: SafraSpacing.section),
-              if (form.versionStatus != 'published')
+                const SizedBox(height: SafraSpacing.sm),
+                LocalizedText(
+                  'Publish changes to update questions for new reservations.',
+                  style: SafraTypography.body,
+                ),
+                const SizedBox(height: SafraSpacing.section),
+                TextField(
+                  controller: _title,
+                  onChanged: _textChanged,
+                  decoration: InputDecoration(labelText: translateUi(context, 'Form title')),
+                ),
+                const SizedBox(height: SafraSpacing.lg),
+                TextField(
+                  controller: _instructions,
+                  onChanged: _textChanged,
+                  maxLines: 3,
+                  decoration: InputDecoration(labelText: translateUi(context, 'Instructions')),
+                ),
+                const SizedBox(height: SafraSpacing.section),
+                for (var index = 0; index < _fields.length; index++)
+                  _FormFieldCard(
+                    field: _fields[index],
+                    moveUp: index == 0
+                        ? null
+                        : () => _change(
+                            () => _fields.insert(
+                              index - 1,
+                              _fields.removeAt(index),
+                            ),
+                          ),
+                    moveDown: index + 1 == _fields.length
+                        ? null
+                        : () => _change(
+                            () => _fields.insert(
+                              index + 1,
+                              _fields.removeAt(index),
+                            ),
+                          ),
+                    onEdit: () => _editField(index),
+                    onDelete: () => _change(() => _fields.removeAt(index)),
+                  ),
+                const SizedBox(height: SafraSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: _addField,
+                  icon: const Icon(Icons.add),
+                  label: const LocalizedText('Add question field'),
+                ),
+                const SizedBox(height: SafraSpacing.section),
                 FilledButton(
-                  onPressed: _saving ? null : _save,
+                  onPressed: _saving || !_dirty ? null : () => _save(),
                   child: _saving
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save registration form'),
+                      : const LocalizedText('Save draft'),
                 ),
-              if (form.versionStatus == 'draft') ...[
-                const SizedBox(height: SafraSpacing.sm),
-                OutlinedButton(
-                  onPressed: _saving ? null : _publish,
-                  child: const Text('Publish registration form'),
-                ),
+                if (_fields.isNotEmpty) ...[
+                  const SizedBox(height: SafraSpacing.sm),
+                  OutlinedButton(
+                    onPressed:
+                        _saving ||
+                            (!_dirty &&
+                                (form.versionStatus != 'draft' ||
+                                    form.id == null))
+                        ? null
+                        : () => _save(publish: true),
+                    child: const LocalizedText('Publish registration form'),
+                  ),
+                ],
               ],
-            ],
+            ),
           );
         },
       ),
     );
   }
 
-  void _addField() => setState(
+  void _addField() => _change(
     () => _fields.add(
       AgencyFormFieldDraft(
-        fieldKey: 'question_${_fields.length + 1}',
+        fieldKey: 'question_${const Uuid().v4()}',
         label: 'New question',
         fieldType: 'text',
         answerScope: 'participant',
@@ -1491,29 +1817,11 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
       ),
     );
     if (edited != null && mounted) {
-      setState(() => _fields[index] = edited);
+      _change(() => _fields[index] = edited);
     }
   }
 
-  Future<void> _publish() async {
-    setState(() => _saving = true);
-    try {
-      await ref.read(agencyRepositoryProvider).publishForm(widget.tripId);
-      if (!mounted) return;
-      ref.invalidate(agencyFormProvider(widget.tripId));
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.success('Registration form published'));
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SafraFeedback.error(error.message));
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _save() async {
+  Future<void> _save({bool publish = false}) async {
     if (_fields.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.warning('Add at least one question.'));
@@ -1521,21 +1829,40 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(agencyRepositoryProvider).saveFormDraft(widget.tripId, {
-        'title': _title.text.trim(),
-        'instructions': _instructions.text.trim().isEmpty
-            ? null
-            : _instructions.text.trim(),
-        'fields': _fields
-            .asMap()
-            .entries
-            .map((entry) => entry.value.toJson(entry.key))
-            .toList(),
-      });
+      final repo = ref.read(agencyRepositoryProvider);
+      if (_dirty) {
+        final draft = await repo.saveFormDraft(widget.tripId, {
+          'expected_revision': _revision,
+          'title': _title.text.trim(),
+          'instructions': _instructions.text.trim().isEmpty
+              ? null
+              : _instructions.text.trim(),
+          'fields': _fields
+              .asMap()
+              .entries
+              .map((entry) => entry.value.toJson(entry.key))
+              .toList(),
+        });
+        _revision = draft.revision;
+        _dirty = false;
+        if (mounted && publish) {
+          ref.invalidate(agencyFormProvider(widget.tripId));
+        }
+      }
+      if (publish) {
+        final current = await repo.publishForm(
+          widget.tripId,
+          revision: _revision,
+        );
+        _revision = current.revision;
+      }
       if (!mounted) return;
       ref.invalidate(agencyFormProvider(widget.tripId));
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.success('Registration form saved'));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SafraFeedback.success(
+          publish ? 'Registration form published' : 'Registration form saved',
+        ),
+      );
     } on ApiException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -1557,18 +1884,29 @@ class AgencyFormPreviewPage extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(SafraSpacing.screen),
       children: [
-        Text('Traveler View Simulator', style: SafraTypography.pageTitle),
+        LocalizedText(
+          'Traveler View Simulator',
+          style: SafraTypography.pageTitle,
+        ),
         const SizedBox(height: SafraSpacing.sm),
-        Text(
+        LocalizedText(
           'This is how travelers will see and fill out the form.',
           style: SafraTypography.body,
         ),
         const SizedBox(height: SafraSpacing.section),
-        Text(data.title, style: SafraTypography.sectionHeading),
+        LocalizedText(
+          data.title,
+          translate: false,
+          style: SafraTypography.sectionHeading,
+        ),
         if (data.instructions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: SafraSpacing.sm),
-            child: Text(data.instructions, style: SafraTypography.secondary),
+            child: LocalizedText(
+              data.instructions,
+              translate: false,
+              style: SafraTypography.secondary,
+            ),
           ),
         const SizedBox(height: SafraSpacing.section),
         for (final field in data.fields)
@@ -1578,13 +1916,13 @@ class AgencyFormPreviewPage extends StatelessWidget {
               decoration: InputDecoration(
                 labelText: '${field.label}${field.required ? ' *' : ''}',
               ),
-              child: Text(_fieldHint(field.fieldType)),
+              child: LocalizedText(_fieldHint(field.fieldType)),
             ),
           ),
         const SizedBox(height: SafraSpacing.lg),
         FilledButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Edit form questions'),
+          child: const LocalizedText('Edit form questions'),
         ),
       ],
     ),
@@ -1626,7 +1964,10 @@ class _AgencyAnnouncementPageState
     body: ListView(
       padding: const EdgeInsets.all(SafraSpacing.screen),
       children: [
-        Text('Message to accepted travelers', style: SafraTypography.pageTitle),
+        LocalizedText(
+          'Message to accepted travelers',
+          style: SafraTypography.pageTitle,
+        ),
         const SizedBox(height: SafraSpacing.sm),
         AgencyCard(
           padding: const EdgeInsets.all(14),
@@ -1635,7 +1976,7 @@ class _AgencyAnnouncementPageState
               const Icon(Icons.map_outlined, color: SafraColors.primary),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   'Target expedition · confirmed travelers',
                   style: SafraTypography.secondary.copyWith(
                     fontWeight: FontWeight.w600,
@@ -1648,21 +1989,23 @@ class _AgencyAnnouncementPageState
         const SizedBox(height: SafraSpacing.section),
         TextField(
           controller: _title,
-          decoration: const InputDecoration(labelText: 'Announcement title'),
+          decoration: InputDecoration(
+            labelText: translateUi(context, 'Announcement title'),
+          ),
         ),
         const SizedBox(height: SafraSpacing.lg),
         TextField(
           controller: _body,
           maxLines: 6,
-          decoration: const InputDecoration(
-            labelText: 'Message to accepted travelers',
+          decoration: InputDecoration(
+            labelText: translateUi(context, 'Message to accepted travelers'),
           ),
         ),
         const SizedBox(height: SafraSpacing.md),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Mark as urgent'),
-          subtitle: const Text(
+          title: const LocalizedText('Mark as urgent'),
+          subtitle: const LocalizedText(
             'This will trigger an urgent notification for travelers.',
           ),
           value: _urgent,
@@ -1677,7 +2020,7 @@ class _AgencyAnnouncementPageState
                   width: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Publish announcement'),
+              : const LocalizedText('Publish announcement'),
         ),
       ],
     ),
@@ -1734,15 +2077,20 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
   Widget build(BuildContext context) {
     final cover = ref.watch(agencyCoverProvider(widget.tripId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Trip media')),
+      appBar: AppBar(title: const LocalizedText('Trip media')),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           children: [
-            const Text('Public cover image', style: SafraTypography.pageTitle),
+            const LocalizedText(
+              'Public cover image',
+              style: SafraTypography.pageTitle,
+            ),
             const SizedBox(height: SafraSpacing.sm),
-            const Text('Choose a JPEG, PNG or WEBP image up to 10 MB.'),
+            const LocalizedText(
+              'Choose a JPEG, PNG or WEBP image up to 10 MB.',
+            ),
             const SizedBox(height: SafraSpacing.section),
             ...cover.when<List<Widget>>(
               loading: () => [const LinearProgressIndicator()],
@@ -1762,27 +2110,30 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
                             _bytes!,
                             height: 180,
                             fit: BoxFit.cover,
-                            semanticLabel: 'Selected cover',
+                            semanticLabel: translateUi(
+                              context,
+                              'Selected cover',
+                            ),
                           )
                         : Image.network(
                             saved!.url,
                             height: 180,
                             fit: BoxFit.cover,
-                            semanticLabel: 'Saved cover',
-                            errorBuilder: (_, _, _) => const Text(
+                            semanticLabel: translateUi(context, 'Saved cover'),
+                            errorBuilder: (_, _, _) => const LocalizedText(
                               'Saved cover image could not be displayed.',
                             ),
                           ),
                   ),
                 if (_filename != null)
-                  Text(_filename!, style: SafraTypography.secondary),
+                  LocalizedText(_filename!, style: SafraTypography.secondary),
                 if (_progress != null)
                   LinearProgressIndicator(value: _progress),
                 const SizedBox(height: SafraSpacing.lg),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _pick,
                   icon: const Icon(Icons.image_outlined),
-                  label: Text(
+                  label: LocalizedText(
                     _bytes != null || saved != null
                         ? 'Choose a different image'
                         : 'Choose image',
@@ -1791,11 +2142,11 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
                 if (_bytes != null) ...[
                   TextButton(
                     onPressed: _busy ? null : () => setState(_clearSelection),
-                    child: const Text('Remove selection'),
+                    child: const LocalizedText('Remove selection'),
                   ),
                   FilledButton(
                     onPressed: _busy ? null : () => _upload(saved),
-                    child: Text(
+                    child: LocalizedText(
                       _progress != null
                           ? 'Uploading...'
                           : saved == null
@@ -1903,79 +2254,20 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
   }
 }
 
-class AgencyAlertsPage extends ConsumerWidget {
+class AgencyAlertsPage extends StatelessWidget {
   const AgencyAlertsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifications = ref.watch(agencyNotificationsProvider);
-    return Scaffold(
-      appBar: AgencyTopBar(
-        title: 'Alerts',
-        showBack: Navigator.canPop(context),
-      ),
-      bottomNavigationBar: const AgencyBottomBar(currentIndex: 2),
-      body: notifications.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(SafraSpacing.screen),
-          child: SafraErrorCard(
-            message: _message(error),
-            onRetry: () => ref.invalidate(agencyNotificationsProvider),
-          ),
-        ),
-        data: (items) {
-          if (items.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(SafraSpacing.screen),
-              child: SafraEmptyCard(message: 'No alerts yet.'),
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(SafraSpacing.screen),
-            itemCount: items.length,
-            separatorBuilder: (_, index) =>
-                const SizedBox(height: SafraSpacing.sm),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return Card(
-                elevation: 0,
-                child: ListTile(
-                  leading: Icon(
-                    item.readAt == null
-                        ? Icons.notifications_active_outlined
-                        : Icons.notifications_none,
-                    color: SafraStatusTone.fromNotification(item.type)
-                        .foreground,
-                    semanticLabel: item.readAt == null ? 'Unread' : 'Read',
-                  ),
-                  title: Text(item.title),
-                  subtitle: Text(item.body),
-                  onTap: item.readAt == null
-                      ? () async {
-                          try {
-                            await ref
-                                .read(agencyRepositoryProvider)
-                                .markNotificationRead(item.id);
-                            if (!context.mounted) return;
-                            ref.invalidate(agencyNotificationsProvider);
-                          } on ApiException catch (error) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SafraFeedback.error(error.message),
-                              );
-                            }
-                          }
-                        }
-                      : null,
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NotificationsPage(
+    bottomNavigationBar: const AgencyBottomBar(currentIndex: 2),
+    onOpen: (item) {
+      if (item.relatedReservationId != null) {
+        context.push('/agency/reservations/${item.relatedReservationId}');
+      } else if (item.relatedTripId != null) {
+        context.push('/agency/trips/${item.relatedTripId}');
+      }
+    },
+  );
 }
 
 class _ProfileSummary extends StatelessWidget {
@@ -1993,11 +2285,19 @@ class _ProfileSummary extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: SafraColors.sage,
         foregroundColor: SafraColors.primary,
-        child: Text(profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase()),
+        child: LocalizedText(
+          profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase(),
+          translate: false,
+        ),
       ),
-      title: Text(profile.name, style: SafraTypography.cardTitle),
-      subtitle: Text(
-        '${profile.city ?? 'Algeria'} · ${_titleCase(profile.verificationStatus)}',
+      title: LocalizedText(
+        profile.name,
+        translate: false,
+        style: SafraTypography.cardTitle,
+      ),
+      subtitle: LocalizedText(
+        '${profile.city ?? translateUi(context, 'Algeria')} · ${localizedStatus(context, profile.verificationStatus)}',
+        translate: false,
       ),
       trailing: const Icon(Icons.chevron_right),
     ),
@@ -2063,7 +2363,7 @@ class _DashboardTrips extends StatelessWidget {
         title: 'Active Trips',
         action: TextButton(
           onPressed: () => context.go('/agency/trips'),
-          child: const Text('View all'),
+          child: const LocalizedText('View all'),
         ),
       ),
       const SizedBox(height: SafraSpacing.sm),
@@ -2092,7 +2392,7 @@ class _DashboardTrips extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 'Keep travelers informed with a clear trip announcement.',
                 style: SafraTypography.secondary.copyWith(
                   color: AgencyDesign.text,
@@ -2124,14 +2424,18 @@ class _ManagementSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(trip.title, style: SafraTypography.cardTitle),
+                child: LocalizedText(
+                  trip.title,
+                  translate: false,
+                  style: SafraTypography.cardTitle,
+                ),
               ),
               AgencyStatusBadge(status: trip.status),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            '${_shortDate(trip.startsAt)} – ${_shortDate(trip.endsAt)} · $durationLabel',
+          LocalizedText(
+            '${localizedShortDate(context, trip.startsAt)} – ${localizedShortDate(context, trip.endsAt)} · ${translateVisibleUi(context, durationLabel)}',
             style: SafraTypography.secondary,
           ),
           const SizedBox(height: 12),
@@ -2143,37 +2447,18 @@ class _ManagementSummary extends StatelessWidget {
                 color: AgencyDesign.muted,
               ),
               const SizedBox(width: 6),
-              Text(
+              LocalizedText(
                 '0/${trip.capacity} confirmed',
                 style: SafraTypography.secondary,
               ),
               const Spacer(),
-              Text('Occupancy: 0%', style: SafraTypography.secondary),
+              LocalizedText('Occupancy: 0%', style: SafraTypography.secondary),
             ],
           ),
         ],
       ),
     );
   }
-
-  String _shortDate(DateTime value) =>
-      '${value.day.toString().padLeft(2, '0')} ${_month(value.month)}';
-
-  String _month(int value) => const [
-    '',
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ][value];
 }
 
 class _RecentReservations extends StatelessWidget {
@@ -2196,8 +2481,11 @@ class _RecentReservations extends StatelessWidget {
               elevation: 0,
               margin: const EdgeInsets.only(bottom: SafraSpacing.sm),
               child: ListTile(
-                title: Text(reservation.referenceCode),
-                subtitle: Text('${reservation.seatCount} spot(s)'),
+                title: LocalizedText(
+                  reservation.referenceCode,
+                  translate: false,
+                ),
+                subtitle: LocalizedText('${reservation.seatCount} spot(s)'),
                 trailing: AgencyStatusBadge(status: reservation.status),
                 onTap: () =>
                     context.push('/agency/reservations/${reservation.id}'),
@@ -2235,8 +2523,8 @@ class _ManagementAction extends StatelessWidget {
     child: ListTile(
       onTap: onTap,
       leading: Icon(icon, color: SafraColors.muted),
-      title: Text(title, style: SafraTypography.cardTitle),
-      subtitle: Text(subtitle, style: SafraTypography.secondary),
+      title: LocalizedText(title, style: SafraTypography.cardTitle),
+      subtitle: LocalizedText(subtitle, style: SafraTypography.secondary),
       trailing: const Icon(Icons.chevron_right),
     ),
   );
@@ -2249,18 +2537,18 @@ Future<bool> _confirmCancellation(
     await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Approve cancellation?'),
-        content: Text(
+        title: const LocalizedText('Approve cancellation?'),
+        content: LocalizedText(
           'Cancel ${reservation.referenceCode} and release ${reservation.seatCount} reserved seat(s)?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Keep reservation'),
+            child: const LocalizedText('Keep reservation'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Approve'),
+            child: const LocalizedText('Approve'),
           ),
         ],
       ),
@@ -2290,17 +2578,19 @@ class _ReservationCard extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             onTap: onTap,
-            title: Text(
+            title: LocalizedText(
               reservation.referenceCode,
               style: SafraTypography.cardTitle,
             ),
-            subtitle: Text('${reservation.seatCount} spot(s)'),
+            subtitle: LocalizedText('${reservation.seatCount} spot(s)'),
             trailing: AgencyStatusBadge(status: reservation.status),
           ),
           if (reservation.status == 'cancellation_requested')
             FilledButton(
               onPressed: busy ? null : () => onDecision('approve_cancellation'),
-              child: Text(busy ? 'Approving...' : 'Approve cancellation'),
+              child: LocalizedText(
+                busy ? 'Approving...' : 'Approve cancellation',
+              ),
             ),
           if (reservation.status == 'pending_review')
             Row(
@@ -2311,7 +2601,7 @@ class _ReservationCard extends StatelessWidget {
                       foreground: SafraColors.error,
                     ),
                     onPressed: busy ? null : () => onDecision('reject'),
-                    child: const Text('Reject'),
+                    child: const LocalizedText('Reject'),
                   ),
                 ),
                 const SizedBox(width: SafraSpacing.sm),
@@ -2324,7 +2614,7 @@ class _ReservationCard extends StatelessWidget {
                             width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Confirm'),
+                        : const LocalizedText('Confirm'),
                   ),
                 ),
               ],
@@ -2345,7 +2635,7 @@ class _ProfileIdentity extends StatelessWidget {
         radius: 30,
         backgroundColor: SafraColors.sage,
         foregroundColor: SafraColors.successText,
-        child: Text(
+        child: LocalizedText(
           profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase(),
           style: SafraTypography.sectionHeading,
         ),
@@ -2355,9 +2645,17 @@ class _ProfileIdentity extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(profile.name, style: SafraTypography.cardTitle),
+            LocalizedText(
+              profile.name,
+              translate: false,
+              style: SafraTypography.cardTitle,
+            ),
             AgencyStatusBadge(status: profile.verificationStatus),
-            Text(profile.phone, style: SafraTypography.secondary),
+            LocalizedText(
+              profile.phone,
+              translate: false,
+              style: SafraTypography.secondary,
+            ),
           ],
         ),
       ),
@@ -2383,6 +2681,7 @@ class AgencyFormFieldDraft {
     required this.fieldType,
     required this.answerScope,
     required this.required,
+    this.source,
     this.options = const [],
   });
   factory AgencyFormFieldDraft.fromModel(AgencyFormField field) =>
@@ -2392,16 +2691,16 @@ class AgencyFormFieldDraft {
         fieldType: field.fieldType,
         answerScope: field.answerScope,
         required: field.isRequired,
-        options: field.options is List
-            ? (field.options as List).map((item) => item.toString()).toList()
-            : const [],
+        source: field,
+        options: field.options,
       );
   final String fieldKey;
-  String label;
-  String fieldType;
-  String answerScope;
-  bool required;
-  List<String> options = const [];
+  final String label;
+  final String fieldType;
+  final String answerScope;
+  final bool required;
+  final AgencyFormField? source;
+  final Object options;
   Map<String, dynamic> toJson(int sortOrder) => {
     'field_key': fieldKey,
     'label': label,
@@ -2409,12 +2708,21 @@ class AgencyFormFieldDraft {
     'answer_scope': answerScope,
     'is_required': required,
     'options_json': options,
-    'validation_json': const <String, dynamic>{},
+    'validation_json': source?.fieldType == fieldType ? source!.validation : {},
+    'help_text': source?.helpText,
+    'placeholder': source?.placeholder,
     'allowed_mime_types': fieldType == 'file'
-        ? const ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+        ? source?.fieldType == 'file'
+              ? source!.allowedMimeTypes
+              : const [
+                  'application/pdf',
+                  'image/jpeg',
+                  'image/png',
+                  'image/webp',
+                ]
         : const [],
-    'max_file_count': fieldType == 'file' ? 1 : null,
-    'is_active': true,
+    'max_file_count': fieldType == 'file' ? source?.maxFileCount ?? 1 : null,
+    'is_active': source?.isActive ?? true,
     'sort_order': sortOrder,
   };
 }
@@ -2424,24 +2732,38 @@ class _FormFieldCard extends StatelessWidget {
     required this.field,
     required this.onEdit,
     required this.onDelete,
+    required this.moveUp,
+    required this.moveDown,
   });
 
   final AgencyFormFieldDraft field;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? moveUp;
+  final VoidCallback? moveDown;
 
   @override
   Widget build(BuildContext context) => Card(
     elevation: 0,
     child: ListTile(
       onTap: onEdit,
-      title: Text(field.label),
-      subtitle: Text(
-        '${field.fieldType} · ${field.required ? 'Required' : 'Optional'}',
+      title: LocalizedText(field.label, translate: false),
+      subtitle: LocalizedText(
+        '${translateUi(context, field.fieldType)} · ${translateUi(context, field.required ? 'Required' : 'Optional')}',
+        translate: false,
       ),
-      trailing: IconButton(
-        onPressed: onDelete,
-        icon: const Icon(Icons.delete_outline),
+      trailing: PopupMenuButton<VoidCallback>(
+        onSelected: (action) => action(),
+        itemBuilder: (_) => [
+          if (moveUp != null)
+            PopupMenuItem(value: moveUp, child: const Text('Move up')),
+          if (moveDown != null)
+            PopupMenuItem(value: moveDown, child: const Text('Move down')),
+          PopupMenuItem(
+            value: onDelete,
+            child: const Text('Remove from this version'),
+          ),
+        ],
       ),
     ),
   );
@@ -2458,6 +2780,7 @@ class _FormFieldEditorSheet extends StatefulWidget {
 
 class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
   late final TextEditingController _label;
+  late final TextEditingController _choices;
   late String _fieldType;
   late String _answerScope;
   late bool _required;
@@ -2466,6 +2789,10 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
   void initState() {
     super.initState();
     _label = TextEditingController(text: widget.field.label);
+    final options = widget.field.options;
+    _choices = TextEditingController(
+      text: options is List ? options.join('\n') : '',
+    );
     _fieldType = widget.field.fieldType;
     _answerScope = widget.field.answerScope;
     _required = widget.field.required;
@@ -2473,6 +2800,7 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
 
   @override
   void dispose() {
+    _choices.dispose();
     _label.dispose();
     super.dispose();
   }
@@ -2489,12 +2817,16 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
         children: [
           TextField(
             controller: _label,
-            decoration: const InputDecoration(labelText: 'Question label'),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Question label'),
+            ),
           ),
           const SizedBox(height: SafraSpacing.lg),
           DropdownButtonFormField<String>(
             initialValue: _fieldType,
-            decoration: const InputDecoration(labelText: 'Field type'),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Field type'),
+            ),
             items:
                 const [
                       'text',
@@ -2508,8 +2840,10 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
                       'file',
                     ]
                     .map(
-                      (type) =>
-                          DropdownMenuItem(value: type, child: Text(type)),
+                      (type) => DropdownMenuItem(
+                        value: type,
+                        child: LocalizedText(type),
+                      ),
                     )
                     .toList(),
             onChanged: (value) {
@@ -2519,21 +2853,37 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
           const SizedBox(height: SafraSpacing.lg),
           DropdownButtonFormField<String>(
             initialValue: _answerScope,
-            decoration: const InputDecoration(labelText: 'Applies to'),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Applies to'),
+            ),
             items: const [
               DropdownMenuItem(
                 value: 'participant',
-                child: Text('Each participant'),
+                child: LocalizedText('Each participant'),
               ),
-              DropdownMenuItem(value: 'booking', child: Text('Booking')),
+              DropdownMenuItem(
+                value: 'booking',
+                child: LocalizedText('Booking'),
+              ),
             ],
             onChanged: (value) {
               if (value != null) setState(() => _answerScope = value);
             },
           ),
+          if ((_fieldType == 'single_choice' ||
+                  _fieldType == 'multiple_choice') &&
+              widget.field.options is List &&
+              (widget.field.options as List).every((v) => v is String))
+            TextField(
+              controller: _choices,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Choices (one per line)',
+              ),
+            ),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Required'),
+            title: const LocalizedText('Required'),
             value: _required,
             onChanged: (value) => setState(() => _required = value),
           ),
@@ -2549,10 +2899,21 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
                 fieldType: _fieldType,
                 answerScope: _answerScope,
                 required: _required,
-                options: widget.field.options,
+                source: widget.field.source,
+                options:
+                    (_fieldType == 'single_choice' ||
+                            _fieldType == 'multiple_choice') &&
+                        widget.field.options is List &&
+                        (widget.field.options as List).every((v) => v is String)
+                    ? _choices.text
+                          .split('\n')
+                          .map((v) => v.trim())
+                          .where((v) => v.isNotEmpty)
+                          .toList()
+                    : widget.field.options,
               ),
             ),
-            child: const Text('Save question'),
+            child: const LocalizedText('Save question'),
           ),
         ],
       ),

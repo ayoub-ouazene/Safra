@@ -1,11 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../l10n/localized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/safra_colors.dart';
-import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_bottom_bar.dart';
 import '../../../core/widgets/safra_page_header.dart';
+import '../../../providers/notification_providers.dart';
+import '../../../l10n/translation_lookup.dart';
 
 abstract final class AgencyDesign {
   static const pagePadding = EdgeInsets.fromLTRB(20, 16, 20, 24);
@@ -57,53 +60,23 @@ class AgencyPageScaffold extends StatelessWidget {
   }
 }
 
-class AgencyTopBar extends StatelessWidget implements PreferredSizeWidget {
+class AgencyTopBar extends SafraPageAppBar {
   const AgencyTopBar({
-    required this.title,
-    this.showBack = true,
-    this.actions = const [],
-    this.onBack,
+    required super.title,
+    super.showBack,
+    super.actions,
+    super.onBack,
     super.key,
-  });
-
-  final String title;
-  final bool showBack;
-  final List<Widget> actions;
-  final VoidCallback? onBack;
-
-  @override
-  Size get preferredSize =>
-      const Size.fromHeight(SafraSpacing.md + SafraPageHeader.height);
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    bottom: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SafraSpacing.screen,
-        SafraSpacing.md,
-        SafraSpacing.screen,
-        0,
-      ),
-      child: SafraPageHeader(
-        title: title,
-        showBack: showBack,
-        actions: actions,
-        onBack:
-            onBack ??
-            (() => context.canPop() ? context.pop() : context.go('/agency')),
-      ),
-    ),
-  );
+  }) : super(fallbackPath: '/agency');
 }
 
-class AgencyBottomBar extends StatelessWidget {
+class AgencyBottomBar extends ConsumerWidget {
   const AgencyBottomBar({required this.currentIndex, super.key});
 
   final int currentIndex;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     const destinations = [
       (Icons.home_outlined, Icons.home, 'Home', '/agency'),
       (Icons.map_outlined, Icons.map, 'Trips', '/agency/trips'),
@@ -117,13 +90,18 @@ class AgencyBottomBar extends StatelessWidget {
     ];
     return SafraBottomBar(
       selectedIndex: currentIndex,
-      onDestinationSelected: (index) => context.go(destinations[index].$4),
+      onDestinationSelected: (index) {
+        if (index == 2) ref.invalidate(notificationsProvider);
+        context.go(destinations[index].$4);
+      },
       destinations: [
         for (final (icon, selectedIcon, label, _) in destinations)
           NavigationDestination(
-            icon: Icon(icon),
-            selectedIcon: Icon(selectedIcon),
-            label: label,
+            icon: label == 'Alerts' ? NotificationTabIcon(icon) : Icon(icon),
+            selectedIcon: label == 'Alerts'
+                ? NotificationTabIcon(selectedIcon)
+                : Icon(selectedIcon),
+            label: translateUi(context, label),
           ),
       ],
     );
@@ -209,7 +187,7 @@ class AgencyPrimaryButton extends StatelessWidget {
                 Icon(icon, size: 18),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              LocalizedText(label),
             ],
           );
     return SizedBox(
@@ -251,7 +229,7 @@ class AgencyOutlineButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 18),
-        label: Text(label),
+        label: LocalizedText(label),
       ),
     );
   }
@@ -268,7 +246,9 @@ class AgencySectionHeading extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(child: Text(title, style: SafraTypography.sectionHeading)),
+        Expanded(
+          child: LocalizedText(title, style: SafraTypography.sectionHeading),
+        ),
         ?action,
       ],
     );
@@ -290,7 +270,7 @@ class AgencySearchField extends StatelessWidget {
     return TextField(
       onChanged: onChanged,
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: translateUi(context, hintText),
         prefixIcon: const Icon(Icons.search, size: 20),
         filled: true,
         fillColor: AgencyDesign.surface,
@@ -327,7 +307,7 @@ class AgencyMetricTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             value,
             style: SafraTypography.pageTitle.copyWith(
               fontSize: 26,
@@ -335,7 +315,7 @@ class AgencyMetricTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          LocalizedText(
             label,
             style: SafraTypography.caption.copyWith(color: AgencyDesign.muted),
           ),
@@ -373,7 +353,7 @@ class AgencyActionRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     title,
                     style: SafraTypography.body.copyWith(
                       fontWeight: FontWeight.w600,
@@ -381,7 +361,7 @@ class AgencyActionRow extends StatelessWidget {
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 3),
-                    Text(subtitle!, style: SafraTypography.caption),
+                    LocalizedText(subtitle!, style: SafraTypography.caption),
                   ],
                 ],
               ),

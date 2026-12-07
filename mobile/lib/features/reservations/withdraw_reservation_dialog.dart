@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -10,10 +12,10 @@ Future<bool> showWithdrawReservationDialog(
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(
+      title: LocalizedText(
         confirmed ? 'Request Cancellation?' : 'Withdraw Reservation?',
       ),
-      content: Text(
+      content: LocalizedText(
         confirmed
             ? 'Your reservation will stay confirmed until the agency approves your cancellation request.'
             : 'This reservation will be cancelled immediately and cannot be restored.',
@@ -22,12 +24,12 @@ Future<bool> showWithdrawReservationDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Keep Reservation'),
+          child: const LocalizedText('Keep Reservation'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: SafraColors.error),
           onPressed: () => Navigator.pop(context, true),
-          child: Text(confirmed ? 'Request Cancellation' : 'Withdraw'),
+          child: LocalizedText(confirmed ? 'Request Cancellation' : 'Withdraw'),
         ),
       ],
     ),

@@ -1,3 +1,5 @@
+import '../../data/models/reservation_models.dart';
+
 class AgencyProfile {
   const AgencyProfile({
     required this.id,
@@ -131,6 +133,8 @@ class AgencyReservation {
     this.tripTitle,
     this.participants = const [],
     this.statusHistory = const [],
+    this.answers = const [],
+    this.questionLabels = const {},
   });
 
   factory AgencyReservation.fromListJson(Map<String, dynamic> json) =>
@@ -160,6 +164,14 @@ class AgencyReservation {
             (item) => AgencyParticipant.fromJson(item as Map<String, dynamic>),
           )
           .toList(),
+      answers: [
+        for (final answer in json['answers'] ?? [])
+          ReservationAnswer.fromJson(answer),
+      ],
+      questionLabels: {
+        for (final field in json['form']?['fields'] ?? [])
+          field['id'] as String: field['label'] as String,
+      },
       statusHistory: (json['status_history'] as List<dynamic>? ?? [])
           .map(
             (item) =>
@@ -180,6 +192,8 @@ class AgencyReservation {
   final String? tripTitle;
   final List<AgencyParticipant> participants;
   final List<AgencyStatusHistory> statusHistory;
+  final List<ReservationAnswer> answers;
+  final Map<String, String> questionLabels;
 }
 
 class AgencyParticipant {
@@ -243,9 +257,11 @@ class AgencyForm {
     required this.isCurrent,
     required this.fields,
     this.publishedAt,
+    this.revision,
   });
 
   factory AgencyForm.fromJson(Map<String, dynamic> json) => AgencyForm(
+    revision: json['revision'] as String?,
     id: json['id'] as String?,
     tripId: json['trip_id'] as String,
     versionNumber: json['version_number'] as int,
@@ -263,6 +279,7 @@ class AgencyForm {
 
   final String? id;
   final String tripId;
+  final String? revision;
   final int versionNumber;
   final String title;
   final String? instructions;
@@ -485,42 +502,6 @@ class AgencyImageUpload {
   final int? widthPx;
   final int? heightPx;
   final String? formatName;
-}
-
-class AgencyNotification {
-  const AgencyNotification({
-    required this.id,
-    required this.title,
-    required this.body,
-    required this.type,
-    required this.createdAt,
-    this.readAt,
-    this.tripId,
-    this.reservationId,
-  });
-
-  factory AgencyNotification.fromJson(Map<String, dynamic> json) =>
-      AgencyNotification(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        body: json['body'] as String,
-        type: json['notification_type'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        readAt: json['read_at'] == null
-            ? null
-            : DateTime.parse(json['read_at'] as String),
-        tripId: json['related_trip_id'] as String?,
-        reservationId: json['related_reservation_id'] as String?,
-      );
-
-  final String id;
-  final String title;
-  final String body;
-  final String type;
-  final DateTime createdAt;
-  final DateTime? readAt;
-  final String? tripId;
-  final String? reservationId;
 }
 
 class AgencyDashboardData {

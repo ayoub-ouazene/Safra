@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../providers/notification_providers.dart';
 
 import '../theme/safra_colors.dart';
 import '../theme/safra_shapes.dart';
@@ -44,6 +47,27 @@ class SafraBottomBar extends StatelessWidget {
           destinations: destinations,
         ),
       ),
+    );
+  }
+}
+
+class NotificationTabIcon extends ConsumerWidget {
+  const NotificationTabIcon(this.icon, {super.key});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread =
+        ref
+            .watch(notificationsProvider)
+            .valueOrNull
+            ?.where((item) => !item.isRead)
+            .length ??
+        0;
+    return Badge.count(
+      count: unread,
+      isLabelVisible: unread > 0,
+      child: Icon(icon),
     );
   }
 }

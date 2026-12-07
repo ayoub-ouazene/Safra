@@ -8,6 +8,7 @@ import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/providers/api_providers.dart';
+import '../support/offline_test_overrides.dart';
 
 void main() {
   testWidgets('filter page is reachable and uses the approved categories', (
@@ -45,6 +46,7 @@ void main() {
         overrides: [
           dioProvider.overrideWithValue(dio),
           sessionGateProvider.overrideWithValue(gate),
+          ...offlineTestOverrides(),
         ],
         child: const SafraApp(),
       ),

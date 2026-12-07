@@ -1,3 +1,7 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/network/api_client.dart';
@@ -92,7 +96,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_error != null) ...[
-            Text(
+            LocalizedText(
               _error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
@@ -107,18 +111,23 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
               textCapitalization: TextCapitalization.words,
               autofillHints: [hint],
               decoration: InputDecoration(
-                labelText: label,
+                labelText: translateUi(context, label),
                 prefixIcon: const Icon(Icons.person_outline),
               ),
               validator: (v) {
                 if (!hasNameLetter(v ?? '')) {
-                  return 'Enter your ${label.toLowerCase()}';
+                  return label == 'First name'
+                      ? context.l10n.enterFirstName
+                      : context.l10n.enterLastName;
                 }
                 if ((_firstName.text.trim().runes.length +
                         _lastName.text.trim().runes.length +
                         1) >
                     160) {
-                  return 'Use at most 160 characters for your full name';
+                  return translateUi(
+                    context,
+                    'Use at most 160 characters for your full name',
+                  );
                 }
                 return null;
               },
@@ -130,8 +139,8 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Email address',
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Email address'),
               prefixIcon: Icon(Icons.mail_outline),
             ),
             validator: (value) =>
@@ -139,7 +148,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
                     value.trim().length > 254 ||
                     !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(value.trim())
-                ? 'Enter a valid email address'
+                ? translateUi(context, 'Enter a valid email address')
                 : null,
           ),
           const SizedBox(height: 16),
@@ -156,11 +165,14 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             obscureText: !_showPassword,
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
-              labelText: 'Create password',
-              helperText: 'At least 12 characters',
+              labelText: translateUi(context, 'Create password'),
+              helperText: translateUi(context, 'At least 12 characters'),
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                tooltip: translateUi(
+                  context,
+                  _showPassword ? 'Hide password' : 'Show password',
+                ),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
                 icon: Icon(
                   _showPassword
@@ -171,9 +183,11 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             ),
             validator: (value) {
               if (value == null || value.runes.length < 12) {
-                return 'Use at least 12 characters';
+                return translateUi(context, 'Use at least 12 characters');
               }
-              if (value.runes.length > 128) return 'Use at most 128 characters';
+              if (value.runes.length > 128) {
+                return translateUi(context, 'Use at most 128 characters');
+              }
               return null;
             },
           ),
@@ -182,12 +196,12 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             controller: _confirmation,
             obscureText: !_showPassword,
             autofillHints: const [AutofillHints.newPassword],
-            decoration: const InputDecoration(
-              labelText: 'Confirm password',
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Confirm password'),
               prefixIcon: Icon(Icons.lock_outline),
             ),
             validator: (v) => v != _passwordController.text || (v ?? '').isEmpty
-                ? 'Passwords must match'
+                ? translateUi(context, 'Passwords must match')
                 : null,
           ),
           const SizedBox(height: 24),
@@ -201,7 +215,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Create traveler account'),
+                : const LocalizedText('Create traveler account'),
           ),
         ],
       ),
@@ -210,11 +224,11 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
       children: [
         TextButton(
           onPressed: () => context.go('/login'),
-          child: const Text('Already have an account? Sign in'),
+          child: const LocalizedText('Already have an account? Sign in'),
         ),
         TextButton(
           onPressed: () => context.go('/register'),
-          child: const Text('Choose a different account type'),
+          child: const LocalizedText('Choose a different account type'),
         ),
       ],
     ),

@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -171,4 +171,50 @@ def test_registered_profile_survives_login_and_patch(client, traveler_payload):
             path, headers=login(), json={"email": "other@example.com"}
         ).status_code
         == 422
+    )
+
+
+def test_agency_registration_populates_editable_profile(client):
+    body = {
+        "email": "agency@example.org",
+        "password": "twelve-characters-long",
+        "agency_name": " Safra Tours ",
+        "contact_phone_e164": "+213555123456",
+        "city": "Oran",
+        "wilaya_code": "31",
+        "description": "Local expeditions",
+        "address_text": "Station road",
+        "website_url": "https://example.org",
+    }
+    for key, value in [
+        ("wilaya_code", "00"),
+        ("contact_phone_e164", "12345678"),
+        ("agency_name", "  "),
+    ]:
+        assert (
+            client.post(
+                "/api/v1/auth/register/agency", json={**body, key: value}
+            ).status_code
+            == 422
+        )
+    created = client.post("/api/v1/auth/register/agency", json=body)
+    assert created.status_code == 201
+    headers = {"Authorization": f"Bearer {created.json()['access_token']}"}
+    profile = client.get("/api/v1/agency/me", headers=headers).json()
+    assert profile["agency_name"] == "Safra Tours"
+    assert profile["contact_email"] == body["email"]
+    for key in [
+        "city",
+        "wilaya_code",
+        "description",
+        "address_text",
+        "website_url",
+        "contact_phone_e164",
+    ]:
+        assert profile[key] == body[key]
+    assert (
+        client.patch(
+            "/api/v1/agency/me", headers=headers, json={"city": "Algiers"}
+        ).json()["city"]
+        == "Algiers"
     )

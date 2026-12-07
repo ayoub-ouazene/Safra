@@ -2,12 +2,44 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../../core/storage/offline_cache_service.dart';
 import '../models/file_models.dart';
 
 class FilesRepository {
-  const FilesRepository(this._dio);
+  const FilesRepository(this._dio, {this.storageClient = Dio.new, this.cache});
+
+  final Dio Function() storageClient;
 
   final Dio _dio;
+  final OfflineCacheService? cache;
+
+  Future<Uint8List> downloadAttachment(String fileId) async {
+    cache?.guardMutation();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final access = await _dio.get<Map<String, dynamic>>(
+        '/files/$fileId/access',
+      );
+      // Send the signed link alone to storage. The Safra token stays on its API.
+      final storage = storageClient();
+      try {
+        final response = await storage.get<List<int>>(
+          access.data!['url'] as String,
+          options: Options(responseType: ResponseType.bytes),
+        );
+        return Uint8List.fromList(response.data!);
+      } on DioException catch (error) {
+        // A link can expire between authorization and transfer. Fetch a new one once.
+        if (attempt == 1 ||
+            (error.response?.statusCode != 401 &&
+                error.response?.statusCode != 403)) {
+          rethrow;
+        }
+      } finally {
+        storage.close();
+      }
+    }
+    throw StateError('Attachment retrieval failed');
+  }
 
   Future<CompletedFile> uploadReservationFile({
     required String filename,
@@ -17,6 +49,7 @@ class FilesRepository {
     required String tripId,
     required String fieldId,
   }) async {
+    cache?.guardMutation();
     final authorizationResponse = await _dio.post<Map<String, dynamic>>(
       '/files/presign-upload',
       data: {
@@ -24,6 +57,7 @@ class FilesRepository {
         'mime_type': mimeType,
         'size_bytes': bytes.length,
         'purpose': 'reservation_upload',
+        'prevent_overwrite': true,
         'trip_id': tripId,
         'field_id': fieldId,
         'idempotency_key': idempotencyKey,
@@ -47,10 +81,16 @@ class FilesRepository {
       'public_id': uploadPublicId,
       'folder': authorization.folder,
       'type': authorization.deliveryType,
+      'overwrite': 'false',
       'tags': 'safra,reservation_upload',
       'context': 'trip_id=$tripId|field_id=$fieldId',
     });
-    await Dio().post<void>(authorization.uploadUrl, data: uploadForm);
+    final storage = storageClient();
+    try {
+      await storage.post<void>(authorization.uploadUrl, data: uploadForm);
+    } finally {
+      storage.close();
+    }
 
     final completeResponse = await _dio.post<Map<String, dynamic>>(
       '/files/complete-upload',
@@ -61,6 +101,7 @@ class FilesRepository {
         'mime_type': mimeType,
         'size_bytes': bytes.length,
         'purpose': 'reservation_upload',
+        'prevent_overwrite': true,
         'signature': authorization.signature,
         'upload_timestamp': authorization.timestamp,
         'trip_id': tripId,

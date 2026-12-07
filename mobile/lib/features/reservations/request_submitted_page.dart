@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,13 +50,13 @@ class RequestSubmittedPage extends ConsumerWidget {
             child: Icon(Icons.check, color: SafraColors.primary, size: 36),
           ),
           const SizedBox(height: 24),
-          const Text(
+          const LocalizedText(
             'Reservation Request Sent',
             style: SafraTypography.pageTitle,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             'Your request for $seatCount participant${seatCount == 1 ? '' : 's'} has been sent to the agency for manual review.',
             style: SafraTypography.body,
             textAlign: TextAlign.center,
@@ -64,9 +66,9 @@ class RequestSubmittedPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tripTitle, style: SafraTypography.cardTitle),
+                LocalizedText(tripTitle, style: SafraTypography.cardTitle),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   'Booking reference: $referenceCode',
                   style: SafraTypography.secondary,
                 ),
@@ -91,7 +93,7 @@ class RequestSubmittedPage extends ConsumerWidget {
                 ),
               );
             },
-            child: const Text('View trip & reservation details'),
+            child: const LocalizedText('View trip & reservation details'),
           ),
           const SizedBox(height: 12),
           OutlinedButton(
@@ -99,7 +101,7 @@ class RequestSubmittedPage extends ConsumerWidget {
               ref.invalidate(myReservationsProvider);
               context.go('/traveler?tab=1');
             },
-            child: const Text('All my reservations'),
+            child: const LocalizedText('All my reservations'),
           ),
         ],
       ),

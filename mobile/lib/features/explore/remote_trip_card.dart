@@ -1,3 +1,6 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/ui_translation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,8 +26,9 @@ class _CoverPlaceholder extends StatelessWidget {
 }
 
 class RemoteTripCard extends StatelessWidget {
-  const RemoteTripCard({super.key, required this.result});
+  const RemoteTripCard({super.key, required this.result, this.offline = false});
   final TripSearchResult result;
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,7 @@ class RemoteTripCard extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: AspectRatio(
               aspectRatio: 16 / 9,
-              child: result.coverImageUrl != null
+              child: !offline && result.coverImageUrl != null
                   ? Image.network(
                       result.coverImageUrl!,
                       fit: BoxFit.cover,
@@ -60,7 +64,11 @@ class RemoteTripCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(trip.title, style: SafraTypography.cardTitle),
+                      child: LocalizedText(
+                        trip.title,
+                        translate: false,
+                        style: SafraTypography.cardTitle,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     SafraStatusBadge(
@@ -74,13 +82,14 @@ class RemoteTripCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   '${trip.departureCity} to ${trip.destinationCity} · ${trip.durationDays} days',
                   style: SafraTypography.secondary,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${result.agencyName} · ${result.agencyVerificationStatus}',
+                LocalizedText(
+                  '${result.agencyName} · ${localizedStatus(context, result.agencyVerificationStatus)}',
+                  translate: false,
                   style: SafraTypography.secondary,
                 ),
                 const SizedBox(height: 12),
@@ -88,7 +97,7 @@ class RemoteTripCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         '${trip.pricePerPersonDzd} DZD / person',
                         style: SafraTypography.sectionHeading.copyWith(
                           color: SafraColors.primary,
@@ -103,7 +112,7 @@ class RemoteTripCard extends StatelessWidget {
                       onPressed: () => context.push(
                         '/traveler/trip-details?trip_id=${trip.id}',
                       ),
-                      child: const Text('Details'),
+                      child: const LocalizedText('Details'),
                     ),
                   ],
                 ),

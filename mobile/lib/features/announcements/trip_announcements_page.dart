@@ -1,3 +1,5 @@
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,15 +41,18 @@ class TripAnnouncementsPage extends ConsumerWidget {
                 children: [
                   const SafraPageHeader(title: _Copy.title, showBack: true),
                   const SizedBox(height: 16),
-                  const Text(_Copy.broadcast, style: SafraTypography.secondary),
+                  const LocalizedText(
+                    _Copy.broadcast,
+                    style: SafraTypography.secondary,
+                  ),
                   const SizedBox(height: 24),
                   if (updates == null)
-                    const Text(_Copy.selectTrip)
+                    const LocalizedText(_Copy.selectTrip)
                   else
                     updates.when(
                       skipLoadingOnRefresh: false,
                       data: (items) => items.isEmpty
-                          ? const Text(_Copy.empty)
+                          ? const LocalizedText(_Copy.empty)
                           : Column(
                               children: items
                                   .map(
@@ -71,16 +76,20 @@ class TripAnnouncementsPage extends ConsumerWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           if (item.isUrgent)
-                                            Text(
+                                            LocalizedText(
                                               _Copy.urgent,
-                                              style: SafraTypography.caption.copyWith(color: SafraColors.noticeText),
+                                              style: SafraTypography.caption
+                                                  .copyWith(
+                                                    color:
+                                                        SafraColors.noticeText,
+                                                  ),
                                             ),
-                                          Text(
+                                          LocalizedText(
                                             item.title,
                                             style: SafraTypography.cardTitle,
                                           ),
                                           const SizedBox(height: 8),
-                                          Text(
+                                          LocalizedText(
                                             MaterialLocalizations.of(context)
                                                 .formatFullDate(
                                                   item.publishedAt.toUtc().add(
@@ -110,11 +119,11 @@ class TripAnnouncementsPage extends ConsumerWidget {
                       error: (_, _) => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(_Copy.error),
+                          const LocalizedText(_Copy.error),
                           TextButton(
                             onPressed: () =>
                                 ref.invalidate(tripAnnouncementsProvider(id!)),
-                            child: const Text(_Copy.retry),
+                            child: const LocalizedText(_Copy.retry),
                           ),
                         ],
                       ),

@@ -31,7 +31,8 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
   @override
   void didUpdateWidget(covariant TravelerShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialIndex != oldWidget.initialIndex) {
+    if (widget.initialIndex != oldWidget.initialIndex ||
+        widget.exploreFilters['tab'] != oldWidget.exploreFilters['tab']) {
       _selectedIndex = widget.initialIndex;
       if (_selectedIndex == 1) ref.invalidate(myReservationsProvider);
       if (_selectedIndex == 2) ref.invalidate(notificationsProvider);

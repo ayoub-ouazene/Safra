@@ -4,32 +4,58 @@ import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/storage/offline_cache_service.dart';
 import 'agency_models.dart';
 
 class AgencyRepository {
-  const AgencyRepository(this._client);
+  const AgencyRepository(this._client, {this.cache});
 
   final ApiClient _client;
+  final OfflineCacheService? cache;
 
   Future<AgencyProfile> fetchProfile() async {
-    final response = await _client.get('/agency/me');
-    return AgencyProfile.fromJson(response.data as Map<String, dynamic>);
+    Future<dynamic> remote() async => (await _client.get('/agency/me')).data;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'agency_profile',
+            scopeKey: 'me',
+            remote: remote,
+            validate: (value) => AgencyProfile.fromJson(value as Map<String, dynamic>),
+          );
+    return AgencyProfile.fromJson(payload as Map<String, dynamic>);
   }
 
   Future<AgencyProfile> updateProfile(Map<String, dynamic> changes) async {
+    cache?.guardMutation();
     final response = await _client.patch('/agency/me', data: changes);
+    cache?.invalidateCollections(['agency_profile']);
     return AgencyProfile.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<List<AgencyTrip>> fetchTrips() async {
-    final response = await _client.get('/agency/trips');
-    return (response.data as List<dynamic>)
+    Future<dynamic> remote() async => (await _client.get('/agency/trips')).data;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'agency_trips',
+            scopeKey: 'all',
+            remote: remote,
+            validate: (value) {
+              for (final item in value as List) {
+                AgencyTrip.fromJson(item as Map<String, dynamic>);
+              }
+            },
+          );
+    return (payload as List<dynamic>)
         .map((item) => AgencyTrip.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
   Future<AgencyTrip> createTrip(Map<String, dynamic> payload) async {
+    cache?.guardMutation();
     final response = await _client.post('/agency/trips', data: payload);
+    cache?.invalidateCollections(['agency_trips', 'public_trips']);
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -37,20 +63,26 @@ class AgencyRepository {
     String tripId,
     Map<String, dynamic> changes,
   ) async {
+    cache?.guardMutation();
     final response = await _client.patch(
       '/agency/trips/$tripId',
       data: changes,
     );
+    cache?.invalidateCollections(['agency_trips', 'public_trips', 'public_trip_detail']);
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<AgencyTrip> publishTrip(String tripId) async {
+    cache?.guardMutation();
     final response = await _client.post('/agency/trips/$tripId/publish');
+    cache?.invalidateCollections(['agency_trips', 'public_trips', 'public_trip_detail']);
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<AgencyTrip> cancelTrip(String tripId) async {
+    cache?.guardMutation();
     final response = await _client.post('/agency/trips/$tripId/cancel');
+    cache?.invalidateCollections(['agency_trips', 'public_trips', 'public_trip_detail']);
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -61,11 +93,28 @@ class AgencyRepository {
     String tripId, {
     String? status,
   }) async {
-    final response = await _client.get(
+    Future<dynamic> remote() async => (await _client.get(
       '/agency/trips/$tripId/reservations',
       queryParameters: status == null ? null : {'reservation_status': status},
-    );
-    return (response.data as List<dynamic>)
+    )).data;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'agency_reservations',
+            scopeKey: '$tripId:${status ?? 'all'}',
+            remote: remote,
+            validate: (value) {
+              for (final item in value as List) {
+                AgencyReservation.fromListJson(item as Map<String, dynamic>);
+              }
+            },
+            sanitize: (value) => [
+              for (final item in value as List)
+                Map<String, dynamic>.from(item as Map)
+                  ..remove('booker_user_id'),
+            ],
+          );
+    return (payload as List<dynamic>)
         .map(
           (item) =>
               AgencyReservation.fromListJson(item as Map<String, dynamic>),
@@ -74,10 +123,21 @@ class AgencyRepository {
   }
 
   Future<AgencyReservation> fetchReservation(String reservationId) async {
-    final response = await _client.get('/agency/reservations/$reservationId');
-    return AgencyReservation.fromDetailJson(
-      response.data as Map<String, dynamic>,
-    );
+    Future<dynamic> remote() async =>
+        (await _client.get('/agency/reservations/$reservationId')).data;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'agency_reservation_detail',
+            scopeKey: reservationId,
+            remote: remote,
+            validate: (value) => AgencyReservation.fromDetailJson(value as Map<String, dynamic>),
+            sanitize: (value) => Map<String, dynamic>.from(value as Map)
+              ..remove('participants')
+              ..remove('answers')
+              ..remove('booker_user_id'),
+          );
+    return AgencyReservation.fromDetailJson(payload as Map<String, dynamic>);
   }
 
   Future<AgencyReservation> decideReservation(
@@ -85,6 +145,7 @@ class AgencyRepository {
     String decision, {
     String? reason,
   }) async {
+    cache?.guardMutation();
     final response = await _client.post(
       '/agency/reservations/$reservationId/decision',
       data: {
@@ -92,6 +153,10 @@ class AgencyRepository {
         if (reason != null && reason.isNotEmpty) 'reason': reason,
       },
     );
+    cache?.invalidateCollections([
+      'agency_reservations', 'agency_reservation_detail', 'traveler_reservations',
+      'public_trips', 'public_trip_detail',
+    ]);
     return AgencyReservation.fromDetailJson(
       response.data as Map<String, dynamic>,
     );
@@ -118,27 +183,43 @@ class AgencyRepository {
   }
 
   Future<AgencyForm> fetchForm(String tripId) async {
-    final response = await _client.get(
-      '/agency/trips/$tripId/registration-form',
-    );
-    return AgencyForm.fromJson(response.data as Map<String, dynamic>);
+    Future<dynamic> remote() async =>
+        (await _client.get('/agency/trips/$tripId/registration-form')).data;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'agency_form',
+            scopeKey: tripId,
+            remote: remote,
+            validate: (value) => AgencyForm.fromJson(value as Map<String, dynamic>),
+          );
+    return AgencyForm.fromJson(payload as Map<String, dynamic>);
   }
 
   Future<AgencyForm> saveFormDraft(
     String tripId,
     Map<String, dynamic> payload,
   ) async {
+    cache?.guardMutation();
     final response = await _client.put(
       '/agency/trips/$tripId/registration-form/draft',
       data: payload,
     );
+    cache?.invalidateCollections(['agency_form']);
     return AgencyForm.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<AgencyForm> publishForm(String tripId) async {
+  Future<AgencyForm> publishForm(String tripId, {String? revision}) async {
+    cache?.guardMutation();
     final response = await _client.post(
-      '/agency/trips/$tripId/registration-form/publish',
+      Uri(
+        path: '/agency/trips/$tripId/registration-form/publish',
+        queryParameters: revision == null
+            ? null
+            : {'expected_revision': revision},
+      ).toString(),
     );
+    cache?.invalidateCollections(['agency_form', 'public_form']);
     return AgencyForm.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -151,26 +232,11 @@ class AgencyRepository {
         .toList();
   }
 
-  Future<List<AgencyNotification>> fetchNotifications() async {
-    final response = await _client.get('/me/notifications');
-    return (response.data as List<dynamic>)
-        .map(
-          (item) => AgencyNotification.fromJson(item as Map<String, dynamic>),
-        )
-        .toList();
-  }
-
-  Future<AgencyNotification> markNotificationRead(String notificationId) async {
-    final response = await _client.patch(
-      '/me/notifications/$notificationId/read',
-    );
-    return AgencyNotification.fromJson(response.data as Map<String, dynamic>);
-  }
-
   Future<AgencyAnnouncement> publishAnnouncement(
     String tripId,
     Map<String, dynamic> payload,
   ) async {
+    cache?.guardMutation();
     final response = await _client.post(
       '/agency/trips/$tripId/announcements',
       data: payload,
@@ -184,6 +250,7 @@ class AgencyRepository {
     required String mimeType,
     required int sizeBytes,
   }) async {
+    cache?.guardMutation();
     final idempotencyKey = const Uuid().v4();
     final response = await _client.post(
       '/files/presign-upload',
@@ -218,6 +285,7 @@ class AgencyRepository {
     String? replaceCoverId,
     ProgressCallback? onSendProgress,
   }) async {
+    cache?.guardMutation();
     final response = await _client.uploadMultipart(
       '/files/upload-image',
       data: FormData.fromMap({
@@ -229,6 +297,7 @@ class AgencyRepository {
       }),
       onSendProgress: onSendProgress,
     );
+    cache?.invalidateCollections(['agency_trips', 'public_trips', 'public_trip_detail']);
     return AgencyImageUpload.fromJson(response.data as Map<String, dynamic>);
   }
 }

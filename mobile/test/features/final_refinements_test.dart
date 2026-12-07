@@ -162,7 +162,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final add = find.text('Add question field');
-      await tester.ensureVisible(add);
+      await tester.scrollUntilVisible(add, 120, scrollable: find.byType(Scrollable).first);
       await tester.tap(add);
       await tester.pumpAndSettle();
       for (final keyboard in [0.0, 280.0]) {

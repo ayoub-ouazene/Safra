@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile/providers/api_providers.dart';
+import 'package:mobile/providers/notification_providers.dart';
+import 'package:mobile/data/models/notification_models.dart';
+import '../support/offline_test_overrides.dart';
 
 void main() {
   testWidgets('Explore search remains on the Explore page', (tester) async {
@@ -45,6 +48,8 @@ void main() {
         overrides: [
           dioProvider.overrideWithValue(dio),
           sessionGateProvider.overrideWithValue(gate),
+          notificationsProvider.overrideWith((ref) async => const <AppNotification>[]),
+          ...offlineTestOverrides(),
         ],
         child: const SafraApp(),
       ),

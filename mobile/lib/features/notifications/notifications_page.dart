@@ -1,3 +1,6 @@
+import '../../l10n/localized_text.dart';
+import '../../l10n/notification_copy.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +11,9 @@ import '../../core/widgets/feedback/async_state_widgets.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../core/network/connectivity_service.dart';
 import '../../data/models/notification_models.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
@@ -15,7 +21,9 @@ import '../announcements/trip_announcements_page.dart';
 import '../reservations/reservation_details_page.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
-  const NotificationsPage({super.key});
+  const NotificationsPage({this.bottomNavigationBar, this.onOpen, super.key});
+  final Widget? bottomNavigationBar;
+  final ValueChanged<AppNotification>? onOpen;
 
   @override
   ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
@@ -32,6 +40,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 
   Future<void> _markAll() async {
+    if (!ref.read(connectivityServiceProvider).canUseBackend) {
+      ScaffoldMessenger.of(context).showSnackBar(SafraFeedback.info(
+        'Connect to the internet to mark notifications as read.',
+      ));
+      return;
+    }
     setState(() => _busy = true);
     try {
       await ref.read(notificationsRepositoryProvider).markAllRead();
@@ -47,7 +61,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Future<void> _open(AppNotification item) async {
     setState(() => _busy = true);
     try {
-      if (!item.isRead) {
+      if (!item.isRead && ref.read(connectivityServiceProvider).canUseBackend) {
         await ref.read(notificationsRepositoryProvider).markRead(item.id);
         if (!mounted) return;
         ref.invalidate(notificationsProvider);
@@ -58,6 +72,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       if (mounted) setState(() => _busy = false);
     }
     if (!mounted) return;
+    if (widget.onOpen != null) {
+      widget.onOpen!(item);
+      return;
+    }
     if (item.relatedAnnouncementId != null && item.relatedTripId != null) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -88,6 +106,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Widget build(BuildContext context) {
     final inbox = ref.watch(notificationsProvider);
     return Scaffold(
+      bottomNavigationBar: widget.bottomNavigationBar,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -101,7 +120,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const SafraPageHeader(title: _Copy.title),
+                  SafraPageHeader(
+                    title: _Copy.title,
+                    showBack:
+                        widget.bottomNavigationBar != null &&
+                        Navigator.canPop(context),
+                  ),
                   const SizedBox(height: 16),
                   inbox.when(
                     skipLoadingOnRefresh: false,
@@ -112,14 +136,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                       ),
                       child: const Center(child: CircularProgressIndicator()),
                     ),
-                    error: (_, _) => Column(
+                    error: (error, _) => error is OfflineCacheMiss
+                        ? SafraOfflineEmptyCard(
+                            onRetry: () => ref.invalidate(notificationsProvider),
+                          )
+                        : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(_Copy.error),
+                        const LocalizedText(_Copy.error),
                         TextButton(
                           onPressed: () =>
                               ref.invalidate(notificationsProvider),
-                          child: const Text('Retry'),
+                          child: const LocalizedText('Retry'),
                         ),
                       ],
                     ),
@@ -129,13 +157,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                             children: [
                               Align(
                                 alignment: AlignmentDirectional.centerEnd,
-                                child: TextButton(
-                                  onPressed:
-                                      _busy ||
-                                          !items.any((item) => !item.isRead)
-                                      ? null
-                                      : _markAll,
-                                  child: const Text(_Copy.markAll),
+                                child: ListenableBuilder(
+                                  listenable: ref.read(connectivityServiceProvider),
+                                  builder: (context, _) => TextButton(
+                                    onPressed: _busy ||
+                                            !items.any((item) => !item.isRead) ||
+                                            !ref.read(connectivityServiceProvider).canUseBackend
+                                        ? null
+                                        : _markAll,
+                                    child: const LocalizedText(_Copy.markAll),
+                                  ),
                                 ),
                               ),
                               ...items.map(
@@ -168,8 +199,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                             ),
                                             const SizedBox(width: 12),
                                             Expanded(
-                                              child: Text(
-                                                item.title,
+                                              child: LocalizedText(
+                                                localizedNotificationTitle(
+                                                  context,
+                                                  item.notificationType,
+                                                  item.title,
+                                                ),
+                                                translate: false,
                                                 style:
                                                     SafraTypography.cardTitle,
                                               ),
@@ -179,18 +215,23 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                         if (!item.isRead)
                                           const Padding(
                                             padding: EdgeInsets.only(top: 8),
-                                            child: Text(
+                                            child: LocalizedText(
                                               _Copy.unread,
                                               style: SafraTypography.caption,
                                             ),
                                           ),
                                         const SizedBox(height: 8),
-                                        Text(
-                                          item.body,
+                                        LocalizedText(
+                                          localizedNotificationBody(
+                                            context,
+                                            item.notificationType,
+                                            item.body,
+                                          ),
+                                          translate: false,
                                           style: SafraTypography.body,
                                         ),
                                         const SizedBox(height: 12),
-                                        Text(
+                                        LocalizedText(
                                           MaterialLocalizations.of(context)
                                               .formatFullDate(
                                                 item.createdAt.toUtc().add(

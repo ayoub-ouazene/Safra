@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -85,6 +87,20 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 1050));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final transport = _Transport()..fail = true;
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const ProfilePage()),
+        GoRoute(
+          path: '/traveler/profile/edit',
+          builder: (_, _) => const TravelerEditProfilePage(),
+        ),
+        GoRoute(
+          path: '/away',
+          builder: (_, _) => const Scaffold(body: Text('Away')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     final dio = Dio()..httpClientAdapter = transport;
     await tester.pumpWidget(
       ProviderScope(
@@ -98,8 +114,10 @@ void main() {
             ),
           ),
           travelerProfileProvider.overrideWith(
-            (ref) async => const TravelerProfile(
-              fullName: 'Actual traveler',
+            (ref) async => TravelerProfile(
+              fullName: transport.fail
+                  ? 'Actual traveler'
+                  : transport.submitted!['full_name'],
               homeWilayaCode: '16',
               homeCity: 'Algiers',
             ),
@@ -111,10 +129,26 @@ void main() {
           ),
           profileRepositoryProvider.overrideWithValue(ProfileRepository(dio)),
         ],
-        child: const MaterialApp(home: ProfilePage()),
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+    await tester.tap(find.text('Change information'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TravelerEditProfilePage), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).first)
+          .controller!
+          .text,
+      'Actual traveler',
+    );
+    await tester.enterText(find.byType(TextFormField).first, 'Discarded');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Actual traveler'), findsOneWidget);
+    expect(transport.submitted, isNull);
     await tester.tap(find.text('Change information'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, '   ');
@@ -135,5 +169,10 @@ void main() {
     });
     expect(find.textContaining('Profile was not saved'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
+    transport.fail = false;
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TravelerEditProfilePage), findsNothing);
+    expect(find.text('Updated name'), findsOneWidget);
   });
 }

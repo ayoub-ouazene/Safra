@@ -1,3 +1,6 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +13,8 @@ import '../../core/widgets/safra_surface_card.dart';
 import '../companions/participant_draft.dart';
 import '../companions/participants_page.dart';
 import '../reservations/review_reservation_page.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../core/widgets/offline_banner.dart';
 import 'dynamic_answers.dart';
 
 class RegistrationFormPage extends ConsumerStatefulWidget {
@@ -43,15 +48,17 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     widget.trip.title,
                     style: SafraTypography.sectionHeading,
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  LocalizedText(
                     '${widget.trip.departureCity} → ${widget.trip.destinationCity}',
                   ),
-                  Text('${widget.trip.pricePerPersonDzd} DZD per traveler'),
+                  LocalizedText(
+                    '${widget.trip.pricePerPersonDzd} DZD per traveler',
+                  ),
                 ],
               ),
             ),
@@ -65,15 +72,27 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                 child: const Center(child: CircularProgressIndicator()),
               )
             else if (state.hasError) ...[
-              const Text('Unable to load the agency registration form.'),
-              OutlinedButton(
-                onPressed: () => ref.invalidate(
-                  publicRegistrationFormProvider(widget.tripId),
+              if (state.error is OfflineCacheMiss)
+                SafraOfflineEmptyCard(
+                  onRetry: () => ref.invalidate(
+                    publicRegistrationFormProvider(widget.tripId),
+                  ),
+                )
+              else ...[
+                const LocalizedText(
+                  'Unable to load the agency registration form.',
                 ),
-                child: const Text('Retry'),
-              ),
+                OutlinedButton(
+                  onPressed: () => ref.invalidate(
+                    publicRegistrationFormProvider(widget.tripId),
+                  ),
+                  child: const LocalizedText('Retry'),
+                ),
+              ],
             ] else if (state.value == null)
-              const Text('No published registration form is available.')
+              const LocalizedText(
+                'No published registration form is available.',
+              )
             else
               Builder(
                 builder: (context) {
@@ -92,12 +111,20 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(form.title, style: SafraTypography.sectionHeading),
-                        if (form.instructions != null) Text(form.instructions!),
+                        LocalizedText(
+                          form.title,
+                          translate: false,
+                          style: SafraTypography.sectionHeading,
+                        ),
+                        if (form.instructions != null)
+                          LocalizedText(form.instructions!, translate: false),
                         const SizedBox(height: 16),
                         TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Primary participant full name *',
+                          decoration: InputDecoration(
+                            labelText: translateUi(
+                              context,
+                              'Primary participant full name *',
+                            ),
                           ),
                           validator: (v) => v == null || v.trim().isEmpty
                               ? 'Enter your full name.'
@@ -106,8 +133,8 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Phone (+213…)',
+                          decoration: InputDecoration(
+                            labelText: translateUi(context, 'Phone (+213…)'),
                           ),
                           keyboardType: TextInputType.phone,
                           validator: (v) =>
@@ -133,7 +160,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         ),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text(
+                          title: const LocalizedText(
                             'I confirm these details are accurate',
                           ),
                           value: accepted,
@@ -191,7 +218,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                                   );
                                 }
                               : null,
-                          child: Text(
+                          child: LocalizedText(
                             companions
                                 ? 'Continue to participants'
                                 : 'Review reservation',
