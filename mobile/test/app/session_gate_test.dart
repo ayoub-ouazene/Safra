@@ -1,3 +1,5 @@
+import 'package:mobile/providers/api_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,8 +8,49 @@ import 'package:mobile/app/app_router.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:drift/native.dart';
+import 'package:mobile/core/network/connectivity_service.dart';
+import 'package:mobile/core/storage/local_cache_database.dart';
+import 'package:mobile/providers/offline_cache_providers.dart';
 
 void main() {
+  Widget testApp(Widget app) {
+    final cache = LocalCacheDatabase(NativeDatabase.memory());
+    final connection = ConnectivityService(initialStatus: SafraConnection.online);
+    addTearDown(cache.close);
+    addTearDown(connection.dispose);
+    final dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) {
+            handler.resolve(
+              Response(
+                requestOptions: request,
+                data: request.path == '/trips'
+                    ? {
+                        'items': [],
+                        'total': 0,
+                        'offset': 0,
+                        'limit': 20,
+                        'has_more': false,
+                      }
+                    : [],
+              ),
+            );
+          },
+        ),
+      );
+    addTearDown(dio.close);
+    return ProviderScope(
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        localCacheDatabaseProvider.overrideWithValue(cache),
+        connectivityServiceProvider.overrideWithValue(connection),
+      ],
+      child: app,
+    );
+  }
+
   SessionGate gate(SessionState state) {
     final tokens = TokenStorage(const FlutterSecureStorage());
     return SessionGate(
@@ -26,7 +69,7 @@ void main() {
       router.dispose();
       session.dispose();
     });
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(testApp(MaterialApp.router(routerConfig: router)));
     for (final path in [
       '/traveler',
       '/traveler/filters',
@@ -45,7 +88,7 @@ void main() {
       router.dispose();
       session.dispose();
     });
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(testApp(MaterialApp.router(routerConfig: router)));
     await tester.pumpAndSettle();
     session.signedOut();
     await tester.pumpAndSettle();
@@ -61,7 +104,9 @@ void main() {
         router.dispose();
         session.dispose();
       });
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        testApp(MaterialApp.router(routerConfig: router)),
+      );
       router.go('/traveler');
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, '/session');

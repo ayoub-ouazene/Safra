@@ -112,7 +112,7 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         error = null;
       });
       for (final file in files) {
-        final bytes = await file.readAsBytes();
+        final size = await file.length();
         final mime = switch (file.extension?.toLowerCase()) {
           'pdf' => 'application/pdf',
           'jpg' || 'jpeg' => 'image/jpeg',
@@ -126,11 +126,18 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
           throw const FormatException('Choose a permitted PDF or image file.');
         }
         final maxSize = field.validationJson['max_size_bytes'];
-        if (maxSize is num && bytes.length > maxSize) {
+        if (size == 0 || size > 10 * 1024 * 1024) {
+          throw const FormatException(
+            'Choose a non-empty file of at most 10 MB.',
+          );
+        }
+        if (maxSize is num && size > maxSize) {
           throw const FormatException(
             'This file exceeds the question size limit.',
           );
         }
+        final bytes = await file.readAsBytes();
+        if (!mounted) return;
         final result = await ref
             .read(filesRepositoryProvider)
             .uploadReservationFile(

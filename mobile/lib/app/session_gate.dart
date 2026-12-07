@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_client_provider.dart';
 import '../core/security/token_storage.dart';
+import '../core/security/offline_session_store.dart';
 import '../data/repositories/auth_repository.dart';
-import '../providers/api_providers.dart' show authRepositoryProvider;
+import '../providers/api_providers.dart'
+    show authRepositoryProvider, tokenStorageProvider;
 
 export '../providers/api_providers.dart' show authRepositoryProvider;
 
@@ -15,6 +17,7 @@ final sessionGateProvider = Provider<SessionGate>((ref) {
   final gate = SessionGate(
     ref.watch(apiClientProvider),
     ref.watch(authRepositoryProvider),
+    tokenStorage: ref.watch(tokenStorageProvider),
   );
   ref.onDispose(gate.dispose);
   return gate;
@@ -23,15 +26,28 @@ final sessionGateProvider = Provider<SessionGate>((ref) {
 enum SessionState { checking, guest, traveler, agency, unavailable }
 
 class SessionGate extends ChangeNotifier {
-  SessionGate(Object clientOrTokens, this._auth, {bool checkOnStart = true})
-    : _client = clientOrTokens is ApiClient
-          ? clientOrTokens
-          : ApiClient(tokenStorage: clientOrTokens as TokenStorage) {
+  SessionGate(
+    Object clientOrTokens,
+    this._auth, {
+    bool checkOnStart = true,
+    TokenStorage? tokenStorage,
+    OfflineSessionStore? offlineStore,
+  }) : _client = clientOrTokens is ApiClient
+           ? clientOrTokens
+           : ApiClient(tokenStorage: clientOrTokens as TokenStorage),
+       _tokens =
+           tokenStorage ??
+           (clientOrTokens is TokenStorage
+               ? clientOrTokens
+               : const TokenStorage()),
+       _offlineStore = offlineStore ?? const OfflineSessionStore() {
     _changes = _client.sessionChanges.listen((signedIn) {
       if (signedIn) {
         unawaited(check());
       } else {
         ++_checkId;
+        _expiryTimer?.cancel();
+        unawaited(_offlineStore.clear().catchError((Object _) {}));
         _setState(SessionState.guest);
       }
     });
@@ -40,6 +56,9 @@ class SessionGate extends ChangeNotifier {
 
   final ApiClient _client;
   final AuthRepository _auth;
+  final TokenStorage _tokens;
+  final OfflineSessionStore _offlineStore;
+  Timer? _expiryTimer;
   late final StreamSubscription<bool> _changes;
   int _checkId = 0;
   SessionState _state = SessionState.checking;
@@ -51,9 +70,9 @@ class SessionGate extends ChangeNotifier {
   @visibleForTesting
   void setStateForTest(SessionState value) => _setState(value);
 
-  Future<void> check() async {
+  Future<void> check({bool keepCurrentState = false}) async {
     final id = ++_checkId;
-    _setState(SessionState.checking);
+    if (!keepCurrentState) _setState(SessionState.checking);
     try {
       if (!await _client.hasStoredSession()) {
         if (id == _checkId) _setState(SessionState.guest);
@@ -63,6 +82,13 @@ class SessionGate extends ChangeNotifier {
       final session = await _auth.session();
       if (id != _checkId) return;
       if (session.accountStatus == 'active' && session.userId.isNotEmpty) {
+        _expiryTimer?.cancel();
+        try {
+          await _offlineStore.save(session);
+        } catch (_) {
+          // Online access remains available if device secure storage fails.
+        }
+        if (id != _checkId) return;
         switch (session.accountType) {
           case 'agency_owner':
             _setState(SessionState.agency, session.userId);
@@ -78,7 +104,35 @@ class SessionGate extends ChangeNotifier {
       if (error.statusCode == 401 || error.statusCode == 403) {
         await _client.clearSession();
       } else {
+        await _restoreOffline(id);
+      }
+    } catch (_) {
+      await _restoreOffline(id);
+    }
+  }
+
+  Future<void> _restoreOffline(int id) async {
+    try {
+      final token = await _tokens.readAccessToken();
+      final session = await _offlineStore.readForAccessToken(token);
+      if (id != _checkId) return;
+      if (session == null || token == null) {
         _setState(SessionState.unavailable);
+        return;
+      }
+      _setState(
+        session.accountType == 'agency_owner'
+            ? SessionState.agency
+            : SessionState.traveler,
+        session.userId,
+      );
+      _expiryTimer?.cancel();
+      final expiry = OfflineSessionStore.expirationOf(token);
+      if (expiry != null) {
+        final remaining = expiry.difference(DateTime.now().toUtc());
+        if (remaining > Duration.zero) {
+          _expiryTimer = Timer(remaining, () => unawaited(check()));
+        }
       }
     } catch (_) {
       if (id == _checkId) _setState(SessionState.unavailable);
@@ -87,6 +141,8 @@ class SessionGate extends ChangeNotifier {
 
   void signedOut() {
     ++_checkId;
+    _expiryTimer?.cancel();
+    unawaited(_offlineStore.clear().catchError((Object _) {}));
     _setState(SessionState.guest);
   }
 
@@ -100,6 +156,7 @@ class SessionGate extends ChangeNotifier {
   @override
   void dispose() {
     ++_checkId;
+    _expiryTimer?.cancel();
     _changes.cancel();
     super.dispose();
   }

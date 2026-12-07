@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/network/api_client.dart';
 
 import '../../core/widgets/feedback/async_state_widgets.dart';
 
@@ -444,11 +445,13 @@ class _ReservationContent extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SafraFeedback.success('Reservation status updated'),
                 );
-              } catch (_) {
+              } catch (error) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SafraFeedback.error(
-                      'Unable to change reservation status. Please try again.',
+                      error is ApiException && error.code == 'OFFLINE_ACTION'
+                          ? error.message
+                          : 'Unable to change reservation status. Please try again.',
                     ),
                   );
                 }

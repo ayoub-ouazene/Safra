@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/network/api_client.dart';
 
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
@@ -92,6 +93,8 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
       ref.invalidate(reservationDetailsProvider(reservation.id));
       ref.invalidate(myReservationsProvider);
       Navigator.of(context).pop();
+    } on ApiException catch (failure) {
+      if (mounted) setState(() => error = failure.message);
     } catch (_) {
       if (mounted) {
         setState(

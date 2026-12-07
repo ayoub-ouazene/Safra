@@ -312,3 +312,185 @@ def test_published_cover_replacement_visible_in_traveler_listing_and_detail(
         client.get("/api/v1/trips").json()["items"][0]["cover_image_url"]
         == saved["url"]
     )
+
+
+def test_revised_form_preserves_history_and_protects_documents(client, monkeypatch):
+    from io import BytesIO
+
+    agency = agency_token(client)
+    traveler = traveler_token(client)
+    trip, original = publish_trip_with_form(client, agency)
+    bookings = f"/api/v1/trips/{trip}/reservations"
+    forms = f"/api/v1/agency/trips/{trip}/registration-form"
+    previous = client.post(
+        bookings, headers=traveler, json=reservation_payload(original)
+    ).json()
+    changes = {
+        "title": "Updated",
+        "expected_revision": original["revision"],
+        "fields": [
+            {
+                "field_key": "document",
+                "field_type": "file",
+                "label": "Travel document",
+                "answer_scope": "booking",
+                "is_required": True,
+                "allowed_mime_types": ["application/pdf"],
+            },
+            {
+                "field_key": "identity_name",
+                "label": "Travel nickname",
+                "field_type": "text",
+                "sort_order": 1,
+            },
+            {
+                "field_key": "optional_doc",
+                "label": "Extra document",
+                "field_type": "file",
+                "answer_scope": "booking",
+                "sort_order": 2,
+            },
+        ],
+    }
+    assert (
+        client.put(
+            forms + "/draft", headers=agency_token(client), json=changes
+        ).status_code
+        == 404
+    )
+    saved = client.put(forms + "/draft", headers=agency, json=changes).json()
+    assert client.get(forms, headers=agency).json()["fields"] == saved["fields"]
+    assert client.put(forms + "/draft", headers=agency, json=changes).status_code == 409
+    changes["expected_revision"] = saved["revision"]
+    revised = client.put(forms + "/draft", headers=agency, json=changes).json()
+    assert revised["fields"][0]["id"] == saved["fields"][0]["id"]
+    assert (
+        client.post(
+            forms + "/publish",
+            headers=agency,
+            params={"expected_revision": saved["revision"]},
+        ).status_code
+        == 409
+    )
+    form = client.post(
+        forms + "/publish",
+        headers=agency,
+        params={"expected_revision": revised["revision"]},
+    ).json()
+    assert (
+        client.get(f"/api/v1/trips/{trip}/registration-form").json()["id"] == form["id"]
+    )
+    assert (
+        client.post(
+            bookings, headers=traveler, json=reservation_payload(original)
+        ).status_code
+        == 409
+    )
+    historical = client.get(
+        "/api/v1/agency/reservations/" + previous["id"], headers=agency
+    ).json()
+    assert historical["form"] == previous["form"]
+    assert historical["answers"] == previous["answers"]
+
+    field = form["fields"][0]["id"]
+    doc = b"%PDF-1.7 mock document"
+    upload = {
+        "purpose": "reservation_upload",
+        "trip_id": trip,
+        "field_id": field,
+        "mime_type": "application/pdf",
+        "size_bytes": len(doc),
+        "original_filename": "travel.pdf",
+        "idempotency_key": str(uuid4()),
+    }
+    upload["prevent_overwrite"] = True
+    auth = client.post(
+        "/api/v1/files/presign-upload", headers=traveler, json=upload
+    ).json()
+    assert auth["public_id"].endswith(".pdf")
+    monkeypatch.setattr(
+        "cloudinary.api.resource", lambda *a, **kw: {"asset_id": "stored-document"}
+    )
+    assert auth["delivery_type"] == "authenticated"
+    completion = {
+        **upload,
+        "public_id": auth["public_id"],
+        "resource_type": auth["resource_type"],
+        "signature": auth["signature"],
+        "upload_timestamp": auth["timestamp"],
+    }
+    complete = "/api/v1/files/complete-upload"
+
+    def missing(*args, **kwargs):
+        raise OSError("missing object")
+
+    monkeypatch.setattr("app.modules.files.service.urlopen", missing)
+    assert client.post(complete, headers=traveler, json=completion).status_code == 502
+    monkeypatch.setattr(
+        "app.modules.files.service.urlopen", lambda *a, **kw: BytesIO(b"wrong")
+    )
+    assert client.post(complete, headers=traveler, json=completion).status_code == 422
+    monkeypatch.setattr(
+        "app.modules.files.service.urlopen", lambda *a, **kw: BytesIO(doc)
+    )
+    file = client.post(complete, headers=traveler, json=completion).json()["file_id"]
+    access = f"/api/v1/files/{file}/access"
+    assert client.get(access, headers=agency).status_code == 403
+    submission = {
+        "form_version_id": form["id"],
+        "participants": [{"full_name": "Traveler"}],
+    }
+    assert client.post(bookings, headers=traveler, json=submission).status_code == 422
+    submission["booking_answers"] = [
+        {"field_id": field, "file_ids": [file]},
+        {"field_id": form["fields"][2]["id"], "file_ids": [file]},
+    ]
+    assert (
+        client.post(bookings, headers=traveler, json=submission).json()["error"]["code"]
+        == "FILE_FIELD_INVALID"
+    )
+    submission["booking_answers"].pop()
+    assert (
+        client.post(
+            bookings, headers=traveler_token(client), json=submission
+        ).status_code
+        == 403
+    )
+    booked = client.post(bookings, headers=traveler, json=submission)
+    assert booked.status_code == 201, booked.text
+    detail = client.get(
+        "/api/v1/agency/reservations/" + booked.json()["id"], headers=agency
+    ).json()
+    answer = detail["answers"][0]
+    assert answer["field_id"] == field
+    assert answer["files"] == [
+        {
+            "id": file,
+            "filename": "travel.pdf",
+            "mime_type": "application/pdf",
+            "size_bytes": len(doc),
+        }
+    ]
+    for actor in [agency, traveler]:
+        response = client.get(access, headers=actor)
+        assert response.status_code == 200
+        assert "expires_at=" in response.json()["url"]
+    assert client.get(access, headers=agency_token(client)).status_code == 403
+    # Remove the answered question from the next version only.
+    changes["fields"] = changes["fields"][1:]
+    changes["expected_revision"] = form["revision"]
+    draft = client.put(forms + "/draft", headers=agency, json=changes).json()
+    assert (
+        client.post(
+            forms + "/publish",
+            headers=agency,
+            params={"expected_revision": draft["revision"]},
+        ).status_code
+        == 200
+    )
+    archived = client.get(
+        "/api/v1/agency/reservations/" + booked.json()["id"], headers=agency
+    ).json()
+    assert archived["form"]["fields"][0]["label"] == "Travel document"
+    assert archived["answers"] == detail["answers"]
+    assert client.get(access, headers=agency).status_code == 200

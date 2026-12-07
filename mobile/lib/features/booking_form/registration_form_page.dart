@@ -10,6 +10,8 @@ import '../../core/widgets/safra_surface_card.dart';
 import '../companions/participant_draft.dart';
 import '../companions/participants_page.dart';
 import '../reservations/review_reservation_page.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../core/widgets/offline_banner.dart';
 import 'dynamic_answers.dart';
 
 class RegistrationFormPage extends ConsumerStatefulWidget {
@@ -65,6 +67,13 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                 child: const Center(child: CircularProgressIndicator()),
               )
             else if (state.hasError) ...[
+              if (state.error is OfflineCacheMiss)
+                SafraOfflineEmptyCard(
+                  onRetry: () => ref.invalidate(
+                    publicRegistrationFormProvider(widget.tripId),
+                  ),
+                )
+              else ...[
               const Text('Unable to load the agency registration form.'),
               OutlinedButton(
                 onPressed: () => ref.invalidate(
@@ -72,6 +81,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                 ),
                 child: const Text('Retry'),
               ),
+              ],
             ] else if (state.value == null)
               const Text('No published registration form is available.')
             else

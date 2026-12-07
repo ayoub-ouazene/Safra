@@ -115,7 +115,9 @@ def register_agency(db: Session, payload: AgencyRegistration) -> dict[str, objec
         db.flush()
         db.add(AgencyProfile(
             id=uuid4(), owner_user_id=user.id, agency_name=payload.agency_name.strip(),
-            contact_phone_e164=payload.contact_phone_e164, verification_status="unverified",
+            contact_phone_e164=payload.contact_phone_e164, contact_email=payload.email,
+            wilaya_code=payload.wilaya_code, city=payload.city, address_text=payload.address_text,
+            description=payload.description, website_url=payload.website_url, verification_status="unverified",
             created_at=now, updated_at=now,
         ))
         response = _issue_session(db, user)

@@ -1,18 +1,32 @@
 import 'package:dio/dio.dart';
 
+import '../../core/storage/offline_cache_service.dart';
 import '../models/reservation_models.dart';
 
 class ReservationsRepository {
-  const ReservationsRepository(this._dio);
+  const ReservationsRepository(this._dio, {this.cache});
 
   final Dio _dio;
+  final OfflineCacheService? cache;
 
   Future<List<ReservationListItem>> listMine({String? status}) async {
-    final response = await _dio.get<List<dynamic>>(
+    Future<dynamic> remote() async => (await _dio.get<List<dynamic>>(
       '/me/reservations',
       queryParameters: {'reservation_status': ?status},
-    );
-    return response.data!
+    )).data!;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'traveler_reservations',
+            scopeKey: status ?? 'all',
+            remote: remote,
+            validate: (value) {
+              for (final item in value as List) {
+                ReservationListItem.fromJson(item as Map<String, dynamic>);
+              }
+            },
+          ) as List<dynamic>;
+    return payload
         .map(
           (item) => ReservationListItem.fromJson(item as Map<String, dynamic>),
         )
@@ -20,10 +34,21 @@ class ReservationsRepository {
   }
 
   Future<ReservationDetails> getDetails(String reservationId) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/reservations/$reservationId',
-    );
-    return ReservationDetails.fromJson(response.data!);
+    Future<dynamic> remote() async =>
+        (await _dio.get<Map<String, dynamic>>('/reservations/$reservationId'))
+            .data!;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'traveler_reservation_detail',
+            scopeKey: reservationId,
+            remote: remote,
+            validate: (value) => ReservationDetails.fromJson(value as Map<String, dynamic>),
+            sanitize: (value) => Map<String, dynamic>.from(value as Map)
+              ..remove('answers')
+              ..remove('participants'),
+          ) as Map<String, dynamic>;
+    return ReservationDetails.fromJson(payload);
   }
 
   Future<ReservationDetails> submit({
@@ -34,6 +59,7 @@ class ReservationsRepository {
     List<Map<String, dynamic>> participantAnswers = const [],
     String? idempotencyKey,
   }) async {
+    cache?.guardMutation();
     final response = await _dio.post<Map<String, dynamic>>(
       '/trips/$tripId/reservations',
       data: {
@@ -44,6 +70,10 @@ class ReservationsRepository {
         'idempotency_key': ?idempotencyKey,
       },
     );
+    cache?.invalidateCollections([
+      'traveler_reservations', 'traveler_reservation_detail',
+      'public_trip_detail', 'public_trips',
+    ]);
     return ReservationDetails.fromJson(response.data!);
   }
 
@@ -54,6 +84,7 @@ class ReservationsRepository {
     required List<Map<String, dynamic>> bookingAnswers,
     required List<Map<String, dynamic>> participantAnswers,
   }) async {
+    cache?.guardMutation();
     final response = await _dio.patch<Map<String, dynamic>>(
       '/reservations/$reservationId',
       data: {
@@ -63,6 +94,9 @@ class ReservationsRepository {
         'participant_answers': participantAnswers,
       },
     );
+    cache?.invalidateCollections([
+      'traveler_reservations', 'traveler_reservation_detail',
+    ]);
     return ReservationDetails.fromJson(response.data!);
   }
 
@@ -70,10 +104,15 @@ class ReservationsRepository {
     String reservationId, {
     String? reason,
   }) async {
+    cache?.guardMutation();
     final response = await _dio.post<Map<String, dynamic>>(
       '/reservations/$reservationId/withdraw',
       data: {'reason': ?reason},
     );
+    cache?.invalidateCollections([
+      'traveler_reservations', 'traveler_reservation_detail',
+      'public_trip_detail', 'public_trips',
+    ]);
     return ReservationDetails.fromJson(response.data!);
   }
 }

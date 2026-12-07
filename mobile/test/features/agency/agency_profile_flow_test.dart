@@ -5,6 +5,7 @@ import 'package:mobile/app/app.dart';
 import 'package:mobile/features/agency/agency_provider.dart';
 
 import '../../support/session_backend.dart';
+import '../../support/offline_test_overrides.dart';
 
 void main() {
   testWidgets('Profile tab reads the owner, retries, cancels and saves edits', (
@@ -63,7 +64,7 @@ void main() {
       },
     );
     final container = ProviderContainer(
-      overrides: [apiClientProvider.overrideWithValue(backend.client)],
+      overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
     );
     addTearDown(() {
       container.dispose();
@@ -90,10 +91,8 @@ void main() {
     offline = true;
     container.invalidate(agencyProfileProvider);
     await tester.pumpAndSettle();
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Atlas'), findsOneWidget);
     offline = false;
-    await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
     Future<void> openEditor() async {
       await tester.tap(find.text('Edit profile'));
       await tester.pumpAndSettle();

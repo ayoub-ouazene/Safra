@@ -13,6 +13,10 @@ import '../../core/theme/safra_typography.dart';
 import '../../data/models/trip_models.dart';
 import '../../providers/api_providers.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/network/connectivity_service.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../providers/offline_cache_providers.dart';
 import 'remote_trip_card.dart';
 
 class ExplorePage extends ConsumerStatefulWidget {
@@ -161,12 +165,23 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         _loading = false;
         _loadingMore = false;
       });
+    } on OfflineCacheMiss {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _loading = false;
+        _loadingMore = false;
+        _hasMore = false;
+        _error = !reset && _items.isNotEmpty ? null : 'offline_cache_miss';
+      });
     } catch (_) {
       if (!mounted || generation != _generation) return;
       setState(() {
         _loading = false;
         _loadingMore = false;
-        _error = 'Could not load trips. Check your connection and retry.';
+        _hasMore = false;
+        _error = !reset && _items.isNotEmpty
+            ? null
+            : 'Could not load trips. Check your connection and retry.';
       });
     }
   }
@@ -209,6 +224,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(cacheRevisionProvider, (_, _) {
+      if (!_loading && mounted) _loadTrips(reset: true);
+    });
     return SafeArea(
       bottom: false,
       child: Center(
@@ -246,6 +264,16 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             const Text(
               'Trips published by travel agencies',
               style: SafraTypography.secondary,
+            ),
+            ListenableBuilder(
+              listenable: ref.read(connectivityServiceProvider),
+              builder: (context, _) =>
+                  ref.read(connectivityServiceProvider).canUseBackend
+                  ? const SizedBox.shrink()
+                  : const Text(
+                      'Offline results include only previously loaded pages and searches.',
+                      style: SafraTypography.caption,
+                    ),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -297,9 +325,14 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    _total == 1 ? '1 trip' : '$_total trips',
-                    style: SafraTypography.sectionHeading,
+                  child: ListenableBuilder(
+                    listenable: ref.read(connectivityServiceProvider),
+                    builder: (context, _) => Text(
+                      ref.read(connectivityServiceProvider).canUseBackend
+                          ? (_total == 1 ? '1 trip' : '$_total trips')
+                          : '${_items.length} saved trips',
+                      style: SafraTypography.sectionHeading,
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -349,6 +382,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 ),
                 child: const Center(child: CircularProgressIndicator()),
               )
+            else if (_error == 'offline_cache_miss')
+              SafraOfflineEmptyCard(onRetry: () => _loadTrips(reset: true))
             else if (_error != null)
               Column(
                 children: [
@@ -374,7 +409,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               ..._items.map(
                 (result) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: RemoteTripCard(result: result),
+                  child: RemoteTripCard(
+                    result: result,
+                    offline: !ref.read(connectivityServiceProvider).canUseBackend,
+                  ),
                 ),
               ),
               if (_loadingMore)

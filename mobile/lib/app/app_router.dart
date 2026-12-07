@@ -8,6 +8,7 @@ import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/filters/filter_page.dart';
 import '../features/shell/traveler_shell.dart';
+import '../features/profile/profile_page.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
 import 'session_gate.dart';
@@ -146,7 +147,7 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'Unable to verify your session. Check your connection.',
+                          'Connect to the internet to verify your session or sign in.',
                         ),
                         TextButton(
                           onPressed: gate.check,
@@ -220,6 +221,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: '/traveler/profile/edit',
+        builder: (context, state) => const TravelerEditProfilePage(),
       ),
       GoRoute(
         path: '/agency',

@@ -4,6 +4,7 @@ import 'package:mobile/features/shell/traveler_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:mobile/providers/api_providers.dart';
+import '../support/offline_test_overrides.dart';
 
 void main() {
   testWidgets('traveler shell renders Explore and switches destinations', (
@@ -37,7 +38,7 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio)],
+        overrides: [dioProvider.overrideWithValue(dio), ...offlineTestOverrides()],
         child: const TestApp(),
       ),
     );

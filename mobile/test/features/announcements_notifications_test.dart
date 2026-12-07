@@ -1,4 +1,10 @@
+import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile/features/agency/presentation/agency_pages.dart';
+import 'package:mobile/data/repositories/notifications_repository.dart';
+import 'package:mobile/providers/api_providers.dart';
 import 'package:mobile/core/theme/safra_colors.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,8 +16,79 @@ import 'package:mobile/features/announcements/trip_announcements_page.dart';
 import 'package:mobile/features/notifications/notifications_page.dart';
 import 'package:mobile/providers/announcement_providers.dart';
 import 'package:mobile/providers/notification_providers.dart';
+import '../support/offline_test_overrides.dart';
+
+class _Inbox extends NotificationsRepository {
+  _Inbox() : super(Dio());
+  final read = <String>{};
+  @override
+  Future<List<AppNotification>> list({bool unreadOnly = false}) async => [
+    for (final id in ['one', 'two'])
+      AppNotification(
+        id: id,
+        notificationType: 'reservation_submitted',
+        title: id,
+        body: 'Request',
+        createdAt: DateTime.utc(2026),
+        readAt: read.contains(id) ? DateTime.utc(2026) : null,
+        relatedReservationId: 'request',
+      ),
+  ];
+  @override
+  Future<AppNotification> markRead(String id) async {
+    read.add(id);
+    return (await list()).firstWhere((n) => n.id == id);
+  }
+
+  @override
+  Future<int> markAllRead() async {
+    read.addAll(['one', 'two']);
+    return 1;
+  }
+}
 
 void main() {
+  testWidgets(
+    'agency inbox marks read, updates its badge, and opens the agency request',
+    (tester) async {
+      final repository = _Inbox();
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const AgencyAlertsPage()),
+          GoRoute(
+            path: '/agency/reservations/request',
+            builder: (_, _) => const Scaffold(body: Text('Request details')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            notificationsRepositoryProvider.overrideWithValue(repository),
+            ...offlineTestOverrides(),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsPage), findsOneWidget);
+      expect(find.text('Unread'), findsNWidgets(2));
+      expect(find.text('2'), findsWidgets);
+      await tester.tap(find.text('one'));
+      await tester.pumpAndSettle();
+      expect(find.text('Request details'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Unread'), findsOneWidget);
+      expect(find.text('1'), findsWidgets);
+      await tester.tap(find.text('Mark all as read'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unread'), findsNothing);
+      expect(find.text('1'), findsNothing);
+      expect(repository.read, {'one', 'two'});
+    },
+  );
   testWidgets('announcements require a trip and never show demo updates', (
     tester,
   ) async {

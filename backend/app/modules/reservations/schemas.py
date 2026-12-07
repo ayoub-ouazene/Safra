@@ -73,7 +73,15 @@ class TripSummary(BaseModel):
     ends_at: datetime
 
 
+class AnswerFileResponse(BaseModel):
+    id: UUID
+    filename: str
+    mime_type: str
+    size_bytes: int
+
+
 class ReservationAnswerResponse(BaseModel):
+    files: list[AnswerFileResponse] = Field(default_factory=list)
     field_id: UUID
     participant_order: int | None
     value: Any = None

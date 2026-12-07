@@ -5,6 +5,8 @@ import '../../theme/safra_shapes.dart';
 import '../../theme/safra_spacing.dart';
 import '../../theme/safra_typography.dart';
 import '../safra_status_badge.dart';
+import '../../storage/offline_cache_service.dart';
+import '../offline_banner.dart';
 
 abstract final class SafraFeedback {
   static SnackBar success(String message) => _message(message, SafraStatusTone.positive);
@@ -28,6 +30,9 @@ class SafraErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (message == OfflineCacheMiss.message) {
+      return SafraOfflineEmptyCard(onRetry: onRetry);
+    }
     return Card(
       color: SafraColors.errorSurface,
       elevation: 0,

@@ -38,11 +38,21 @@ class AuthRepository {
     required String password,
     required String agencyName,
     required String contactPhoneE164,
+    String? wilayaCode,
+    String? city,
+    String? address,
+    String? description,
+    String? website,
   }) => _authenticate('/auth/register/agency', {
     'email': email,
     'password': password,
     'agency_name': agencyName,
     'contact_phone_e164': contactPhoneE164,
+    'wilaya_code': ?wilayaCode,
+    if (city?.isNotEmpty == true) 'city': city!,
+    if (address?.isNotEmpty == true) 'address_text': address!,
+    if (description?.isNotEmpty == true) 'description': description!,
+    if (website?.isNotEmpty == true) 'website_url': website!,
   });
 
   Future<AuthResponse> login({
@@ -72,5 +82,6 @@ class AuthRepository {
     return SessionInfo.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<void> logout() => _client.logout();
+  Future<void> logout({bool localOnly = false}) =>
+      localOnly ? _client.clearSession() : _client.logout();
 }

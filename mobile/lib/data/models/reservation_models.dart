@@ -1,22 +1,53 @@
 import 'registration_models.dart';
 
+class AnswerAttachment {
+  const AnswerAttachment(this.id, this.filename, this.mimeType, this.sizeBytes);
+  final String id;
+  final String filename;
+  final String mimeType;
+  final int? sizeBytes;
+
+  factory AnswerAttachment.fromJson(Map<String, dynamic> json) =>
+      AnswerAttachment(
+        json['id'] as String,
+        json['filename'] as String,
+        json['mime_type'] as String,
+        json['size_bytes'] as int?,
+      );
+}
+
 class ReservationAnswer {
   const ReservationAnswer({
     required this.fieldId,
     required this.participantOrder,
     required this.value,
     required this.fileIds,
+    this.files = const [],
   });
   final String fieldId;
   final int? participantOrder;
   final dynamic value;
   final List<String> fileIds;
+  final List<AnswerAttachment> files;
 
   factory ReservationAnswer.fromJson(Map<String, dynamic> json) =>
       ReservationAnswer(
         fieldId: json['field_id'].toString(),
         participantOrder: (json['participant_order'] as num?)?.toInt(),
         value: json['value'],
+        files: json['files'] is List
+            ? (json['files'] as List)
+                  .map((f) => AnswerAttachment.fromJson(f))
+                  .toList()
+            : [
+                for (final id in json['file_ids'] ?? [])
+                  AnswerAttachment(
+                    id,
+                    'Attachment',
+                    'application/octet-stream',
+                    null,
+                  ),
+              ],
         fileIds: (json['file_ids'] as List<dynamic>? ?? const [])
             .map((item) => item.toString())
             .toList(growable: false),

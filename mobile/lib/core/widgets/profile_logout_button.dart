@@ -6,6 +6,7 @@ import '../../providers/notification_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
+import '../../core/network/connectivity_service.dart';
 import 'feedback/async_state_widgets.dart';
 
 class ProfileLogoutButton extends ConsumerStatefulWidget {
@@ -40,7 +41,11 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final logout = ref.read(authRepositoryProvider).logout();
+      final logout = ref
+          .read(authRepositoryProvider)
+          .logout(
+            localOnly: !ref.read(connectivityServiceProvider).canUseBackend,
+          );
       ref.invalidate(identityProvider);
       ref.invalidate(travelerProfileProvider);
       ref.invalidate(notificationsProvider);

@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/widgets/profile_logout_button.dart';
 import '../../../core/network/api_client.dart';
@@ -14,13 +16,19 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
 import '../../../core/widgets/safra_status_badge.dart';
+import '../../../core/widgets/last_synced_label.dart';
+import '../../../providers/offline_cache_providers.dart';
 import '../../../providers/trip_providers.dart';
+import '../../../providers/api_providers.dart';
+import '../../notifications/notifications_page.dart';
+import '../../../data/models/reservation_models.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_forms.dart';
 import 'agency_widgets.dart';
+import 'attachment_opener.dart';
 
 class AgencyDashboardPage extends ConsumerWidget {
   const AgencyDashboardPage({super.key});
@@ -69,6 +77,7 @@ class AgencyDashboardPage extends ConsumerWidget {
                 color: AgencyDesign.muted,
               ),
             ),
+            const LastSyncedLabel(scope: CacheScopeKey('agency_trips', 'all')),
             const SizedBox(height: SafraSpacing.lg),
             profile.when(
               loading: () => const LinearProgressIndicator(),
@@ -606,6 +615,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
   late final TextEditingController _description;
   late final TextEditingController _website;
   String? _wilaya;
+  late AgencyProfile _original;
   bool _initialized = false;
   bool _saving = false;
 
@@ -659,6 +669,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
         data: (value) {
           if (!_initialized) {
             _initialized = true;
+            _original = value;
             _name.text = value.name;
             _email.text = value.email ?? '';
             _phone.text = value.phone;
@@ -683,7 +694,11 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: SafraSpacing.lg),
-                _field(_phone, 'Contact phone', enabled: false),
+                _field(
+                  _phone,
+                  'Contact phone',
+                  keyboardType: TextInputType.phone,
+                ),
                 const SizedBox(height: SafraSpacing.lg),
                 if (wilayas.isNotEmpty)
                   DropdownButtonFormField<String>(
@@ -744,19 +759,38 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     TextEditingController controller,
     String label, {
     bool requiredField = false,
-    bool enabled = true,
+
     int maxLines = 1,
     TextInputType? keyboardType,
   }) => TextFormField(
     controller: controller,
-    enabled: enabled,
+    enabled: !_saving,
     maxLines: maxLines,
     keyboardType: keyboardType,
     decoration: InputDecoration(labelText: label),
-    validator: requiredField
-        ? (value) =>
-              value == null || value.trim().isEmpty ? 'Enter $label' : null
+    maxLength: controller == _name
+        ? 180
+        : controller == _city
+        ? 120
+        : controller == _email
+        ? 254
         : null,
+    validator: (value) {
+      final text = value?.trim() ?? '';
+      if (requiredField && text.isEmpty) return 'Enter $label';
+      if (controller == _phone &&
+          text != _original.phone &&
+          !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(text)) {
+        return 'Enter a valid international phone number';
+      }
+      if (controller == _email &&
+          text.isNotEmpty &&
+          text != _original.email &&
+          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
+        return 'Enter a valid email address';
+      }
+      return null;
+    },
   );
 
   Future<void> _save() async {
@@ -765,8 +799,13 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     try {
       await ref.read(agencyActionProvider.notifier).updateProfile({
         'agency_name': _name.text.trim(),
-        'contact_email': _email.text.trim().isEmpty ? null : _email.text.trim(),
-        'wilaya_code': _wilaya,
+        if (_phone.text.trim() != _original.phone)
+          'contact_phone_e164': _phone.text.trim(),
+        if (_email.text.trim() != (_original.email ?? ''))
+          'contact_email': _email.text.trim().isEmpty
+              ? null
+              : _email.text.trim(),
+        if (_wilaya != _original.wilayaCode) 'wilaya_code': _wilaya,
         'city': _city.text.trim().isEmpty ? null : _city.text.trim(),
         'address_text': _address.text.trim().isEmpty
             ? null
@@ -1027,6 +1066,32 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                   ),
                 ),
               ),
+            for (final answer in item.answers)
+              AgencyCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.questionLabels[answer.fieldId] ??
+                          'Registration answer',
+                      style: SafraTypography.cardTitle,
+                    ),
+                    if (answer.participantOrder != null)
+                      Text(
+                        'Participant ${answer.participantOrder}',
+                        style: SafraTypography.caption,
+                      ),
+                    if (answer.value != null)
+                      Text(
+                        answer.value is List
+                            ? (answer.value as List).join(', ')
+                            : answer.value.toString(),
+                      ),
+                    for (final file in answer.files)
+                      _AttachmentTile(file: file),
+                  ],
+                ),
+              ),
             if (item.nextAction != null) ...[
               const SizedBox(height: SafraSpacing.lg),
               Text(item.nextAction!, style: SafraTypography.secondary),
@@ -1145,6 +1210,183 @@ class AgencyReservationDetailPage extends ConsumerWidget {
     controller.dispose();
     return result;
   }
+}
+
+class _AttachmentTile extends ConsumerStatefulWidget {
+  const _AttachmentTile({required this.file});
+  final AnswerAttachment file;
+
+  @override
+  ConsumerState<_AttachmentTile> createState() => _AttachmentTileState();
+}
+
+class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
+  bool _busy = false;
+
+  static const _imageTypes = {'image/jpeg', 'image/png', 'image/webp'};
+
+  Future<void> _open() async {
+    if (_busy) return;
+    final file = widget.file;
+    final mimeType = file.mimeType.toLowerCase();
+    if (!_imageTypes.contains(mimeType) &&
+        !AttachmentOpener.canOpenNatively(mimeType)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SafraFeedback.error(
+          'No preview is available for this file type. Use Download instead.',
+        ),
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final bytes = await ref
+          .read(filesRepositoryProvider)
+          .downloadAttachment(file.id);
+      if (!mounted) return;
+      if (_imageTypes.contains(mimeType)) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => _AttachmentImagePreview(file: file, bytes: bytes),
+          ),
+        );
+      } else {
+        final opened = await ref
+            .read(attachmentOpenerProvider)
+            .open(file, bytes);
+        if (mounted && !opened) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SafraFeedback.error(
+              'No app can open this file. Use Download instead.',
+            ),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SafraFeedback.error(_attachmentError(error)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _download() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final file = widget.file;
+      final bytes = await ref
+          .read(filesRepositoryProvider)
+          .downloadAttachment(file.id);
+      if (!mounted) return;
+      await FilePicker.saveFile(
+        fileName: file.filename.split(RegExp(r'[/\\]')).last,
+        bytes: bytes,
+        mimeType: file.mimeType,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SafraFeedback.error(_attachmentError(error)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final file = widget.file;
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        onTap: _busy ? null : _open,
+        leading: Icon(
+          _imageTypes.contains(file.mimeType.toLowerCase())
+              ? Icons.image_outlined
+              : file.mimeType.toLowerCase() == 'application/pdf'
+              ? Icons.picture_as_pdf_outlined
+              : Icons.insert_drive_file_outlined,
+        ),
+        title: Text(file.filename),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                file.mimeType,
+                if (file.sizeBytes != null)
+                  '${(file.sizeBytes! / 1024).toStringAsFixed(1)} KB',
+              ].join(' / '),
+            ),
+            Text('Tap to open', style: SafraTypography.caption),
+          ],
+        ),
+        trailing: _busy
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : IconButton(
+                tooltip: 'Download attachment',
+                onPressed: _download,
+                icon: const Icon(Icons.download_outlined),
+              ),
+      ),
+    );
+  }
+}
+
+String _attachmentError(Object error) {
+  if (error is ApiException && error.code == 'OFFLINE_ACTION') {
+    return 'Connect to the internet to open or download this attachment.';
+  }
+  final statusCode = error is ApiException
+      ? error.statusCode
+      : error is DioException
+      ? error.response?.statusCode
+      : null;
+  if (statusCode != null) {
+    if (statusCode == 403) return 'You do not have access to this attachment.';
+    if (statusCode == 404) return 'This attachment is no longer available.';
+  }
+  return 'Could not open the attachment. Check your connection and try again.';
+}
+
+class _AttachmentImagePreview extends StatelessWidget {
+  const _AttachmentImagePreview({required this.file, required this.bytes});
+
+  final AnswerAttachment file;
+  final Uint8List bytes;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    appBar: AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      title: Text(file.filename, overflow: TextOverflow.ellipsis),
+    ),
+    body: SafeArea(
+      child: Center(
+        child: InteractiveViewer(
+          minScale: 0.8,
+          maxScale: 5,
+          child: Image.memory(
+            bytes,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Text(
+              'This image could not be displayed.',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class AgencyParticipantsPage extends ConsumerStatefulWidget {
@@ -1357,7 +1599,20 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   final _instructions = TextEditingController();
   final List<AgencyFormFieldDraft> _fields = [];
   bool _initialized = false;
+  String? _revision;
   bool _saving = false;
+  bool _dirty = false;
+
+  void _change(VoidCallback edit) {
+    setState(() {
+      edit();
+      _dirty = true;
+    });
+  }
+
+  void _textChanged(String _) {
+    if (!_dirty) setState(() => _dirty = true);
+  }
 
   @override
   void dispose() {
@@ -1369,6 +1624,14 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   @override
   Widget build(BuildContext context) {
     final loaded = ref.watch(agencyFormProvider(widget.tripId));
+    final savedForm = loaded.valueOrNull;
+    if (!_initialized && savedForm != null) {
+      _initialized = true;
+      _revision = savedForm.revision;
+      _title.text = savedForm.title;
+      _instructions.text = savedForm.instructions ?? '';
+      _fields.addAll(savedForm.fields.map(AgencyFormFieldDraft.fromModel));
+    }
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'Form Builder',
@@ -1399,78 +1662,98 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
           ),
         ),
         data: (form) {
-          if (!_initialized) {
-            _initialized = true;
-            _title.text = form.title;
-            _instructions.text = form.instructions ?? '';
-            _fields.addAll(form.fields.map(AgencyFormFieldDraft.fromModel));
-          }
-          return ListView(
-            padding: const EdgeInsets.all(SafraSpacing.screen),
-            children: [
-              Text(
-                'Registration Questions',
-                style: SafraTypography.pageTitle.copyWith(fontSize: 22),
-              ),
-              const SizedBox(height: SafraSpacing.sm),
-              Text(
-                'Configure required and optional traveler fields.',
-                style: SafraTypography.body,
-              ),
-              const SizedBox(height: SafraSpacing.section),
-              TextField(
-                controller: _title,
-                decoration: const InputDecoration(labelText: 'Form title'),
-              ),
-              const SizedBox(height: SafraSpacing.lg),
-              TextField(
-                controller: _instructions,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Instructions'),
-              ),
-              const SizedBox(height: SafraSpacing.section),
-              for (var index = 0; index < _fields.length; index++)
-                _FormFieldCard(
-                  field: _fields[index],
-                  onEdit: () => _editField(index),
-                  onDelete: () => setState(() => _fields.removeAt(index)),
+          return AbsorbPointer(
+            absorbing: _saving,
+            child: ListView(
+              padding: const EdgeInsets.all(SafraSpacing.screen),
+              children: [
+                Text(
+                  'Registration Questions',
+                  style: SafraTypography.pageTitle.copyWith(fontSize: 22),
                 ),
-              const SizedBox(height: SafraSpacing.md),
-              OutlinedButton.icon(
-                onPressed: _addField,
-                icon: const Icon(Icons.add),
-                label: const Text('Add question field'),
-              ),
-              const SizedBox(height: SafraSpacing.section),
-              if (form.versionStatus != 'published')
+                const SizedBox(height: SafraSpacing.sm),
+                Text(
+                  'Publish changes to update questions for new reservations.',
+                  style: SafraTypography.body,
+                ),
+                const SizedBox(height: SafraSpacing.section),
+                TextField(
+                  controller: _title,
+                  onChanged: _textChanged,
+                  decoration: const InputDecoration(labelText: 'Form title'),
+                ),
+                const SizedBox(height: SafraSpacing.lg),
+                TextField(
+                  controller: _instructions,
+                  onChanged: _textChanged,
+                  maxLines: 3,
+                  decoration: const InputDecoration(labelText: 'Instructions'),
+                ),
+                const SizedBox(height: SafraSpacing.section),
+                for (var index = 0; index < _fields.length; index++)
+                  _FormFieldCard(
+                    field: _fields[index],
+                    moveUp: index == 0
+                        ? null
+                        : () => _change(
+                            () => _fields.insert(
+                              index - 1,
+                              _fields.removeAt(index),
+                            ),
+                          ),
+                    moveDown: index + 1 == _fields.length
+                        ? null
+                        : () => _change(
+                            () => _fields.insert(
+                              index + 1,
+                              _fields.removeAt(index),
+                            ),
+                          ),
+                    onEdit: () => _editField(index),
+                    onDelete: () => _change(() => _fields.removeAt(index)),
+                  ),
+                const SizedBox(height: SafraSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: _addField,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add question field'),
+                ),
+                const SizedBox(height: SafraSpacing.section),
                 FilledButton(
-                  onPressed: _saving ? null : _save,
+                  onPressed: _saving || !_dirty ? null : () => _save(),
                   child: _saving
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save registration form'),
+                      : const Text('Save draft'),
                 ),
-              if (form.versionStatus == 'draft') ...[
-                const SizedBox(height: SafraSpacing.sm),
-                OutlinedButton(
-                  onPressed: _saving ? null : _publish,
-                  child: const Text('Publish registration form'),
-                ),
+                if (_fields.isNotEmpty) ...[
+                  const SizedBox(height: SafraSpacing.sm),
+                  OutlinedButton(
+                    onPressed:
+                        _saving ||
+                            (!_dirty &&
+                                (form.versionStatus != 'draft' ||
+                                    form.id == null))
+                        ? null
+                        : () => _save(publish: true),
+                    child: const Text('Publish registration form'),
+                  ),
+                ],
               ],
-            ],
+            ),
           );
         },
       ),
     );
   }
 
-  void _addField() => setState(
+  void _addField() => _change(
     () => _fields.add(
       AgencyFormFieldDraft(
-        fieldKey: 'question_${_fields.length + 1}',
+        fieldKey: 'question_${const Uuid().v4()}',
         label: 'New question',
         fieldType: 'text',
         answerScope: 'participant',
@@ -1491,29 +1774,11 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
       ),
     );
     if (edited != null && mounted) {
-      setState(() => _fields[index] = edited);
+      _change(() => _fields[index] = edited);
     }
   }
 
-  Future<void> _publish() async {
-    setState(() => _saving = true);
-    try {
-      await ref.read(agencyRepositoryProvider).publishForm(widget.tripId);
-      if (!mounted) return;
-      ref.invalidate(agencyFormProvider(widget.tripId));
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.success('Registration form published'));
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SafraFeedback.error(error.message));
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _save() async {
+  Future<void> _save({bool publish = false}) async {
     if (_fields.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.warning('Add at least one question.'));
@@ -1521,21 +1786,40 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(agencyRepositoryProvider).saveFormDraft(widget.tripId, {
-        'title': _title.text.trim(),
-        'instructions': _instructions.text.trim().isEmpty
-            ? null
-            : _instructions.text.trim(),
-        'fields': _fields
-            .asMap()
-            .entries
-            .map((entry) => entry.value.toJson(entry.key))
-            .toList(),
-      });
+      final repo = ref.read(agencyRepositoryProvider);
+      if (_dirty) {
+        final draft = await repo.saveFormDraft(widget.tripId, {
+          'expected_revision': _revision,
+          'title': _title.text.trim(),
+          'instructions': _instructions.text.trim().isEmpty
+              ? null
+              : _instructions.text.trim(),
+          'fields': _fields
+              .asMap()
+              .entries
+              .map((entry) => entry.value.toJson(entry.key))
+              .toList(),
+        });
+        _revision = draft.revision;
+        _dirty = false;
+        if (mounted && publish) {
+          ref.invalidate(agencyFormProvider(widget.tripId));
+        }
+      }
+      if (publish) {
+        final current = await repo.publishForm(
+          widget.tripId,
+          revision: _revision,
+        );
+        _revision = current.revision;
+      }
       if (!mounted) return;
       ref.invalidate(agencyFormProvider(widget.tripId));
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.success('Registration form saved'));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SafraFeedback.success(
+          publish ? 'Registration form published' : 'Registration form saved',
+        ),
+      );
     } on ApiException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -1903,79 +2187,20 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
   }
 }
 
-class AgencyAlertsPage extends ConsumerWidget {
+class AgencyAlertsPage extends StatelessWidget {
   const AgencyAlertsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifications = ref.watch(agencyNotificationsProvider);
-    return Scaffold(
-      appBar: AgencyTopBar(
-        title: 'Alerts',
-        showBack: Navigator.canPop(context),
-      ),
-      bottomNavigationBar: const AgencyBottomBar(currentIndex: 2),
-      body: notifications.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(SafraSpacing.screen),
-          child: SafraErrorCard(
-            message: _message(error),
-            onRetry: () => ref.invalidate(agencyNotificationsProvider),
-          ),
-        ),
-        data: (items) {
-          if (items.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(SafraSpacing.screen),
-              child: SafraEmptyCard(message: 'No alerts yet.'),
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(SafraSpacing.screen),
-            itemCount: items.length,
-            separatorBuilder: (_, index) =>
-                const SizedBox(height: SafraSpacing.sm),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return Card(
-                elevation: 0,
-                child: ListTile(
-                  leading: Icon(
-                    item.readAt == null
-                        ? Icons.notifications_active_outlined
-                        : Icons.notifications_none,
-                    color: SafraStatusTone.fromNotification(item.type)
-                        .foreground,
-                    semanticLabel: item.readAt == null ? 'Unread' : 'Read',
-                  ),
-                  title: Text(item.title),
-                  subtitle: Text(item.body),
-                  onTap: item.readAt == null
-                      ? () async {
-                          try {
-                            await ref
-                                .read(agencyRepositoryProvider)
-                                .markNotificationRead(item.id);
-                            if (!context.mounted) return;
-                            ref.invalidate(agencyNotificationsProvider);
-                          } on ApiException catch (error) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SafraFeedback.error(error.message),
-                              );
-                            }
-                          }
-                        }
-                      : null,
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NotificationsPage(
+    bottomNavigationBar: const AgencyBottomBar(currentIndex: 2),
+    onOpen: (item) {
+      if (item.relatedReservationId != null) {
+        context.push('/agency/reservations/${item.relatedReservationId}');
+      } else if (item.relatedTripId != null) {
+        context.push('/agency/trips/${item.relatedTripId}');
+      }
+    },
+  );
 }
 
 class _ProfileSummary extends StatelessWidget {
@@ -2383,6 +2608,7 @@ class AgencyFormFieldDraft {
     required this.fieldType,
     required this.answerScope,
     required this.required,
+    this.source,
     this.options = const [],
   });
   factory AgencyFormFieldDraft.fromModel(AgencyFormField field) =>
@@ -2392,16 +2618,16 @@ class AgencyFormFieldDraft {
         fieldType: field.fieldType,
         answerScope: field.answerScope,
         required: field.isRequired,
-        options: field.options is List
-            ? (field.options as List).map((item) => item.toString()).toList()
-            : const [],
+        source: field,
+        options: field.options,
       );
   final String fieldKey;
-  String label;
-  String fieldType;
-  String answerScope;
-  bool required;
-  List<String> options = const [];
+  final String label;
+  final String fieldType;
+  final String answerScope;
+  final bool required;
+  final AgencyFormField? source;
+  final Object options;
   Map<String, dynamic> toJson(int sortOrder) => {
     'field_key': fieldKey,
     'label': label,
@@ -2409,12 +2635,21 @@ class AgencyFormFieldDraft {
     'answer_scope': answerScope,
     'is_required': required,
     'options_json': options,
-    'validation_json': const <String, dynamic>{},
+    'validation_json': source?.fieldType == fieldType ? source!.validation : {},
+    'help_text': source?.helpText,
+    'placeholder': source?.placeholder,
     'allowed_mime_types': fieldType == 'file'
-        ? const ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+        ? source?.fieldType == 'file'
+              ? source!.allowedMimeTypes
+              : const [
+                  'application/pdf',
+                  'image/jpeg',
+                  'image/png',
+                  'image/webp',
+                ]
         : const [],
-    'max_file_count': fieldType == 'file' ? 1 : null,
-    'is_active': true,
+    'max_file_count': fieldType == 'file' ? source?.maxFileCount ?? 1 : null,
+    'is_active': source?.isActive ?? true,
     'sort_order': sortOrder,
   };
 }
@@ -2424,11 +2659,15 @@ class _FormFieldCard extends StatelessWidget {
     required this.field,
     required this.onEdit,
     required this.onDelete,
+    required this.moveUp,
+    required this.moveDown,
   });
 
   final AgencyFormFieldDraft field;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? moveUp;
+  final VoidCallback? moveDown;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -2439,9 +2678,18 @@ class _FormFieldCard extends StatelessWidget {
       subtitle: Text(
         '${field.fieldType} · ${field.required ? 'Required' : 'Optional'}',
       ),
-      trailing: IconButton(
-        onPressed: onDelete,
-        icon: const Icon(Icons.delete_outline),
+      trailing: PopupMenuButton<VoidCallback>(
+        onSelected: (action) => action(),
+        itemBuilder: (_) => [
+          if (moveUp != null)
+            PopupMenuItem(value: moveUp, child: const Text('Move up')),
+          if (moveDown != null)
+            PopupMenuItem(value: moveDown, child: const Text('Move down')),
+          PopupMenuItem(
+            value: onDelete,
+            child: const Text('Remove from this version'),
+          ),
+        ],
       ),
     ),
   );
@@ -2458,6 +2706,7 @@ class _FormFieldEditorSheet extends StatefulWidget {
 
 class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
   late final TextEditingController _label;
+  late final TextEditingController _choices;
   late String _fieldType;
   late String _answerScope;
   late bool _required;
@@ -2466,6 +2715,10 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
   void initState() {
     super.initState();
     _label = TextEditingController(text: widget.field.label);
+    final options = widget.field.options;
+    _choices = TextEditingController(
+      text: options is List ? options.join('\n') : '',
+    );
     _fieldType = widget.field.fieldType;
     _answerScope = widget.field.answerScope;
     _required = widget.field.required;
@@ -2473,6 +2726,7 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
 
   @override
   void dispose() {
+    _choices.dispose();
     _label.dispose();
     super.dispose();
   }
@@ -2531,6 +2785,17 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
               if (value != null) setState(() => _answerScope = value);
             },
           ),
+          if ((_fieldType == 'single_choice' ||
+                  _fieldType == 'multiple_choice') &&
+              widget.field.options is List &&
+              (widget.field.options as List).every((v) => v is String))
+            TextField(
+              controller: _choices,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Choices (one per line)',
+              ),
+            ),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text('Required'),
@@ -2549,7 +2814,18 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
                 fieldType: _fieldType,
                 answerScope: _answerScope,
                 required: _required,
-                options: widget.field.options,
+                source: widget.field.source,
+                options:
+                    (_fieldType == 'single_choice' ||
+                            _fieldType == 'multiple_choice') &&
+                        widget.field.options is List &&
+                        (widget.field.options as List).every((v) => v is String)
+                    ? _choices.text
+                          .split('\n')
+                          .map((v) => v.trim())
+                          .where((v) => v.isNotEmpty)
+                          .toList()
+                    : widget.field.options,
               ),
             ),
             child: const Text('Save question'),

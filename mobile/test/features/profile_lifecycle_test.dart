@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -30,6 +32,20 @@ void main() {
     tester,
   ) async {
     final repository = _PendingProfileRepository();
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const ProfilePage()),
+        GoRoute(
+          path: '/traveler/profile/edit',
+          builder: (_, _) => const TravelerEditProfilePage(),
+        ),
+        GoRoute(
+          path: '/away',
+          builder: (_, _) => const Scaffold(body: Text('Away')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -46,10 +62,7 @@ void main() {
           ),
           profileRepositoryProvider.overrideWithValue(repository),
         ],
-        child: MaterialApp(
-          home: const ProfilePage(),
-          routes: {'/away': (context) => const Scaffold(body: Text('Away'))},
-        ),
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
     await tester.pumpAndSettle();
@@ -59,8 +72,7 @@ void main() {
     await tester.tap(find.text('Save profile'));
     await tester.pump();
 
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    navigator.pushReplacementNamed('/away');
+    router.go('/away');
     await tester.pumpAndSettle();
     repository.updateCompleter.complete(
       const TravelerProfile(fullName: 'Updated'),

@@ -420,19 +420,7 @@ class ReservationService:
                 raise AppError("ANSWER_PARTICIPANT_INVALID", "An answer references a participant that was not submitted.", status_code=422)
             by_participant.setdefault(answer.participant_order, {})[answer.field_id] = answer
 
-        file_ids = [file_id for answer in [*data.booking_answers, *data.participant_answers] for file_id in answer.file_ids]
-        if file_ids:
-            owned = set(self.db.scalars(
-                select(FileAsset.id).where(
-                    FileAsset.id.in_(file_ids),
-                    FileAsset.uploaded_by_user_id == traveler_user_id,
-                    FileAsset.purpose == "reservation_upload",
-                    FileAsset.asset_status == "active",
-                )
-            ))
-            if owned != set(file_ids):
-                raise AppError("FILE_NOT_AUTHORIZED", "One or more files are missing or not authorized for this reservation.", status_code=403)
-
+        self._validate_answer_files(traveler_user_id, by_id, [*data.booking_answers, *data.participant_answers])
         for field in fields:
             if not field.is_required or not field.is_active:
                 continue
@@ -452,6 +440,75 @@ class ReservationService:
 
         self._check_scope(by_id, data.booking_answers, "booking")
         self._check_scope(by_id, data.participant_answers, "participant")
+
+    def _validate_answer_files(
+        self,
+        traveler_user_id: UUID,
+        by_id: dict[UUID, TripFormField],
+        answers: list[AnswerInput | ParticipantAnswerInput],
+    ) -> None:
+        file_ids = [file_id for answer in answers for file_id in answer.file_ids]
+        if not file_ids:
+            return
+        assets = {
+            asset.id: asset
+            for asset in self.db.scalars(
+                select(FileAsset).where(
+                    FileAsset.id.in_(file_ids),
+                    FileAsset.uploaded_by_user_id == traveler_user_id,
+                    FileAsset.purpose == "reservation_upload",
+                    FileAsset.asset_status == "active",
+                )
+            )
+        }
+        if assets.keys() != set(file_ids):
+            raise AppError(
+                "FILE_NOT_AUTHORIZED",
+                "One or more files are missing or not authorized for this reservation.",
+                status_code=403,
+            )
+
+        total = sum(assets[file_id].size_bytes for file_id in file_ids)
+        if total > 30 * 1024 * 1024:
+            raise AppError(
+                "RESERVATION_UPLOAD_LIMIT_EXCEEDED",
+                "Reservation attachments exceed 30 MB.",
+                status_code=422,
+            )
+        for answer in answers:
+            field = by_id.get(answer.field_id)
+            if field is None:
+                continue
+            if len(set(answer.file_ids)) != len(answer.file_ids):
+                raise AppError(
+                    "DUPLICATE_FILE",
+                    "Attach each file only once per answer.",
+                    status_code=422,
+                )
+            limit = (field.validation_json or {}).get(
+                "max_size_bytes", 10 * 1024 * 1024
+            )
+            for file_id in answer.file_ids:
+                asset = assets[file_id]
+                scoped_prefix = f"reservation_upload/{traveler_user_id}/fields/"
+                _, scoped, suffix = asset.object_key.rpartition(scoped_prefix)
+                if scoped and suffix.split("/", 1)[0] != str(field.id):
+                    raise AppError(
+                        "FILE_FIELD_INVALID",
+                        "The attachment belongs to another question.",
+                        status_code=422,
+                    )
+                if (
+                    field.allowed_mime_types
+                    and asset.mime_type not in field.allowed_mime_types
+                    or isinstance(limit, (int, float))
+                    and asset.size_bytes > limit
+                ):
+                    raise AppError(
+                        "FILE_FIELD_INVALID",
+                        f"Attachment does not meet the requirements for '{field.label}'.",
+                        status_code=422,
+                    )
 
     def _check_scope(self, by_id: dict[UUID, TripFormField], answers: list[AnswerInput] | list[ParticipantAnswerInput], scope: str) -> None:
         for answer in answers:
@@ -569,6 +626,18 @@ class ReservationService:
         fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id).order_by(TripFormField.sort_order)))
         form = self.db.get(TripFormVersion, reservation.form_version_id)
         answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
+        files_by_answer = {}
+        for answer_id, asset in self.db.execute(
+            select(ReservationAnswerFile.answer_id, FileAsset)
+            .join(FileAsset, FileAsset.id == ReservationAnswerFile.file_asset_id)
+            .join(ReservationAnswer, ReservationAnswer.id == ReservationAnswerFile.answer_id)
+            .where(ReservationAnswer.reservation_id == reservation.id)
+            .order_by(ReservationAnswerFile.sort_order)
+        ):
+            files_by_answer.setdefault(answer_id, []).append({
+                "id": asset.id, "filename": asset.original_filename, "mime_type": asset.mime_type,
+                "size_bytes": asset.size_bytes,
+            })
         orders = {p.id: p.participant_order for p in participants}
         agency = self.db.get(AgencyProfile, trip.agency_id)
         return {
@@ -582,7 +651,8 @@ class ReservationService:
                             "help_text": f.help_text, "placeholder": f.placeholder} for f in fields],
             },
             "answers": [{"field_id": a.form_field_id, "participant_order": orders.get(a.participant_id),
-                         "value": a.answer_value, "file_ids": list(self.db.scalars(select(ReservationAnswerFile.file_asset_id).where(ReservationAnswerFile.answer_id == a.id)))} for a in answers],
+                         "value": a.answer_value, "files": files_by_answer.get(a.id, []),
+                         "file_ids": [f["id"] for f in files_by_answer.get(a.id, [])]} for a in answers],
             "id": reservation.id,
             "reference_code": reservation.reference_code,
             "status": reservation.status,

@@ -4,8 +4,10 @@ import '../../app/session_gate.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_client_provider.dart';
 import '../../providers/trip_providers.dart';
+import '../../providers/notification_providers.dart';
 import 'agency_models.dart';
 import 'agency_repository.dart';
+import '../../providers/offline_cache_providers.dart';
 
 export '../../core/network/api_client_provider.dart';
 
@@ -17,11 +19,15 @@ final _agencyOwnerProvider = Provider<String?>((ref) {
 });
 
 final agencyRepositoryProvider = Provider<AgencyRepository>((ref) {
+  ref.watch(cacheRevisionProvider);
   final owner = ref.watch(_agencyOwnerProvider);
   if (owner == null) {
     throw const ApiException('An Agency session is required.', 403);
   }
-  return AgencyRepository(ref.watch(apiClientProvider));
+  return AgencyRepository(
+    ref.watch(apiClientProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
 });
 
 final agencyProfileProvider = FutureProvider<AgencyProfile>(
@@ -82,19 +88,16 @@ final agencyWaitingListProvider =
           ref.watch(agencyRepositoryProvider).fetchWaitingList(tripId),
     );
 
-final agencyFormProvider = FutureProvider.family<AgencyForm, String>(
-  (ref, tripId) => ref.watch(agencyRepositoryProvider).fetchForm(tripId),
-);
+final agencyFormProvider = FutureProvider.autoDispose
+    .family<AgencyForm, String>(
+      (ref, tripId) => ref.watch(agencyRepositoryProvider).fetchForm(tripId),
+    );
 
 final agencyAnnouncementsProvider =
     FutureProvider.family<List<AgencyAnnouncement>, String>(
       (ref, tripId) =>
           ref.watch(agencyRepositoryProvider).fetchAnnouncements(tripId),
     );
-
-final agencyNotificationsProvider = FutureProvider<List<AgencyNotification>>(
-  (ref) => ref.watch(agencyRepositoryProvider).fetchNotifications(),
-);
 
 final agencyActionProvider =
     StateNotifierProvider<AgencyActionController, AsyncValue<void>>(
@@ -166,7 +169,7 @@ class AgencyReservationMutationController
       _ref.invalidate(exploreTripsProvider);
       _ref.invalidate(agencyParticipantsProvider(tripId));
       _ref.invalidate(agencyWaitingListProvider(tripId));
-      _ref.invalidate(agencyNotificationsProvider);
+      _ref.invalidate(notificationsProvider);
     } finally {
       if (!_disposed) {
         final next = {...state}..remove(reservationId);

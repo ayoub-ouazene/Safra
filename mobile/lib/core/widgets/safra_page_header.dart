@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../theme/safra_spacing.dart';
 
 import '../theme/safra_colors.dart';
 import '../theme/safra_typography.dart';
@@ -65,4 +68,52 @@ class SafraPageHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+class SafraPageAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const SafraPageAppBar({
+    required this.title,
+    this.showBack = true,
+    this.actions = const [],
+    this.onBack,
+    this.fallbackPath,
+    super.key,
+  });
+
+  final String title;
+  final bool showBack;
+  final List<Widget> actions;
+  final VoidCallback? onBack;
+  final String? fallbackPath;
+
+  @override
+  Size get preferredSize =>
+      const Size.fromHeight(SafraSpacing.md + SafraPageHeader.height);
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SafraSpacing.screen,
+        SafraSpacing.md,
+        SafraSpacing.screen,
+        0,
+      ),
+      child: SafraPageHeader(
+        title: title,
+        showBack: showBack,
+        actions: actions,
+        onBack:
+            onBack ??
+            (() {
+              if (context.canPop()) {
+                context.pop();
+              } else if (fallbackPath != null) {
+                context.go(fallbackPath!);
+              }
+            }),
+      ),
+    ),
+  );
 }

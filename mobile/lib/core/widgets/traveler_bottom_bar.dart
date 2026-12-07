@@ -38,8 +38,8 @@ class TravelerBottomBar extends StatelessWidget {
           label: 'Bookings',
         ),
         NavigationDestination(
-          icon: Icon(Icons.notifications_none),
-          selectedIcon: Icon(Icons.notifications),
+          icon: NotificationTabIcon(Icons.notifications_none),
+          selectedIcon: NotificationTabIcon(Icons.notifications),
           label: 'Alerts',
         ),
         NavigationDestination(

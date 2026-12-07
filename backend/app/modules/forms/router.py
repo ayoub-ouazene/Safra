@@ -34,10 +34,11 @@ def save_form_draft(
 @router.post("/agency/trips/{trip_id}/registration-form/publish", response_model=FormResponse)
 def publish_form_draft(
     trip_id: UUID,
+    expected_revision: str | None = None,
     user: User = Depends(require_account_type("agency_owner")),
     db: Session = Depends(get_db),
 ):
-    return RegistrationFormService(db).publish_draft(user.id, trip_id)
+    return RegistrationFormService(db).publish_draft(user.id, trip_id, expected_revision)
 
 
 @router.get("/trips/{trip_id}/registration-form", response_model=FormResponse)

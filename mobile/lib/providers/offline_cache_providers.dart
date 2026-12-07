@@ -1,0 +1,66 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../app/session_gate.dart';
+import '../core/network/connectivity_service.dart';
+import '../core/storage/local_cache_database.dart';
+import '../core/storage/offline_cache_service.dart';
+
+final cacheRevisionProvider = StateProvider<int>((ref) => 0);
+
+class CacheScopeKey {
+  const CacheScopeKey(this.collection, this.scopeKey, {this.isPublic = false});
+  final String collection;
+  final String scopeKey;
+  final bool isPublic;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CacheScopeKey &&
+      other.collection == collection &&
+      other.scopeKey == scopeKey &&
+      other.isPublic == isPublic;
+
+  @override
+  int get hashCode => Object.hash(collection, scopeKey, isPublic);
+}
+
+final lastSyncedProvider = FutureProvider.family<DateTime?, CacheScopeKey>((
+  ref,
+  key,
+) {
+  ref.watch(cacheRevisionProvider);
+  return ref
+      .watch(offlineCacheProvider)
+      .lastSynced(
+        collection: key.collection,
+        scopeKey: key.scopeKey,
+        isPublic: key.isPublic,
+      );
+});
+
+final localCacheDatabaseProvider = Provider<LocalCacheDatabase>((ref) {
+  final database = LocalCacheDatabase.open();
+  ref.onDispose(database.close);
+  return database;
+});
+
+final offlineCacheProvider = Provider<OfflineCacheService>((ref) {
+  return OfflineCacheService(
+    database: ref.watch(localCacheDatabaseProvider),
+    connection: ref.watch(connectivityServiceProvider),
+    currentAccount: () {
+      final gate = ref.read(sessionGateProvider);
+      final userId = gate.userId;
+      if (userId == null) return null;
+      return switch (gate.state) {
+        SessionState.traveler => OfflineAccount(userId, 'traveler'),
+        SessionState.agency => OfflineAccount(userId, 'agency'),
+        _ => null,
+      };
+    },
+    onUpdated: () => ref.read(cacheRevisionProvider.notifier).state++,
+    onUnauthorized: () => unawaited(ref.read(sessionGateProvider).check()),
+  );
+});

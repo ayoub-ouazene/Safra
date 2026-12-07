@@ -23,8 +23,9 @@ class _CoverPlaceholder extends StatelessWidget {
 }
 
 class RemoteTripCard extends StatelessWidget {
-  const RemoteTripCard({super.key, required this.result});
+  const RemoteTripCard({super.key, required this.result, this.offline = false});
   final TripSearchResult result;
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +43,7 @@ class RemoteTripCard extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: AspectRatio(
               aspectRatio: 16 / 9,
-              child: result.coverImageUrl != null
+              child: !offline && result.coverImageUrl != null
                   ? Image.network(
                       result.coverImageUrl!,
                       fit: BoxFit.cover,

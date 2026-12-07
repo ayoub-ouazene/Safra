@@ -10,6 +10,10 @@ import '../../core/widgets/feedback/async_state_widgets.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../core/widgets/last_synced_label.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../providers/offline_cache_providers.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/reservation_providers.dart';
 import 'reservation_details_page.dart';
@@ -48,6 +52,9 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
               const SafraPageHeader(title: 'My Reservations'),
               const SizedBox(height: 12),
               const Text('Your requests', style: SafraTypography.pageTitle),
+              const LastSyncedLabel(
+                scope: CacheScopeKey('traveler_reservations', 'all'),
+              ),
               const SizedBox(height: 16),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -85,7 +92,11 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                   child: const Center(child: CircularProgressIndicator()),
                 )
               else if (reservations.hasError)
-                SafraErrorCard(
+                reservations.error is OfflineCacheMiss
+                    ? SafraOfflineEmptyCard(
+                        onRetry: () => ref.invalidate(myReservationsProvider),
+                      )
+                    : SafraErrorCard(
                   message:
                       reservations.error is DioException &&
                           (reservations.error as DioException)
@@ -148,7 +159,9 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             children: [
                               SafraStatusBadge(
                                 reservation.status.replaceAll('_', ' '),
-                                tone: SafraStatusTone.fromStatus(reservation.status),
+                                tone: SafraStatusTone.fromStatus(
+                                  reservation.status,
+                                ),
                               ),
                               SafraStatusBadge(
                                 '${reservation.seatCount} traveler${reservation.seatCount == 1 ? '' : 's'}',
@@ -181,5 +194,4 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
       ),
     );
   }
-
 }

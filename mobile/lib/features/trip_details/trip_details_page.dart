@@ -9,6 +9,8 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../core/network/connectivity_service.dart';
 import '../../providers/trip_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../reservations/reservation_details_page.dart';
@@ -28,6 +30,7 @@ class _TripDetailsContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final connection = ref.read(connectivityServiceProvider);
     final tripState = ref.watch(tripDetailsProvider(tripId));
     final reservations = ref.watch(myReservationsProvider);
     final matching = reservations.valueOrNull
@@ -52,7 +55,13 @@ class _TripDetailsContent extends ConsumerWidget {
             Expanded(child: Center(child: CircularProgressIndicator())),
           ],
         ),
-        error: (error, stack) => _MessageState(
+        error: (error, stack) => error is OfflineCacheMiss
+            ? _MessageState(
+                title: "You're offline",
+                message: error.toString(),
+                onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
+              )
+            : _MessageState(
           title: 'Trip details unavailable',
           message: 'Please check your connection and try again.',
           onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
@@ -94,6 +103,18 @@ class _TripDetailsContent extends ConsumerWidget {
               Text(trip.title, style: SafraTypography.pageTitle),
               const SizedBox(height: 8),
               Text(trip.description, style: SafraTypography.body),
+              ListenableBuilder(
+                listenable: connection,
+                builder: (context, _) => connection.canUseBackend
+                    ? const SizedBox.shrink()
+                    : const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
+                          style: SafraTypography.caption,
+                        ),
+                      ),
+              ),
               const SizedBox(height: 16),
               _InfoCard(
                 title: 'Route',
@@ -208,10 +229,13 @@ class _TripDetailsContent extends ConsumerWidget {
                         ],
                       )
                     else
-                      ElevatedButton(
+                      ListenableBuilder(
+                        listenable: connection,
+                        builder: (context, _) => ElevatedButton(
                         onPressed:
                             trip.status == 'published' &&
-                                (trip.availableSeats ?? 0) > 0
+                                (trip.availableSeats ?? 0) > 0 &&
+                                connection.canUseBackend
                             ? () => Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (_) => RegistrationFormPage(
@@ -222,6 +246,7 @@ class _TripDetailsContent extends ConsumerWidget {
                               )
                             : null,
                         child: const Text('Request a place'),
+                        ),
                       ),
                   ],
                 ),

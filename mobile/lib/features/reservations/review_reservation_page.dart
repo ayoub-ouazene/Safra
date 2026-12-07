@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import '../../core/network/api_client.dart';
 
 import '../../providers/reservation_providers.dart';
 import '../../core/theme/safra_colors.dart';
@@ -132,6 +134,21 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
           ),
         ),
       );
+    } on DioException catch (failure) {
+      final data = failure.response?.data;
+      final problem = data is Map ? data['error'] : null;
+      if (mounted) {
+        setState(
+          () => error =
+              problem is Map && problem['code'] == 'FORM_VERSION_INVALID'
+              ? 'The agency updated its questions. Return to trip details and start a new reservation.'
+              : problem is Map && problem['message'] is String
+              ? problem['message'] as String
+              : 'Unable to submit the request. Check your connection and try again.',
+        );
+      }
+    } on ApiException catch (failure) {
+      if (mounted) setState(() => error = failure.message);
     } catch (_) {
       if (mounted) {
         setState(
