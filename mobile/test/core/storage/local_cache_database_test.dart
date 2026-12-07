@@ -8,6 +8,34 @@ import 'package:sqlite3/sqlite3.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test(
+    'expired snapshots are not served during a long offline period',
+    () async {
+      final db = LocalCacheDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.replaceScope(
+        environment: 'local',
+        accountId: 'a',
+        role: 'traveler',
+        collection: 'trips',
+        scopeKey: 'all',
+        items: [
+          {'id': 'old'},
+        ],
+        itemId: (item) => item['id'] as String,
+        syncedAt: DateTime.now().toUtc().subtract(const Duration(days: 31)),
+      );
+      final result = await db.readScope(
+        environment: 'local',
+        accountId: 'a',
+        role: 'traveler',
+        collection: 'trips',
+        scopeKey: 'all',
+      );
+      expect(result.hasCache, isFalse);
+    },
+  );
+
   test('scoped writes are transactional, replace duplicates, and preserve empty responses', () async {
     final db = LocalCacheDatabase(NativeDatabase.memory());
     addTearDown(db.close);

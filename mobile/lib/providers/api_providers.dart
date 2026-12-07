@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/network/api_client_provider.dart';
-import '../core/network/safra_api_client.dart';
 import '../core/storage/token_storage.dart';
 import '../data/repositories/announcements_repository.dart';
 import '../data/repositories/auth_repository.dart';
@@ -19,13 +18,18 @@ final tokenStorageProvider = Provider<TokenStorage>(
   (ref) => const TokenStorage(FlutterSecureStorage()),
 );
 
-final dioProvider = Provider<Dio>(
-  (ref) => buildSafraDio(ref.watch(tokenStorageProvider)),
-);
+final dioProvider = Provider<Dio>((ref) => ref.watch(apiClientProvider).dio);
 
-final announcementsRepositoryProvider = Provider<AnnouncementsRepository>(
-  (ref) => AnnouncementsRepository(ref.watch(dioProvider)),
-);
+final announcementsRepositoryProvider = Provider<AnnouncementsRepository>((
+  ref,
+) {
+  ref.watch(cacheRevisionProvider);
+  ref.watch(offlineAccountProvider);
+  return AnnouncementsRepository(
+    ref.watch(dioProvider),
+    cache: ref.watch(offlineCacheProvider),
+  );
+});
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(apiClientProvider)),
@@ -50,6 +54,7 @@ final notificationsRepositoryProvider = Provider<NotificationsRepository>((
   ref,
 ) {
   ref.watch(cacheRevisionProvider);
+  ref.watch(offlineAccountProvider);
   return NotificationsRepository(
     ref.watch(dioProvider),
     cache: ref.watch(offlineCacheProvider),
@@ -66,6 +71,7 @@ final formsRepositoryProvider = Provider<FormsRepository>((ref) {
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   ref.watch(cacheRevisionProvider);
+  ref.watch(offlineAccountProvider);
   return ProfileRepository(
     ref.watch(dioProvider),
     cache: ref.watch(offlineCacheProvider),
@@ -74,6 +80,7 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
 
 final reservationsRepositoryProvider = Provider<ReservationsRepository>((ref) {
   ref.watch(cacheRevisionProvider);
+  ref.watch(offlineAccountProvider);
   return ReservationsRepository(
     ref.watch(dioProvider),
     cache: ref.watch(offlineCacheProvider),

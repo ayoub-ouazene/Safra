@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 
 import '../../support/session_backend.dart';
@@ -13,6 +14,32 @@ void main() {
     'safra.refresh_token': 'refresh',
   };
   const rotated = {'access_token': 'new', 'refresh_token': 'rotated'};
+
+  test(
+    'real API errors update connection state and retries restore it',
+    () async {
+      final connection = ConnectivityService(
+        initialStatus: SafraConnection.online,
+      );
+      addTearDown(connection.dispose);
+      var status = 503;
+      final backend = SessionBackend(
+        (_) => (status, {}),
+        onConnectionFailure: connection.reportRequestFailure,
+        onConnectionSuccess: connection.reportRequestSuccess,
+      );
+      addTearDown(backend.client.close);
+      await expectLater(
+        backend.client.get('/trips'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(connection.status, SafraConnection.backendUnavailable);
+      status = 200;
+      await backend.client.get('/trips');
+      expect(connection.status, SafraConnection.online);
+      expect(connection.restorations, 1);
+    },
+  );
 
   test('concurrent protected requests rotate once and retry with the issued bearer', () async {
     final backend = SessionBackend((request) {
@@ -26,7 +53,7 @@ void main() {
     addTearDown(backend.client.close);
     final results = await Future.wait([
       backend.client.get('/agency/trips'),
-      backend.client.get('/agency/me'),
+      backend.client.dio.get<Map<String, dynamic>>('/me'),
     ]);
     expect(results.every((r) => r.statusCode == 200), isTrue);
     expect(

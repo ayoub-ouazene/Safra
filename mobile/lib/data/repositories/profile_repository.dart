@@ -55,7 +55,7 @@ class ProfileRepository {
         'date_of_birth': ?dateOfBirth,
       },
     );
-    cache?.invalidateCollections(['traveler_profile', 'identity']);
+    await cache?.invalidateCollections(['traveler_profile', 'identity']);
     return TravelerProfile.fromJson(response.data!);
   }
 }

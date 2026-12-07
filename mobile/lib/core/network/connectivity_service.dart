@@ -16,6 +16,13 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   return service;
 });
 
+final connectionStatusProvider = Provider<SafraConnection>((ref) {
+  final service = ref.watch(connectivityServiceProvider);
+  service.addListener(ref.invalidateSelf);
+  ref.onDispose(() => service.removeListener(ref.invalidateSelf));
+  return service.status;
+});
+
 class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   ConnectivityService({
     Future<List<ConnectivityResult>> Function()? checkInterfaces,
@@ -37,13 +44,52 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   int _sequence = 0;
   int _failures = 0;
   int _restorations = 0;
+  int _refreshRequests = 0;
   bool _started = false;
+  bool _disposed = false;
   SafraConnection _status;
 
   SafraConnection get status => _status;
   int get restorations => _restorations;
-  bool get canUseBackend =>
-      _status == SafraConnection.online || _status == SafraConnection.syncing;
+  int get refreshRequests => _refreshRequests;
+  // A failed health probe is advisory. Let actual API requests (including
+  // user-triggered retries) establish reachability while an interface exists.
+  bool get canUseBackend => _status != SafraConnection.offline;
+  bool get showingSavedData =>
+      _status == SafraConnection.offline ||
+      _status == SafraConnection.backendUnavailable;
+
+  void reportRequestFailure() {
+    if (_disposed || _status == SafraConnection.offline) return;
+    _sequence++;
+    _setStatus(SafraConnection.backendUnavailable);
+    _retry?.cancel();
+    _retryLater();
+  }
+
+  void reportRequestSuccess() {
+    if (_disposed ||
+        _status == SafraConnection.offline ||
+        _status == SafraConnection.syncing) {
+      return;
+    }
+    _sequence++;
+    _retry?.cancel();
+    _failures = 0;
+    final restored = _status == SafraConnection.backendUnavailable;
+    if (restored) {
+      _restorations++;
+      _refreshRequests++;
+    }
+    _setStatus(SafraConnection.online);
+    _scheduleOnlineCheck();
+  }
+
+  void _scheduleOnlineCheck() {
+    if (_started) {
+      _retry = Timer(const Duration(seconds: 30), () => unawaited(check()));
+    }
+  }
 
   void start() {
     if (_started) return;
@@ -58,18 +104,21 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _scheduleCheck();
+    if (state == AppLifecycleState.resumed) {
+      _scheduleCheck();
+    }
   }
 
-  void _scheduleCheck() {
+  void _scheduleCheck({bool refreshAfterSuccess = false}) {
     _debounce?.cancel();
     _debounce = Timer(
       const Duration(milliseconds: 500),
-      () => unawaited(check()),
+      () => unawaited(check(refreshAfterSuccess: refreshAfterSuccess)),
     );
   }
 
-  Future<void> check() async {
+  Future<void> check({bool refreshAfterSuccess = false}) async {
+    if (_disposed) return;
     final sequence = ++_sequence;
     _retry?.cancel();
     try {
@@ -88,11 +137,17 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
         final wasDisconnected =
             _status == SafraConnection.offline ||
             _status == SafraConnection.backendUnavailable;
-        _setStatus(SafraConnection.online);
+        if (_status != SafraConnection.syncing) {
+          _setStatus(SafraConnection.online);
+        }
         if (wasDisconnected) {
           _restorations++;
+        }
+        if (wasDisconnected || refreshAfterSuccess) {
+          _refreshRequests++;
           notifyListeners();
         }
+        _scheduleOnlineCheck();
       } else {
         _setStatus(SafraConnection.backendUnavailable);
         _retryLater();
@@ -129,8 +184,8 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
     final dio = Dio(
       BaseOptions(
         baseUrl: ApiConfig.baseUrl,
-        connectTimeout: const Duration(seconds: 3),
-        receiveTimeout: const Duration(seconds: 3),
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 15),
       ),
     );
     try {
@@ -145,6 +200,7 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _disposed = true;
     _sequence++;
     _debounce?.cancel();
     _retry?.cancel();

@@ -9,6 +9,19 @@ import '../core/storage/offline_cache_service.dart';
 
 final cacheRevisionProvider = StateProvider<int>((ref) => 0);
 
+final offlineAccountProvider = Provider<OfflineAccount?>((ref) {
+  final gate = ref.watch(sessionGateProvider);
+  gate.addListener(ref.invalidateSelf);
+  ref.onDispose(() => gate.removeListener(ref.invalidateSelf));
+  final id = gate.userId;
+  if (id == null) return null;
+  return switch (gate.state) {
+    SessionState.traveler => OfflineAccount(id, 'traveler'),
+    SessionState.agency => OfflineAccount(id, 'agency'),
+    _ => null,
+  };
+});
+
 class CacheScopeKey {
   const CacheScopeKey(this.collection, this.scopeKey, {this.isPublic = false});
   final String collection;
@@ -31,6 +44,7 @@ final lastSyncedProvider = FutureProvider.family<DateTime?, CacheScopeKey>((
   key,
 ) {
   ref.watch(cacheRevisionProvider);
+  if (!key.isPublic) ref.watch(offlineAccountProvider);
   return ref
       .watch(offlineCacheProvider)
       .lastSynced(
@@ -47,7 +61,7 @@ final localCacheDatabaseProvider = Provider<LocalCacheDatabase>((ref) {
 });
 
 final offlineCacheProvider = Provider<OfflineCacheService>((ref) {
-  return OfflineCacheService(
+  final cache = OfflineCacheService(
     database: ref.watch(localCacheDatabaseProvider),
     connection: ref.watch(connectivityServiceProvider),
     currentAccount: () {
@@ -63,4 +77,6 @@ final offlineCacheProvider = Provider<OfflineCacheService>((ref) {
     onUpdated: () => ref.read(cacheRevisionProvider.notifier).state++,
     onUnauthorized: () => unawaited(ref.read(sessionGateProvider).check()),
   );
+  ref.onDispose(cache.dispose);
+  return cache;
 });

@@ -6,25 +6,29 @@ import '../security/token_storage.dart';
 import 'api_config.dart';
 
 class ApiClient {
-  ApiClient({Dio? dio, TokenStorage? tokenStorage})
-    : _tokenStorage = tokenStorage ?? TokenStorage(),
-      _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: ApiConfig.baseUrl,
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 15),
-              headers: {'Content-Type': 'application/json'},
-            ),
-          ) {
+  ApiClient({
+    Dio? dio,
+    TokenStorage? tokenStorage,
+    void Function()? onConnectionFailure,
+    void Function()? onConnectionSuccess,
+  }) : _tokenStorage = tokenStorage ?? TokenStorage(),
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: ApiConfig.baseUrl,
+               connectTimeout: const Duration(seconds: 10),
+               receiveTimeout: const Duration(seconds: 15),
+               headers: {'Content-Type': 'application/json'},
+             ),
+           ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           if (options.extra['skipAuth'] != true &&
               options.uri.origin == Uri.parse(_dio.options.baseUrl).origin) {
-            final generation =
-                options.extra['sessionGeneration'] ?? _generation;
+            final generation = options.extra['sessionGeneration'] ??=
+                _generation;
             try {
               await _tokenOperation;
               final token = await _tokenStorage.readAccessToken();
@@ -49,6 +53,18 @@ class ApiClient {
           }
           handler.next(options);
         },
+        onError: (error, handler) {
+          if (error.requestOptions.uri.origin ==
+                  Uri.parse(_dio.options.baseUrl).origin &&
+              (error.type == DioExceptionType.connectionError ||
+                  error.type == DioExceptionType.connectionTimeout ||
+                  error.type == DioExceptionType.receiveTimeout ||
+                  error.type == DioExceptionType.sendTimeout ||
+                  (error.response?.statusCode ?? 0) >= 500)) {
+            onConnectionFailure?.call();
+          }
+          _handleAuthError(error, handler);
+        },
         onResponse: (response, handler) {
           final extra = response.requestOptions.extra;
           if (extra['skipAuth'] != true &&
@@ -61,6 +77,10 @@ class ApiClient {
               ),
             );
             return;
+          }
+          if (response.requestOptions.uri.origin ==
+              Uri.parse(_dio.options.baseUrl).origin) {
+            onConnectionSuccess?.call();
           }
           handler.next(response);
         },
@@ -169,49 +189,71 @@ class ApiClient {
     Future<Response<dynamic>> Function(Options) request, {
     Options? options,
   }) async {
-    final generation = _generation;
-    final authenticated = options?.extra?['skipAuth'] != true;
-    final requestOptions = (options ?? Options()).copyWith(
-      extra: {...?options?.extra, 'sessionGeneration': generation},
-    );
     try {
-      return await request(requestOptions);
+      return await request(
+        (options ?? Options()).copyWith(
+          extra: {...?options?.extra, 'sessionGeneration': _generation},
+        ),
+      );
     } on DioException catch (error) {
-      final failure = _toApiException(error);
-      if (!authenticated || generation != _generation) throw failure;
+      throw _toApiException(error);
+    }
+  }
+
+  Future<void> _handleAuthError(
+    DioException error,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final request = error.requestOptions;
+    final generation = request.extra['sessionGeneration'];
+    if (generation != _generation || request.extra['skipAuth'] == true) {
+      handler.next(error);
+      return;
+    }
+    final failure = _toApiException(error);
+    try {
       if (failure.code == 'ACCOUNT_SUSPENDED') {
         await clearSession();
-      }
-      if (failure.statusCode != 401 || path == '/auth/refresh') throw failure;
-      try {
-        await _withTokens(() async {
-          if (generation != _generation) throw failure;
-          final access = await _tokenStorage.readAccessToken();
-          final rejected = error.requestOptions.headers['Authorization'];
-          if (access != null &&
-              access.isNotEmpty &&
-              rejected != 'Bearer $access') {
+      } else if (failure.statusCode == 401 && request.path != '/auth/refresh') {
+        if (request.extra['authRetried'] == true) {
+          await clearSession();
+        } else {
+          await _withTokens(() async {
+            if (_generation != generation) return;
+            final access = await _tokenStorage.readAccessToken();
+            if (access != null &&
+                access.isNotEmpty &&
+                request.headers['Authorization'] != 'Bearer $access') {
+              return;
+            }
+            await _performRefresh();
+          });
+          if (_generation == generation) {
+            final data = request.data;
+            final retry = request.copyWith(
+              extra: {...request.extra, 'authRetried': true},
+              data: data is FormData ? data.clone() : data,
+            );
+            handler.resolve(await _dio.fetch<dynamic>(retry));
             return;
           }
-          await _performRefresh();
-        });
-        if (generation != _generation) throw failure;
-        return await request(requestOptions);
-      } on DioException catch (retryError) {
-        final retryFailure = _toApiException(retryError);
-        if (generation == _generation &&
-            (retryFailure.statusCode == 401 ||
-                retryFailure.code == 'ACCOUNT_SUSPENDED')) {
-          await clearSession();
         }
-        throw retryFailure;
-      } on ApiException catch (refreshFailure) {
-        if (generation == _generation && refreshFailure.statusCode == 401) {
-          await clearSession();
-        }
-        rethrow;
       }
+    } on DioException catch (retryError) {
+      if (generation == _generation && retryError.response?.statusCode == 401) {
+        await clearSession();
+      }
+      handler.reject(retryError);
+      return;
+    } on ApiException catch (refreshError) {
+      if (generation == _generation && refreshError.statusCode == 401) {
+        await clearSession();
+      }
+    } catch (cause) {
+      handler.reject(DioException(requestOptions: request, error: cause));
+      return;
     }
+    handler.next(error);
   }
 
   Future<void> _performRefresh() async {

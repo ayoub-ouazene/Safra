@@ -119,7 +119,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     }
   }
 
-  Future<void> _loadTrips({required bool reset}) async {
+  Future<void> _loadTrips({required bool reset, bool keepVisible = false}) async {
     if (!ApiConfig.useApi) {
       setState(() {
         _loading = false;
@@ -136,8 +136,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     final sortBy = _sortBy;
     setState(() {
       if (reset) {
-        _items.clear();
-        _offset = 0;
+        if (!keepVisible) {
+          _items.clear();
+          _offset = 0;
+        }
         _loading = true;
       } else {
         _loadingMore = true;
@@ -176,7 +178,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         _loading = false;
         _loadingMore = false;
         _hasMore = false;
-        _error = !reset && _items.isNotEmpty ? null : 'offline_cache_miss';
+        _error = _items.isNotEmpty ? null : 'offline_cache_miss';
       });
     } catch (_) {
       if (!mounted || generation != _generation) return;
@@ -184,7 +186,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         _loading = false;
         _loadingMore = false;
         _hasMore = false;
-        _error = !reset && _items.isNotEmpty
+        _error = _items.isNotEmpty
             ? null
             : 'Could not load trips. Check your connection and retry.';
       });
@@ -229,8 +231,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(connectionStatusProvider);
     ref.listen<int>(cacheRevisionProvider, (_, _) {
-      if (!_loading && mounted) _loadTrips(reset: true);
+      if (!_loading && mounted) _loadTrips(reset: true, keepVisible: true);
     });
     return SafeArea(
       bottom: false,
@@ -255,7 +258,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         return false;
       },
       child: RefreshIndicator(
-        onRefresh: () => _loadTrips(reset: true),
+        onRefresh: () async {
+          await ref.read(offlineCacheProvider).invalidateCollections(['public_trips'], discardSaved: false);
+          if (mounted) await _loadTrips(reset: true);
+        },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             SafraSpacing.screen,
@@ -273,7 +279,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             ListenableBuilder(
               listenable: ref.read(connectivityServiceProvider),
               builder: (context, _) =>
-                  ref.read(connectivityServiceProvider).canUseBackend
+                  !ref.read(connectivityServiceProvider).showingSavedData
                   ? const SizedBox.shrink()
                   : const Text(
                       'Offline results include only previously loaded pages and searches.',
@@ -336,7 +342,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   child: ListenableBuilder(
                     listenable: ref.read(connectivityServiceProvider),
                     builder: (context, _) => LocalizedText(
-                      ref.read(connectivityServiceProvider).canUseBackend
+                      !ref.read(connectivityServiceProvider).showingSavedData
                           ? (_total == 1 ? '1 trip' : '$_total trips')
                           : context.l10n.integrationSavedTripCount(_items.length),
                       style: SafraTypography.sectionHeading,
@@ -382,7 +388,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 style: SafraTypography.caption,
               ),
             const SizedBox(height: 12),
-            if (_loading)
+            if (_loading && _items.isEmpty)
               SizedBox(
                 height: (MediaQuery.sizeOf(context).height * .48).clamp(
                   220.0,
@@ -419,7 +425,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: RemoteTripCard(
                     result: result,
-                    offline: !ref.read(connectivityServiceProvider).canUseBackend,
+                    offline: ref.read(connectivityServiceProvider).showingSavedData,
                   ),
                 ),
               ),

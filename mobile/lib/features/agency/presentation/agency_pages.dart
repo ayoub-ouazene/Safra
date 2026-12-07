@@ -51,12 +51,16 @@ class AgencyDashboardPage extends ConsumerWidget {
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 0),
       body: RefreshIndicator(
         onRefresh: () async {
+          await ref.read(offlineCacheProvider).invalidateCollections([
+            'agency_profile', 'agency_trips', 'agency_reservations',
+          ], discardSaved: false);
+          if (!context.mounted) return;
           ref.invalidate(agencyProfileProvider);
           ref.invalidate(agencyTripsProvider);
-          await Future.wait([
+          try { await Future.wait([
             ref.read(agencyProfileProvider.future),
             ref.read(agencyTripsProvider.future),
-          ]);
+          ]); } catch (_) { /* The watched providers display the error. */ }
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

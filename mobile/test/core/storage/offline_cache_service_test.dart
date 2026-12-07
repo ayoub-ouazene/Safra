@@ -11,6 +11,33 @@ import 'package:mobile/core/storage/offline_cache_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test(
+    'a fresh launch can read live data when SQLite cannot save it',
+    () async {
+      final db = LocalCacheDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
+      await db.customStatement('PRAGMA query_only = ON');
+      final connection = ConnectivityService();
+      addTearDown(connection.dispose);
+      final service = OfflineCacheService(
+        database: db,
+        connection: connection,
+        currentAccount: () => const OfflineAccount('a', 'traveler'),
+        onUpdated: () => fail('No snapshot was saved'),
+        onUnauthorized: () {},
+      );
+      expect(
+        await service.readThrough(
+          collection: 'profile',
+          scopeKey: 'me',
+          remote: () async => {'name': 'Traveler'},
+        ),
+        {'name': 'Traveler'},
+      );
+    },
+  );
+
   test('remote responses persist, offline reads survive recreation, and accounts isolate', () async {
     final db = LocalCacheDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -57,7 +84,7 @@ void main() {
     ) as List;
     expect(offline.single['status'], 'pending');
     expect(calls, 1);
-    expect(
+      await expectLater(
       first.lastSynced(collection: 'reservations', scopeKey: 'all'),
       completion(isNotNull),
     );
@@ -100,6 +127,7 @@ void main() {
         collection: 'requests',
         scopeKey: 'all',
       );
+      await service.invalidateCollections(['requests'], discardSaved: false);
       final cached = await service.readThrough(
         collection: 'requests',
         scopeKey: 'all',
@@ -113,10 +141,14 @@ void main() {
       );
 
       // Reconnection explicitly refreshes observed scopes despite the short retry limit.
-      await service.readThrough(
-        collection: 'requests',
-        scopeKey: 'all',
-        remote: () => throw const ApiException('Denied', 403),
+      connection.reportRequestSuccess();
+      await expectLater(
+        service.readThrough(
+          collection: 'requests',
+          scopeKey: 'all',
+          remote: () => throw const ApiException('Denied', 403),
+        ),
+        throwsA(isA<ApiException>()),
       );
       await service.synchronizeObserved();
       expect(
@@ -144,10 +176,13 @@ void main() {
         onUpdated: () {},
         onUnauthorized: () {},
       );
-      final request = service.readThrough(
-        collection: 'profile',
-        scopeKey: 'me',
-        remote: () => pending.future,
+      final request = expectLater(
+        service.readThrough(
+          collection: 'profile',
+          scopeKey: 'me',
+          remote: () => pending.future,
+        ),
+        throwsA(isA<ApiException>()),
       );
       await Future<void>.delayed(const Duration(milliseconds: 5));
       account = null;
@@ -184,13 +219,17 @@ void main() {
       remote: () async => {'status': 'old'},
     );
     final oldResponse = Completer<Object?>();
-    service.invalidateCollections(['reservations']);
-    await service.readThrough(
-      collection: 'reservations',
-      scopeKey: 'all',
-      remote: () => oldResponse.future,
+    await service.invalidateCollections(['reservations']);
+    final pendingRead = expectLater(
+      service.readThrough(
+        collection: 'reservations',
+        scopeKey: 'all',
+        remote: () => oldResponse.future,
+      ),
+      throwsA(isA<ApiException>()),
     );
-    service.invalidateCollections(['reservations']);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await service.invalidateCollections(['reservations']);
     await service.readThrough(
       collection: 'reservations',
       scopeKey: 'all',
@@ -198,6 +237,7 @@ void main() {
     );
     await Future<void>.delayed(const Duration(milliseconds: 20));
     oldResponse.complete({'status': 'old'});
+    await pendingRead;
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final cache = await db.readScope(
       environment: 'https://safra-woad.vercel.app/api/v1',
@@ -233,7 +273,7 @@ void main() {
       remote: () async => {'status': 'valid'},
       validate: validate,
     );
-    service.invalidateCollections(['profile']);
+    await service.invalidateCollections(['profile'], discardSaved: false);
     final cached = await service.readThrough(
       collection: 'profile',
       scopeKey: 'me',

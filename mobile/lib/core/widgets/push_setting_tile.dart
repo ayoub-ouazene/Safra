@@ -11,12 +11,15 @@ class PushSettingTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(pushControllerProvider);
+    final subtitle = controller.permissionBlocked
+        ? 'Notifications are blocked. Enable them in your device settings.'
+        : controller.registrationPending
+        ? 'This device could not be registered yet. Safra will retry when connected.'
+        : 'Receive reservation and trip updates on this device.';
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
       title: const LocalizedText('Push notifications'),
-      subtitle: const LocalizedText(
-        'Receive reservation and trip updates on this device.',
-      ),
+      subtitle: LocalizedText(subtitle),
       value: controller.enabled,
       onChanged: controller.available && !controller.busy
           ? (value) async {
@@ -24,8 +27,7 @@ class PushSettingTile extends ConsumerWidget {
               if (!context.mounted) return;
               final message = switch (result) {
                 PushToggleResult.permissionDenied => 'Notifications are blocked. Enable them in your device settings.',
-                PushToggleResult.failed =>
-                  'This device could not be registered yet. Safra will retry when connected.',
+                PushToggleResult.failed => 'This device could not be registered yet. Safra will retry when connected.',
                 _ => null,
               };
               if (message != null) {

@@ -15,6 +15,7 @@ import '../../app/session_gate.dart';
 import '../../data/repositories/notifications_repository.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
+import '../../providers/offline_cache_providers.dart';
 
 const _channel = AndroidNotificationChannel(
   'safra_notifications',
@@ -22,6 +23,15 @@ const _channel = AndroidNotificationChannel(
   description: 'Reservation and trip alerts',
   importance: Importance.high,
 );
+
+String _deviceKey(String userId) => 'safra.push.device.$userId';
+
+@visibleForTesting
+bool pushTargetsUser(String? userId, Map<String, dynamic> data) {
+  if (userId == null) return false;
+  final recipient = data['recipient_user_id'];
+  return recipient == null || recipient == userId;
+}
 
 enum PushToggleResult { enabled, disabled, permissionDenied, failed }
 
@@ -31,12 +41,30 @@ final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
     ref.read(notificationsRepositoryProvider),
     ref.watch(sharedPreferencesProvider),
     () {
+      unawaited(
+        ref.read(offlineCacheProvider).invalidateCollections([
+          'notifications',
+          'traveler_reservations',
+          'traveler_reservation_detail',
+          'agency_reservations',
+          'agency_reservation_detail',
+          'agency_waiting_list',
+          'agency_trips',
+          'public_trips',
+          'public_trip_detail',
+          'traveler_announcements',
+          'agency_announcements',
+        ], discardSaved: false),
+      );
       ref.invalidate(notificationsProvider);
     },
   );
-  unawaited(controller.start().catchError((Object _) {
-    controller.markUnavailable();
-  }));
+  unawaited(
+    controller.start().catchError((Object error) {
+      debugPrint('Push setup failed: ${error.runtimeType}');
+      controller.markUnavailable();
+    }),
+  );
   return controller;
 });
 
@@ -71,10 +99,19 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   String? _pendingRegistrationToken;
   bool _busy = false;
   bool _disposed = false;
+  bool _permissionGranted = false;
+  bool _permissionKnown = false;
 
-  bool get enabled =>
+  bool get _wantsPush =>
       _userId != null &&
       (_preferences?.getBool('safra.push.$_userId') ?? false);
+  bool get enabled => _wantsPush && _permissionGranted && _deviceId != null;
+  bool get registrationPending =>
+      _wantsPush &&
+      (!_permissionKnown || _permissionGranted) &&
+      _deviceId == null;
+  bool get permissionBlocked =>
+      _wantsPush && _permissionKnown && !_permissionGranted;
   bool get busy => _busy;
   bool get available => _messaging != null;
 
@@ -127,6 +164,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
         sound: true,
       );
     }
+    await refreshPermission();
     // The server currently stores FCM tokens rather than installation IDs.
     // ignore: deprecated_member_use
     _tokenRefresh = messaging.onTokenRefresh.listen((token) {
@@ -138,19 +176,44 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     _opened = FirebaseMessaging.onMessageOpenedApp.listen((message) {
       _queueTap(message.data);
     });
-    final initial = await messaging.getInitialMessage();
-    if (initial != null) _queueTap(initial.data);
-    final localLaunch = await _local.getNotificationAppLaunchDetails();
-    final payload = localLaunch?.notificationResponse?.payload;
-    if (payload != null) {
-      try {
+    try {
+      final initial = await messaging.getInitialMessage();
+      if (initial != null) _queueTap(initial.data);
+      final localLaunch = await _local.getNotificationAppLaunchDetails();
+      final payload = localLaunch?.notificationResponse?.payload;
+      if (payload != null) {
         _queueTap(Map<String, dynamic>.from(jsonDecode(payload) as Map));
-      } catch (_) {
-        // Ignore a malformed saved payload.
       }
+    } catch (_) {
+      // Launch payload recovery must not disable token registration.
     }
-    if (enabled) unawaited(synchronizeAfterReconnect());
+    if (_wantsPush) unawaited(synchronizeAfterReconnect());
     _notify();
+  }
+
+  Future<void> refreshPermission() async {
+    final messaging = _messaging;
+    if (messaging == null) return;
+    try {
+      final settings = await messaging.getNotificationSettings();
+      _permissionGranted =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final allowed = await _local
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.areNotificationsEnabled();
+        if (allowed == false) _permissionGranted = false;
+      }
+      _permissionKnown = true;
+      _notify();
+    } catch (_) {
+      _permissionGranted = false;
+      _permissionKnown = true;
+      _notify();
+    }
   }
 
   void attachRouter(GoRouter router) {
@@ -172,16 +235,26 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     try {
       if (value) {
         final permission = await messaging.requestPermission();
-        if (permission.authorizationStatus != AuthorizationStatus.authorized &&
-            permission.authorizationStatus != AuthorizationStatus.provisional) {
+        _permissionGranted =
+            permission.authorizationStatus == AuthorizationStatus.authorized ||
+            permission.authorizationStatus == AuthorizationStatus.provisional;
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          final allowed = await _local
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled();
+          if (allowed == false) _permissionGranted = false;
+        }
+        _permissionKnown = true;
+        if (!_permissionGranted) {
+          _notify();
           return PushToggleResult.permissionDenied;
         }
         await _preferences?.setBool('safra.push.$userId', true);
         _notify();
         await _register();
-        return _deviceId == null
-            ? PushToggleResult.failed
-            : PushToggleResult.enabled;
+        return enabled ? PushToggleResult.enabled : PushToggleResult.failed;
       }
       await _preferences?.setBool('safra.push.$userId', false);
       await _revokeAndUnregister();
@@ -201,7 +274,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _register() async {
     final messaging = _messaging;
-    if (messaging == null || !enabled) return;
+    if (messaging == null || !_wantsPush || !_permissionGranted) return;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       for (var attempt = 0; attempt < 10; attempt++) {
         if (await messaging.getAPNSToken() != null) break;
@@ -215,8 +288,9 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> synchronizeAfterReconnect() async {
-    if (!enabled) return;
+    if (!_wantsPush) return;
     try {
+      await refreshPermission();
       await _register();
     } catch (_) {
       // Resume and token refresh provide later retry opportunities.
@@ -226,7 +300,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _onToken(String token) async {
     _token = token;
     final userId = _userId;
-    if (userId == null || !enabled) return;
+    if (userId == null || !_wantsPush || !_permissionGranted) return;
     if (_deviceId != null && _registeredToken == token) {
       return;
     }
@@ -239,10 +313,20 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
             ? 'ios'
             : 'android',
       );
-      if (_userId == userId && _token == token && enabled) {
-        final oldDeviceId = _deviceId;
+      if (_userId == userId &&
+          _token == token &&
+          _wantsPush &&
+          _permissionGranted) {
+        final oldDeviceId =
+            _deviceId ?? _preferences?.getString(_deviceKey(userId));
         _deviceId = deviceId;
         _registeredToken = token;
+        try {
+          await _preferences?.setString(_deviceKey(userId), deviceId);
+        } catch (_) {
+          // Registration succeeded; the next launch can register again.
+        }
+        _notify();
         if (oldDeviceId != null && oldDeviceId != deviceId) {
           try {
             await _repository.revokeDevice(oldDeviceId);
@@ -261,8 +345,17 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _revokeAndUnregister({String? previousDeviceId}) async {
-    final deviceId = previousDeviceId ?? _deviceId;
+  Future<void> _revokeAndUnregister({
+    String? previousDeviceId,
+    String? previousUserId,
+  }) async {
+    final accountId = previousUserId ?? _userId;
+    final deviceId =
+        previousDeviceId ??
+        _deviceId ??
+        (accountId == null
+            ? null
+            : _preferences?.getString(_deviceKey(accountId)));
     _deviceId = null;
     _registeredToken = null;
     if (deviceId != null) {
@@ -270,6 +363,13 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
         await _repository.revokeDevice(deviceId);
       } catch (_) {
         // Unregister locally even when the API cannot be reached.
+      }
+    }
+    if (accountId != null) {
+      try {
+        await _preferences?.remove(_deviceKey(accountId));
+      } catch (_) {
+        // Token removal still needs to continue.
       }
     }
     try {
@@ -296,27 +396,38 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     final wasSignedIn = _userId != null;
+    final previousUserId = _userId;
     final previousDeviceId = _deviceId;
     _userId = next;
     _deviceId = null;
     _registeredToken = null;
     _notify();
     if (wasSignedIn) {
-      unawaited(_finishSessionChange(previousDeviceId));
-    } else if (next != null && enabled) {
+      unawaited(_finishSessionChange(previousDeviceId, previousUserId));
+    } else if (next != null && _wantsPush) {
       unawaited(synchronizeAfterReconnect());
     }
     _openPendingTap();
   }
 
-  Future<void> _finishSessionChange(String? previousDeviceId) async {
-    await _revokeAndUnregister(previousDeviceId: previousDeviceId);
-    if (enabled) await synchronizeAfterReconnect();
+  Future<void> _finishSessionChange(
+    String? previousDeviceId,
+    String? previousUserId,
+  ) async {
+    await _revokeAndUnregister(
+      previousDeviceId: previousDeviceId,
+      previousUserId: previousUserId,
+    );
+    if (_wantsPush) await synchronizeAfterReconnect();
   }
 
   Future<void> _onMessage(RemoteMessage message) async {
-    if (_userId == null || message.data['recipient_user_id'] != _userId) return;
-    _refreshInbox();
+    if (!_wantsPush ||
+        !_permissionGranted ||
+        !pushTargetsUser(_userId, message.data)) {
+      return;
+    }
+    if (message.data['notification_id'] != null) _refreshInbox();
     if (defaultTargetPlatform != TargetPlatform.android) return;
     final notification = message.notification;
     if (notification == null) return;
@@ -341,6 +452,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _queueTap(Map<String, dynamic> data) {
+    if (data.isEmpty) return;
     _pendingTap = data;
     _openPendingTap();
   }
@@ -392,7 +504,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && enabled) {
+    if (state == AppLifecycleState.resumed && _wantsPush) {
       unawaited(synchronizeAfterReconnect());
     }
   }
