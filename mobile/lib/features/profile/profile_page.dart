@@ -36,7 +36,9 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(identityProvider);
     final profile = ref.watch(travelerProfileProvider);
-    final loading = identity.isLoading || profile.isLoading;
+    final loading =
+        (identity.isLoading && identity.valueOrNull == null) ||
+        (profile.isLoading && profile.valueOrNull == null);
     final failed = identity.hasError || profile.hasError;
     final person = profile.valueOrNull;
     final wilayas = ref.watch(residenceWilayasProvider).valueOrNull;

@@ -53,6 +53,8 @@ class _TripDetailsContent extends ConsumerWidget {
         : matching.first;
     return Scaffold(
       body: tripState.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
         loading: () => const Column(
           children: [
             SafraPageHeader(title: 'Trip Details', showBack: true),
@@ -218,7 +220,8 @@ class _TripDetailsContent extends ConsumerWidget {
                           'View your ${existing.status.replaceAll('_', ' ')} reservation',
                         ),
                       )
-                    else if (reservations.isLoading)
+                    else if (reservations.isLoading &&
+                        reservations.valueOrNull == null)
                       const Center(child: CircularProgressIndicator())
                     else if (reservations.hasError)
                       Column(

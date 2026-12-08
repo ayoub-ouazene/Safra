@@ -39,7 +39,7 @@ class ReservationDetailsPage extends ConsumerWidget {
     final state = ref.watch(reservationDetailsProvider(reservationId));
     return Scaffold(
       body: SafeArea(
-        child: state.isLoading
+        child: state.isLoading && state.valueOrNull == null
             ? Column(
                 children: [
                   const Padding(
@@ -62,12 +62,6 @@ class ReservationDetailsPage extends ConsumerWidget {
                     'traveler_reservations', 'traveler_reservation_detail', 'public_trip_detail',
                   ], discardSaved: false);
                   if (!context.mounted) return;
-                  ref.invalidate(myReservationsProvider);
-                  final tripId = state.valueOrNull?.trip.id;
-                  if (tripId != null) {
-                    ref.invalidate(tripDetailsProvider(tripId));
-                  }
-                  ref.invalidate(exploreTripsProvider);
                   final details = reservationDetailsProvider(reservationId);
                   ref.invalidate(details);
                   try {
@@ -91,6 +85,8 @@ class ReservationDetailsPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     state.when(
+                      skipLoadingOnRefresh: true,
+                      skipLoadingOnReload: true,
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
                       error: (error, _) => error is OfflineCacheMiss ? SafraOfflineEmptyCard(

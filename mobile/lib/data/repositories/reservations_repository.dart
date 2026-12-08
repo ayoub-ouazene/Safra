@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/storage/offline_cache_service.dart';
 import '../models/reservation_models.dart';
+import '../cache_snapshot_validation.dart';
 
 class ReservationsRepository {
   const ReservationsRepository(this._dio, {this.cache});
@@ -20,11 +21,8 @@ class ReservationsRepository {
             collection: 'traveler_reservations',
             scopeKey: status ?? 'all',
             remote: remote,
-            validate: (value) {
-              for (final item in value as List) {
-                ReservationListItem.fromJson(item as Map<String, dynamic>);
-              }
-            },
+            validate: (value) =>
+                validateCacheSnapshot('traveler_reservations', value),
           ) as List<dynamic>;
     return payload
         .map(
@@ -44,7 +42,7 @@ class ReservationsRepository {
             scopeKey: reservationId,
             remote: remote,
             validate: (value) =>
-                ReservationDetails.fromJson(value as Map<String, dynamic>),
+                validateCacheSnapshot('traveler_reservation_detail', value),
             sanitize: (value) => Map<String, dynamic>.from(value as Map)
               ..remove('answers')
               ..remove('participants'),

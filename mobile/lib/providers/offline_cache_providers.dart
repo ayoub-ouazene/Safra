@@ -6,8 +6,12 @@ import '../app/session_gate.dart';
 import '../core/network/connectivity_service.dart';
 import '../core/storage/local_cache_database.dart';
 import '../core/storage/offline_cache_service.dart';
+import '../data/cache_snapshot_validation.dart';
 
 final cacheRevisionProvider = StateProvider<int>((ref) => 0);
+final cacheCollectionRevisionProvider = StateProvider.family<int, String>(
+  (ref, collection) => 0,
+);
 
 final offlineAccountProvider = Provider<OfflineAccount?>((ref) {
   final gate = ref.watch(sessionGateProvider);
@@ -51,6 +55,7 @@ final lastSyncedProvider = FutureProvider.family<DateTime?, CacheScopeKey>((
         collection: key.collection,
         scopeKey: key.scopeKey,
         isPublic: key.isPublic,
+        validate: (value) => validateCacheSnapshot(key.collection, value),
       );
 });
 
@@ -75,6 +80,8 @@ final offlineCacheProvider = Provider<OfflineCacheService>((ref) {
       };
     },
     onUpdated: () => ref.read(cacheRevisionProvider.notifier).state++,
+    onCollectionUpdated: (collection) =>
+        ref.read(cacheCollectionRevisionProvider(collection).notifier).state++,
     onUnauthorized: () => unawaited(ref.read(sessionGateProvider).check()),
   );
   ref.onDispose(cache.dispose);

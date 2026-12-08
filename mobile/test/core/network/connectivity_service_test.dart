@@ -43,6 +43,20 @@ void main() {
     },
   );
 
+  test('a failed health probe does not displace a working API connection', () async {
+    final service = ConnectivityService(
+      initialStatus: SafraConnection.online,
+      checkInterfaces: () async => [ConnectivityResult.wifi],
+      checkBackend: () async => false,
+    );
+    addTearDown(service.dispose);
+    await service.check();
+    expect(service.status, SafraConnection.online);
+    expect(service.refreshRequests, 0);
+    service.reportRequestFailure();
+    expect(service.status, SafraConnection.backendUnavailable);
+  });
+
   test(
     'distinguishes no interface, unreachable backend, and recovery',
     () async {

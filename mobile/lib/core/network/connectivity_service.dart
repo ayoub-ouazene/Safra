@@ -149,12 +149,19 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
         }
         _scheduleOnlineCheck();
       } else {
-        _setStatus(SafraConnection.backendUnavailable);
+        // A health-check failure alone must not override successful API traffic.
+        if (_status != SafraConnection.online &&
+            _status != SafraConnection.syncing) {
+          _setStatus(SafraConnection.backendUnavailable);
+        }
         _retryLater();
       }
     } catch (_) {
       if (sequence != _sequence) return;
-      _setStatus(SafraConnection.backendUnavailable);
+      if (_status != SafraConnection.online &&
+          _status != SafraConnection.syncing) {
+        _setStatus(SafraConnection.backendUnavailable);
+      }
       _retryLater();
     }
   }
