@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mobile/features/agency/agency_repository.dart';
 
 import '../../support/session_backend.dart';
@@ -17,6 +19,46 @@ import 'package:mobile/features/agency/presentation/agency_widgets.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('agency dashboard keeps its profile visible during refresh', (
+    tester,
+  ) async {
+    final profile = AgencyProfile(
+      id: 'agency-1',
+      name: 'Nomad Algeria',
+      phone: '+213550000000',
+      verificationStatus: 'unverified',
+    );
+    final pending = Completer<AgencyProfile>();
+    var calls = 0;
+    final container = ProviderContainer(overrides: [
+      agencyProfileProvider.overrideWith((ref) {
+        calls++;
+        return calls == 1 ? Future.value(profile) : pending.future;
+      }),
+      agencyTripsProvider.overrideWith((ref) async => const []),
+      agencyRecentReservationsProvider.overrideWith((ref) async => const []),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: AgencyDashboardPage()),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
+    container.invalidate(agencyProfileProvider);
+    await tester.pump();
+    expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    pending.complete(AgencyProfile(
+      id: 'agency-1',
+      name: 'Nomad Updated',
+      phone: '+213550000000',
+      verificationStatus: 'unverified',
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Nomad Updated'), findsOneWidget);
+  });
+
   testWidgets('uses Trips in the Agency bottom navigation', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

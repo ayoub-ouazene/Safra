@@ -15,7 +15,7 @@ For each cacheable feature:
    If an interface exists but the backend is known to be unavailable, show saved data immediately and retry in the background, at most once per scope every 30 seconds. An uncached screen can still make a real request; a failed health probe is advisory.
 3. Replace the local snapshot atomically after a successful, validated response. If SQLite fails, the live response remains usable.
 4. On a failed refresh, retain the last valid snapshot and show the connection/stale state. Authentication, authorization, and removed-resource errors (401/403/404/410) do not fall back to that resource's cache.
-5. Show last-sync timestamps on the main cached trip, reservation, announcement and notification views. Photos are URL metadata; downloading image bytes is not part of the SQLite cache.
+5. Show last-sync timestamps on the main cached trip, reservation, announcement and notification views only when the saved snapshot passes the same DTO validation used to read it. An invalid or incompatible snapshot has no visible sync label. Photos are URL metadata; downloading image bytes is not part of the SQLite cache.
 
 Flutter's official offline-first guidance describes repositories as the single source of truth combining local and remote sources; follow that pattern.
 
@@ -97,6 +97,8 @@ Use `scope_key` values such as `trips`, `reservations:<user_id>`, and `announcem
 - Use server `updated_at` or explicit cursors to avoid unnecessary downloads.
 
 Implemented refresh triggers are screen reads (with the short memory freshness window), explicit pull-to-refresh, relevant push events, and reconnect. App resume checks reachability and push registration without refreshing every cached screen when the connection is already healthy. Manual and push refreshes bypass the memory window while retaining the disk fallback. Successful mutations await invalidation of affected disk collections before returning, so an obsolete snapshot cannot reappear after restarting offline. A screen not yet refreshed after that invalidation may have no offline copy.
+
+Collection-specific cache revisions update related providers after explicit invalidation or a successful background sync. Ordinary foreground snapshot writes update sync labels without restarting unrelated screens. A push hint invalidates the notification collection and the collections related to its trip, reservation or announcement for the signed-in role; opening a pushed notification marks it read and invalidates its related data without a second notification invalidation. Pull-to-refresh invalidates the affected collection, forces its watched provider to recompute once, then awaits the fresh result. Previously loaded content remains visible during routine reloads.
 
 Connection status is observed at startup, on interface changes, on resume, through actual API failures/successes, and with a 30-second health check while the service runs. Failed probes retry after 15/30/60 seconds. A failed health probe does not prohibit a real API retry while an interface exists. Reconnection synchronizes up to 64 recently observed scopes, without replaying writes. Logout/account switch clears private memory and disk data; outstanding old-session responses cannot repopulate it.
 

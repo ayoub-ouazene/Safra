@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/announcement_models.dart';
+import '../cache_snapshot_validation.dart';
 import '../../core/storage/offline_cache_service.dart';
 
 class AnnouncementsRepository {
@@ -18,11 +19,8 @@ class AnnouncementsRepository {
             collection: 'traveler_announcements',
             scopeKey: tripId,
             remote: remote,
-            validate: (value) {
-              for (final item in value as List) {
-                TripAnnouncement.fromJson(item as Map<String, dynamic>);
-              }
-            },
+            validate: (value) =>
+                validateCacheSnapshot('traveler_announcements', value),
           ) as List<dynamic>;
     return payload
         .map((item) => TripAnnouncement.fromJson(item as Map<String, dynamic>))

@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/offline_cache_service.dart';
 import 'agency_models.dart';
+import '../../data/cache_snapshot_validation.dart';
 
 class AgencyRepository {
   const AgencyRepository(this._client, {this.cache});
@@ -42,11 +43,7 @@ class AgencyRepository {
             collection: 'agency_trips',
             scopeKey: 'all',
             remote: remote,
-            validate: (value) {
-              for (final item in value as List) {
-                AgencyTrip.fromJson(item as Map<String, dynamic>);
-              }
-            },
+            validate: (value) => validateCacheSnapshot('agency_trips', value),
           );
     return (payload as List<dynamic>)
         .map((item) => AgencyTrip.fromJson(item as Map<String, dynamic>))

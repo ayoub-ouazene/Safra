@@ -23,7 +23,7 @@ final dioProvider = Provider<Dio>((ref) => ref.watch(apiClientProvider).dio);
 final announcementsRepositoryProvider = Provider<AnnouncementsRepository>((
   ref,
 ) {
-  ref.watch(cacheRevisionProvider);
+  ref.watch(cacheCollectionRevisionProvider('traveler_announcements'));
   ref.watch(offlineAccountProvider);
   return AnnouncementsRepository(
     ref.watch(dioProvider),
@@ -36,7 +36,8 @@ final authRepositoryProvider = Provider<AuthRepository>(
 );
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
-  ref.watch(cacheRevisionProvider);
+  ref.watch(cacheCollectionRevisionProvider('public_trips'));
+  ref.watch(cacheCollectionRevisionProvider('public_trip_detail'));
   return TripsRepository(
     ref.watch(dioProvider),
     cache: ref.watch(offlineCacheProvider),
@@ -53,7 +54,7 @@ final filesRepositoryProvider = Provider<FilesRepository>(
 final notificationsRepositoryProvider = Provider<NotificationsRepository>((
   ref,
 ) {
-  ref.watch(cacheRevisionProvider);
+  ref.watch(cacheCollectionRevisionProvider('notifications'));
   ref.watch(offlineAccountProvider);
   return NotificationsRepository(
     ref.watch(dioProvider),
@@ -62,7 +63,7 @@ final notificationsRepositoryProvider = Provider<NotificationsRepository>((
 });
 
 final formsRepositoryProvider = Provider<FormsRepository>((ref) {
-  ref.watch(cacheRevisionProvider);
+  ref.watch(cacheCollectionRevisionProvider('public_form'));
   return FormsRepository(
     ref.watch(dioProvider),
     cache: ref.watch(offlineCacheProvider),
@@ -70,7 +71,8 @@ final formsRepositoryProvider = Provider<FormsRepository>((ref) {
 });
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
-  ref.watch(cacheRevisionProvider);
+  ref.watch(cacheCollectionRevisionProvider('identity'));
+  ref.watch(cacheCollectionRevisionProvider('traveler_profile'));
   ref.watch(offlineAccountProvider);
   return ProfileRepository(
     ref.watch(dioProvider),
@@ -79,7 +81,8 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
 });
 
 final reservationsRepositoryProvider = Provider<ReservationsRepository>((ref) {
-  ref.watch(cacheRevisionProvider);
+  ref.watch(cacheCollectionRevisionProvider('traveler_reservations'));
+  ref.watch(cacheCollectionRevisionProvider('traveler_reservation_detail'));
   ref.watch(offlineAccountProvider);
   return ReservationsRepository(
     ref.watch(dioProvider),

@@ -52,6 +52,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   bool _hasMore = false;
   String? _error;
   int _generation = 0;
+  bool _manualRefresh = false;
 
   String _safeSort(String? sort) =>
       const {
@@ -232,8 +233,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   @override
   Widget build(BuildContext context) {
     ref.watch(connectionStatusProvider);
-    ref.listen<int>(cacheRevisionProvider, (_, _) {
-      if (!_loading && mounted) _loadTrips(reset: true, keepVisible: true);
+    ref.listen<int>(cacheCollectionRevisionProvider('public_trips'), (_, _) {
+      if (!_manualRefresh && !_loading && mounted) {
+        _loadTrips(reset: true, keepVisible: true);
+      }
     });
     return SafeArea(
       bottom: false,
@@ -259,8 +262,16 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       },
       child: RefreshIndicator(
         onRefresh: () async {
-          await ref.read(offlineCacheProvider).invalidateCollections(['public_trips'], discardSaved: false);
-          if (mounted) await _loadTrips(reset: true);
+          _manualRefresh = true;
+          try {
+            await ref.read(offlineCacheProvider).invalidateCollections(
+              ['public_trips'],
+              discardSaved: false,
+            );
+            if (mounted) await _loadTrips(reset: true, keepVisible: true);
+          } finally {
+            _manualRefresh = false;
+          }
         },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

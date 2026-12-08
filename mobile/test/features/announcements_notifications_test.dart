@@ -16,14 +16,18 @@ import 'package:mobile/features/announcements/trip_announcements_page.dart';
 import 'package:mobile/features/notifications/notifications_page.dart';
 import 'package:mobile/providers/announcement_providers.dart';
 import 'package:mobile/providers/notification_providers.dart';
+import 'package:mobile/providers/offline_cache_providers.dart';
 
 import '../support/offline_test_overrides.dart';
 
 class _Inbox extends NotificationsRepository {
   _Inbox() : super(Dio());
   final read = <String>{};
+  int listCalls = 0;
   @override
-  Future<List<AppNotification>> list({bool unreadOnly = false}) async => [
+  Future<List<AppNotification>> list({bool unreadOnly = false}) async {
+    listCalls++;
+    return [
     for (final id in ['one', 'two'])
       AppNotification(
         id: id,
@@ -34,7 +38,8 @@ class _Inbox extends NotificationsRepository {
         readAt: read.contains(id) ? DateTime.utc(2026) : null,
         relatedReservationId: 'request',
       ),
-  ];
+    ];
+  }
   @override
   Future<AppNotification> markRead(String id) async {
     read.add(id);
@@ -151,6 +156,68 @@ void main() {
       expect(find.text('Reservation Confirmed'), findsNothing);
     },
   );
+
+  testWidgets('loaded inbox stays visible while it refreshes', (tester) async {
+    final first = AppNotification(
+      id: 'first',
+      notificationType: 'reservation_submitted',
+      title: 'First agency request',
+      body: 'Waiting for review',
+      createdAt: DateTime.utc(2026),
+    );
+    final second = AppNotification(
+      id: 'second',
+      notificationType: 'reservation_submitted',
+      title: 'Second agency request',
+      body: 'New request',
+      createdAt: DateTime.utc(2026),
+    );
+    final pending = Completer<List<AppNotification>>();
+    var calls = 0;
+    final container = ProviderContainer(overrides: [
+      notificationsProvider.overrideWith((ref) {
+        calls++;
+        return calls == 1 ? Future.value([first]) : pending.future;
+      }),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: NotificationsPage()),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('First agency request'), findsOneWidget);
+    container.invalidate(notificationsProvider);
+    await tester.pump();
+    expect(find.text('First agency request'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    pending.complete([second]);
+    await tester.pumpAndSettle();
+    expect(find.text('First agency request'), findsNothing);
+    expect(find.text('Second agency request'), findsOneWidget);
+  });
+
+  testWidgets('pull-to-refresh makes one inbox request', (tester) async {
+    final repository = _Inbox();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(),
+          notificationsRepositoryProvider.overrideWith((ref) {
+            ref.watch(cacheCollectionRevisionProvider('notifications'));
+            return repository;
+          }),
+        ],
+        child: const MaterialApp(home: NotificationsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.listCalls, 1);
+    await tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
+    await tester.pumpAndSettle();
+    expect(repository.listCalls, 2);
+    expect(find.text('one'), findsOneWidget);
+  });
 
   testWidgets('unread notifications use a highlighted surface', (tester) async {
     final items = [

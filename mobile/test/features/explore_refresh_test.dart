@@ -96,6 +96,10 @@ void main() {
       tester.element(find.byType(ExplorePage)),
     );
     container.read(cacheRevisionProvider.notifier).state++;
+    container.read(cacheCollectionRevisionProvider('notifications').notifier).state++;
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(calls, 1);
+    container.read(cacheCollectionRevisionProvider('public_trips').notifier).state++;
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(calls, 2);
@@ -107,5 +111,9 @@ void main() {
       find.text('Could not load trips. Check your connection and retry.'),
       findsNothing,
     );
+    await tester.drag(find.byType(ListView).first, const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(calls, 3);
+    expect(find.text('Sahara escape'), findsOneWidget);
   });
 }
