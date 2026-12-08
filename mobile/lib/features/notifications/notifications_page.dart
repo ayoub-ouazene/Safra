@@ -122,8 +122,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 ], discardSaved: false);
                 if (!mounted) return;
                 try {
-                  final refreshed = ref.refresh(notificationsProvider.future);
-                  await refreshed;
+                  ref.invalidate(notificationsProvider);
+                  await ref.read(notificationsProvider.future);
                 } catch (_) {
                   /* Shown by the provider. */
                 }
@@ -144,6 +144,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   ),
                   inbox.when(
                     skipLoadingOnRefresh: true,
+                    skipLoadingOnReload: true,
                     loading: () => SizedBox(
                       height: (MediaQuery.sizeOf(context).height * .55).clamp(
                         240.0,

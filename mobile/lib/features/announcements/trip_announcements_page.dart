@@ -35,10 +35,10 @@ class TripAnnouncementsPage extends ConsumerWidget {
                 if (updates != null) {
                   await ref.read(offlineCacheProvider).invalidateCollections(['traveler_announcements'], discardSaved: false);
                   if (!context.mounted) return;
-                  final refreshed = ref.refresh(
-                    tripAnnouncementsProvider(id!).future,
-                  );
-                  try { await refreshed; } catch (_) { /* Shown by the provider. */ }
+                  ref.invalidate(tripAnnouncementsProvider(id!));
+                  try {
+                    await ref.read(tripAnnouncementsProvider(id).future);
+                  } catch (_) { /* Shown by the provider. */ }
                 }
               },
               child: ListView(
@@ -57,7 +57,8 @@ class TripAnnouncementsPage extends ConsumerWidget {
                     const LocalizedText(_Copy.selectTrip)
                   else
                     updates.when(
-                      skipLoadingOnRefresh: false,
+                      skipLoadingOnRefresh: true,
+                      skipLoadingOnReload: true,
                       data: (items) => items.isEmpty
                           ? const LocalizedText(_Copy.empty)
                           : Column(

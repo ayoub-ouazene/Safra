@@ -31,6 +31,7 @@ class OfflineCacheService {
     required this.currentAccount,
     required this.onUpdated,
     required this.onUnauthorized,
+    this.onCollectionUpdated,
   });
 
   final LocalCacheDatabase database;
@@ -38,6 +39,7 @@ class OfflineCacheService {
   final OfflineAccount? Function() currentAccount;
   final void Function() onUpdated;
   final void Function() onUnauthorized;
+  final void Function(String collection)? onCollectionUpdated;
   final Map<String, Future<Object?>> _inFlight = {};
   final Map<String, ({Object? value, DateTime at, int version, int epoch})>
   _live = {};
@@ -61,9 +63,10 @@ class OfflineCacheService {
     Iterable<String> collections, {
     bool discardSaved = true,
   }) async {
+    final changedCollections = collections.toSet();
     final accountId = currentAccount()?.userId;
     _lastAttempt.clear();
-    for (final collection in collections) {
+    for (final collection in changedCollections) {
       _collectionVersion[collection] =
           (_collectionVersion[collection] ?? 0) + 1;
       if (discardSaved) {
@@ -76,7 +79,7 @@ class OfflineCacheService {
           () => database.deleteCollections(
             environment: ApiConfig.baseUrl,
             accountId: accountId,
-            collections: collections,
+            collections: changedCollections,
           ),
         );
       } catch (_) {
@@ -84,6 +87,11 @@ class OfflineCacheService {
       }
     }
     if (!_disposed) onUpdated();
+    if (!_disposed) {
+      for (final collection in changedCollections) {
+        onCollectionUpdated?.call(collection);
+      }
+    }
   }
 
   Future<Object?> readThrough({
@@ -122,7 +130,7 @@ class OfflineCacheService {
             (_sameAccount(account) &&
                 epoch == (_accountEpoch[account.userId] ?? 0)));
     final version = _collectionVersion[collection] ?? 0;
-    Future<Object?> refresh() => _refresh(
+    Future<Object?> refresh({bool background = false}) => _refresh(
       key: key,
       account: account,
       collection: collection,
@@ -132,9 +140,10 @@ class OfflineCacheService {
       validate: validate,
       isPublic: isPublic,
       epoch: epoch,
+      notifyData: background,
     );
     _observed.remove(key);
-    _observed[key] = refresh;
+    _observed[key] = () => refresh(background: true);
     if (_observed.length > 64) _observed.remove(_observed.keys.first);
 
     final live = _live[key];
@@ -187,7 +196,7 @@ class OfflineCacheService {
       final attempted = _lastAttempt[key];
       if (attempted == null ||
           DateTime.now().difference(attempted) >= const Duration(seconds: 30)) {
-        unawaited(refresh().catchError((Object _) => null));
+        unawaited(refresh(background: true).catchError((Object _) => null));
       }
       return cached.items.single['value'];
     }
@@ -225,6 +234,7 @@ class OfflineCacheService {
     required JsonLoader remote,
     required bool isPublic,
     required int epoch,
+    required bool notifyData,
     Object? Function(Object?)? sanitize,
     void Function(Object?)? validate,
   }) {
@@ -306,6 +316,7 @@ class OfflineCacheService {
         }
         ensureValid();
         if (saved) onUpdated();
+        if (notifyData) onCollectionUpdated?.call(collection);
         return value;
       } catch (error) {
         final status = _statusOf(error);
@@ -368,6 +379,7 @@ class OfflineCacheService {
   Future<DateTime?> lastSynced({
     required String collection,
     required String scopeKey,
+    required void Function(Object?) validate,
     bool isPublic = false,
   }) async {
     final account = isPublic
@@ -393,9 +405,13 @@ class OfflineCacheService {
         collection: collection,
         scopeKey: scopeKey,
       );
-      return cached.hasCache && (isPublic || _sameAccount(account))
-          ? cached.syncedAt
-          : null;
+      if (!cached.hasCache ||
+          cached.items.length != 1 ||
+          (!isPublic && !_sameAccount(account))) {
+        return null;
+      }
+      validate(cached.items.single['value']);
+      return cached.syncedAt;
     } catch (_) {
       return null;
     }

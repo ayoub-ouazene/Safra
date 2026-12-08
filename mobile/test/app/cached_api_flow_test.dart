@@ -114,6 +114,31 @@ void main() {
           hasLength(notificationData.length),
         );
         await container.pump();
+        final reservationRepository = container.read(reservationsRepositoryProvider);
+        final notificationRepository = container.read(notificationsRepositoryProvider);
+        container.read(cacheRevisionProvider.notifier).state++;
+        container.read(cacheCollectionRevisionProvider('agency_trips').notifier).state++;
+        await container.pump();
+        expect(
+          identical(container.read(reservationsRepositoryProvider), reservationRepository),
+          isTrue,
+        );
+        expect(
+          identical(container.read(notificationsRepositoryProvider), notificationRepository),
+          isTrue,
+        );
+        container
+            .read(cacheCollectionRevisionProvider('traveler_reservations').notifier)
+            .state++;
+        await container.pump();
+        expect(
+          identical(container.read(reservationsRepositoryProvider), reservationRepository),
+          isFalse,
+        );
+        expect(
+          identical(container.read(notificationsRepositoryProvider), notificationRepository),
+          isTrue,
+        );
         expect(
           await container.read(myReservationsProvider.future),
           hasLength(reservationData.length),

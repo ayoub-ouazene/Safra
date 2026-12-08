@@ -14,7 +14,6 @@ import '../../app/locale_controller.dart' show sharedPreferencesProvider;
 import '../../app/session_gate.dart';
 import '../../data/repositories/notifications_repository.dart';
 import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
 import '../../providers/offline_cache_providers.dart';
 
 const _channel = AndroidNotificationChannel(
@@ -41,6 +40,43 @@ bool pushChannelBlocked(List<AndroidNotificationChannel>? channels) =>
     ) ??
     false;
 
+@visibleForTesting
+Set<String> pushAffectedCollections(
+  SessionState role,
+  Map<String, dynamic> data, {
+  bool includeNotifications = true,
+}) {
+  final collections = <String>{
+    if (includeNotifications) 'notifications',
+  };
+  final hasReservation = data['reservation_id'] != null;
+  final hasTrip = data['trip_id'] != null;
+  final hasAnnouncement = data['announcement_id'] != null;
+  if (role == SessionState.traveler) {
+    if (hasReservation) {
+      collections.addAll([
+        'traveler_reservations',
+        'traveler_reservation_detail',
+      ]);
+    }
+    if (hasAnnouncement) collections.add('traveler_announcements');
+  } else if (role == SessionState.agency) {
+    if (hasReservation) {
+      collections.addAll([
+        'agency_reservations',
+        'agency_reservation_detail',
+        'agency_waiting_list',
+      ]);
+    }
+    if (hasAnnouncement) collections.add('agency_announcements');
+    if (hasTrip) collections.add('agency_trips');
+  }
+  if (hasTrip && !hasAnnouncement) {
+    collections.addAll(['public_trips', 'public_trip_detail']);
+  }
+  return collections;
+}
+
 enum PushToggleResult { enabled, disabled, permissionDenied, failed }
 
 final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
@@ -48,23 +84,25 @@ final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
     ref.watch(sessionGateProvider),
     ref.read(notificationsRepositoryProvider),
     ref.watch(sharedPreferencesProvider),
-    () {
-      unawaited(
-        ref.read(offlineCacheProvider).invalidateCollections([
-          'notifications',
-          'traveler_reservations',
-          'traveler_reservation_detail',
-          'agency_reservations',
-          'agency_reservation_detail',
-          'agency_waiting_list',
-          'agency_trips',
-          'public_trips',
-          'public_trip_detail',
-          'traveler_announcements',
-          'agency_announcements',
-        ], discardSaved: false),
+    (data, {includeNotifications = true}) {
+      final gate = ref.read(sessionGateProvider);
+      if (!pushTargetsUser(gate.userId, data) ||
+          (gate.state != SessionState.traveler &&
+              gate.state != SessionState.agency)) {
+        return;
+      }
+      final collections = pushAffectedCollections(
+        gate.state,
+        data,
+        includeNotifications: includeNotifications,
       );
-      ref.invalidate(notificationsProvider);
+      if (collections.isEmpty) return;
+      unawaited(
+        ref.read(offlineCacheProvider).invalidateCollections(
+          collections,
+          discardSaved: false,
+        ),
+      );
     },
   );
   unawaited(
@@ -91,7 +129,8 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   final SessionGate _gate;
   final NotificationsRepository _repository;
   final SharedPreferences? _preferences;
-  final VoidCallback _refreshInbox;
+  final void Function(Map<String, dynamic>, {bool includeNotifications})
+  _refreshInbox;
   final FlutterLocalNotificationsPlugin _local =
       FlutterLocalNotificationsPlugin();
   FirebaseMessaging? _messaging;
@@ -456,7 +495,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
         !pushTargetsUser(_userId, message.data)) {
       return;
     }
-    if (message.data['notification_id'] != null) _refreshInbox();
+    if (message.data['notification_id'] != null) _refreshInbox(message.data);
     if (defaultTargetPlatform != TargetPlatform.android) return;
     final notification = message.notification;
     if (notification == null) return;
@@ -498,14 +537,12 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     _pendingTap = null;
     if (data['recipient_user_id'] != userId) return;
     final notificationId = data['notification_id'] as String?;
+    _refreshInbox(data, includeNotifications: notificationId == null);
     if (notificationId != null) {
       unawaited(
         _repository
             .markRead(notificationId)
-            .then((_) {
-              _refreshInbox();
-            })
-            .catchError((_) {}),
+            .then<void>((_) {}, onError: (Object _) {}),
       );
     }
     final tripId = data['trip_id'] as String?;
