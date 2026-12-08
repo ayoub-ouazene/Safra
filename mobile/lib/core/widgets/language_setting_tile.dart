@@ -9,7 +9,8 @@ class LanguageSettingTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(localeControllerProvider).languageCode;
+    final selected =
+        ref.watch(localeControllerProvider)?.languageCode ?? 'device';
     final l10n = context.l10n;
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -19,13 +20,22 @@ class LanguageSettingTile extends ConsumerWidget {
         value: selected,
         underline: const SizedBox.shrink(),
         items: [
+          DropdownMenuItem(
+            value: 'device',
+            child: Text(l10n.useDeviceLanguage),
+          ),
           DropdownMenuItem(value: 'en', child: Text(l10n.english)),
           DropdownMenuItem(value: 'fr', child: Text(l10n.french)),
           DropdownMenuItem(value: 'ar', child: Text(l10n.arabic)),
         ],
         onChanged: (code) {
           if (code != null) {
-            ref.read(localeControllerProvider.notifier).setLanguage(code);
+            final controller = ref.read(localeControllerProvider.notifier);
+            if (code == 'device') {
+              controller.useDeviceLanguage();
+            } else {
+              controller.setLanguage(code);
+            }
           }
         },
       ),

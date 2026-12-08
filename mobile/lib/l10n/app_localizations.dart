@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @useDeviceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get useDeviceLanguage;
+
   /// No description provided for @english.
   ///
   /// In en, this message translates to:

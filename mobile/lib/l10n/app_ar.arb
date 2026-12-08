@@ -1,6 +1,7 @@
 {
   "@@locale": "ar",
   "language": "اللغة",
+  "useDeviceLanguage": "لغة الجهاز",
   "english": "English",
   "french": "Français",
   "arabic": "العربية",
