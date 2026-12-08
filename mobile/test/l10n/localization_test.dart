@@ -36,7 +36,7 @@ void main() {
         child: Consumer(
           builder: (context, ref, _) => MaterialApp(
             locale: ref.watch(localeControllerProvider),
-            supportedLocales: AppLocalizations.supportedLocales,
+            supportedLocales: supportedAppLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -120,15 +120,81 @@ void main() {
   });
 
   test(
-    'saved language is restored, unsupported values fall back to English',
+    'saved language is restored, unsupported values follow the device',
     () async {
       SharedPreferences.setMockInitialValues({languagePreferenceKey: 'ar'});
       final preferences = await SharedPreferences.getInstance();
-      expect(LocaleController(preferences).state.languageCode, 'ar');
+      expect(LocaleController(preferences).state?.languageCode, 'ar');
       await preferences.setString(languagePreferenceKey, 'xx');
-      expect(LocaleController(preferences).state.languageCode, 'en');
+      expect(LocaleController(preferences).state, isNull);
     },
   );
+
+  testWidgets('device language follows the phone until overridden', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ar')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+        child: Consumer(
+          builder: (context, ref, _) => MaterialApp(
+            locale: ref.watch(localeControllerProvider),
+            supportedLocales: supportedAppLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Column(
+                  children: [
+                    Text(Localizations.localeOf(context).languageCode),
+                    const LanguageSettingTile(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ar'), findsOneWidget);
+    expect(preferences.containsKey(languagePreferenceKey), isFalse);
+
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English').last);
+    await tester.pumpAndSettle();
+    expect(find.text('en'), findsOneWidget);
+    expect(preferences.getString(languagePreferenceKey), 'en');
+
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('fr')];
+    await tester.pumpAndSettle();
+    expect(find.text('en'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Device language').last);
+    await tester.pumpAndSettle();
+    expect(find.text('fr'), findsOneWidget);
+    expect(preferences.containsKey(languagePreferenceKey), isFalse);
+
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ar')];
+    await tester.pumpAndSettle();
+    expect(find.text('ar'), findsOneWidget);
+
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('es')];
+    await tester.pumpAndSettle();
+    expect(find.text('en'), findsOneWidget);
+  });
 
   testWidgets('auth back arrow mirrors in Arabic', (tester) async {
     await tester.pumpWidget(

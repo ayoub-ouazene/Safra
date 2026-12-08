@@ -150,7 +150,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       onGenerateTitle: (context) => context.l10n.uiSafra,
       theme: buildSafraTheme(),
       locale: ref.watch(localeControllerProvider),
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: supportedAppLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

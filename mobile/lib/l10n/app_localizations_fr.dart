@@ -13,6 +13,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get language => 'Langue';
 
   @override
+  String get useDeviceLanguage => 'Langue de l’appareil';
+
+  @override
   String get english => 'English';
 
   @override
