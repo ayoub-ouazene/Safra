@@ -73,6 +73,7 @@ def _message(notification: Notification, device: PushDevice) -> messaging.Messag
         android=messaging.AndroidConfig(
             notification=messaging.AndroidNotification(
                 channel_id="safra_notifications", tag=str(notification.id),
+                icon="safra_notification_icon", color="#147D6B",
             ),
         ),
         apns=messaging.APNSConfig(headers={"apns-collapse-id": str(notification.id)}),

@@ -10,11 +10,12 @@ This is deliberate: reservation capacity and status are shared business state. L
 
 For each cacheable feature:
 
-1. Load available local snapshot quickly.
-2. Mark it `Cached` and show its last sync time.
-3. If online, fetch the current API representation.
-4. Replace the local snapshot atomically on success.
-5. If API fails, retain the last cache and display stale/error state; do not pretend it is current.
+1. With a network interface available, use a complete live response retained in memory for at most 30 seconds, or fetch the current API representation. Reduced disk summaries must not replace editable online data.
+2. Without a network interface, read the saved snapshot immediately. An uncached screen shows the offline empty state, not fabricated data.
+   If an interface exists but the backend is known to be unavailable, show saved data immediately and retry in the background, at most once per scope every 30 seconds. An uncached screen can still make a real request; a failed health probe is advisory.
+3. Replace the local snapshot atomically after a successful, validated response. If SQLite fails, the live response remains usable.
+4. On a failed refresh, retain the last valid snapshot and show the connection/stale state. Authentication, authorization, and removed-resource errors (401/403/404/410) do not fall back to that resource's cache.
+5. Show last-sync timestamps on the main cached trip, reservation, announcement and notification views. Photos are URL metadata; downloading image bytes is not part of the SQLite cache.
 
 Flutter's official offline-first guidance describes repositories as the single source of truth combining local and remote sources; follow that pattern.
 
@@ -32,6 +33,8 @@ Do not cache:
 - FCM secrets or backend credentials.
 
 ## 4. Local schema proposal
+
+The original proposal below is retained for reference. The implemented Drift version-two snapshot schema and collection list are documented in [`mobile/LOCAL_CACHE_SCHEMA.md`](../mobile/LOCAL_CACHE_SCHEMA.md).
 
 The local Drift schema is separate from Neon and may use fewer normalized tables because it stores API snapshots for offline display.
 
@@ -92,6 +95,12 @@ Use `scope_key` values such as `trips`, `reservations:<user_id>`, and `announcem
 - FCM payload is a hint to refresh, not the authoritative record. Fetch the full authorized record from API.
 - PostgreSQL notification rows are authoritative. A failed asynchronous FCM delivery never removes or rolls back the in-app notification.
 - Use server `updated_at` or explicit cursors to avoid unnecessary downloads.
+
+Implemented refresh triggers are screen reads (with the short memory freshness window), explicit pull-to-refresh, relevant push events, and reconnect. App resume checks reachability and push registration without refreshing every cached screen when the connection is already healthy. Manual and push refreshes bypass the memory window while retaining the disk fallback. Successful mutations await invalidation of affected disk collections before returning, so an obsolete snapshot cannot reappear after restarting offline. A screen not yet refreshed after that invalidation may have no offline copy.
+
+Connection status is observed at startup, on interface changes, on resume, through actual API failures/successes, and with a 30-second health check while the service runs. Failed probes retry after 15/30/60 seconds. A failed health probe does not prohibit a real API retry while an interface exists. Reconnection synchronizes up to 64 recently observed scopes, without replaying writes. Logout/account switch clears private memory and disk data; outstanding old-session responses cannot repopulate it.
+
+Offline session access retains the existing security rule: a previously verified active identity must match an unexpired stored access token. First sign-in and expired-session revalidation require connectivity.
 
 ## 7. Error and UI states
 

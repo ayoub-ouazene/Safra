@@ -1684,6 +1684,18 @@ abstract class AppLocalizations {
   /// **'Notification preference'**
   String get uiNotificationPreference;
 
+  /// No description provided for @pushCopyTestToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Firebase test token'**
+  String get pushCopyTestToken;
+
+  /// No description provided for @pushTestTokenCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase test token copied.'**
+  String get pushTestTokenCopied;
+
   /// No description provided for @pushNotifications.
   ///
   /// In en, this message translates to:

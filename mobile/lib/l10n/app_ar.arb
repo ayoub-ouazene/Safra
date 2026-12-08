@@ -264,6 +264,8 @@
   "uiNotIncluded": "غير مشمول",
   "uiNotProvided": "غير متوفر",
   "uiNotificationPreference": "تفضيلات الإشعارات",
+  "pushCopyTestToken": "??? ??? ?????? Firebase",
+  "pushTestTokenCopied": "?? ??? ??? ?????? Firebase.",
   "pushNotifications": "الإشعارات الفورية",
   "pushNotificationsDescription": "استقبل تحديثات الحجوزات والرحلات على هذا الجهاز.",
   "pushPermissionBlocked": "الإشعارات محظورة. فعّلها من إعدادات جهازك.",

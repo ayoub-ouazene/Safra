@@ -97,6 +97,8 @@ def test_push_outbox_dispatches_to_registered_token(client, monkeypatch):
     assert sent[0].token == token
     assert sent[0].data["notification_id"] == str(notification_id)
     assert sent[0].data["recipient_user_id"] == str(device.user_id)
+    assert sent[0].android.notification.icon == "safra_notification_icon"
+    assert sent[0].android.notification.color == "#147D6B"
     with factory() as verify:
         delivery = verify.scalar(select(PushDelivery).where(PushDelivery.notification_id == notification_id))
         assert delivery.status == "sent"

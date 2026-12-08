@@ -16,6 +16,7 @@ import 'package:mobile/features/announcements/trip_announcements_page.dart';
 import 'package:mobile/features/notifications/notifications_page.dart';
 import 'package:mobile/providers/announcement_providers.dart';
 import 'package:mobile/providers/notification_providers.dart';
+
 import '../support/offline_test_overrides.dart';
 
 class _Inbox extends NotificationsRepository {
@@ -193,6 +194,38 @@ void main() {
       SafraColors.infoSurface,
     );
     expect(tester.widget<Material>(readSurface).color, Colors.white);
+  });
+
+  testWidgets('notification branding and action follow RTL layout', (
+    tester,
+  ) async {
+    final item = AppNotification(
+      id: 'rtl',
+      notificationType: 'reservation_confirmed',
+      title: 'Reservation confirmed',
+      body: 'Your reservation is confirmed.',
+      createdAt: DateTime.utc(2026),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationsProvider.overrideWith((ref) async => [item]),
+        ],
+        child: const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: NotificationsPage(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.image(const AssetImage('assets/branding/small_brand.png')),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+    expect(find.text('Unread'), findsOneWidget);
   });
 
   testWidgets('inbox failure offers retry', (tester) async {
