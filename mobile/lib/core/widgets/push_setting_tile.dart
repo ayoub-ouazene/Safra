@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/notifications/push_controller.dart';
@@ -7,12 +8,17 @@ import '../../l10n/l10n.dart';
 import '../../l10n/localized_text.dart';
 import 'feedback/async_state_widgets.dart';
 
+@visibleForTesting
+bool showPushTestToken({required bool debugBuild, required String? token}) =>
+    debugBuild && token != null;
+
 class PushSettingTile extends ConsumerWidget {
   const PushSettingTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(pushControllerProvider);
+    final testToken = controller.testToken;
     final subtitle = controller.permissionBlocked
         ? 'Notifications are blocked. Enable them in your device settings.'
         : controller.registrationPending
@@ -30,10 +36,10 @@ class PushSettingTile extends ConsumerWidget {
               onPressed: controller.openNotificationSettings,
               child: const LocalizedText('Device settings'),
             ),
-          if (controller.testToken case final token?)
+          if (showPushTestToken(debugBuild: kDebugMode, token: testToken))
             TextButton.icon(
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: token));
+                await Clipboard.setData(ClipboardData(text: testToken!));
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SafraFeedback.info(context.l10n.pushTestTokenCopied),

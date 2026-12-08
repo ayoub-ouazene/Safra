@@ -38,7 +38,7 @@ class SessionBackend implements HttpClientAdapter {
     requests.add(options);
     final (status, data) = await reply(options);
     return ResponseBody.fromString(
-      jsonEncode(data),
+      status == 204 && data == null ? '' : jsonEncode(data),
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],

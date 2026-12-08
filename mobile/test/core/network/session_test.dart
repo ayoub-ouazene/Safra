@@ -138,6 +138,38 @@ void main() {
     },
   );
 
+  test('a late notification 401 cannot turn a 204 logout into an error', () async {
+    final notificationStarted = Completer<void>();
+    final finishNotification = Completer<void>();
+    final backend = SessionBackend((request) async {
+      if (request.path == '/me/notifications') {
+        notificationStarted.complete();
+        await finishNotification.future;
+        return (401, {});
+      }
+      if (request.path == '/auth/logout') {
+        expect(request.headers['Authorization'], isNull);
+        expect(request.data, {'refresh_token': 'refresh'});
+        return (204, null);
+      }
+      throw StateError('Unexpected request: ${request.path}');
+    }, stored: stored);
+    addTearDown(backend.client.close);
+    final notification = expectLater(
+      backend.client.get('/me/notifications'),
+      throwsA(isA<ApiException>()),
+    );
+    await notificationStarted.future;
+    await backend.client.logout();
+    finishNotification.complete();
+    await notification;
+    expect(await backend.client.hasStoredSession(), isFalse);
+    expect(
+      backend.requests.where((request) => request.path == '/auth/refresh'),
+      isEmpty,
+    );
+  });
+
   test('failed login and external uploads never send a Safra bearer or trigger rotation', () async {
     final backend = SessionBackend(
       (r) => (r.path == '/auth/login' ? 401 : 200, {}),

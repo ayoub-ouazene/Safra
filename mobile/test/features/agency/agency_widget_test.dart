@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:mobile/features/agency/agency_repository.dart';
+import 'package:mobile/core/network/api_client_provider.dart';
+import 'package:mobile/core/widgets/profile_logout_button.dart';
 
 import '../../support/session_backend.dart';
+import '../../support/offline_test_overrides.dart';
 
 import 'package:mobile/providers/notification_providers.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +22,61 @@ import 'package:mobile/features/agency/presentation/agency_widgets.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('agency profile scrolls on a small Arabic screen with large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.reset);
+    final backend = SessionBackend((_) => (404, {}));
+    addTearDown(backend.client.close);
+    const profile = AgencyProfile(
+      id: 'agency-1',
+      name: 'Sahara Expeditions',
+      phone: '+213550000000',
+      verificationStatus: 'unverified',
+      email: 'agency@example.com',
+      city: 'Algiers',
+      address: 'A long physical address for the agency office',
+      description: 'Guided trips across Algeria with detailed itineraries',
+      website: 'https://example.com',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(),
+          apiClientProvider.overrideWithValue(backend.client),
+          agencyProfileProvider.overrideWith((ref) async => profile),
+          notificationsProvider.overrideWith((ref) async => []),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: const TextScaler.linear(1.6),
+              ),
+              child: const AgencyProfilePage(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AgencyTopBar), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byType(ProfileLogoutButton),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileLogoutButton), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('agency dashboard keeps its profile visible during refresh', (
     tester,
   ) async {

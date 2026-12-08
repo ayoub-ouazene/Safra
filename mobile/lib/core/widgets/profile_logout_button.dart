@@ -3,11 +3,8 @@ import '../../l10n/localized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../network/api_client.dart';
 import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
-import '../../providers/profile_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/reservation_detail_providers.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../features/notifications/push_controller.dart';
 import 'feedback/async_state_widgets.dart';
@@ -43,25 +40,28 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final auth = ref.read(authRepositoryProvider);
+    final connection = ref.read(connectivityServiceProvider);
     try {
-      final push = ref.read(pushControllerProvider);
-      await push.signOut();
-      await ref
-          .read(authRepositoryProvider)
-          .logout(
-            localOnly: !ref.read(connectivityServiceProvider).canUseBackend,
-          );
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(notificationsProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(reservationDetailsProvider);
-    } catch (_) {
+      try {
+        await ref.read(pushControllerProvider).signOut();
+      } catch (error) {
+        // Push cleanup is best effort; account logout must still proceed.
+        debugPrint('Push sign-out cleanup failed: ${error.runtimeType}');
+      }
+      await auth.logout(localOnly: !connection.canUseBackend);
+    } on ApiException {
       if (messenger.mounted) {
         messenger.showSnackBar(
           SafraFeedback.error(
             'Could not finish server sign-out. Check your connection.',
           ),
+        );
+      }
+    } catch (_) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          SafraFeedback.error('The request could not be completed.'),
         );
       }
     } finally {
