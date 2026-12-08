@@ -772,11 +772,11 @@ abstract class AppLocalizations {
   /// **'Continue to participants'**
   String get uiContinueToParticipants;
 
-  /// No description provided for @uiCouldNotFinishServerSignOutCheck.
+  /// No description provided for @uiCouldNotSignOutOnDevice.
   ///
   /// In en, this message translates to:
-  /// **'Could not finish server sign-out. Check your connection.'**
-  String get uiCouldNotFinishServerSignOutCheck;
+  /// **'Could not sign out on this device. Please try again.'**
+  String get uiCouldNotSignOutOnDevice;
 
   /// No description provided for @uiCouldNotLoadTripsCheckYourConnection.
   ///
@@ -3865,7 +3865,7 @@ abstract class AppLocalizations {
   /// No description provided for @integrationPushRegistrationPending.
   ///
   /// In en, this message translates to:
-  /// **'This device could not be registered yet. Safra will retry when connected.'**
+  /// **'Setting up notifications. Safra will retry automatically.'**
   String get integrationPushRegistrationPending;
 
   /// No description provided for @integrationLastSynced.

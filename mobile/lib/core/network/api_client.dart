@@ -345,11 +345,16 @@ class ApiClient {
     _sessionChanges.add(false);
     final token = await removal;
     if (token != null && token.isNotEmpty) {
-      await post(
-        '/auth/logout',
-        data: {'refresh_token': token},
-        options: Options(extra: {'skipAuth': true}),
-      );
+      try {
+        await post(
+          '/auth/logout',
+          data: {'refresh_token': token},
+          options: Options(extra: {'skipAuth': true}),
+        );
+      } catch (_) {
+        // The local session is already gone. Server revocation is best effort,
+        // just as it is when the user signs out without a connection.
+      }
     }
   }
 

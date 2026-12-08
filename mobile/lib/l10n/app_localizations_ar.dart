@@ -357,8 +357,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiContinueToParticipants => 'المتابعة إلى المشاركين';
 
   @override
-  String get uiCouldNotFinishServerSignOutCheck =>
-      'تعذر إنهاء تسجيل الخروج من الخادم. تحقق من اتصالك.';
+  String get uiCouldNotSignOutOnDevice =>
+      'تعذر تسجيل الخروج من هذا الجهاز. حاول مرة أخرى.';
 
   @override
   String get uiCouldNotLoadTripsCheckYourConnection =>
@@ -2184,7 +2184,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get integrationPushRegistrationPending =>
-      'تعذر تسجيل هذا الجهاز الآن. ستحاول سفرة مجددًا عند الاتصال.';
+      'جارٍ إعداد التنبيهات. ستعيد سفرة المحاولة تلقائيًا.';
 
   @override
   String integrationLastSynced(String day, String time) {

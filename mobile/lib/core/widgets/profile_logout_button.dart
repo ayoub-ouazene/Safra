@@ -43,24 +43,24 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final push = ref.read(pushControllerProvider);
+    final auth = ref.read(authRepositoryProvider);
+    final localOnly = !ref.read(connectivityServiceProvider).canUseBackend;
     try {
-      final push = ref.read(pushControllerProvider);
       await push.signOut();
-      await ref
-          .read(authRepositoryProvider)
-          .logout(
-            localOnly: !ref.read(connectivityServiceProvider).canUseBackend,
-          );
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(notificationsProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(reservationDetailsProvider);
+      await auth.logout(localOnly: localOnly);
+      // The route may have removed this button as soon as the session cleared.
+      container.invalidate(identityProvider);
+      container.invalidate(travelerProfileProvider);
+      container.invalidate(notificationsProvider);
+      container.invalidate(myReservationsProvider);
+      container.invalidate(reservationDetailsProvider);
     } catch (_) {
       if (messenger.mounted) {
         messenger.showSnackBar(
           SafraFeedback.error(
-            'Could not finish server sign-out. Check your connection.',
+            'Could not sign out on this device. Please try again.',
           ),
         );
       }

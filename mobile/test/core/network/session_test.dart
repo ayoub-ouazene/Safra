@@ -138,6 +138,22 @@ void main() {
     },
   );
 
+  test('server logout failure does not undo local sign-out', () async {
+    final backend = SessionBackend(
+      (request) => request.path == '/auth/logout' ? (503, {}) : (200, {}),
+      stored: stored,
+    );
+    addTearDown(backend.client.close);
+
+    await backend.client.logout();
+
+    expect(await backend.client.hasStoredSession(), isFalse);
+    expect(
+      backend.requests.where((request) => request.path == '/auth/logout'),
+      hasLength(1),
+    );
+  });
+
   test('failed login and external uploads never send a Safra bearer or trigger rotation', () async {
     final backend = SessionBackend(
       (r) => (r.path == '/auth/login' ? 401 : 200, {}),

@@ -361,8 +361,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiContinueToParticipants => 'Continuer vers les participants';
 
   @override
-  String get uiCouldNotFinishServerSignOutCheck =>
-      'Impossible de terminer la déconnexion du serveur. Vérifiez votre connexion.';
+  String get uiCouldNotSignOutOnDevice =>
+      'Impossible de se déconnecter de cet appareil. Réessayez.';
 
   @override
   String get uiCouldNotLoadTripsCheckYourConnection =>
@@ -2179,7 +2179,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get integrationPushRegistrationPending =>
-      'Cet appareil n\'a pas encore pu être enregistré. Safra réessaiera une fois connecté.';
+      'Configuration des notifications en cours. Safra réessaiera automatiquement.';
 
   @override
   String integrationLastSynced(String day, String time) {
