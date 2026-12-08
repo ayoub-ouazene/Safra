@@ -14,7 +14,7 @@ class ReservationsRepository {
       '/me/reservations',
       queryParameters: {'reservation_status': ?status},
     )).data!;
-    final payload = cache == null
+    final List<dynamic> payload = cache == null
         ? await remote()
         : await cache!.readThrough(
             collection: 'traveler_reservations',
@@ -43,7 +43,8 @@ class ReservationsRepository {
             collection: 'traveler_reservation_detail',
             scopeKey: reservationId,
             remote: remote,
-            validate: (value) => ReservationDetails.fromJson(value as Map<String, dynamic>),
+            validate: (value) =>
+                ReservationDetails.fromJson(value as Map<String, dynamic>),
             sanitize: (value) => Map<String, dynamic>.from(value as Map)
               ..remove('answers')
               ..remove('participants'),
@@ -70,9 +71,12 @@ class ReservationsRepository {
         'idempotency_key': ?idempotencyKey,
       },
     );
-    cache?.invalidateCollections([
-      'traveler_reservations', 'traveler_reservation_detail',
-      'public_trip_detail', 'public_trips',
+    await cache?.invalidateCollections([
+      'traveler_reservations',
+      'traveler_reservation_detail',
+      'public_trip_detail',
+      'public_trips',
+      'traveler_announcements',
     ]);
     return ReservationDetails.fromJson(response.data!);
   }
@@ -94,8 +98,9 @@ class ReservationsRepository {
         'participant_answers': participantAnswers,
       },
     );
-    cache?.invalidateCollections([
-      'traveler_reservations', 'traveler_reservation_detail',
+    await cache?.invalidateCollections([
+      'traveler_reservations',
+      'traveler_reservation_detail',
     ]);
     return ReservationDetails.fromJson(response.data!);
   }
@@ -109,9 +114,12 @@ class ReservationsRepository {
       '/reservations/$reservationId/withdraw',
       data: {'reason': ?reason},
     );
-    cache?.invalidateCollections([
-      'traveler_reservations', 'traveler_reservation_detail',
-      'public_trip_detail', 'public_trips',
+    await cache?.invalidateCollections([
+      'traveler_reservations',
+      'traveler_reservation_detail',
+      'public_trip_detail',
+      'public_trips',
+      'traveler_announcements',
     ]);
     return ReservationDetails.fromJson(response.data!);
   }

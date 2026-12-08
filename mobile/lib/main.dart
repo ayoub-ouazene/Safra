@@ -16,10 +16,13 @@ Future<void> firebaseBackgroundMessageHandler(RemoteMessage message) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     FirebaseMessaging.onBackgroundMessage(firebaseBackgroundMessageHandler);
-  } catch (_) {
-    // Push is optional; cached content must still be accessible offline.
+  } catch (error) {
+    debugPrint('Firebase initialization failed: ${error.runtimeType}');
+    // Keep the app available when Firebase cannot initialize.
   }
   final preferences = await SharedPreferences.getInstance();
   runApp(

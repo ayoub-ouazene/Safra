@@ -41,8 +41,12 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            final refreshed = ref.refresh(myReservationsProvider.future);
-            await refreshed;
+            await ref.read(offlineCacheProvider).invalidateCollections(['traveler_reservations'], discardSaved: false);
+            if (!mounted) return;
+            try {
+              final refreshed = ref.refresh(myReservationsProvider.future);
+              await refreshed;
+            } catch (_) { /* Shown by the provider. */ }
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),

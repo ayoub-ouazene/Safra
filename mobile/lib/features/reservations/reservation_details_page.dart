@@ -21,6 +21,11 @@ import '../../providers/api_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/trip_providers.dart';
+import '../../providers/offline_cache_providers.dart';
+import '../../core/network/connectivity_service.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/widgets/last_synced_label.dart';
 import '../announcements/trip_announcements_page.dart';
 import 'withdraw_reservation_dialog.dart';
 import 'edit_reservation_page.dart';
@@ -53,6 +58,10 @@ class ReservationDetailsPage extends ConsumerWidget {
               )
             : RefreshIndicator(
                 onRefresh: () async {
+                  await ref.read(offlineCacheProvider).invalidateCollections([
+                    'traveler_reservations', 'traveler_reservation_detail', 'public_trip_detail',
+                  ], discardSaved: false);
+                  if (!context.mounted) return;
                   ref.invalidate(myReservationsProvider);
                   final tripId = state.valueOrNull?.trip.id;
                   if (tripId != null) {
@@ -84,10 +93,12 @@ class ReservationDetailsPage extends ConsumerWidget {
                     state.when(
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (_, _) => Column(
+                      error: (error, _) => error is OfflineCacheMiss ? SafraOfflineEmptyCard(
+                        onRetry: () => ref.invalidate(reservationDetailsProvider(reservationId)),
+                      ) : Column(
                         children: [
                           const LocalizedText(
-                            'Unable to load this reservation. Please sign in or retry.',
+                            'Unable to load reservations. Check your connection and retry.',
                           ),
                           TextButton(
                             onPressed: () => ref.invalidate(
@@ -114,11 +125,13 @@ class _ReservationContent extends ConsumerWidget {
   final ReservationDetails details;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(connectionStatusProvider);
     final tripState = ref.watch(tripDetailsProvider(details.trip.id));
     final trip = tripState.valueOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        LastSyncedLabel(scope: CacheScopeKey('traveler_reservation_detail', details.id)),
         SafraSurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,7 +462,8 @@ class _ReservationContent extends ConsumerWidget {
             details.formVersionId != null)
           OutlinedButton.icon(
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.of(context).push(
+            onPressed: !ref.read(connectivityServiceProvider).canUseBackend ||
+                details.participants.length != details.seatCount ? null : () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => EditReservationPage(reservation: details),
               ),

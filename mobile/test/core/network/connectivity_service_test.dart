@@ -1,11 +1,47 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'resume checks connectivity without refreshing healthy screens',
+    () async {
+      final service = ConnectivityService(
+        initialStatus: SafraConnection.online,
+        checkInterfaces: () async => [ConnectivityResult.wifi],
+        checkBackend: () async => true,
+      );
+      addTearDown(service.dispose);
+      service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      expect(service.refreshRequests, 0);
+      expect(service.restorations, 0);
+    },
+  );
+
+  test(
+    'API failure on unchanged Wi-Fi reports an outage and success restores it',
+    () {
+      final service = ConnectivityService(
+        initialStatus: SafraConnection.online,
+      );
+      addTearDown(service.dispose);
+      service.reportRequestFailure();
+      expect(service.status, SafraConnection.backendUnavailable);
+      expect(service.showingSavedData, isTrue);
+      expect(service.canUseBackend, isTrue);
+      service.reportRequestSuccess();
+      expect(service.status, SafraConnection.online);
+      expect(service.restorations, 1);
+      service.reportRequestSuccess();
+      expect(service.restorations, 1);
+    },
+  );
 
   test(
     'distinguishes no interface, unreachable backend, and recovery',
@@ -25,11 +61,14 @@ void main() {
       interfaces = [ConnectivityResult.wifi];
       await service.check();
       expect(service.status, SafraConnection.backendUnavailable);
+      expect(service.canUseBackend, isTrue);
       backend = true;
       await service.check();
       expect(service.status, SafraConnection.online);
       expect(service.restorations, 1);
       service.setSynchronizing(true);
+      expect(service.status, SafraConnection.syncing);
+      await service.check();
       expect(service.status, SafraConnection.syncing);
       service.setSynchronizing(false);
       expect(service.status, SafraConnection.online);

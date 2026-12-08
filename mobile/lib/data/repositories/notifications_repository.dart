@@ -15,10 +15,7 @@ class NotificationsRepository {
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/me/push-devices',
-      data: {
-        'fcm_token': fcmToken,
-        'platform': platform,
-      },
+      data: {'fcm_token': fcmToken, 'platform': platform},
     );
     return response.data!['id'] as String;
   }
@@ -32,7 +29,7 @@ class NotificationsRepository {
       '/me/notifications',
       queryParameters: {'unread_only': unreadOnly},
     )).data!;
-    final payload = cache == null
+    final List<dynamic> payload = cache == null
         ? await remote()
         : await cache!.readThrough(
             collection: 'notifications',
@@ -54,7 +51,7 @@ class NotificationsRepository {
     final response = await _dio.patch<Map<String, dynamic>>(
       '/me/notifications/$notificationId/read',
     );
-    cache?.invalidateCollections(['notifications']);
+    await cache?.invalidateCollections(['notifications']);
     return AppNotification.fromJson(response.data!);
   }
 
@@ -63,7 +60,7 @@ class NotificationsRepository {
     final response = await _dio.post<Map<String, dynamic>>(
       '/me/notifications/read-all',
     );
-    cache?.invalidateCollections(['notifications']);
+    await cache?.invalidateCollections(['notifications']);
     return (response.data!['updated_count'] as num).toInt();
   }
 }

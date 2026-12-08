@@ -87,6 +87,11 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       cacheScopes,
     )..where((row) => row.id.equals(id))).getSingleOrNull();
     if (scope == null) return const CacheRead([], null, false);
+    if (scope.syncedAt.toUtc().isBefore(
+      DateTime.now().toUtc().subtract(const Duration(days: 30)),
+    )) {
+      return const CacheRead([], null, false);
+    }
     final rows =
         await (select(cachedSnapshots)
               ..where((row) => row.scopeId.equals(id))
@@ -162,6 +167,21 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
     await (delete(
       cacheScopes,
     )..where((row) => row.accountId.equals(accountId))).go();
+  }
+
+  Future<void> deleteCollections({
+    required String environment,
+    required String? accountId,
+    required Iterable<String> collections,
+  }) async {
+    await (delete(cacheScopes)..where(
+          (row) =>
+              row.environment.equals(environment) &
+              (row.accountId.equals('') |
+                  row.accountId.equals(accountId ?? '')) &
+              row.collection.isIn(collections.toList()),
+        ))
+        .go();
   }
 
   Future<void> deleteScope({

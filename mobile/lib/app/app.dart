@@ -39,7 +39,9 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   OfflineCacheService? _cache;
   SessionGate? _gate;
   int _seenRestorations = 0;
+  int _seenRefreshRequests = 0;
   String? _lastUser;
+  bool _syncRunning = false;
 
   @override
   void initState() {
@@ -50,6 +52,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       _cache = ref.read(offlineCacheProvider);
       _gate = ref.read(sessionGateProvider);
       _seenRestorations = _connection!.restorations;
+      _seenRefreshRequests = _connection!.refreshRequests;
       _lastUser = _gate!.userId;
       _connection!.addListener(_connectionChanged);
       _gate!.addListener(_sessionChanged);
@@ -58,31 +61,54 @@ class _SafraAppState extends ConsumerState<SafraApp> {
 
   void _connectionChanged() {
     final connection = _connection;
-    if (connection == null || connection.restorations <= _seenRestorations) {
+    if (connection == null ||
+        connection.refreshRequests <= _seenRefreshRequests) {
       return;
     }
+    final recovered = connection.restorations > _seenRestorations;
     _seenRestorations = connection.restorations;
-    unawaited(_synchronizeAfterRestore());
+    _seenRefreshRequests = connection.refreshRequests;
+    if (_syncRunning) return;
+    unawaited(_synchronizeAfterRestore(showMessage: recovered));
   }
 
-  Future<void> _synchronizeAfterRestore() async {
+  Future<void> _synchronizeAfterRestore({bool showMessage = true}) async {
+    if (_syncRunning) return;
+    _syncRunning = true;
     final connection = _connection!;
-    connection.setSynchronizing(true);
-    await _gate!.check(keepCurrentState: true);
-    final authenticated =
-        _gate!.state == SessionState.traveler ||
-        _gate!.state == SessionState.agency;
-    final refreshed = authenticated ? await _cache!.synchronizeObserved() : 0;
-    if (authenticated) {
-      await ref.read(pushControllerProvider).synchronizeAfterReconnect();
+    try {
+      if (mounted) {
+        connection.setSynchronizing(true);
+        await _gate!.check(keepCurrentState: true);
+        if (!mounted) return;
+        final authenticated =
+            _gate!.state == SessionState.traveler ||
+            _gate!.state == SessionState.agency;
+        final refreshed = authenticated
+            ? await _cache!.synchronizeObserved()
+            : 0;
+        if (!mounted) return;
+        if (authenticated) {
+          await ref.read(pushControllerProvider).synchronizeAfterReconnect();
+        }
+        if (!mounted) return;
+        connection.setSynchronizing(false);
+        ref.read(cacheRevisionProvider.notifier).state++;
+        if (connection.showingSavedData || !showMessage) return;
+        _messengerKey.currentState?.showSnackBar(
+          refreshed > 0
+              ? SafraFeedback.success(
+                  "You're back online. Information updated.",
+                )
+              : SafraFeedback.info("You're back online."),
+        );
+      }
+    } catch (_) {
+      // Keep saved information available if revalidation or push setup fails.
+    } finally {
+      _syncRunning = false;
+      if (mounted) connection.setSynchronizing(false);
     }
-    if (!mounted) return;
-    connection.setSynchronizing(false);
-    _messengerKey.currentState?.showSnackBar(
-      refreshed > 0
-          ? SafraFeedback.success("You're back online. Information updated.")
-          : SafraFeedback.info("You're back online."),
-    );
   }
 
   void _sessionChanged() {
@@ -100,9 +126,8 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   }
 
   Future<void> _clearPreviousAccount(String accountId) async {
-    _cache?.forgetAccount(accountId);
     try {
-      await ref.read(localCacheDatabaseProvider).clearAccount(accountId);
+      await _cache?.clearAccount(accountId);
     } catch (_) {
       // Account-scoped keys still prevent another user from reading this cache.
     }

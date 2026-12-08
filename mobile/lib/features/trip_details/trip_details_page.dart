@@ -3,7 +3,6 @@ import '../../l10n/formatters.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -16,6 +15,8 @@ import '../../core/storage/offline_cache_service.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../providers/trip_providers.dart';
 import '../../providers/reservation_providers.dart';
+import '../../providers/offline_cache_providers.dart';
+import '../../core/widgets/last_synced_label.dart';
 import '../reservations/reservation_details_page.dart';
 import '../booking_form/registration_form_page.dart';
 
@@ -85,6 +86,7 @@ class _TripDetailsContent extends ConsumerWidget {
             ),
             children: [
               const SafraPageHeader(title: 'Trip Details', showBack: true),
+              LastSyncedLabel(scope: CacheScopeKey('public_trip_detail', tripId, isPublic: true)),
               const SizedBox(height: 12),
               SafraSurfaceCard(
                 padding: EdgeInsets.zero,
@@ -112,7 +114,7 @@ class _TripDetailsContent extends ConsumerWidget {
               LocalizedText(trip.description, translate: false, style: SafraTypography.body),
               ListenableBuilder(
                 listenable: connection,
-                builder: (context, _) => connection.canUseBackend
+                builder: (context, _) => !connection.showingSavedData
                     ? const SizedBox.shrink()
                     : const Padding(
                         padding: EdgeInsets.only(top: 8),
@@ -222,11 +224,7 @@ class _TripDetailsContent extends ConsumerWidget {
                       Column(
                         children: [
                           const LocalizedText(
-                            'Sign in to request a place or check your reservation.',
-                          ),
-                          TextButton(
-                            onPressed: () => context.push('/login'),
-                            child: const LocalizedText('Sign in'),
+                            'Unable to load reservations. Check your connection and retry.',
                           ),
                           TextButton(
                             onPressed: () =>

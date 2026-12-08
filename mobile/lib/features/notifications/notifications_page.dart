@@ -17,6 +17,8 @@ import '../../core/network/connectivity_service.dart';
 import '../../data/models/notification_models.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
+import '../../providers/offline_cache_providers.dart';
+import '../../core/widgets/last_synced_label.dart';
 import '../announcements/trip_announcements_page.dart';
 import '../reservations/reservation_details_page.dart';
 
@@ -113,8 +115,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             constraints: const BoxConstraints(maxWidth: 720),
             child: RefreshIndicator(
               onRefresh: () async {
-                final refreshed = ref.refresh(notificationsProvider.future);
-                await refreshed;
+                await ref.read(offlineCacheProvider).invalidateCollections(['notifications'], discardSaved: false);
+                if (!mounted) return;
+                try {
+                  final refreshed = ref.refresh(notificationsProvider.future);
+                  await refreshed;
+                } catch (_) { /* Shown by the provider. */ }
               },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -127,6 +133,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         Navigator.canPop(context),
                   ),
                   const SizedBox(height: 16),
+                  const LastSyncedLabel(scope: CacheScopeKey('notifications', 'all')),
                   inbox.when(
                     skipLoadingOnRefresh: false,
                     loading: () => SizedBox(
