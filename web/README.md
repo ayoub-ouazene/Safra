@@ -1,0 +1,38 @@
+# Safra web showcase
+
+This standalone site presents Safra, the Flutter app for organized travel within Algeria. An interactive phone concept lets visitors open sample trips and switch between Explore, Bookings, Alerts, and Profile. The traveler and agency walkthroughs also include excerpts from the mobile app designs. The hero landscape is an AI-generated illustration of the Algerian Sahara.
+
+## Preview
+
+From the repository root, run:
+
+```powershell
+cd web
+npm ci
+npm run dev
+```
+
+Open [the local Safra site](http://localhost:3000/). The showcase uses Next.js App Router and does not need the Safra API.
+
+## Add the Android release
+
+Place your finished APK at **`web/public/downloads/safra.apk`**, using that exact filename. Reload the site to enable **Download Android APK**. Until the file is available, the page shows a coming-soon message.
+
+Run `npm run build` from `web/` to export the production site to `web/out/`. Publish that directory on a static host. Add the APK before building so it lands in `out/downloads/`. The host should serve it at `/downloads/safra.apk` with `application/vnd.android.package-archive` or `application/octet-stream` and support HEAD requests at that path.
+
+## Project map
+
+- `mobile/` is the Flutter application. Travelers browse and filter published trips, use agency-defined forms to request seats, and track reservations and announcements. Agencies publish expeditions, customize forms, review requests and waitlists, manage participants, and send announcements.
+- The Flutter app supports English, French, and Arabic, with read-only access to previously synced trip details, personal reservations, and authorized announcements. It uses Riverpod, GoRouter, and Drift.
+- `backend/` is the FastAPI service for accounts, trips, forms, reservations, uploads, and notifications. It owns authorization and seat allocation and connects to Neon PostgreSQL, Cloudinary, and Firebase Cloud Messaging.
+- `database/` contains the reference schema, and `backend/alembic/` manages migrations. The [project context](../docs/SAFRA_MASTER_CONTEXT.md) describes the product and the [architecture guide](../docs/ARCHITECTURE.md) covers how the components fit together.
+
+## Hero artwork
+
+The built-in ImageGen tool produced the landscape. The desktop and mobile crops are in `public/assets/sahara.webp` and `public/assets/sahara-small.webp`.
+
+> Photorealistic natural travel editorial photograph for the full-bleed background of the Safra mobile app website. A wide cinematic panorama inspired by the Algerian Sahara near Djanet, especially the Erg Admer dunes at late golden hour. Layered wind-carved amber dunes, fine foreground ripples and a few distant dark Tassili sandstone mesas on the horizon. The most visually rich dunes sweep diagonally from lower center toward upper right, with the lit dune ridges and warm dusty backlight concentrated on the right. Darker quiet sandstone shadows on the left half for overlaying web typography. A narrow hazy sky above the low horizon, soft natural color and believable film texture. Extremely wide landscape composition. The scene is a landscape only: no phone, no people, no vehicles, no lettering, no marks, no UI, no graphics.
+
+The phone concept also uses two built-in ImageGen photos. The `preview-mountain*.webp` and `preview-coast*.webp` assets include small trip thumbnails and higher-resolution screen covers.
+
+> Two separate photorealistic travel photos in a clean 2-panel contact sheet with NO margins and NO text. Very wide horizontal format, split exactly in the middle with a hard straight seam. Left half: an Algerian Tell Atlas mountain hiking landscape, green oak and cedar forest across layered rugged hills, a sunlit rocky walking trail in foreground, blue mountain ridges far away, natural daylight, editorial travel photography. Right half: an Algerian Mediterranean coastal landscape inspired by the rocky green hills of the Jijel coast, turquoise water on a small rocky cove, windswept Mediterranean vegetation, no buildings, natural daylight, editorial travel photography. Make each half an independent centered landscape composition with the main subject near its own center so each can be cropped into a small mobile trip listing thumbnail. Realistic detail and muted rich colors. No people, no flags, no logos, no lettering, no watermark.
