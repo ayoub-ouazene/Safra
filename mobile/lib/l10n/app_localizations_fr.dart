@@ -854,6 +854,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiNotificationPreference => 'Préférence de notification';
 
   @override
+  String get pushCopyTestToken => 'Copier le jeton de test Firebase';
+
+  @override
+  String get pushTestTokenCopied => 'Jeton de test Firebase copi?.';
+
+  @override
   String get pushNotifications => 'Notifications push';
 
   @override

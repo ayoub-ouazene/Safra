@@ -33,6 +33,14 @@ bool pushTargetsUser(String? userId, Map<String, dynamic> data) {
   return recipient == null || recipient == userId;
 }
 
+@visibleForTesting
+bool pushChannelBlocked(List<AndroidNotificationChannel>? channels) =>
+    channels?.any(
+      (channel) =>
+          channel.id == _channel.id && channel.importance == Importance.none,
+    ) ??
+    false;
+
 enum PushToggleResult { enabled, disabled, permissionDenied, failed }
 
 final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
@@ -101,19 +109,26 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   bool _disposed = false;
   bool _permissionGranted = false;
   bool _permissionKnown = false;
+  bool _permissionRequested = false;
 
   bool get _wantsPush =>
       _userId != null &&
       (_preferences?.getBool('safra.push.$_userId') ?? false);
-  bool get enabled => _wantsPush && _permissionGranted && _deviceId != null;
-  bool get registrationPending =>
+  bool get enabled =>
       _wantsPush &&
-      (!_permissionKnown || _permissionGranted) &&
-      _deviceId == null;
+      _permissionGranted &&
+      _deviceId != null &&
+      _registeredToken != null &&
+      _registeredToken == _token;
+  bool get registrationPending =>
+      _wantsPush && (!_permissionKnown || _permissionGranted) && !enabled;
   bool get permissionBlocked =>
-      _wantsPush && _permissionKnown && !_permissionGranted;
+      (_wantsPush || _permissionRequested) &&
+      _permissionKnown &&
+      !_permissionGranted;
   bool get busy => _busy;
   bool get available => _messaging != null;
+  String? get testToken => enabled ? _registeredToken : null;
 
   void markUnavailable() {
     _messaging = null;
@@ -134,7 +149,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     _messaging = messaging;
     await _local.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('safra_notification_icon'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
@@ -200,12 +215,16 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
           settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional;
       if (defaultTargetPlatform == TargetPlatform.android) {
-        final allowed = await _local
+        final android = _local
             .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin
-            >()
-            ?.areNotificationsEnabled();
+            >();
+        final allowed = await android?.areNotificationsEnabled();
         if (allowed == false) _permissionGranted = false;
+        final channels = await android?.getNotificationChannels();
+        if (pushChannelBlocked(channels)) {
+          _permissionGranted = false;
+        }
       }
       _permissionKnown = true;
       _notify();
@@ -234,17 +253,22 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
     try {
       if (value) {
+        _permissionRequested = true;
         final permission = await messaging.requestPermission();
         _permissionGranted =
             permission.authorizationStatus == AuthorizationStatus.authorized ||
             permission.authorizationStatus == AuthorizationStatus.provisional;
         if (defaultTargetPlatform == TargetPlatform.android) {
-          final allowed = await _local
+          final android = _local
               .resolvePlatformSpecificImplementation<
                 AndroidFlutterLocalNotificationsPlugin
-              >()
-              ?.areNotificationsEnabled();
+              >();
+          final allowed = await android?.areNotificationsEnabled();
           if (allowed == false) _permissionGranted = false;
+          final channels = await android?.getNotificationChannels();
+          if (pushChannelBlocked(channels)) {
+            _permissionGranted = false;
+          }
         }
         _permissionKnown = true;
         if (!_permissionGranted) {
@@ -270,6 +294,10 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> signOut() async {
     await _revokeAndUnregister();
+  }
+
+  Future<void> openNotificationSettings() async {
+    await _local.openAppNotificationSettings();
   }
 
   Future<void> _register() async {
@@ -299,6 +327,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _onToken(String token) async {
     _token = token;
+    _notify();
     final userId = _userId;
     if (userId == null || !_wantsPush || !_permissionGranted) return;
     if (_deviceId != null && _registeredToken == token) {
@@ -438,11 +467,15 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
       id: numericId,
       title: notification.title,
       body: notification.body,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'safra_notifications',
           'Safra notifications',
           channelDescription: 'Reservation and trip alerts',
+          icon: 'safra_notification_icon',
+          color: Color(0xFF147D6B),
+          largeIcon: DrawableResourceAndroidBitmap('safra_notification_icon'),
+          styleInformation: BigTextStyleInformation(notification.body ?? ''),
           importance: Importance.high,
           priority: Priority.high,
         ),

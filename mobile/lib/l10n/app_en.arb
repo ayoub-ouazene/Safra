@@ -264,6 +264,8 @@
   "uiNotIncluded": "Not included",
   "uiNotProvided": "Not provided",
   "uiNotificationPreference": "Notification preference",
+  "pushCopyTestToken": "Copy Firebase test token",
+  "pushTestTokenCopied": "Firebase test token copied.",
   "pushNotifications": "Push notifications",
   "pushNotificationsDescription": "Receive reservation and trip updates on this device.",
   "pushPermissionBlocked": "Notifications are blocked. Enable them in your device settings.",

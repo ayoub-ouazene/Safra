@@ -264,6 +264,8 @@
   "uiNotIncluded": "Non inclus",
   "uiNotProvided": "Non fourni",
   "uiNotificationPreference": "Préférence de notification",
+  "pushCopyTestToken": "Copier le jeton de test Firebase",
+  "pushTestTokenCopied": "Jeton de test Firebase copi?.",
   "pushNotifications": "Notifications push",
   "pushNotificationsDescription": "Recevez les mises à jour des réservations et des voyages sur cet appareil.",
   "pushPermissionBlocked": "Les notifications sont bloquées. Activez-les dans les paramètres de votre appareil.",

@@ -43,9 +43,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   Future<void> _markAll() async {
     if (!ref.read(connectivityServiceProvider).canUseBackend) {
-      ScaffoldMessenger.of(context).showSnackBar(SafraFeedback.info(
-        'Connect to the internet to mark notifications as read.',
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SafraFeedback.info(
+          'Connect to the internet to mark notifications as read.',
+        ),
+      );
       return;
     }
     setState(() => _busy = true);
@@ -115,12 +117,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             constraints: const BoxConstraints(maxWidth: 720),
             child: RefreshIndicator(
               onRefresh: () async {
-                await ref.read(offlineCacheProvider).invalidateCollections(['notifications'], discardSaved: false);
+                await ref.read(offlineCacheProvider).invalidateCollections([
+                  'notifications',
+                ], discardSaved: false);
                 if (!mounted) return;
                 try {
                   final refreshed = ref.refresh(notificationsProvider.future);
                   await refreshed;
-                } catch (_) { /* Shown by the provider. */ }
+                } catch (_) {
+                  /* Shown by the provider. */
+                }
               },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -133,9 +139,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         Navigator.canPop(context),
                   ),
                   const SizedBox(height: 16),
-                  const LastSyncedLabel(scope: CacheScopeKey('notifications', 'all')),
+                  const LastSyncedLabel(
+                    scope: CacheScopeKey('notifications', 'all'),
+                  ),
                   inbox.when(
-                    skipLoadingOnRefresh: false,
+                    skipLoadingOnRefresh: true,
                     loading: () => SizedBox(
                       height: (MediaQuery.sizeOf(context).height * .55).clamp(
                         240.0,
@@ -145,19 +153,20 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                     ),
                     error: (error, _) => error is OfflineCacheMiss
                         ? SafraOfflineEmptyCard(
-                            onRetry: () => ref.invalidate(notificationsProvider),
+                            onRetry: () =>
+                                ref.invalidate(notificationsProvider),
                           )
                         : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const LocalizedText(_Copy.error),
-                        TextButton(
-                          onPressed: () =>
-                              ref.invalidate(notificationsProvider),
-                          child: const LocalizedText('Retry'),
-                        ),
-                      ],
-                    ),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const LocalizedText(_Copy.error),
+                              TextButton(
+                                onPressed: () =>
+                                    ref.invalidate(notificationsProvider),
+                                child: const LocalizedText('Retry'),
+                              ),
+                            ],
+                          ),
                     data: (items) => items.isEmpty
                         ? const SafraEmptyCard(message: _Copy.empty)
                         : Column(
@@ -165,90 +174,36 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                               Align(
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: ListenableBuilder(
-                                  listenable: ref.read(connectivityServiceProvider),
+                                  listenable: ref.read(
+                                    connectivityServiceProvider,
+                                  ),
                                   builder: (context, _) => TextButton(
-                                    onPressed: _busy ||
-                                            !items.any((item) => !item.isRead) ||
-                                            !ref.read(connectivityServiceProvider).canUseBackend
+                                    onPressed:
+                                        _busy ||
+                                            !items.any(
+                                              (item) => !item.isRead,
+                                            ) ||
+                                            !ref
+                                                .read(
+                                                  connectivityServiceProvider,
+                                                )
+                                                .canUseBackend
                                         ? null
                                         : _markAll,
                                     child: const LocalizedText(_Copy.markAll),
                                   ),
                                 ),
                               ),
-                              ...items.map(
-                                (item) => Padding(
+                              ...items.asMap().entries.map(
+                                (entry) => Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
-                                  child: SafraSurfaceCard(
-                                    color: item.isRead
-                                        ? SafraColors.surface
-                                        : SafraColors.infoSurface,
-                                    padding: const EdgeInsets.all(14),
-                                    onTap: _busy ? null : () => _open(item),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Icon(
-                                              item.isRead
-                                                  ? Icons.notifications_none
-                                                  : Icons
-                                                        .mark_email_unread_outlined,
-                                              color:
-                                                  SafraStatusTone.fromNotification(
-                                                    item.notificationType,
-                                                  ).foreground,
-                                              size: 20,
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: LocalizedText(
-                                                localizedNotificationTitle(
-                                                  context,
-                                                  item.notificationType,
-                                                  item.title,
-                                                ),
-                                                translate: false,
-                                                style:
-                                                    SafraTypography.cardTitle,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        if (!item.isRead)
-                                          const Padding(
-                                            padding: EdgeInsets.only(top: 8),
-                                            child: LocalizedText(
-                                              _Copy.unread,
-                                              style: SafraTypography.caption,
-                                            ),
-                                          ),
-                                        const SizedBox(height: 8),
-                                        LocalizedText(
-                                          localizedNotificationBody(
-                                            context,
-                                            item.notificationType,
-                                            item.body,
-                                          ),
-                                          translate: false,
-                                          style: SafraTypography.body,
-                                        ),
-                                        const SizedBox(height: 12),
-                                        LocalizedText(
-                                          MaterialLocalizations.of(context)
-                                              .formatFullDate(
-                                                item.createdAt.toUtc().add(
-                                                  const Duration(hours: 1),
-                                                ),
-                                              ),
-                                          style: SafraTypography.caption,
-                                        ),
-                                      ],
-                                    ),
+                                  child: _NotificationTile(
+                                    key: ValueKey(entry.value.id),
+                                    item: entry.value,
+                                    index: entry.key,
+                                    onTap: _busy
+                                        ? null
+                                        : () => _open(entry.value),
                                   ),
                                 ),
                               ),
@@ -261,6 +216,172 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NotificationTile extends StatelessWidget {
+  const _NotificationTile({
+    required this.item,
+    required this.index,
+    required this.onTap,
+    super.key,
+  });
+
+  final AppNotification item;
+  final int index;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = SafraStatusTone.fromNotification(item.notificationType);
+    final date = item.createdAt.toLocal();
+    final localizations = MaterialLocalizations.of(context);
+    final dateLabel =
+        '${localizations.formatMediumDate(date)} · ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
+    final reducedMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final card = SafraSurfaceCard(
+      color: item.isRead ? SafraColors.surface : SafraColors.infoSurface,
+      padding: const EdgeInsets.all(16),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 4,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: tone.foreground,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                width: 50,
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: tone.background,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Image.asset(
+                  'assets/branding/small_brand.png',
+                  width: 39,
+                  height: 32,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.medium,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LocalizedText(
+                      localizedNotificationTitle(
+                        context,
+                        item.notificationType,
+                        item.title,
+                      ),
+                      translate: false,
+                      style: SafraTypography.cardTitle.copyWith(
+                        color: SafraColors.ink,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 17,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    LocalizedText(
+                      localizedNotificationBody(
+                        context,
+                        item.notificationType,
+                        item.body,
+                      ),
+                      translate: false,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: SafraTypography.body.copyWith(
+                        color: item.isRead
+                            ? SafraColors.muted
+                            : SafraColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                color: SafraColors.muted,
+                size: 20,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: SafraColors.line),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              AnimatedSwitcher(
+                duration: reducedMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
+                child: item.isRead
+                    ? const SizedBox.shrink(key: ValueKey('read'))
+                    : Container(
+                        key: const ValueKey('unread'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tone.background,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: LocalizedText(
+                          _Copy.unread,
+                          style: SafraTypography.caption.copyWith(
+                            color: tone.foreground,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  dateLabel,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: SafraTypography.caption,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: reducedMotion || index >= 6
+          ? Duration.zero
+          : Duration(milliseconds: 300 + index * 45),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 10 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: card,
     );
   }
 }

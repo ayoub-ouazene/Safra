@@ -838,6 +838,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiNotificationPreference => 'تفضيلات الإشعارات';
 
   @override
+  String get pushCopyTestToken => '??? ??? ?????? Firebase';
+
+  @override
+  String get pushTestTokenCopied => '?? ??? ??? ?????? Firebase.';
+
+  @override
   String get pushNotifications => 'الإشعارات الفورية';
 
   @override
