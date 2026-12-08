@@ -12,7 +12,7 @@ class LastSyncedLabel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final timestamp = ref.watch(lastSyncedProvider(scope)).valueOrNull;
-    if (timestamp == null) return const SizedBox.shrink();
+    if (timestamp == null) return const SizedBox(height: 18);
     final local = timestamp.toLocal();
     final now = DateTime.now();
     final time =
@@ -23,9 +23,14 @@ class LastSyncedLabel extends ConsumerWidget {
             local.day == now.day
         ? context.l10n.integrationToday
         : '${local.day}/${local.month}/${local.year}';
-    return Text(
-      context.l10n.integrationLastSynced(day, time),
-      style: SafraTypography.caption,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 18),
+      child: Text(
+        context.l10n.integrationLastSynced(day, time),
+        style: SafraTypography.caption,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }

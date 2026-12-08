@@ -55,8 +55,6 @@ class AgencyDashboardPage extends ConsumerWidget {
             'agency_profile', 'agency_trips', 'agency_reservations',
           ], discardSaved: false);
           if (!context.mounted) return;
-          ref.invalidate(agencyProfileProvider);
-          ref.invalidate(agencyTripsProvider);
           try { await Future.wait([
             ref.read(agencyProfileProvider.future),
             ref.read(agencyTripsProvider.future),
@@ -67,6 +65,8 @@ class AgencyDashboardPage extends ConsumerWidget {
           padding: AgencyDesign.pagePadding.copyWith(bottom: 32),
           children: [
             profile.when(
+              skipLoadingOnRefresh: true,
+              skipLoadingOnReload: true,
               loading: () => LocalizedText(
                 'Good morning',
                 style: SafraTypography.pageTitle.copyWith(fontSize: 22),
@@ -92,6 +92,8 @@ class AgencyDashboardPage extends ConsumerWidget {
             const LastSyncedLabel(scope: CacheScopeKey('agency_trips', 'all')),
             const SizedBox(height: SafraSpacing.lg),
             profile.when(
+              skipLoadingOnRefresh: true,
+              skipLoadingOnReload: true,
               loading: () => const LinearProgressIndicator(),
               error: (error, _) => SafraErrorCard(
                 message: _message(error),
@@ -112,6 +114,8 @@ class AgencyDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: SafraSpacing.section),
             trips.when(
+              skipLoadingOnRefresh: true,
+              skipLoadingOnReload: true,
               loading: () => const _DashboardLoading(),
               error: (error, _) => SafraErrorCard(
                 message: _message(error),
@@ -143,6 +147,8 @@ class AgencyDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: SafraSpacing.section),
             recentReservations.when(
+              skipLoadingOnRefresh: true,
+              skipLoadingOnReload: true,
               loading: () => const LinearProgressIndicator(),
               error: (error, _) => SafraErrorCard(
                 message: _message(error),
@@ -185,6 +191,8 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
         label: const LocalizedText('Create New Expedition'),
       ),
       body: trips.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
@@ -305,6 +313,8 @@ class AgencyTripEditorPage extends ConsumerWidget {
         appBar: const AgencyTopBar(title: 'Edit trip'),
         bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
         body: trip.when(
+          skipLoadingOnRefresh: true,
+          skipLoadingOnReload: true,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Padding(
             padding: const EdgeInsets.all(SafraSpacing.screen),
@@ -363,6 +373,8 @@ class AgencyTripManagementPage extends ConsumerWidget {
       appBar: const AgencyTopBar(title: 'Manage Expedition'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: trip.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
@@ -682,6 +694,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 3),
       body: profile.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
@@ -900,6 +914,8 @@ class _AgencyReservationsPageState
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: reservations.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),

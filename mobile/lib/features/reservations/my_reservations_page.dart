@@ -3,7 +3,6 @@ import '../../l10n/formatters.dart';
 import '../../l10n/translation_lookup.dart';
 
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +16,7 @@ import '../../core/widgets/safra_surface_card.dart';
 import '../../core/widgets/last_synced_label.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../core/storage/offline_cache_service.dart';
+import '../../core/network/api_client.dart';
 import '../../providers/offline_cache_providers.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/reservation_providers.dart';
@@ -33,8 +33,12 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
   @override
   Widget build(BuildContext context) {
     final reservations = ref.watch(myReservationsProvider);
-    final items = reservations.valueOrNull ?? const <ReservationListItem>[];
-    final filtered = status == null
+    final sessionExpired = reservations.error is ApiException &&
+        (reservations.error as ApiException).statusCode == 401;
+    final items = sessionExpired ? null : reservations.valueOrNull;
+    final filtered = items == null
+        ? const <ReservationListItem>[]
+        : status == null
         ? items
         : items.where((item) => item.status == status).toList();
     return Scaffold(
@@ -44,8 +48,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
             await ref.read(offlineCacheProvider).invalidateCollections(['traveler_reservations'], discardSaved: false);
             if (!mounted) return;
             try {
-              final refreshed = ref.refresh(myReservationsProvider.future);
-              await refreshed;
+              await ref.read(myReservationsProvider.future);
             } catch (_) { /* Shown by the provider. */ }
           },
           child: ListView(
@@ -64,7 +67,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                 scope: CacheScopeKey('traveler_reservations', 'all'),
               ),
               const SizedBox(height: 16),
-              SingleChildScrollView(
+              if (items != null) SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
@@ -92,7 +95,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                 ),
               ),
               const SizedBox(height: 20),
-              if (reservations.isLoading)
+              if (items == null && reservations.isLoading)
                 SizedBox(
                   height: (MediaQuery.sizeOf(context).height * .48).clamp(
                     220.0,
@@ -100,34 +103,29 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                   ),
                   child: const Center(child: CircularProgressIndicator()),
                 )
-              else if (reservations.hasError)
+              else if (items == null && reservations.hasError)
                 reservations.error is OfflineCacheMiss
                     ? SafraOfflineEmptyCard(
                         onRetry: () => ref.invalidate(myReservationsProvider),
                       )
                     : SafraErrorCard(
-                  message:
-                      reservations.error is DioException &&
-                          (reservations.error as DioException)
-                                  .response
-                                  ?.statusCode ==
-                              401
+                  message: sessionExpired
                       ? 'Sign in to see your reservations.'
                       : 'Unable to load reservations. Check your connection and retry.',
-                  onRetry:
-                      reservations.error is DioException &&
-                          (reservations.error as DioException)
-                                  .response
-                                  ?.statusCode ==
-                              401
+                  onRetry: sessionExpired
                       ? () => context.push('/login')
                       : () => ref.invalidate(myReservationsProvider),
                 )
-              else if (filtered.isEmpty)
+              else if (reservations.hasError && items != null)
+                const LocalizedText(
+                  'Unable to load reservations. Check your connection and retry.',
+                  style: SafraTypography.caption,
+                ),
+              if (items != null && filtered.isEmpty)
                 const SafraEmptyCard(
                   message: 'No reservations in this category yet.',
                 )
-              else
+              else if (items != null)
                 for (final reservation in filtered)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),

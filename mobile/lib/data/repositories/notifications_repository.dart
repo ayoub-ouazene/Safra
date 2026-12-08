@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/storage/offline_cache_service.dart';
 import '../models/notification_models.dart';
+import '../cache_snapshot_validation.dart';
 
 class NotificationsRepository {
   const NotificationsRepository(this._dio, {this.cache});
@@ -35,11 +36,7 @@ class NotificationsRepository {
             collection: 'notifications',
             scopeKey: unreadOnly ? 'unread' : 'all',
             remote: remote,
-            validate: (value) {
-              for (final item in value as List) {
-                AppNotification.fromJson(item as Map<String, dynamic>);
-              }
-            },
+            validate: (value) => validateCacheSnapshot('notifications', value),
           ) as List<dynamic>;
     return payload
         .map((item) => AppNotification.fromJson(item as Map<String, dynamic>))

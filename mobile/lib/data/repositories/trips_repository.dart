@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/storage/offline_cache_service.dart';
 import '../models/trip_models.dart';
+import '../cache_snapshot_validation.dart';
 
 class TripsRepository {
   const TripsRepository(this._dio, {this.cache});
@@ -68,15 +69,8 @@ class TripsRepository {
             scopeKey: tripId,
             isPublic: true,
             remote: remote,
-            validate: (value) {
-              final payload = value as Map<String, dynamic>;
-              final trip = Map<String, dynamic>.from(payload['trip'] as Map);
-              trip['agency'] = payload['agency'];
-              trip['confirmed_seats'] = payload['confirmed_seats'];
-              trip['available_seats'] = payload['available_seats'];
-              trip['media'] = payload['media'];
-              Trip.fromJson(trip);
-            },
+            validate: (value) =>
+                validateCacheSnapshot('public_trip_detail', value),
           ) as Map<String, dynamic>;
     final trip = Map<String, dynamic>.from(
       payload['trip'] as Map<String, dynamic>,

@@ -118,8 +118,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 await ref.read(offlineCacheProvider).invalidateCollections(['notifications'], discardSaved: false);
                 if (!mounted) return;
                 try {
-                  final refreshed = ref.refresh(notificationsProvider.future);
-                  await refreshed;
+                  await ref.read(notificationsProvider.future);
                 } catch (_) { /* Shown by the provider. */ }
               },
               child: ListView(
@@ -135,7 +134,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   const SizedBox(height: 16),
                   const LastSyncedLabel(scope: CacheScopeKey('notifications', 'all')),
                   inbox.when(
-                    skipLoadingOnRefresh: false,
+                    skipLoadingOnRefresh: true,
+                    skipLoadingOnReload: true,
                     loading: () => SizedBox(
                       height: (MediaQuery.sizeOf(context).height * .55).clamp(
                         240.0,

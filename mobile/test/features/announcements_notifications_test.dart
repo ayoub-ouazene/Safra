@@ -151,6 +151,46 @@ void main() {
     },
   );
 
+  testWidgets('loaded inbox stays visible while it refreshes', (tester) async {
+    final first = AppNotification(
+      id: 'first',
+      notificationType: 'reservation_submitted',
+      title: 'First agency request',
+      body: 'Waiting for review',
+      createdAt: DateTime.utc(2026),
+    );
+    final second = AppNotification(
+      id: 'second',
+      notificationType: 'reservation_submitted',
+      title: 'Second agency request',
+      body: 'New request',
+      createdAt: DateTime.utc(2026),
+    );
+    final pending = Completer<List<AppNotification>>();
+    var calls = 0;
+    final container = ProviderContainer(overrides: [
+      notificationsProvider.overrideWith((ref) {
+        calls++;
+        return calls == 1 ? Future.value([first]) : pending.future;
+      }),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: NotificationsPage()),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('First agency request'), findsOneWidget);
+    container.invalidate(notificationsProvider);
+    await tester.pump();
+    expect(find.text('First agency request'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    pending.complete([second]);
+    await tester.pumpAndSettle();
+    expect(find.text('First agency request'), findsNothing);
+    expect(find.text('Second agency request'), findsOneWidget);
+  });
+
   testWidgets('unread notifications use a highlighted surface', (tester) async {
     final items = [
       AppNotification(
