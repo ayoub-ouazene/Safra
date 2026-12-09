@@ -152,11 +152,11 @@ class ReservationService:
         self.db.refresh(reservation)
         return self._response(reservation)
 
-    def list_for_traveler(self, traveler_user_id: UUID, reservation_status: str | None = None) -> list[Reservation]:
+    def list_for_traveler(self, traveler_user_id: UUID, reservation_status: str | None = None) -> list[dict]:
         query = select(Reservation).where(Reservation.booker_user_id == traveler_user_id).order_by(Reservation.created_at.desc(), Reservation.id)
         if reservation_status is not None:
             query = query.where(Reservation.status == reservation_status)
-        return list(self.db.scalars(query))
+        return self._list_payload(list(self.db.scalars(query)))
 
     def get_for_traveler(self, traveler_user_id: UUID, reservation_id: UUID) -> dict:
         reservation = self.db.scalar(select(Reservation).where(
@@ -218,12 +218,10 @@ class ReservationService:
             new_status = "cancellation_requested"
             notification_type = "reservation_cancellation_requested"
             title = "Cancellation request submitted"
-            body = reason or f"A cancellation request was submitted for {trip.title}."
         else:
             new_status = "cancelled_by_traveler"
             notification_type = "reservation_cancelled_by_traveler"
             title = "Reservation cancelled"
-            body = f"Your reservation for {trip.title} was cancelled."
 
         old_status = reservation.status
         reservation.status = new_status
@@ -237,9 +235,12 @@ class ReservationService:
         if new_status == "cancellation_requested":
             owner_id = self.db.scalar(select(AgencyProfile.owner_user_id).where(AgencyProfile.id == trip.agency_id))
             if owner_id is not None:
+                traveler_name = self._primary_name(reservation.id)
                 add_notification(self.db, Notification(
                     id=uuid4(), recipient_user_id=owner_id, notification_type=notification_type,
-                    title=title, body=body, data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
+                    title=title,
+                    body=f"{traveler_name} requested to cancel a reservation for {trip.title}." + (f" Reason: {reason}" if reason else ""),
+                    data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
                     related_trip_id=trip.id, related_reservation_id=reservation.id,
                     created_at=now,
                 ))
@@ -247,12 +248,12 @@ class ReservationService:
         self.db.refresh(reservation)
         return self._response(reservation)
 
-    def list_for_agency(self, owner_user_id: UUID, trip_id: UUID, reservation_status: str | None = None) -> list[Reservation]:
+    def list_for_agency(self, owner_user_id: UUID, trip_id: UUID, reservation_status: str | None = None) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
         query = select(Reservation).where(Reservation.trip_id == trip_id).order_by(Reservation.submitted_at.desc(), Reservation.id)
         if reservation_status is not None:
             query = query.where(Reservation.status == reservation_status)
-        return list(self.db.scalars(query))
+        return self._list_payload(list(self.db.scalars(query)))
 
     def list_confirmed_participants(self, owner_user_id: UUID, trip_id: UUID) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
@@ -279,13 +280,38 @@ class ReservationService:
             "email": participant.email,
         } for reservation, participant in rows]
 
-    def list_waiting_list(self, owner_user_id: UUID, trip_id: UUID) -> list[Reservation]:
+    def list_waiting_list(self, owner_user_id: UUID, trip_id: UUID) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
-        return list(self.db.scalars(
+        return self._list_payload(list(self.db.scalars(
             select(Reservation)
             .where(Reservation.trip_id == trip_id, Reservation.status == "waitlisted")
             .order_by(Reservation.waitlisted_at, Reservation.id)
-        ))
+        )))
+
+    def _list_payload(self, reservations: list[Reservation]) -> list[dict]:
+        if not reservations:
+            return []
+        ids = [item.id for item in reservations]
+        trip_ids = {item.trip_id for item in reservations}
+        names = dict(self.db.execute(select(
+            ReservationParticipant.reservation_id,
+            ReservationParticipant.full_name,
+        ).where(
+            ReservationParticipant.reservation_id.in_(ids),
+            ReservationParticipant.is_primary.is_(True),
+        )).all())
+        trip_titles = dict(self.db.execute(select(Trip.id, Trip.title).where(Trip.id.in_(trip_ids))).all())
+        return [{
+            "id": item.id,
+            "reference_code": item.reference_code,
+            "trip_id": item.trip_id,
+            "booker_user_id": item.booker_user_id,
+            "status": item.status,
+            "seat_count": item.seat_count,
+            "submitted_at": item.submitted_at,
+            "primary_name": names.get(item.id),
+            "trip_title": trip_titles.get(item.trip_id),
+        } for item in reservations]
 
     def get_for_agency(self, owner_user_id: UUID, reservation_id: UUID) -> dict:
         reservation = self._agency_reservation(owner_user_id, reservation_id)
@@ -393,10 +419,18 @@ class ReservationService:
             "waitlisted": "Reservation waitlisted",
             "cancelled_by_traveler": "Reservation cancellation approved",
         }
+        agency = self.db.get(AgencyProfile, trip.agency_id)
+        agency_name = agency.agency_name if agency else "The agency"
+        actions = {
+            "confirmed": "confirmed",
+            "rejected": "declined",
+            "waitlisted": "waitlisted",
+            "cancelled_by_traveler": "approved cancellation of",
+        }
         add_notification(self.db, Notification(
             id=uuid4(), recipient_user_id=reservation.booker_user_id,
             notification_type=f"reservation_{status}", title=titles[status],
-            body=reason or f"Your reservation for {trip.title} is now {status.replace('_', ' ')}.",
+            body=f"{agency_name} {actions[status]} your reservation for {trip.title}." + (f" Reason: {reason}" if reason else ""),
             data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id), "status": status},
             related_trip_id=trip.id, related_reservation_id=reservation.id,
             created_at=now,
@@ -547,7 +581,7 @@ class ReservationService:
             if valid and kind == "email":
                 valid = re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value) is not None
             elif valid and kind == "phone":
-                valid = re.fullmatch(r"\+[1-9][0-9]{7,14}", value) is not None
+                valid = re.fullmatch(r"(?:0(?:[1-4][0-9]{7}|[5-79][0-9]{8})|\+[1-9][0-9]{7,14})", value) is not None
             elif valid and kind == "date":
                 try:
                     date.fromisoformat(value)
@@ -604,12 +638,19 @@ class ReservationService:
             recipient_user_id=owner_id,
             notification_type="reservation_submitted",
             title="New reservation request",
-            body=f"{reservation.reference_code} was submitted for {trip.title}.",
+            body=f"{self._primary_name(reservation.id)} requested a place on {trip.title}.",
             data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
             related_trip_id=trip.id,
             related_reservation_id=reservation.id,
             created_at=now,
         ))
+
+    def _primary_name(self, reservation_id: UUID) -> str:
+        name = self.db.scalar(select(ReservationParticipant.full_name).where(
+            ReservationParticipant.reservation_id == reservation_id,
+            ReservationParticipant.is_primary.is_(True),
+        ))
+        return name or "A traveler"
 
     def _response(self, reservation: Reservation) -> dict:
         trip = self.db.get(Trip, reservation.trip_id)

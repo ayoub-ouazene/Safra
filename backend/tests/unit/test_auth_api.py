@@ -79,6 +79,20 @@ def test_agency_registration_defaults_unverified(client) -> None:
     assert session.json()["account_type"] == "agency_owner"
 
 
+def test_six_character_password_and_local_agency_phone(client, traveler_payload) -> None:
+    traveler = client.post("/api/v1/auth/register/traveler", json={
+        **traveler_payload, "password": "secret",
+    })
+    assert traveler.status_code == 201, traveler.text
+    agency = client.post("/api/v1/auth/register/agency", json={
+        "email": "local-agency@example.com",
+        "password": "secret",
+        "agency_name": "Local Agency",
+        "contact_phone_e164": "0555123456",
+    })
+    assert agency.status_code == 201, agency.text
+
+
 def test_auth_rejects_invalid_email_duplicate_and_weak_password(client, traveler_payload) -> None:
     invalid = client.post("/api/v1/auth/register/traveler", json={**traveler_payload, "email": "not-an-email"})
     assert invalid.status_code == 422

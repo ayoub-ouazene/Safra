@@ -3,6 +3,7 @@ import '../../l10n/localized_text.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/network/api_client.dart';
 
 import '../../core/theme/safra_spacing.dart';
@@ -114,14 +115,13 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
     final reservation = widget.reservation;
     final fields = reservation.form!.fields;
     return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Edit request'),
       body: SafeArea(
         child: Form(
           key: formKey,
           child: ListView(
             padding: const EdgeInsets.all(SafraSpacing.screen),
             children: [
-              const SafraPageHeader(title: 'Edit request', showBack: true),
-              const SizedBox(height: 12),
               LocalizedText(
                 reservation.trip.title,
                 style: SafraTypography.sectionHeading,

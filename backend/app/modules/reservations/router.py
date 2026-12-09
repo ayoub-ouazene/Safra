@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_account_type
 from app.db.models import User
-from app.db.models_reservations import Reservation
 from app.db.session import get_db
 from app.modules.reservations.schemas import (
     ConfirmedParticipantResponse,
@@ -39,7 +38,7 @@ def list_my_reservations(
     reservation_status: str | None = None,
     user: User = Depends(require_account_type("traveler")),
     db: Session = Depends(get_db),
-) -> list[Reservation]:
+) -> list[dict]:
     return ReservationService(db).list_for_traveler(user.id, reservation_status)
 
 
@@ -84,7 +83,7 @@ def list_agency_reservations(
     reservation_status: str | None = None,
     user: User = Depends(require_account_type("agency_owner")),
     db: Session = Depends(get_db),
-) -> list[Reservation]:
+) -> list[dict]:
     return ReservationService(db).list_for_agency(user.id, trip_id, reservation_status)
 
 
@@ -124,5 +123,5 @@ def list_waiting_list(
     trip_id: UUID,
     user: User = Depends(require_account_type("agency_owner")),
     db: Session = Depends(get_db),
-) -> list[Reservation]:
+) -> list[dict]:
     return ReservationService(db).list_waiting_list(user.id, trip_id)

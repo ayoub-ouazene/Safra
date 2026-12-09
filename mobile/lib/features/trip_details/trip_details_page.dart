@@ -52,15 +52,14 @@ class _TripDetailsContent extends ConsumerWidget {
         ? null
         : matching.first;
     return Scaffold(
+      appBar: const SafraPageAppBar(
+        title: 'Details',
+        fallbackPath: '/traveler',
+      ),
       body: tripState.when(
         skipLoadingOnRefresh: true,
         skipLoadingOnReload: true,
-        loading: () => const Column(
-          children: [
-            SafraPageHeader(title: 'Trip Details', showBack: true),
-            Expanded(child: Center(child: CircularProgressIndicator())),
-          ],
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => error is OfflineCacheMiss
             ? _MessageState(
                 title: "You're offline",
@@ -68,10 +67,10 @@ class _TripDetailsContent extends ConsumerWidget {
                 onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
               )
             : _MessageState(
-          title: 'Trip details unavailable',
-          message: 'Please check your connection and try again.',
-          onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
-        ),
+                title: 'Trip details unavailable',
+                message: 'Please check your connection and try again.',
+                onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
+              ),
         data: (trip) {
           if (trip == null) {
             return const _MessageState(
@@ -87,8 +86,13 @@ class _TripDetailsContent extends ConsumerWidget {
               24,
             ),
             children: [
-              const SafraPageHeader(title: 'Trip Details', showBack: true),
-              LastSyncedLabel(scope: CacheScopeKey('public_trip_detail', tripId, isPublic: true)),
+              LastSyncedLabel(
+                scope: CacheScopeKey(
+                  'public_trip_detail',
+                  tripId,
+                  isPublic: true,
+                ),
+              ),
               const SizedBox(height: 12),
               SafraSurfaceCard(
                 padding: EdgeInsets.zero,
@@ -113,7 +117,11 @@ class _TripDetailsContent extends ConsumerWidget {
                 style: SafraTypography.pageTitle,
               ),
               const SizedBox(height: 8),
-              LocalizedText(trip.description, translate: false, style: SafraTypography.body),
+              LocalizedText(
+                trip.description,
+                translate: false,
+                style: SafraTypography.body,
+              ),
               ListenableBuilder(
                 listenable: connection,
                 builder: (context, _) => !connection.showingSavedData
@@ -242,20 +250,20 @@ class _TripDetailsContent extends ConsumerWidget {
                       ListenableBuilder(
                         listenable: connection,
                         builder: (context, _) => ElevatedButton(
-                        onPressed:
-                            trip.status == 'published' &&
-                                (trip.availableSeats ?? 0) > 0 &&
-                                connection.canUseBackend
-                            ? () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => RegistrationFormPage(
-                                    tripId: trip.id,
-                                    trip: trip,
+                          onPressed:
+                              trip.status == 'published' &&
+                                  (trip.availableSeats ?? 0) > 0 &&
+                                  connection.canUseBackend
+                              ? () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => RegistrationFormPage(
+                                      tripId: trip.id,
+                                      trip: trip,
+                                    ),
                                   ),
-                                ),
-                              )
-                            : null,
-                        child: const LocalizedText('Request a place'),
+                                )
+                              : null,
+                          child: const LocalizedText('Request a place'),
                         ),
                       ),
                   ],
@@ -280,39 +288,29 @@ class _MessageState extends StatelessWidget {
   final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: SafraSpacing.screen),
-        child: SafraPageHeader(title: 'Trip Details', showBack: true),
-      ),
-      Expanded(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LocalizedText(title, style: SafraTypography.sectionHeading),
-                const SizedBox(height: 8),
-                LocalizedText(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: SafraTypography.secondary,
-                ),
-                if (onRetry != null) ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: onRetry,
-                    child: const LocalizedText('Retry'),
-                  ),
-                ],
-              ],
-            ),
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LocalizedText(title, style: SafraTypography.sectionHeading),
+          const SizedBox(height: 8),
+          LocalizedText(
+            message,
+            textAlign: TextAlign.center,
+            style: SafraTypography.secondary,
           ),
-        ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: const LocalizedText('Retry'),
+            ),
+          ],
+        ],
       ),
-    ],
+    ),
   );
 }
 

@@ -10,6 +10,19 @@ import 'package:uuid/uuid.dart';
 import '../../data/models/registration_models.dart';
 import '../../providers/api_providers.dart';
 import '../companions/participant_draft.dart';
+import '../profile/traveler_contact_fields.dart'
+    show displayAlgerianPhone, normalizedAlgerianPhone;
+
+String? normalizedFormPhone(String raw) {
+  final value = raw.trim().replaceAll(RegExp(r'[ ()-]'), '');
+  return normalizedAlgerianPhone(value) ??
+      (RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value) ? value : null);
+}
+
+String? formPhoneAnswer(String raw) {
+  final normalized = normalizedFormPhone(raw);
+  return normalized == null ? null : displayAlgerianPhone(normalized);
+}
 
 String? validateAnswer(
   RegistrationFormField field,
@@ -30,9 +43,9 @@ String? validateAnswer(
       !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
     return 'Enter a valid email address.';
   }
-  if (field.fieldType == 'phone' &&
-      !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(text)) {
-    return 'Use international format, for example +213555123456.';
+  final phone = field.fieldType == 'phone' ? formPhoneAnswer(text) : null;
+  if (field.fieldType == 'phone' && phone == null) {
+    return 'Enter a valid Algerian phone number';
   }
   if (field.fieldType == 'number') {
     final number = num.tryParse(text);
@@ -49,10 +62,11 @@ String? validateAnswer(
   }
   final minLength = field.validationJson['min_length'];
   final maxLength = field.validationJson['max_length'];
-  if (minLength is num && text.length < minLength) {
+  final length = (phone ?? text).length;
+  if (minLength is num && length < minLength) {
     return 'Enter at least $minLength characters.';
   }
-  if (maxLength is num && text.length > maxLength) {
+  if (maxLength is num && length > maxLength) {
     return 'Enter at most $maxLength characters.';
   }
   final allowed = field.optionValues;
@@ -308,7 +322,9 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
       );
     }
     return TextFormField(
-      initialValue: value?.toString(),
+      initialValue: field.fieldType == 'phone'
+          ? displayAlgerianPhone(value?.toString())
+          : value?.toString(),
       decoration: decoration,
       validator: validate,
       maxLines: field.fieldType == 'textarea' ? 4 : 1,
@@ -325,6 +341,8 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
       onChanged: (v) =>
           widget.draft.answers[field.id] = field.fieldType == 'number'
           ? num.tryParse(v.trim()) ?? v.trim()
+          : field.fieldType == 'phone'
+          ? formPhoneAnswer(v) ?? v.trim()
           : v.trim(),
     );
   }

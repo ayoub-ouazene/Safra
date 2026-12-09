@@ -44,14 +44,13 @@ class _ParticipantsState extends State<ParticipantsPage> {
   final companions = <ParticipantDraft>[];
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: const SafraPageAppBar(title: 'Participants'),
     body: SafeArea(
       child: Form(
         key: formKey,
         child: ListView(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           children: [
-            const SafraPageHeader(title: 'Participants', showBack: true),
-            const SizedBox(height: 16),
             LocalizedText('Travel together', style: SafraTypography.pageTitle),
             LocalizedText(
               'Up to ${widget.participantLimit} travelers, including you. Each companion answers the same participant questions.',

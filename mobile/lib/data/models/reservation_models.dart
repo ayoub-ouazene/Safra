@@ -62,6 +62,7 @@ class ReservationListItem {
     required this.status,
     required this.seatCount,
     required this.submittedAt,
+    this.tripTitle,
   });
 
   final String id;
@@ -70,6 +71,7 @@ class ReservationListItem {
   final String status;
   final int seatCount;
   final DateTime submittedAt;
+  final String? tripTitle;
 
   factory ReservationListItem.fromJson(Map<String, dynamic> json) =>
       ReservationListItem(
@@ -79,6 +81,7 @@ class ReservationListItem {
         status: json['status'] as String,
         seatCount: (json['seat_count'] as num).toInt(),
         submittedAt: DateTime.parse(json['submitted_at'] as String),
+        tripTitle: json['trip_title'] as String?,
       );
 }
 

@@ -6,8 +6,10 @@ from app.modules.profiles.validation import (
     BirthDate,
     ProfileName,
     ResidenceWilaya,
+    normalize_phone,
 )
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -55,9 +57,7 @@ class TravelerProfileUpdate(BaseModel):
 AgencyName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=180)
 ]
-AgencyPhone = Annotated[
-    str, StringConstraints(strip_whitespace=True, pattern=r"^\+[1-9][0-9]{7,14}$")
-]
+AgencyPhone = Annotated[str, AfterValidator(normalize_phone)]
 ContactEmail = Annotated[
     str,
     StringConstraints(

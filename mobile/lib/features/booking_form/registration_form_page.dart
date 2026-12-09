@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/trip_models.dart';
+import '../../data/models/registration_models.dart';
 import '../../providers/form_providers.dart';
+import '../../providers/profile_providers.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
@@ -16,6 +18,8 @@ import '../reservations/review_reservation_page.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/widgets/offline_banner.dart';
 import 'dynamic_answers.dart';
+import '../profile/traveler_contact_fields.dart'
+    show calendarDate, displayAlgerianPhone;
 
 class RegistrationFormPage extends ConsumerStatefulWidget {
   const RegistrationFormPage({
@@ -33,17 +37,80 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
   final formKey = GlobalKey<FormState>();
   final primary = ParticipantDraft(fullName: '');
   final booking = ParticipantDraft(fullName: '');
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  int _prefillRevision = 0;
   bool accepted = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void _registerAsMe(
+    List<RegistrationFormField> participantFields,
+    List<RegistrationFormField> bookingFields,
+  ) {
+    final profile = ref.read(travelerProfileProvider).valueOrNull;
+    if (profile == null) return;
+    final email = ref.read(identityProvider).valueOrNull?.email;
+    setState(() {
+      _nameController.text = profile.fullName;
+      _phoneController.text = displayAlgerianPhone(profile.phone);
+      primary.fullName = profile.fullName;
+      primary.phone = profile.phone;
+      primary.email = email;
+      primary.dateOfBirth = profile.birthDate == null
+          ? null
+          : calendarDate(profile.birthDate!);
+      for (final (fields, draft) in [
+        (participantFields, primary),
+        (bookingFields, booking),
+      ]) {
+        for (final field in fields) {
+          final label = field.label.toLowerCase();
+          if (label.contains('emergency') || label.contains('companion')) {
+            continue;
+          }
+          if (field.fieldType == 'email' && email != null) {
+            draft.answers[field.id] = email;
+          } else if (field.fieldType == 'phone' &&
+              profile.phone != null &&
+              (label.contains('phone') ||
+                  label.contains('téléphone') ||
+                  label.contains('هاتف'))) {
+            draft.answers[field.id] = formPhoneAnswer(profile.phone!);
+          } else if (field.fieldType == 'date' &&
+              primary.dateOfBirth != null &&
+              (label.contains('birth') ||
+                  label.contains('naissance') ||
+                  label.contains('ميلاد'))) {
+            draft.answers[field.id] = primary.dateOfBirth;
+          } else if (field.fieldType == 'text' &&
+              (label.contains('full name') ||
+                  label.contains('identity name') ||
+                  label.contains('nom complet') ||
+                  label.contains('الاسم الكامل'))) {
+            draft.answers[field.id] = profile.fullName;
+          }
+        }
+      }
+      _prefillRevision++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(publicRegistrationFormProvider(widget.tripId));
+    final identity = ref.watch(identityProvider);
     return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Trip Registration'),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           children: [
-            const SafraPageHeader(title: 'Trip Registration', showBack: true),
-            const SizedBox(height: 16),
             SafraSurfaceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +186,22 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         if (form.instructions != null)
                           LocalizedText(form.instructions!, translate: false),
                         const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          onPressed:
+                              ref.watch(travelerProfileProvider).valueOrNull ==
+                                      null ||
+                                  identity.isLoading
+                              ? null
+                              : () => _registerAsMe(
+                                  participantFields,
+                                  bookingFields,
+                                ),
+                          icon: const Icon(Icons.person_outline),
+                          label: const LocalizedText('Register as me'),
+                        ),
+                        const SizedBox(height: 16),
                         TextFormField(
+                          controller: _nameController,
                           decoration: InputDecoration(
                             labelText: translateUi(
                               context,
@@ -133,27 +215,33 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
+                          controller: _phoneController,
                           decoration: InputDecoration(
-                            labelText: translateUi(context, 'Phone (+213…)'),
+                            labelText: translateUi(context, 'Phone number'),
                           ),
                           keyboardType: TextInputType.phone,
                           validator: (v) =>
                               v == null ||
                                   v.isEmpty ||
-                                  RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(v)
+                                  normalizedFormPhone(v) != null
                               ? null
-                              : 'Use international phone format.',
+                              : translateUi(
+                                  context,
+                                  'Enter a valid Algerian phone number',
+                                ),
                           onChanged: (v) => primary.phone = v.trim().isEmpty
                               ? null
-                              : v.trim(),
+                              : normalizedFormPhone(v) ?? v.trim(),
                         ),
                         const SizedBox(height: 16),
                         DynamicAnswers(
+                          key: ValueKey('booking-$_prefillRevision'),
                           tripId: widget.tripId,
                           fields: bookingFields,
                           draft: booking,
                         ),
                         DynamicAnswers(
+                          key: ValueKey('participant-$_prefillRevision'),
                           tripId: widget.tripId,
                           fields: participantFields,
                           draft: primary,

@@ -9,7 +9,6 @@ import '../core/theme/safra_theme.dart';
 import '../core/network/connectivity_service.dart';
 import '../core/storage/offline_cache_service.dart';
 import '../core/widgets/offline_banner.dart';
-import '../core/widgets/feedback/async_state_widgets.dart';
 import '../providers/offline_cache_providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
@@ -38,7 +37,6 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   ConnectivityService? _connection;
   OfflineCacheService? _cache;
   SessionGate? _gate;
-  int _seenRestorations = 0;
   int _seenRefreshRequests = 0;
   String? _lastUser;
   bool _syncRunning = false;
@@ -51,7 +49,6 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       _connection = ref.read(connectivityServiceProvider);
       _cache = ref.read(offlineCacheProvider);
       _gate = ref.read(sessionGateProvider);
-      _seenRestorations = _connection!.restorations;
       _seenRefreshRequests = _connection!.refreshRequests;
       _lastUser = _gate!.userId;
       _connection!.addListener(_connectionChanged);
@@ -65,49 +62,33 @@ class _SafraAppState extends ConsumerState<SafraApp> {
         connection.refreshRequests <= _seenRefreshRequests) {
       return;
     }
-    final recovered = connection.restorations > _seenRestorations;
-    _seenRestorations = connection.restorations;
     _seenRefreshRequests = connection.refreshRequests;
     if (_syncRunning) return;
-    unawaited(_synchronizeAfterRestore(showMessage: recovered));
+    unawaited(_synchronizeAfterRestore());
   }
 
-  Future<void> _synchronizeAfterRestore({bool showMessage = true}) async {
+  Future<void> _synchronizeAfterRestore() async {
     if (_syncRunning) return;
     _syncRunning = true;
-    final connection = _connection!;
     try {
       if (mounted) {
-        connection.setSynchronizing(true);
         await _gate!.check(keepCurrentState: true);
         if (!mounted) return;
         final authenticated =
             _gate!.state == SessionState.traveler ||
             _gate!.state == SessionState.agency;
-        final refreshed = authenticated
-            ? await _cache!.synchronizeObserved()
-            : 0;
+        if (authenticated) await _cache!.synchronizeObserved();
         if (!mounted) return;
         if (authenticated) {
           await ref.read(pushControllerProvider).synchronizeAfterReconnect();
         }
         if (!mounted) return;
-        connection.setSynchronizing(false);
         ref.read(cacheRevisionProvider.notifier).state++;
-        if (connection.showingSavedData || !showMessage) return;
-        _messengerKey.currentState?.showSnackBar(
-          refreshed > 0
-              ? SafraFeedback.success(
-                  "You're back online. Information updated.",
-                )
-              : SafraFeedback.info("You're back online."),
-        );
       }
     } catch (_) {
       // Keep saved information available if revalidation or push setup fails.
     } finally {
       _syncRunning = false;
-      if (mounted) connection.setSynchronizing(false);
     }
   }
 
@@ -164,8 +145,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
         builder: (context, _) {
           final visible =
               connection.status == SafraConnection.offline ||
-              connection.status == SafraConnection.backendUnavailable ||
-              connection.status == SafraConnection.syncing;
+              connection.status == SafraConnection.backendUnavailable;
           return Column(
             children: [
               if (visible) SafraOfflineBanner(status: connection.status),

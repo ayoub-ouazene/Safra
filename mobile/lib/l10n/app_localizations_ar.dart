@@ -159,6 +159,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiAtLeast12Characters => 'ما لا يقل عن 12 حرفًا';
 
   @override
+  String get uiAtLeast6Characters => '6 أحرف على الأقل';
+
+  @override
   String get uiAttachAFile => 'إرفاق ملف';
 
   @override
@@ -1072,6 +1075,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiRegistrationQuestions => 'أسئلة التسجيل';
 
   @override
+  String get uiRegisterAsMe => 'التسجيل ببياناتي';
+
+  @override
   String get uiReject => 'رفض';
 
   @override
@@ -1497,6 +1503,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uiUseAtLeast12Characters => 'استخدم 12 حرفًا على الأقل';
+
+  @override
+  String get uiUseAtLeast6Characters => 'استخدم 6 أحرف على الأقل';
+
+  @override
+  String get uiUse6To128Characters => 'استخدم بين 6 و128 حرفًا';
 
   @override
   String get uiUseAtMost128Characters => 'استخدم 128 حرفًا على الأكثر';
@@ -2065,6 +2077,46 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String notificationTripCancelled(String trip) {
     return 'ألغت الوكالة الرحلة «$trip».';
+  }
+
+  @override
+  String notificationTripCancelledByAgency(String agency, String trip) {
+    return 'ألغت $agency الرحلة «$trip».';
+  }
+
+  @override
+  String notificationTravelerRequest(String traveler, String trip) {
+    return 'طلب $traveler مكانًا في رحلة $trip.';
+  }
+
+  @override
+  String notificationTravelerCancellationRequest(String traveler, String trip) {
+    return 'طلب $traveler إلغاء حجزه في رحلة $trip.';
+  }
+
+  @override
+  String notificationAgencyConfirmed(String agency, String trip) {
+    return 'أكدت $agency حجزك في رحلة $trip.';
+  }
+
+  @override
+  String notificationAgencyDeclined(String agency, String trip) {
+    return 'رفضت $agency حجزك في رحلة $trip.';
+  }
+
+  @override
+  String notificationAgencyWaitlisted(String agency, String trip) {
+    return 'وضعت $agency حجزك في رحلة $trip على قائمة الانتظار.';
+  }
+
+  @override
+  String notificationAgencyCancellationApproved(String agency, String trip) {
+    return 'وافقت $agency على إلغاء حجزك في رحلة $trip.';
+  }
+
+  @override
+  String notificationReason(String reason) {
+    return 'السبب: $reason';
   }
 
   @override

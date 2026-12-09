@@ -131,6 +131,7 @@ class AgencyReservation {
     this.bookerUserId,
     this.nextAction,
     this.tripTitle,
+    this.primaryName,
     this.participants = const [],
     this.statusHistory = const [],
     this.answers = const [],
@@ -146,6 +147,8 @@ class AgencyReservation {
         submittedAt: DateTime.parse(json['submitted_at'] as String),
         tripId: json['trip_id'] as String,
         bookerUserId: json['booker_user_id'] as String?,
+        primaryName: json['primary_name'] as String?,
+        tripTitle: json['trip_title'] as String?,
       );
 
   factory AgencyReservation.fromDetailJson(Map<String, dynamic> json) {
@@ -190,6 +193,7 @@ class AgencyReservation {
   final String? bookerUserId;
   final String? nextAction;
   final String? tripTitle;
+  final String? primaryName;
   final List<AgencyParticipant> participants;
   final List<AgencyStatusHistory> statusHistory;
   final List<ReservationAnswer> answers;

@@ -33,7 +33,8 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
   @override
   Widget build(BuildContext context) {
     final reservations = ref.watch(myReservationsProvider);
-    final sessionExpired = reservations.error is ApiException &&
+    final sessionExpired =
+        reservations.error is ApiException &&
         (reservations.error as ApiException).statusCode == 401;
     final items = sessionExpired ? null : reservations.valueOrNull;
     final filtered = items == null
@@ -42,15 +43,20 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
         ? items
         : items.where((item) => item.status == status).toList();
     return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Bookings', showBack: false),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(offlineCacheProvider).invalidateCollections(['traveler_reservations'], discardSaved: false);
+            await ref.read(offlineCacheProvider).invalidateCollections([
+              'traveler_reservations',
+            ], discardSaved: false);
             if (!mounted) return;
             try {
               ref.invalidate(myReservationsProvider);
               await ref.read(myReservationsProvider.future);
-            } catch (_) { /* Shown by the provider. */ }
+            } catch (_) {
+              /* Shown by the provider. */
+            }
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -61,40 +67,43 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
               24,
             ),
             children: [
-              const SafraPageHeader(title: 'My Reservations'),
-              const SizedBox(height: 12),
-              const LocalizedText('Your requests', style: SafraTypography.pageTitle),
+              const LocalizedText(
+                'Your requests',
+                style: SafraTypography.pageTitle,
+              ),
               const LastSyncedLabel(
                 scope: CacheScopeKey('traveler_reservations', 'all'),
               ),
               const SizedBox(height: 16),
-              if (items != null) SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final choice in <(String?, String)>[
-                      (null, 'All'),
-                      ('pending_review', 'Pending'),
-                      ('confirmed', 'Confirmed'),
-                      ('waitlisted', 'Waitlisted'),
-                      ('cancellation_requested', 'Cancellation requested'),
-                      ('rejected', 'Rejected'),
-                      ('cancelled_by_traveler', 'Cancelled'),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: LocalizedText(
-                            '${translateUi(context, choice.$2)}${choice.$1 == null ? ' (${items.length})' : ' (${items.where((item) => item.status == choice.$1).length})'}',
-                            translate: false,
+              if (items != null)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final choice in <(String?, String)>[
+                        (null, 'All'),
+                        ('pending_review', 'Pending'),
+                        ('confirmed', 'Confirmed'),
+                        ('waitlisted', 'Waitlisted'),
+                        ('cancellation_requested', 'Cancellation requested'),
+                        ('rejected', 'Rejected'),
+                        ('cancelled_by_traveler', 'Cancelled'),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: LocalizedText(
+                              '${translateUi(context, choice.$2)}${choice.$1 == null ? ' (${items.length})' : ' (${items.where((item) => item.status == choice.$1).length})'}',
+                              translate: false,
+                            ),
+                            selected: status == choice.$1,
+                            onSelected: (_) =>
+                                setState(() => status = choice.$1),
                           ),
-                          selected: status == choice.$1,
-                          onSelected: (_) => setState(() => status = choice.$1),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               const SizedBox(height: 20),
               if (items == null && reservations.isLoading)
                 SizedBox(
@@ -110,13 +119,13 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                         onRetry: () => ref.invalidate(myReservationsProvider),
                       )
                     : SafraErrorCard(
-                  message: sessionExpired
-                      ? 'Sign in to see your reservations.'
-                      : 'Unable to load reservations. Check your connection and retry.',
-                  onRetry: sessionExpired
-                      ? () => context.push('/login')
-                      : () => ref.invalidate(myReservationsProvider),
-                )
+                        message: sessionExpired
+                            ? 'Sign in to see your reservations.'
+                            : 'Unable to load reservations. Check your connection and retry.',
+                        onRetry: sessionExpired
+                            ? () => context.push('/login')
+                            : () => ref.invalidate(myReservationsProvider),
+                      )
               else if (reservations.hasError && items != null)
                 const LocalizedText(
                   'Unable to load reservations. Check your connection and retry.',
@@ -150,7 +159,8 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: LocalizedText(
-                                  reservation.referenceCode,
+                                  reservation.tripTitle ??
+                                      'Reservation request',
                                   style: SafraTypography.cardTitle,
                                 ),
                               ),

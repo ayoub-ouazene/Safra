@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/models/trip_models.dart';
 import 'package:mobile/data/models/registration_models.dart';
 import 'package:mobile/features/booking_form/registration_form_page.dart';
+import 'package:mobile/features/booking_form/dynamic_answers.dart';
+import 'package:mobile/data/models/profile_models.dart';
 import 'package:mobile/providers/form_providers.dart';
+import 'package:mobile/providers/profile_providers.dart';
 
 void main() {
   testWidgets('published form blocks missing required participant answer', (
@@ -54,6 +57,32 @@ void main() {
           'allowed_mime_types': <String>[],
           'max_file_count': null,
         },
+        {
+          'id': 'phone-field',
+          'form_version_id': 'version-id',
+          'label': 'Phone number',
+          'field_type': 'phone',
+          'answer_scope': 'participant',
+          'is_required': true,
+          'is_active': true,
+          'options_json': <dynamic>[],
+          'validation_json': <String, dynamic>{'max_length': 10},
+          'allowed_mime_types': <String>[],
+          'max_file_count': null,
+        },
+        {
+          'id': 'email-field',
+          'form_version_id': 'version-id',
+          'label': 'Contact email',
+          'field_type': 'email',
+          'answer_scope': 'booking',
+          'is_required': true,
+          'is_active': true,
+          'options_json': <dynamic>[],
+          'validation_json': <String, dynamic>{},
+          'allowed_mime_types': <String>[],
+          'max_file_count': null,
+        },
       ],
     });
     await tester.pumpWidget(
@@ -61,20 +90,72 @@ void main() {
         overrides: [
           publicRegistrationFormProvider('trip-id')
               .overrideWith((ref) async => form),
+          identityProvider.overrideWith(
+            (ref) async => const Identity(
+              userId: 'traveler',
+              accountType: 'traveler',
+              accountStatus: 'active',
+              email: 'traveler@example.com',
+            ),
+          ),
+          travelerProfileProvider.overrideWith(
+            (ref) async => const TravelerProfile(
+              fullName: 'Test Traveler',
+              phone: '+213555123456',
+            ),
+          ),
         ],
         child: MaterialApp(
           home: RegistrationFormPage(tripId: trip.id, trip: trip),
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Agency questions'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).first, 'Traveler');
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Register as me'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    await tester.tap(find.text('Register as me'));
+    await tester.pump();
+    final answers = tester.widgetList<TextFormField>(find.byType(TextFormField));
+    expect(answers.any((field) => field.initialValue == 'traveler@example.com'), isTrue);
+    expect(answers.any((field) => field.initialValue == '0555123456'), isTrue);
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).first)
+          .controller!
+          .text,
+      'Test Traveler',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
+          .controller!
+          .text,
+      '0555123456',
+    );
+    await tester.ensureVisible(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CheckboxListTile).first);
     await tester.ensureVisible(find.text('Review reservation'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Review reservation'));
     await tester.pump();
     expect(find.text('Review Reservation'), findsNothing);
     expect(find.text('Trip Registration'), findsOneWidget);
+  });
+
+  test('local Algerian phone is normalized for reservation payloads', () {
+    expect(normalizedFormPhone('0555 12 34 56'), '+213555123456');
+    expect(normalizedFormPhone('0655-12-34-56'), '+213655123456');
+    expect(normalizedFormPhone('0755 12 34 56'), '+213755123456');
+    expect(normalizedFormPhone('12345'), isNull);
+    expect(formPhoneAnswer('0555 12 34 56'), '0555123456');
+    expect(formPhoneAnswer('+213555123456'), '0555123456');
   });
 }

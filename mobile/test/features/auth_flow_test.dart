@@ -62,6 +62,6 @@ void main() {
       find.widgetWithText(ElevatedButton, 'Create traveler account'),
     );
     await tester.pump();
-    expect(find.text('Use at least 12 characters'), findsOneWidget);
+    expect(find.text('Use at least 6 characters'), findsOneWidget);
   });
 }

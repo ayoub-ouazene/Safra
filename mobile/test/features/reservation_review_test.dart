@@ -47,7 +47,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Review Reservation'), findsOneWidget);
+    expect(find.text('Review'), findsOneWidget);
     expect(find.textContaining('Test trip'), findsOneWidget);
     expect(find.text('Test traveler'), findsOneWidget);
     expect(find.text('Submit Reservation Request'), findsOneWidget);

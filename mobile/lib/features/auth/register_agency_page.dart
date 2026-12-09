@@ -22,7 +22,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   final _formKey = GlobalKey<FormState>();
   final _errorKey = GlobalKey();
   final _agencyName = TextEditingController();
-  final _phone = TextEditingController(text: '+213');
+  final _phone = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
@@ -66,7 +66,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             email: _email.text.trim(),
             password: _password.text,
             agencyName: _agencyName.text.trim(),
-            contactPhoneE164: _phone.text.trim(),
+            contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
             wilayaCode: _wilaya,
             city: _city.text.trim(),
             address: _address.text.trim(),
@@ -144,13 +144,12 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: translateUi(context, 'Contact phone'),
-              helperText: translateUi(context, 'Example +213555123456'),
+              helperText: translateUi(context, '0555 12 34 56'),
               prefixIcon: const Icon(Icons.phone_outlined),
             ),
             validator: (value) =>
-                value == null ||
-                    !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value.trim())
-                ? translateUi(context, 'Enter a valid international phone number')
+                value == null || normalizedAlgerianPhone(value) == null
+                ? translateUi(context, 'Enter a valid Algerian phone number')
                 : null,
           ),
           const SizedBox(height: 16),
@@ -177,10 +176,13 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: translateUi(context, 'Create password'),
-              helperText: translateUi(context, 'At least 12 characters'),
+              helperText: translateUi(context, 'At least 6 characters'),
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                tooltip: translateUi(context, _showPassword ? 'Hide password' : 'Show password'),
+                tooltip: translateUi(
+                  context,
+                  _showPassword ? 'Hide password' : 'Show password',
+                ),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
                 icon: Icon(
                   _showPassword
@@ -190,17 +192,20 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
               ),
             ),
             validator: (value) =>
-                value == null || (value.length < 12 || value.length > 128)
-                ? translateUi(context, 'Use 12 to 128 characters')
+                value == null || (value.length < 6 || value.length > 128)
+                ? translateUi(context, 'Use 6 to 128 characters')
                 : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _confirmation,
             obscureText: !_showPassword,
-            decoration: InputDecoration(labelText: translateUi(context, 'Confirm password')),
-            validator: (value) =>
-                value != _password.text ? translateUi(context, 'Passwords must match') : null,
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Confirm password'),
+            ),
+            validator: (value) => value != _password.text
+                ? translateUi(context, 'Passwords must match')
+                : null,
           ),
           const SizedBox(height: 24),
           LocalizedText(
@@ -211,7 +216,9 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           DropdownButtonFormField<String>(
             initialValue: _wilaya,
             isExpanded: true,
-            decoration: InputDecoration(labelText: translateUi(context, 'Wilaya')),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Wilaya'),
+            ),
             items: [
               for (final w
                   in ref.watch(residenceWilayasProvider).valueOrNull ??
@@ -229,7 +236,9 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             const SizedBox(height: 16),
             TextFormField(
               controller: controller,
-              decoration: InputDecoration(labelText: translateUi(context, label)),
+              decoration: InputDecoration(
+                labelText: translateUi(context, label),
+              ),
               maxLength: controller == _city ? 120 : null,
               maxLines: controller == _description ? 3 : 1,
               keyboardType: controller == _website

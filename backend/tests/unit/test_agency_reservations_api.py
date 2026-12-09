@@ -29,6 +29,8 @@ def test_agency_lists_and_decides_reservation(client):
     assert listed.status_code == 200, listed.text
     assert listed.json()[0]["id"] == submitted["id"]
     assert listed.json()[0]["status"] == "pending_review"
+    assert listed.json()[0]["primary_name"] == submitted["participants"][0]["full_name"]
+    assert listed.json()[0]["trip_title"] == submitted["trip"]["title"]
 
     decided = client.post(
         f"/api/v1/agency/reservations/{submitted['id']}/decision",
@@ -37,6 +39,10 @@ def test_agency_lists_and_decides_reservation(client):
     )
     assert decided.status_code == 200, decided.text
     assert decided.json()["status"] == "confirmed"
+    traveler_alerts = client.get("/api/v1/me/notifications", headers=traveler).json()
+    decision_alert = next(item for item in traveler_alerts if item["notification_type"] == "reservation_confirmed")
+    assert submitted["trip"]["agency_name"] in decision_alert["body"]
+    assert submitted["reference_code"] not in decision_alert["body"]
 
     confirmed = client.get(
         f"/api/v1/agency/trips/{trip_id}/reservations?reservation_status=confirmed",

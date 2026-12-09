@@ -21,8 +21,68 @@ String localizedNotificationBody(
   String body,
 ) {
   final l10n = AppLocalizations.of(context);
-  if (l10n == null || l10n.localeName == 'en') return body;
+  if (l10n == null) return body;
+  if (type == 'reservation_submitted') {
+    final legacy = RegExp(r'^([A-Z0-9]+) was submitted for (.+)\.$')
+        .firstMatch(body);
+    if (legacy != null) {
+      return '${l10n.uiReservationRequest}: ${legacy.group(2)!}';
+    }
+  }
+  if (l10n.localeName == 'en') return body;
   RegExpMatch? match;
+  final reasonIndex = body.indexOf(' Reason: ');
+  final core = reasonIndex < 0 ? body : body.substring(0, reasonIndex);
+  final reason = reasonIndex < 0 ? null : body.substring(reasonIndex + 9);
+  String withReason(String text) =>
+      reason == null ? text : '$text ${l10n.notificationReason(reason)}';
+
+  if (type == 'trip_cancelled') {
+    match = RegExp(r"^(.+) cancelled the trip '(.+)'\.$").firstMatch(core);
+    if (match != null) {
+      return l10n.notificationTripCancelledByAgency(
+        match.group(1)!,
+        match.group(2)!,
+      );
+    }
+  }
+  if (type == 'reservation_submitted') {
+    match = RegExp(r'^(.+) requested a place on (.+)\.$').firstMatch(core);
+    if (match != null) {
+      return l10n.notificationTravelerRequest(match.group(1)!, match.group(2)!);
+    }
+  }
+  if (type == 'reservation_cancellation_requested') {
+    match = RegExp(r'^(.+) requested to cancel a reservation for (.+)\.$')
+        .firstMatch(core);
+    if (match != null) {
+      return withReason(
+        l10n.notificationTravelerCancellationRequest(
+          match.group(1)!,
+          match.group(2)!,
+        ),
+      );
+    }
+  }
+  if (type.startsWith('reservation_')) {
+    for (final (action, translate)
+        in <(String, String Function(String, String))>[
+          ('confirmed', l10n.notificationAgencyConfirmed),
+          ('declined', l10n.notificationAgencyDeclined),
+          ('waitlisted', l10n.notificationAgencyWaitlisted),
+          (
+            'approved cancellation of',
+            l10n.notificationAgencyCancellationApproved,
+          ),
+        ]) {
+      match = RegExp(
+        '^(.+) ${RegExp.escape(action)} your reservation for (.+)\\.\$',
+      ).firstMatch(core);
+      if (match != null) {
+        return withReason(translate(match.group(1)!, match.group(2)!));
+      }
+    }
+  }
 
   if (type == 'trip_cancelled') {
     match = RegExp(r"^The trip '(.+)' has been cancelled by the agency\.$")

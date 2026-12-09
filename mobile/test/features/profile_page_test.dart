@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'dart:convert';
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -47,6 +48,37 @@ class _Transport implements HttpClientAdapter {
 }
 
 void main() {
+  testWidgets('traveler profile reveals details and settings together', (
+    tester,
+  ) async {
+    final pending = Completer<TravelerProfile>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          identityProvider.overrideWith(
+            (ref) async => const Identity(
+              userId: 'user',
+              accountType: 'traveler',
+              accountStatus: 'active',
+              email: 'traveler@example.test',
+            ),
+          ),
+          travelerProfileProvider.overrideWith((ref) => pending.future),
+        ],
+        child: const MaterialApp(home: ProfilePage()),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Device settings'), findsNothing);
+    pending.complete(const TravelerProfile(fullName: 'Leila'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leila'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Device settings'), findsOneWidget);
+  });
+
   testWidgets('profile retry loads actual identity without fallback', (
     tester,
   ) async {

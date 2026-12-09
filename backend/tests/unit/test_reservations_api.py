@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,6 +26,8 @@ from app.db.models_trips import Trip, TripMedia
 from app.db.models_announcements import TripAnnouncement
 from app.db.models_notifications import PushDelivery, PushDevice
 from app.main import app
+from app.core.errors import AppError
+from app.modules.reservations.service import ReservationService
 
 
 class StringList(TypeDecorator):
@@ -195,6 +198,15 @@ def reservation_payload(form, *, participants=None, key=None):
         "booking_answers": [],
         "idempotency_key": key,
     }
+
+
+def test_phone_form_answer_accepts_local_number_with_length_rule():
+    field = SimpleNamespace(
+        field_type="phone", options_json=[], validation_json={"max_length": 10}, label="Phone"
+    )
+    ReservationService._validate_value(field, "0555123456")
+    with pytest.raises(AppError):
+        ReservationService._validate_value(field, "055512345")
 
 
 def test_traveler_can_submit_reservation_and_creates_history_and_notification(client):

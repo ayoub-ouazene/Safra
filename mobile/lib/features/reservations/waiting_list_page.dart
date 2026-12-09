@@ -24,12 +24,11 @@ class WaitingListPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reservationDetailsProvider(reservationId));
     return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Waiting List'),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           children: [
-            const SafraPageHeader(title: 'Waiting List', showBack: true),
-            const SizedBox(height: 16),
             state.when(
               loading: () => SizedBox(
                 height: (MediaQuery.sizeOf(context).height * .55).clamp(
@@ -59,9 +58,9 @@ class WaitingListPage extends ConsumerWidget {
                       'Status: ${reservation.status.replaceAll('_', ' ')}',
                       tone: SafraStatusTone.fromStatus(reservation.status),
                     ),
-                    LocalizedText(
-                      'Reference: ${reservation.referenceCode}',
-                      style: SafraTypography.secondary,
+                    ExpansionTile(
+                      title: const LocalizedText('Booking reference'),
+                      children: [SelectableText(reservation.referenceCode)],
                     ),
                     const SizedBox(height: 12),
                     const LocalizedText(

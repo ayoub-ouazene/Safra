@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/data/models/trip_models.dart';
 import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/features/trip_details/trip_details_page.dart';
+import 'package:mobile/core/widgets/safra_page_header.dart';
 import 'package:mobile/providers/trip_providers.dart';
 import 'package:mobile/providers/reservation_providers.dart';
 import 'package:mobile/providers/reservation_detail_providers.dart';
@@ -15,37 +16,61 @@ import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/core/network/api_client.dart';
+
 import '../support/offline_test_overrides.dart';
 
 void main() {
-  testWidgets('reservation failure offers retry and recovers without sign-in', (tester) async {
+  testWidgets('reservation failure offers retry and recovers without sign-in', (
+    tester,
+  ) async {
     final trip = Trip.fromJson({
-      'id': 'trip-id', 'title': 'Agency trip', 'description': 'Details',
-      'category_code': 'sahara', 'departure_wilaya_code': '16',
-      'departure_city': 'Algiers', 'departure_location': 'Station',
-      'destination_wilaya_code': '01', 'destination_city': 'Adrar',
-      'destination_location': 'Camp', 'starts_at': '2027-01-01T08:00:00Z',
-      'ends_at': '2027-01-03T08:00:00Z', 'duration_days': 3,
-      'price_per_person_dzd': '12000.00', 'capacity': 4,
-      'allow_companions': false, 'max_participants_per_reservation': 1,
-      'status': 'published', 'available_seats': 3,
+      'id': 'trip-id',
+      'title': 'Agency trip',
+      'description': 'Details',
+      'category_code': 'sahara',
+      'departure_wilaya_code': '16',
+      'departure_city': 'Algiers',
+      'departure_location': 'Station',
+      'destination_wilaya_code': '01',
+      'destination_city': 'Adrar',
+      'destination_location': 'Camp',
+      'starts_at': '2027-01-01T08:00:00Z',
+      'ends_at': '2027-01-03T08:00:00Z',
+      'duration_days': 3,
+      'price_per_person_dzd': '12000.00',
+      'capacity': 4,
+      'allow_companions': false,
+      'max_participants_per_reservation': 1,
+      'status': 'published',
+      'available_seats': 3,
     });
     var failRequest = true;
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        ...offlineTestOverrides(),
-        tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
-        myReservationsProvider.overrideWith((ref) async {
-          if (failRequest) throw const ApiException('Temporarily unavailable', 503);
-          return [];
-        }),
-      ],
-      child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(),
+          tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
+          myReservationsProvider.overrideWith((ref) async {
+            if (failRequest) {
+              throw const ApiException('Temporarily unavailable', 503);
+            }
+            return [];
+          }),
+        ],
+        child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
+      ),
+    );
     await tester.pump();
+    final headerTop = tester.getTopLeft(find.byType(SafraPageAppBar)).dy;
     await tester.scrollUntilVisible(find.text('Retry reservation check'), 300);
+    expect(tester.getTopLeft(find.byType(SafraPageAppBar)).dy, headerTop);
     expect(find.text('Sign in'), findsNothing);
-    expect(find.text('Unable to load reservations. Check your connection and retry.'), findsOneWidget);
+    expect(
+      find.text(
+        'Unable to load reservations. Check your connection and retry.',
+      ),
+      findsOneWidget,
+    );
     failRequest = false;
     await tester.ensureVisible(find.text('Retry reservation check'));
     await tester.pumpAndSettle();
@@ -98,7 +123,8 @@ void main() {
           overrides: [
             tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
             myReservationsProvider.overrideWith((ref) async => [booking]),
-            reservationDetailsProvider('reservation-id').overrideWith((ref) async => null),
+            reservationDetailsProvider('reservation-id')
+                .overrideWith((ref) async => null),
           ],
           child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
         ),
