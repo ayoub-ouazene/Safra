@@ -357,8 +357,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiContinueToParticipants => 'Continue to participants';
 
   @override
-  String get uiCouldNotFinishServerSignOutCheck =>
-      'Could not finish server sign-out. Check your connection.';
+  String get uiCouldNotSignOutOnDevice =>
+      'Could not sign out on this device. Please try again.';
 
   @override
   String get uiCouldNotLoadTripsCheckYourConnection =>
@@ -2152,7 +2152,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get integrationPushRegistrationPending =>
-      'This device could not be registered yet. Safra will retry when connected.';
+      'Setting up notifications. Safra will retry automatically.';
 
   @override
   String integrationLastSynced(String day, String time) {

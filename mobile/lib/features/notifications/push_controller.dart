@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -46,9 +47,7 @@ Set<String> pushAffectedCollections(
   Map<String, dynamic> data, {
   bool includeNotifications = true,
 }) {
-  final collections = <String>{
-    if (includeNotifications) 'notifications',
-  };
+  final collections = <String>{if (includeNotifications) 'notifications'};
   final hasReservation = data['reservation_id'] != null;
   final hasTrip = data['trip_id'] != null;
   final hasAnnouncement = data['announcement_id'] != null;
@@ -77,7 +76,7 @@ Set<String> pushAffectedCollections(
   return collections;
 }
 
-enum PushToggleResult { enabled, disabled, permissionDenied, failed }
+enum PushToggleResult { enabled, disabled, pending, permissionDenied, failed }
 
 final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
   final controller = PushController(
@@ -98,10 +97,9 @@ final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
       );
       if (collections.isEmpty) return;
       unawaited(
-        ref.read(offlineCacheProvider).invalidateCollections(
-          collections,
-          discardSaved: false,
-        ),
+        ref
+            .read(offlineCacheProvider)
+            .invalidateCollections(collections, discardSaved: false),
       );
     },
   );
@@ -143,31 +141,30 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   String? _token;
   String? _deviceId;
   String? _registeredToken;
-  String? _pendingRegistrationToken;
+  Future<void> _tokenOperation = Future<void>.value();
   bool _busy = false;
   bool _disposed = false;
   bool _permissionGranted = false;
   bool _permissionKnown = false;
   bool _permissionRequested = false;
+  bool _recoveringConflict = false;
 
   bool get _wantsPush =>
       _userId != null &&
       (_preferences?.getBool('safra.push.$_userId') ?? false);
-  bool get enabled =>
-      _wantsPush &&
-      _permissionGranted &&
+  bool get enabled => _wantsPush && (!_permissionKnown || _permissionGranted);
+  bool get _registered =>
+      enabled &&
       _deviceId != null &&
       _registeredToken != null &&
       _registeredToken == _token;
-  bool get registrationPending =>
-      _wantsPush && (!_permissionKnown || _permissionGranted) && !enabled;
+  bool get registrationPending => enabled && !_registered;
   bool get permissionBlocked =>
       (_wantsPush || _permissionRequested) &&
       _permissionKnown &&
       !_permissionGranted;
   bool get busy => _busy;
   bool get available => _messaging != null;
-  String? get testToken => enabled ? _registeredToken : null;
 
   void markUnavailable() {
     _messaging = null;
@@ -317,9 +314,12 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
         await _preferences?.setBool('safra.push.$userId', true);
         _notify();
         await _register();
-        return enabled ? PushToggleResult.enabled : PushToggleResult.failed;
+        return _registered
+            ? PushToggleResult.enabled
+            : PushToggleResult.pending;
       }
       await _preferences?.setBool('safra.push.$userId', false);
+      await _tokenOperation;
       await _revokeAndUnregister();
       _notify();
       return PushToggleResult.disabled;
@@ -332,7 +332,11 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> signOut() async {
-    await _revokeAndUnregister();
+    final previousUserId = _userId;
+    _userId = null;
+    _notify();
+    await _tokenOperation;
+    await _revokeAndUnregister(previousUserId: previousUserId);
   }
 
   Future<void> openNotificationSettings() async {
@@ -367,13 +371,22 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _onToken(String token) async {
     _token = token;
     _notify();
+    final operation = _tokenOperation.then((_) => _registerToken(token));
+    _tokenOperation = operation.catchError((Object _) {});
+    await operation;
+  }
+
+  Future<void> _registerToken(String token) async {
     final userId = _userId;
-    if (userId == null || !_wantsPush || !_permissionGranted) return;
+    if (userId == null ||
+        _token != token ||
+        !_wantsPush ||
+        !_permissionGranted) {
+      return;
+    }
     if (_deviceId != null && _registeredToken == token) {
       return;
     }
-    if (_pendingRegistrationToken == token) return;
-    _pendingRegistrationToken = token;
     try {
       final deviceId = await _repository.registerDevice(
         fcmToken: token,
@@ -406,10 +419,34 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
         // A sign-out or opt-out may have happened during the API request.
         await _repository.revokeDevice(deviceId);
       }
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 409 &&
+          !_recoveringConflict &&
+          _userId == userId &&
+          _token == token) {
+        // A previous account can still own this installation's old token.
+        // Rotate it once and register the replacement for the current user.
+        _recoveringConflict = true;
+        try {
+          final messaging = _messaging;
+          // ignore: deprecated_member_use
+          await messaging?.deleteToken();
+          // ignore: deprecated_member_use
+          final replacement = await messaging?.getToken();
+          if (replacement != null && replacement != token) {
+            _token = replacement;
+            _notify();
+            await _registerToken(replacement);
+          }
+        } catch (_) {
+          // Resume or token refresh will retry when Firebase is available.
+        } finally {
+          _recoveringConflict = false;
+        }
+      }
+      // Other network or API failures are retried on reconnect or resume.
     } catch (_) {
       // The next registration event or app resume retries this registration.
-    } finally {
-      if (_pendingRegistrationToken == token) _pendingRegistrationToken = null;
     }
   }
 

@@ -117,7 +117,7 @@ String translateUi(BuildContext context, String source) {
     'Contact email' => l10n.uiContactEmail,
     'Contact phone' => l10n.uiContactPhone,
     'Continue to participants' => l10n.uiContinueToParticipants,
-    'Could not finish server sign-out. Check your connection.' => l10n.uiCouldNotFinishServerSignOutCheck,
+    'Could not sign out on this device. Please try again.' => l10n.uiCouldNotSignOutOnDevice,
     'Could not load trips. Check your connection and retry.' => l10n.uiCouldNotLoadTripsCheckYourConnection,
     'Could not mark notifications as read. Please try again.' => l10n.uiCouldNotMarkNotificationsAsReadPlease,
     'Could not read the selected image.' => l10n.uiCouldNotReadTheSelectedImage,
@@ -574,7 +574,7 @@ String translateUi(BuildContext context, String source) {
     'Connect to the internet to mark notifications as read.' => l10n.integrationMarkReadOffline,
     'Connect to the internet to verify your session or sign in.' => l10n.integrationVerifySessionOffline,
     'This image could not be displayed.' => l10n.integrationImageDisplayError,
-    'This device could not be registered yet. Safra will retry when connected.' => l10n.integrationPushRegistrationPending,
+    'Setting up notifications. Safra will retry automatically.' => l10n.integrationPushRegistrationPending,
     'today' => l10n.integrationToday,
     _ => source,
   };

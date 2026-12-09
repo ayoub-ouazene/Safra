@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/notifications/push_controller.dart';
-import '../../l10n/l10n.dart';
 import '../../l10n/localized_text.dart';
 import 'feedback/async_state_widgets.dart';
 
@@ -16,7 +14,7 @@ class PushSettingTile extends ConsumerWidget {
     final subtitle = controller.permissionBlocked
         ? 'Notifications are blocked. Enable them in your device settings.'
         : controller.registrationPending
-        ? 'This device could not be registered yet. Safra will retry when connected.'
+        ? 'Setting up notifications. Safra will retry automatically.'
         : 'Receive reservation and trip updates on this device.';
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
@@ -30,18 +28,6 @@ class PushSettingTile extends ConsumerWidget {
               onPressed: controller.openNotificationSettings,
               child: const LocalizedText('Device settings'),
             ),
-          if (controller.testToken case final token?)
-            TextButton.icon(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: token));
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SafraFeedback.info(context.l10n.pushTestTokenCopied),
-                );
-              },
-              icon: const Icon(Icons.copy_outlined, size: 18),
-              label: Text(context.l10n.pushCopyTestToken),
-            ),
         ],
       ),
       value: controller.enabled,
@@ -51,7 +37,9 @@ class PushSettingTile extends ConsumerWidget {
               if (!context.mounted) return;
               final message = switch (result) {
                 PushToggleResult.permissionDenied => 'Notifications are blocked. Enable them in your device settings.',
-                PushToggleResult.failed => 'This device could not be registered yet. Safra will retry when connected.',
+                PushToggleResult.failed =>
+                  'Could not update notification settings. Try again.',
+                PushToggleResult.pending => null,
                 _ => null,
               };
               if (message != null) {
