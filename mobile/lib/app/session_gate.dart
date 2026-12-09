@@ -68,7 +68,8 @@ class SessionGate extends ChangeNotifier {
   String? get userId => _userId;
 
   @visibleForTesting
-  void setStateForTest(SessionState value) => _setState(value);
+  void setStateForTest(SessionState value, [String? userId]) =>
+      _setState(value, userId);
 
   Future<void> check({bool keepCurrentState = false}) async {
     final id = ++_checkId;
