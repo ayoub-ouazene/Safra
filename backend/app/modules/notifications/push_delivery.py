@@ -53,6 +53,13 @@ def _claim_due(limit: int) -> list[UUID]:
         return claimed
 
 
+def _push_preview(value: str, max_bytes: int) -> str:
+    encoded = value.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return value
+    return encoded[:max_bytes - 3].decode("utf-8", errors="ignore") + "…"
+
+
 def _message(notification: Notification, device: PushDevice) -> messaging.Message:
     data = {
         "notification_id": str(notification.id),
@@ -68,7 +75,10 @@ def _message(notification: Notification, device: PushDevice) -> messaging.Messag
             data[key] = str(value)
     return messaging.Message(
         token=device.fcm_token,
-        notification=messaging.Notification(title=notification.title, body=notification.body),
+        notification=messaging.Notification(
+            title=_push_preview(notification.title, 256),
+            body=_push_preview(notification.body, 1024),
+        ),
         data=data,
         android=messaging.AndroidConfig(
             notification=messaging.AndroidNotification(

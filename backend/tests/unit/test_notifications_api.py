@@ -106,6 +106,24 @@ def test_push_outbox_dispatches_to_registered_token(client, monkeypatch):
         assert verify.get(Notification, notification_id).push_status == "sent"
 
 
+def test_push_preview_keeps_large_multibyte_announcement_deliverable():
+    title = "إعلان مهم " * 40
+    body = "تفاصيل الرحلة الطويلة " * 1000
+    notification = Notification(
+        id=uuid4(), recipient_user_id=uuid4(), notification_type="trip_announcement",
+        title=title, body=body, data_json={},
+    )
+    device = PushDevice(id=uuid4(), user_id=notification.recipient_user_id, fcm_token="test-token", platform="android")
+
+    message = push_delivery._message(notification, device)
+
+    assert len(message.notification.title.encode("utf-8")) <= 256
+    assert len(message.notification.body.encode("utf-8")) <= 1024
+    assert message.notification.body.endswith("…")
+    assert notification.title == title
+    assert notification.body == body
+
+
 def test_reservation_event_sends_push_without_changing_reservation_result(client, monkeypatch):
     agency = agency_token(client)
     token = f"fcm-{uuid4()}"
