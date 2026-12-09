@@ -28,13 +28,6 @@ class SafraOfflineBanner extends StatelessWidget {
         SafraColors.softGold,
         SafraColors.noticeText,
       ),
-      SafraConnection.syncing => (
-        Icons.sync_rounded,
-        'Synchronizing your information...',
-        '',
-        SafraColors.sage,
-        SafraColors.successText,
-      ),
       _ => (Icons.wifi_rounded, '', '', Colors.transparent, SafraColors.ink),
     };
     if (status == SafraConnection.online ||
@@ -101,7 +94,10 @@ class SafraOfflineEmptyCard extends StatelessWidget {
             size: 32,
           ),
           const SizedBox(height: SafraSpacing.sm),
-          LocalizedText("You're offline", style: SafraTypography.sectionHeading),
+          LocalizedText(
+            "You're offline",
+            style: SafraTypography.sectionHeading,
+          ),
           const SizedBox(height: SafraSpacing.sm),
           const LocalizedText(
             "This information hasn't been saved on your device yet. Connect to the internet to load it.",

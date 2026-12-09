@@ -48,6 +48,7 @@ void main() {
       'id': 'reservation-1',
       'reference_code': 'S-1',
       'trip_id': 'trip-1',
+      'trip_title': 'Test trip',
       'status': 'pending_review',
       'seat_count': 1,
       'submitted_at': '2026-12-01T08:00:00Z',
@@ -71,16 +72,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('All (1)'), findsOneWidget);
-    expect(find.text('S-1'), findsOneWidget);
+    expect(find.text('Test trip'), findsOneWidget);
+    expect(find.text('S-1'), findsNothing);
     container.invalidate(myReservationsProvider);
     await tester.pump();
     expect(find.textContaining('All (1)'), findsOneWidget);
-    expect(find.text('S-1'), findsOneWidget);
+    expect(find.text('Test trip'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     pending.complete([]);
     await tester.pumpAndSettle();
     expect(find.textContaining('All (0)'), findsOneWidget);
-    expect(find.text('S-1'), findsNothing);
+    expect(find.text('Test trip'), findsNothing);
   });
 
   testWidgets('manual reservation refresh waits for one fresh request', (
@@ -122,7 +124,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('My Reservations'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
     expect(find.text('Timimoun Red Oasis Trek'), findsNothing);
     expect(find.textContaining('All (0)'), findsOneWidget);
   });

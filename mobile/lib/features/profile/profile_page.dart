@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
+
 import '../../core/network/api_client.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/widgets/offline_banner.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/feedback/async_state_widgets.dart';
@@ -52,35 +54,39 @@ class ProfilePage extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 if (loading)
-                  SizedBox(
-                    height: (MediaQuery.sizeOf(context).height * .55).clamp(
-                      240.0,
-                      560.0,
+                  const SafraSurfaceCard(
+                    child: SizedBox(
+                      height: 220,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: CircleAvatar(backgroundColor: SafraColors.sage),
+                      ),
                     ),
-                    child: const Center(child: CircularProgressIndicator()),
                   )
                 else if (failed ||
                     person == null ||
                     identity.valueOrNull == null)
                   identity.error is OfflineCacheMiss ||
                           profile.error is OfflineCacheMiss
-                      ? SafraOfflineEmptyCard(onRetry: () {
-                          ref.invalidate(identityProvider);
-                          ref.invalidate(travelerProfileProvider);
-                        })
+                      ? SafraOfflineEmptyCard(
+                          onRetry: () {
+                            ref.invalidate(identityProvider);
+                            ref.invalidate(travelerProfileProvider);
+                          },
+                        )
                       : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const LocalizedText(_Copy.loadError),
-                      TextButton(
-                        onPressed: () {
-                          ref.invalidate(identityProvider);
-                          ref.invalidate(travelerProfileProvider);
-                        },
-                        child: const LocalizedText(_Copy.retry),
-                      ),
-                    ],
-                  )
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const LocalizedText(_Copy.loadError),
+                            TextButton(
+                              onPressed: () {
+                                ref.invalidate(identityProvider);
+                                ref.invalidate(travelerProfileProvider);
+                              },
+                              child: const LocalizedText(_Copy.retry),
+                            ),
+                          ],
+                        )
                 else ...[
                   SafraSurfaceCard(
                     padding: const EdgeInsets.all(16),
@@ -120,7 +126,7 @@ class ProfilePage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final (label, value) in [
-                          ('Phone number', person.phone),
+                          ('Phone number', displayAlgerianPhone(person.phone)),
                           (
                             'Date of birth',
                             person.birthDate == null
@@ -142,7 +148,10 @@ class ProfilePage extends ConsumerWidget {
                         ])
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: LocalizedText(label, style: SafraTypography.caption),
+                            title: LocalizedText(
+                              label,
+                              style: SafraTypography.caption,
+                            ),
                             subtitle: SelectableText(
                               value?.isNotEmpty == true
                                   ? value!
@@ -154,24 +163,28 @@ class ProfilePage extends ConsumerWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 24),
-                const LocalizedText(
-                  _Copy.settings,
-                  style: SafraTypography.sectionHeading,
-                ),
-                const LanguageSettingTile(),
-                const PushSettingTile(),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.help_outline),
-                  title: const LocalizedText(_Copy.help),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const _HelpPage()),
+                if (!loading) ...[
+                  const SizedBox(height: 24),
+                  const LocalizedText(
+                    _Copy.settings,
+                    style: SafraTypography.sectionHeading,
                   ),
-                ),
-                const SizedBox(height: 24),
-                const ProfileLogoutButton(),
+                  const LanguageSettingTile(),
+                  const PushSettingTile(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.help_outline),
+                    title: const LocalizedText(_Copy.help),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const _HelpPage(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const ProfileLogoutButton(),
+                ],
               ],
             ),
           ),
@@ -204,7 +217,7 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
     if (_initialized) return;
     _initialized = true;
     _name.text = person.fullName;
-    _phone.text = person.phone ?? '';
+    _phone.text = displayAlgerianPhone(person.phone);
     _city.text = person.homeCity ?? '';
     _birthDate = person.birthDate;
     _wilaya = person.homeWilayaCode;
@@ -319,7 +332,10 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
                                 maxLength: 160,
                                 textCapitalization: TextCapitalization.words,
                                 decoration: InputDecoration(
-                                  labelText: translateUi(context, _Copy.fullName),
+                                  labelText: translateUi(
+                                    context,
+                                    _Copy.fullName,
+                                  ),
                                 ),
                                 validator: (value) =>
                                     value == null || !hasNameLetter(value)
@@ -378,12 +394,11 @@ class _HelpPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: const SafraPageAppBar(title: _Copy.help),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: const [
-          SafraPageHeader(title: _Copy.help, showBack: true),
-          SizedBox(height: 24),
           LocalizedText(_Copy.helpBody, style: SafraTypography.body),
         ],
       ),

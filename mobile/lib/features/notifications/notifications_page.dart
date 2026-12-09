@@ -110,6 +110,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Widget build(BuildContext context) {
     final inbox = ref.watch(notificationsProvider);
     return Scaffold(
+      appBar: SafraPageAppBar(
+        title: _Copy.title,
+        showBack:
+            widget.bottomNavigationBar != null && Navigator.canPop(context),
+      ),
       bottomNavigationBar: widget.bottomNavigationBar,
       body: SafeArea(
         child: Center(
@@ -132,13 +137,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(20),
                 children: [
-                  SafraPageHeader(
-                    title: _Copy.title,
-                    showBack:
-                        widget.bottomNavigationBar != null &&
-                        Navigator.canPop(context),
-                  ),
-                  const SizedBox(height: 16),
                   const LastSyncedLabel(
                     scope: CacheScopeKey('notifications', 'all'),
                   ),

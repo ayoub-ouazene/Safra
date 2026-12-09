@@ -164,6 +164,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: const SafraPageAppBar(title: 'Filter Trips'),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -173,8 +174,6 @@ class _FilterPageState extends ConsumerState<FilterPage> {
           24,
         ),
         children: [
-          const SafraPageHeader(title: 'Filter Trips', showBack: true),
-          const SizedBox(height: 20),
           if (_loading)
             SizedBox(
               height: (MediaQuery.sizeOf(context).height * .55).clamp(

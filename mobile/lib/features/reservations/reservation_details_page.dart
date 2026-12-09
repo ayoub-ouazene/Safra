@@ -4,6 +4,7 @@ import '../../l10n/ui_translation.dart';
 import '../../l10n/translation_lookup.dart';
 
 import 'package:flutter/material.dart';
+
 import '../../core/network/api_client.dart';
 
 import '../../core/widgets/feedback/async_state_widgets.dart';
@@ -38,28 +39,19 @@ class ReservationDetailsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reservationDetailsProvider(reservationId));
     return Scaffold(
+      appBar: const SafraPageAppBar(
+        title: 'Details',
+        fallbackPath: '/traveler',
+      ),
       body: SafeArea(
         child: state.isLoading && state.valueOrNull == null
-            ? Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: SafraSpacing.screen,
-                    ),
-                    child: SafraPageHeader(
-                      title: 'Reservation Details',
-                      showBack: true,
-                    ),
-                  ),
-                  const Expanded(
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ],
-              )
+            ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: () async {
                   await ref.read(offlineCacheProvider).invalidateCollections([
-                    'traveler_reservations', 'traveler_reservation_detail', 'public_trip_detail',
+                    'traveler_reservations',
+                    'traveler_reservation_detail',
+                    'public_trip_detail',
                   ], discardSaved: false);
                   if (!context.mounted) return;
                   final details = reservationDetailsProvider(reservationId);
@@ -79,31 +71,30 @@ class ReservationDetailsPage extends ConsumerWidget {
                     24,
                   ),
                   children: [
-                    const SafraPageHeader(
-                      title: 'Reservation Details',
-                      showBack: true,
-                    ),
-                    const SizedBox(height: 16),
                     state.when(
                       skipLoadingOnRefresh: true,
                       skipLoadingOnReload: true,
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (error, _) => error is OfflineCacheMiss ? SafraOfflineEmptyCard(
-                        onRetry: () => ref.invalidate(reservationDetailsProvider(reservationId)),
-                      ) : Column(
-                        children: [
-                          const LocalizedText(
-                            'Unable to load reservations. Check your connection and retry.',
-                          ),
-                          TextButton(
-                            onPressed: () => ref.invalidate(
-                              reservationDetailsProvider(reservationId),
+                      error: (error, _) => error is OfflineCacheMiss
+                          ? SafraOfflineEmptyCard(
+                              onRetry: () => ref.invalidate(
+                                reservationDetailsProvider(reservationId),
+                              ),
+                            )
+                          : Column(
+                              children: [
+                                const LocalizedText(
+                                  'Unable to load reservations. Check your connection and retry.',
+                                ),
+                                TextButton(
+                                  onPressed: () => ref.invalidate(
+                                    reservationDetailsProvider(reservationId),
+                                  ),
+                                  child: const LocalizedText('Retry'),
+                                ),
+                              ],
                             ),
-                            child: const LocalizedText('Retry'),
-                          ),
-                        ],
-                      ),
                       data: (details) => details == null
                           ? const LocalizedText('Reservation not found.')
                           : _ReservationContent(details: details),
@@ -127,7 +118,9 @@ class _ReservationContent extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LastSyncedLabel(scope: CacheScopeKey('traveler_reservation_detail', details.id)),
+        LastSyncedLabel(
+          scope: CacheScopeKey('traveler_reservation_detail', details.id),
+        ),
         SafraSurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,11 +129,6 @@ class _ReservationContent extends ConsumerWidget {
                 details.trip.title,
                 translate: false,
                 style: SafraTypography.pageTitle,
-              ),
-              const SizedBox(height: 8),
-              LocalizedText(
-                'Reference: ${details.referenceCode}',
-                style: SafraTypography.secondary,
               ),
               const SizedBox(height: 12),
               SafraStatusBadge(
@@ -441,6 +429,15 @@ class _ReservationContent extends ConsumerWidget {
             ),
           ),
         ],
+        ExpansionTile(
+          title: const LocalizedText('Booking reference'),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SelectableText(details.referenceCode),
+            ),
+          ],
+        ),
         const SizedBox(height: 20),
         if (details.status == 'confirmed')
           OutlinedButton.icon(
@@ -458,12 +455,15 @@ class _ReservationContent extends ConsumerWidget {
             details.formVersionId != null)
           OutlinedButton.icon(
             icon: const Icon(Icons.edit_outlined),
-            onPressed: !ref.read(connectivityServiceProvider).canUseBackend ||
-                details.participants.length != details.seatCount ? null : () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => EditReservationPage(reservation: details),
-              ),
-            ),
+            onPressed:
+                !ref.read(connectivityServiceProvider).canUseBackend ||
+                    details.participants.length != details.seatCount
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => EditReservationPage(reservation: details),
+                    ),
+                  ),
             label: const LocalizedText('Edit request'),
           ),
         if (const {'pending_review', 'waitlisted'}.contains(details.status) &&

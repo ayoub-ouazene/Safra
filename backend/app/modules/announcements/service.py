@@ -50,12 +50,14 @@ class AnnouncementService:
             Reservation.trip_id == trip.id,
             Reservation.status == "confirmed",
         )))
+        agency = self.db.get(AgencyProfile, trip.agency_id)
+        agency_name = agency.agency_name if agency else "The agency"
         for recipient_id in recipients:
             add_notification(self.db, Notification(
                 id=uuid4(),
                 recipient_user_id=recipient_id,
                 notification_type="trip_announcement",
-                title=announcement.title,
+                title=f"{agency_name}: {announcement.title}"[:180],
                 body=announcement.body,
                 data_json={"trip_id": str(trip.id), "announcement_id": str(announcement.id)},
                 related_trip_id=trip.id,

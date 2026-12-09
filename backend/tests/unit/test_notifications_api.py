@@ -154,6 +154,8 @@ def test_reservation_event_sends_push_without_changing_reservation_result(client
     assert len(sent) == 1
     assert sent[0].token == token
     assert sent[0].data["reservation_id"] == response.json()["id"]
+    assert "Test Traveler" in sent[0].notification.body
+    assert response.json()["reference_code"] not in sent[0].notification.body
 
 
 def test_push_dispatch_endpoint_requires_cron_secret(client, monkeypatch):

@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 class TravelerRegistration(BaseModel):
     email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=6, max_length=128)
     first_name: ProfileName
     last_name: ProfileName
     phone_e164: AlgerianPhone
@@ -41,7 +41,7 @@ class TravelerRegistration(BaseModel):
 
 class AgencyRegistration(AgencyLocationDetails):
     email: ContactEmail
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=6, max_length=128)
     agency_name: AgencyName
     contact_phone_e164: AgencyPhone
 

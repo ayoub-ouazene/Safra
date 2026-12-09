@@ -159,6 +159,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiAtLeast12Characters => 'At least 12 characters';
 
   @override
+  String get uiAtLeast6Characters => 'At least 6 characters';
+
+  @override
   String get uiAttachAFile => 'Attach a file';
 
   @override
@@ -1078,6 +1081,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiRegistrationQuestions => 'Registration Questions';
 
   @override
+  String get uiRegisterAsMe => 'Register as me';
+
+  @override
   String get uiReject => 'reject';
 
   @override
@@ -1505,6 +1511,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiUseAtLeast12Characters => 'Use at least 12 characters';
+
+  @override
+  String get uiUseAtLeast6Characters => 'Use at least 6 characters';
+
+  @override
+  String get uiUse6To128Characters => 'Use 6 to 128 characters';
 
   @override
   String get uiUseAtMost128Characters => 'Use at most 128 characters';
@@ -2029,6 +2041,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notificationTripCancelled(String trip) {
     return 'The trip \'$trip\' has been cancelled by the agency.';
+  }
+
+  @override
+  String notificationTripCancelledByAgency(String agency, String trip) {
+    return '$agency cancelled the trip \'$trip\'.';
+  }
+
+  @override
+  String notificationTravelerRequest(String traveler, String trip) {
+    return '$traveler requested a place on $trip.';
+  }
+
+  @override
+  String notificationTravelerCancellationRequest(String traveler, String trip) {
+    return '$traveler requested to cancel a reservation for $trip.';
+  }
+
+  @override
+  String notificationAgencyConfirmed(String agency, String trip) {
+    return '$agency confirmed your reservation for $trip.';
+  }
+
+  @override
+  String notificationAgencyDeclined(String agency, String trip) {
+    return '$agency declined your reservation for $trip.';
+  }
+
+  @override
+  String notificationAgencyWaitlisted(String agency, String trip) {
+    return '$agency waitlisted your reservation for $trip.';
+  }
+
+  @override
+  String notificationAgencyCancellationApproved(String agency, String trip) {
+    return '$agency approved cancellation of your reservation for $trip.';
+  }
+
+  @override
+  String notificationReason(String reason) {
+    return 'Reason: $reason';
   }
 
   @override

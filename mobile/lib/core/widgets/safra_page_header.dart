@@ -116,7 +116,9 @@ class SafraPageAppBar extends StatelessWidget implements PreferredSizeWidget {
         onBack:
             onBack ??
             (() {
-              if (context.canPop()) {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else if (context.canPop()) {
                 context.pop();
               } else if (fallbackPath != null) {
                 context.go(fallbackPath!);

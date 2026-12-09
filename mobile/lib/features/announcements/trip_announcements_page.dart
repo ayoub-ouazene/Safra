@@ -26,6 +26,7 @@ class TripAnnouncementsPage extends ConsumerWidget {
         ? null
         : ref.watch(tripAnnouncementsProvider(id));
     return Scaffold(
+      appBar: const SafraPageAppBar(title: _Copy.title),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -33,20 +34,26 @@ class TripAnnouncementsPage extends ConsumerWidget {
             child: RefreshIndicator(
               onRefresh: () async {
                 if (updates != null) {
-                  await ref.read(offlineCacheProvider).invalidateCollections(['traveler_announcements'], discardSaved: false);
+                  await ref.read(offlineCacheProvider).invalidateCollections([
+                    'traveler_announcements',
+                  ], discardSaved: false);
                   if (!context.mounted) return;
                   ref.invalidate(tripAnnouncementsProvider(id!));
                   try {
                     await ref.read(tripAnnouncementsProvider(id).future);
-                  } catch (_) { /* Shown by the provider. */ }
+                  } catch (_) {
+                    /* Shown by the provider. */
+                  }
                 }
               },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const SafraPageHeader(title: _Copy.title, showBack: true),
-                  if (id != null) LastSyncedLabel(scope: CacheScopeKey('traveler_announcements', id)),
+                  if (id != null)
+                    LastSyncedLabel(
+                      scope: CacheScopeKey('traveler_announcements', id),
+                    ),
                   const SizedBox(height: 16),
                   const LocalizedText(
                     _Copy.broadcast,
@@ -124,19 +131,24 @@ class TripAnnouncementsPage extends ConsumerWidget {
                         ),
                         child: const Center(child: CircularProgressIndicator()),
                       ),
-                      error: (error, _) => error is OfflineCacheMiss ? SafraOfflineEmptyCard(
-                        onRetry: () => ref.invalidate(tripAnnouncementsProvider(id!)),
-                      ) : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const LocalizedText(_Copy.error),
-                          TextButton(
-                            onPressed: () =>
-                                ref.invalidate(tripAnnouncementsProvider(id!)),
-                            child: const LocalizedText(_Copy.retry),
-                          ),
-                        ],
-                      ),
+                      error: (error, _) => error is OfflineCacheMiss
+                          ? SafraOfflineEmptyCard(
+                              onRetry: () => ref.invalidate(
+                                tripAnnouncementsProvider(id!),
+                              ),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const LocalizedText(_Copy.error),
+                                TextButton(
+                                  onPressed: () => ref.invalidate(
+                                    tripAnnouncementsProvider(id!),
+                                  ),
+                                  child: const LocalizedText(_Copy.retry),
+                                ),
+                              ],
+                            ),
                     ),
                 ],
               ),

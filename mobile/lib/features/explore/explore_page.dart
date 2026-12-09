@@ -120,7 +120,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     }
   }
 
-  Future<void> _loadTrips({required bool reset, bool keepVisible = false}) async {
+  Future<void> _loadTrips({
+    required bool reset,
+    bool keepVisible = false,
+  }) async {
     if (!ApiConfig.useApi) {
       setState(() {
         _loading = false;
@@ -238,12 +241,15 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         _loadTrips(reset: true, keepVisible: true);
       }
     });
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: _tripList(),
+    return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Explore Algeria', showBack: false),
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: _tripList(),
+          ),
         ),
       ),
     );
@@ -264,10 +270,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         onRefresh: () async {
           _manualRefresh = true;
           try {
-            await ref.read(offlineCacheProvider).invalidateCollections(
-              ['public_trips'],
-              discardSaved: false,
-            );
+            await ref.read(offlineCacheProvider).invalidateCollections([
+              'public_trips',
+            ], discardSaved: false);
             if (mounted) await _loadTrips(reset: true, keepVisible: true);
           } finally {
             _manualRefresh = false;
@@ -281,8 +286,6 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             24,
           ),
           children: [
-            const SafraPageHeader(title: 'Explore Algeria'),
-            const SizedBox(height: 4),
             const LocalizedText(
               'Trips published by travel agencies',
               style: SafraTypography.secondary,
@@ -355,7 +358,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     builder: (context, _) => LocalizedText(
                       !ref.read(connectivityServiceProvider).showingSavedData
                           ? (_total == 1 ? '1 trip' : '$_total trips')
-                          : context.l10n.integrationSavedTripCount(_items.length),
+                          : context.l10n.integrationSavedTripCount(
+                              _items.length,
+                            ),
                       style: SafraTypography.sectionHeading,
                     ),
                   ),
@@ -436,7 +441,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: RemoteTripCard(
                     result: result,
-                    offline: ref.read(connectivityServiceProvider).showingSavedData,
+                    offline: ref
+                        .read(connectivityServiceProvider)
+                        .showingSavedData,
                   ),
                 ),
               ),

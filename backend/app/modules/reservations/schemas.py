@@ -113,6 +113,8 @@ class ReservationListItem(BaseModel):
     status: str
     seat_count: int
     submitted_at: datetime
+    primary_name: str | None = None
+    trip_title: str | None = None
 
 
 class ReservationDecisionRequest(BaseModel):

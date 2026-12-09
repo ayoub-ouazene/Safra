@@ -166,7 +166,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
               labelText: translateUi(context, 'Create password'),
-              helperText: translateUi(context, 'At least 12 characters'),
+              helperText: translateUi(context, 'At least 6 characters'),
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
                 tooltip: translateUi(
@@ -182,8 +182,8 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
               ),
             ),
             validator: (value) {
-              if (value == null || value.runes.length < 12) {
-                return translateUi(context, 'Use at least 12 characters');
+              if (value == null || value.runes.length < 6) {
+                return translateUi(context, 'Use at least 6 characters');
               }
               if (value.runes.length > 128) {
                 return translateUi(context, 'Use at most 128 characters');

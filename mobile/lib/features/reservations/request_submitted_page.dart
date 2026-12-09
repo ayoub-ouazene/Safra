@@ -33,6 +33,7 @@ class RequestSubmittedPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: const SafraPageAppBar(title: 'Request sent'),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -42,8 +43,6 @@ class RequestSubmittedPage extends ConsumerWidget {
           24,
         ),
         children: [
-          const SafraPageHeader(title: 'Request sent', showBack: true),
-          const SizedBox(height: 28),
           const CircleAvatar(
             radius: 36,
             backgroundColor: SafraColors.sage,

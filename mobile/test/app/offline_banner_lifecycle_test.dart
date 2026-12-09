@@ -47,7 +47,7 @@ class _Cache extends OfflineCacheService {
 
 void main() {
   testWidgets(
-    'app shows offline, outage and syncing banners and preserves its screen',
+    'app shows offline status and synchronizes quietly after reconnect',
     (tester) async {
       var interfaces = [ConnectivityResult.wifi];
       var reachable = true;
@@ -103,12 +103,14 @@ void main() {
       reachable = true;
       await connection.check();
       await tester.pump();
-      expect(find.text('Synchronizing your information...'), findsOneWidget);
+      expect(find.text('Synchronizing your information...'), findsNothing);
+      expect(find.text('Cached screen'), findsOneWidget);
       expect(cache.calls, 1);
       cache.refreshed.complete(1);
       await tester.pumpAndSettle();
       expect(find.text('Synchronizing your information...'), findsNothing);
       expect(find.text("You're offline"), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
       expect(find.text('Cached screen'), findsOneWidget);
       expect(connection.status, SafraConnection.online);
       await tester.pumpWidget(const SizedBox.shrink());

@@ -264,6 +264,27 @@ void main() {
                     'Agency-authored update',
                   ),
                 ),
+                Text(
+                  localizedNotificationBody(
+                    context,
+                    'reservation_submitted',
+                    'Leila requested a place on Desert Trek.',
+                  ),
+                ),
+                Text(
+                  localizedNotificationBody(
+                    context,
+                    'reservation_submitted',
+                    'ABCD1234 was submitted for Desert Trek.',
+                  ),
+                ),
+                Text(
+                  localizedNotificationBody(
+                    context,
+                    'reservation_confirmed',
+                    'Safra Agency confirmed your reservation for Desert Trek.',
+                  ),
+                ),
                 Text(localizedStatus(context, 'cancelled_by_traveler')),
               ],
             ),
@@ -274,6 +295,12 @@ void main() {
     expect(find.text('الحجز على قائمة الانتظار'), findsOneWidget);
     expect(find.text('ألغت الوكالة الرحلة «Desert Trek».'), findsOneWidget);
     expect(find.text('Agency-authored update'), findsOneWidget);
+    expect(find.text('طلب Leila مكانًا في رحلة Desert Trek.'), findsOneWidget);
+    expect(find.textContaining('ABCD1234'), findsNothing);
+    expect(
+      find.text('أكدت Safra Agency حجزك في رحلة Desert Trek.'),
+      findsOneWidget,
+    );
     expect(find.text('ألغاه المسافر'), findsOneWidget);
   });
 

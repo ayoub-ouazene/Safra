@@ -23,6 +23,11 @@ String? normalizedAlgerianPhone(String raw) {
       : null;
 }
 
+String displayAlgerianPhone(String? value) {
+  final phone = value?.trim() ?? '';
+  return phone.startsWith('+213') ? '0${phone.substring(4)}' : phone;
+}
+
 String calendarDate(DateTime date) => date.toIso8601String().split('T').first;
 
 class TravelerContactFields extends ConsumerWidget {

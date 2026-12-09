@@ -134,11 +134,13 @@ class TripService:
             Reservation.trip_id == trip.id,
             Reservation.status.in_(["pending_review", "confirmed", "waitlisted", "cancellation_requested"]),
         )))
+        agency = self.db.get(AgencyProfile, trip.agency_id)
+        agency_name = agency.agency_name if agency else "The agency"
         for reservation in reservations:
             add_notification(self.db, Notification(
                 id=uuid4(), recipient_user_id=reservation.booker_user_id,
                 notification_type="trip_cancelled", title="Trip cancelled",
-                body=f"The trip '{trip.title}' has been cancelled by the agency.",
+                body=f"{agency_name} cancelled the trip '{trip.title}'.",
                 data_json={"trip_id": str(trip.id), "reservation_id": str(reservation.id)},
                 related_trip_id=trip.id, related_reservation_id=reservation.id,
                 created_at=now,

@@ -391,6 +391,12 @@ abstract class AppLocalizations {
   /// **'At least 12 characters'**
   String get uiAtLeast12Characters;
 
+  /// No description provided for @uiAtLeast6Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get uiAtLeast6Characters;
+
   /// No description provided for @uiAttachAFile.
   ///
   /// In en, this message translates to:
@@ -2125,6 +2131,12 @@ abstract class AppLocalizations {
   /// **'Registration Questions'**
   String get uiRegistrationQuestions;
 
+  /// No description provided for @uiRegisterAsMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as me'**
+  String get uiRegisterAsMe;
+
   /// No description provided for @uiReject.
   ///
   /// In en, this message translates to:
@@ -2923,6 +2935,18 @@ abstract class AppLocalizations {
   /// **'Use at least 12 characters'**
   String get uiUseAtLeast12Characters;
 
+  /// No description provided for @uiUseAtLeast6Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 6 characters'**
+  String get uiUseAtLeast6Characters;
+
+  /// No description provided for @uiUse6To128Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 6 to 128 characters'**
+  String get uiUse6To128Characters;
+
   /// No description provided for @uiUseAtMost128Characters.
   ///
   /// In en, this message translates to:
@@ -3672,6 +3696,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The trip \'{trip}\' has been cancelled by the agency.'**
   String notificationTripCancelled(String trip);
+
+  /// No description provided for @notificationTripCancelledByAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} cancelled the trip \'{trip}\'.'**
+  String notificationTripCancelledByAgency(String agency, String trip);
+
+  /// No description provided for @notificationTravelerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{traveler} requested a place on {trip}.'**
+  String notificationTravelerRequest(String traveler, String trip);
+
+  /// No description provided for @notificationTravelerCancellationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{traveler} requested to cancel a reservation for {trip}.'**
+  String notificationTravelerCancellationRequest(String traveler, String trip);
+
+  /// No description provided for @notificationAgencyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} confirmed your reservation for {trip}.'**
+  String notificationAgencyConfirmed(String agency, String trip);
+
+  /// No description provided for @notificationAgencyDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} declined your reservation for {trip}.'**
+  String notificationAgencyDeclined(String agency, String trip);
+
+  /// No description provided for @notificationAgencyWaitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} waitlisted your reservation for {trip}.'**
+  String notificationAgencyWaitlisted(String agency, String trip);
+
+  /// No description provided for @notificationAgencyCancellationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} approved cancellation of your reservation for {trip}.'**
+  String notificationAgencyCancellationApproved(String agency, String trip);
+
+  /// No description provided for @notificationReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String notificationReason(String reason);
 
   /// No description provided for @notificationCancellationSubmitted.
   ///

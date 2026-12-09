@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
+
 import '../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../core/network/api_client.dart';
 
 import '../../providers/reservation_providers.dart';
@@ -167,6 +170,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
         (double.tryParse(widget.trip.pricePerPersonDzd) ?? 0) *
         widget.participants.length;
     return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Review'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           SafraSpacing.screen,
@@ -175,8 +179,6 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
           24,
         ),
         children: [
-          const SafraPageHeader(title: 'Review Reservation', showBack: true),
-          const SizedBox(height: 20),
           _ReviewCard(
             title: 'Trip',
             text:

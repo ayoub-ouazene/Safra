@@ -29,6 +29,8 @@ import '../../../providers/offline_cache_providers.dart';
 import '../../../providers/trip_providers.dart';
 import '../../../providers/api_providers.dart';
 import '../../notifications/notifications_page.dart';
+import '../../profile/traveler_contact_fields.dart'
+    show displayAlgerianPhone, normalizedAlgerianPhone;
 import '../../../data/models/reservation_models.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
@@ -52,15 +54,21 @@ class AgencyDashboardPage extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           await ref.read(offlineCacheProvider).invalidateCollections([
-            'agency_profile', 'agency_trips', 'agency_reservations',
+            'agency_profile',
+            'agency_trips',
+            'agency_reservations',
           ], discardSaved: false);
           if (!context.mounted) return;
           ref.invalidate(agencyProfileProvider);
           ref.invalidate(agencyTripsProvider);
-          try { await Future.wait([
-            ref.read(agencyProfileProvider.future),
-            ref.read(agencyTripsProvider.future),
-          ]); } catch (_) { /* The watched providers display the error. */ }
+          try {
+            await Future.wait([
+              ref.read(agencyProfileProvider.future),
+              ref.read(agencyTripsProvider.future),
+            ]);
+          } catch (_) {
+            /* The watched providers display the error. */
+          }
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -712,7 +720,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
             _original = value;
             _name.text = value.name;
             _email.text = value.email ?? '';
-            _phone.text = value.phone;
+            _phone.text = displayAlgerianPhone(value.phone);
             _city.text = value.city ?? '';
             _address.text = value.address ?? '';
             _description.text = value.description ?? '';
@@ -822,10 +830,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     validator: (value) {
       final text = value?.trim() ?? '';
       if (requiredField && text.isEmpty) return 'Enter $label';
-      if (controller == _phone &&
-          text != _original.phone &&
-          !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(text)) {
-        return 'Enter a valid international phone number';
+      if (controller == _phone && normalizedAlgerianPhone(text) == null) {
+        return 'Enter a valid Algerian phone number';
       }
       if (controller == _email &&
           text.isNotEmpty &&
@@ -843,8 +849,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     try {
       await ref.read(agencyActionProvider.notifier).updateProfile({
         'agency_name': _name.text.trim(),
-        if (_phone.text.trim() != _original.phone)
-          'contact_phone_e164': _phone.text.trim(),
+        if (normalizedAlgerianPhone(_phone.text) != _original.phone)
+          'contact_phone_e164': normalizedAlgerianPhone(_phone.text),
         if (_email.text.trim() != (_original.email ?? ''))
           'contact_email': _email.text.trim().isEmpty
               ? null
@@ -931,6 +937,9 @@ class _AgencyReservationsPageState
               .where(
                 (item) =>
                     _search.isEmpty ||
+                    (item.primaryName ?? '').toLowerCase().contains(
+                      _search.toLowerCase(),
+                    ) ||
                     item.referenceCode.toLowerCase().contains(
                       _search.toLowerCase(),
                     ),
@@ -1058,7 +1067,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
     final busy =
         ref.watch(agencyReservationMutationProvider)[reservationId] == true;
     return Scaffold(
-      appBar: AgencyTopBar(title: 'Request #$reservationId'),
+      appBar: const AgencyTopBar(title: 'Details'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: reservation.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -1080,16 +1089,13 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               style: SafraTypography.pageTitle,
             ),
             const SizedBox(height: SafraSpacing.sm),
-            Row(
-              children: [
-                LocalizedText(
-                  item.referenceCode,
-                  translate: false,
-                  style: SafraTypography.secondary,
-                ),
-                const Spacer(),
-                AgencyStatusBadge(status: item.status),
-              ],
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AgencyStatusBadge(status: item.status),
+            ),
+            ExpansionTile(
+              title: const LocalizedText('Booking reference'),
+              children: [SelectableText(item.referenceCode)],
             ),
             const SizedBox(height: SafraSpacing.section),
             LocalizedText(
@@ -1115,7 +1121,9 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                   title: LocalizedText(participant.fullName, translate: false),
                   subtitle: LocalizedText(
                     [
-                      participant.phone,
+                      participant.phone == null
+                          ? null
+                          : displayAlgerianPhone(participant.phone),
                       participant.email,
                     ].whereType<String>().join(' · '),
                   ),
@@ -1208,7 +1216,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
         builder: (dialog) => AlertDialog(
           title: const LocalizedText('Confirm waiting traveler?'),
           content: LocalizedText(
-            'Reserve ${item.seatCount} seat(s) for ${item.referenceCode}?',
+            'Reserve ${item.seatCount} seat(s) for ${item.primaryName ?? 'this traveler'}?',
           ),
           actions: [
             TextButton(
@@ -1535,7 +1543,9 @@ class _AgencyParticipantsPageState
                               ),
                               const SizedBox(height: 3),
                               LocalizedText(
-                                '${participant.referenceCode} · ${participant.phone ?? translateUi(context, 'No phone')}',
+                                participant.phone == null
+                                    ? translateUi(context, 'No phone')
+                                    : displayAlgerianPhone(participant.phone),
                                 translate: false,
                                 style: SafraTypography.secondary,
                               ),
@@ -1622,7 +1632,7 @@ class AgencyWaitingListPage extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               LocalizedText(
-                                items[index].referenceCode,
+                                items[index].primaryName ?? 'Traveler request',
                                 style: SafraTypography.cardTitle,
                               ),
                               const SizedBox(height: 3),
@@ -1745,14 +1755,18 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                 TextField(
                   controller: _title,
                   onChanged: _textChanged,
-                  decoration: InputDecoration(labelText: translateUi(context, 'Form title')),
+                  decoration: InputDecoration(
+                    labelText: translateUi(context, 'Form title'),
+                  ),
                 ),
                 const SizedBox(height: SafraSpacing.lg),
                 TextField(
                   controller: _instructions,
                   onChanged: _textChanged,
                   maxLines: 3,
-                  decoration: InputDecoration(labelText: translateUi(context, 'Instructions')),
+                  decoration: InputDecoration(
+                    labelText: translateUi(context, 'Instructions'),
+                  ),
                 ),
                 const SizedBox(height: SafraSpacing.section),
                 for (var index = 0; index < _fields.length; index++)
@@ -2504,7 +2518,7 @@ class _RecentReservations extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: SafraSpacing.sm),
               child: ListTile(
                 title: LocalizedText(
-                  reservation.referenceCode,
+                  reservation.primaryName ?? 'Traveler request',
                   translate: false,
                 ),
                 subtitle: LocalizedText('${reservation.seatCount} spot(s)'),
@@ -2561,7 +2575,7 @@ Future<bool> _confirmCancellation(
       builder: (dialog) => AlertDialog(
         title: const LocalizedText('Approve cancellation?'),
         content: LocalizedText(
-          'Cancel ${reservation.referenceCode} and release ${reservation.seatCount} reserved seat(s)?',
+          'Cancel the reservation for ${reservation.primaryName ?? 'this traveler'} and release ${reservation.seatCount} reserved seat(s)?',
         ),
         actions: [
           TextButton(
@@ -2601,7 +2615,7 @@ class _ReservationCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             onTap: onTap,
             title: LocalizedText(
-              reservation.referenceCode,
+              reservation.primaryName ?? 'Traveler request',
               style: SafraTypography.cardTitle,
             ),
             subtitle: LocalizedText('${reservation.seatCount} spot(s)'),
@@ -2674,7 +2688,7 @@ class _ProfileIdentity extends StatelessWidget {
             ),
             AgencyStatusBadge(status: profile.verificationStatus),
             LocalizedText(
-              profile.phone,
+              displayAlgerianPhone(profile.phone),
               translate: false,
               style: SafraTypography.secondary,
             ),

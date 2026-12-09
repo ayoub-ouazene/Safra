@@ -65,6 +65,10 @@ def test_publishing_announcement_notifies_confirmed_bookers(client):
         json={"title": "Bus update", "body": "The bus leaves from Gate 2"},
     )
     assert created.status_code == 201, created.text
+    alerts = client.get("/api/v1/me/notifications", headers=traveler).json()
+    announcement_alert = next(item for item in alerts if item["notification_type"] == "trip_announcement")
+    assert confirmed.json()["trip"]["agency_name"] in announcement_alert["title"]
+    assert announcement_alert["body"] == "The bus leaves from Gate 2"
 
 
 def test_other_agency_cannot_publish_for_trip(client):

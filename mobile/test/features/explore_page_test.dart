@@ -69,7 +69,7 @@ void main() {
     await tester.tap(find.text('Bookings').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('My Reservations'), findsWidgets);
+    expect(find.text('Bookings'), findsWidgets);
   });
 }
 
