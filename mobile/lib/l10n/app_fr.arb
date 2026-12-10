@@ -1,0 +1,1007 @@
+{
+  "@@locale": "fr",
+  "language": "Langue",
+  "useDeviceLanguage": "Langue de l’appareil",
+  "english": "English",
+  "french": "Français",
+  "arabic": "العربية",
+  "back": "Retour",
+  "explore": "Explorer",
+  "bookings": "Réservations",
+  "alerts": "Alertes",
+  "profile": "Profil",
+  "home": "Accueil",
+  "trips": "Voyages",
+  "settings": "Paramètres de l’appareil",
+  "uiThereIsNotEnoughCapacityForThis": "Il n'y a pas assez de capacité pour cette demande.",
+  "ui1Day": "1 jour",
+  "ui1Trip": "1 voyage",
+  "uiA": "Un",
+  "uiActive": "actif",
+  "uiActiveTrips": "Voyages actifs",
+  "uiActiveTrips2": "Voyages actifs",
+  "uiAddAtLeastOneQuestion": "Ajoutez au moins une question.",
+  "uiAddCompanion": "Ajouter un compagnon",
+  "uiAddQuestionField": "Ajouter un champ de question",
+  "uiAddress": "Adresse",
+  "uiAgencyName": "Nom de l'agence",
+  "uiAgencyPortal": "Portail de l'agence",
+  "uiAgencyProfile": "Profil de l'agence",
+  "uiAll": "tout",
+  "uiAll2": "Tout",
+  "uiAllMyReservations": "Toutes mes réservations",
+  "uiAllowCompanions": "Autoriser les compagnons",
+  "uiAlreadyHaveAnAccountSignIn": "Vous avez déjà un compte ? Connectez-vous",
+  "uiAnAgencySessionIsRequired": "Une session d’agence est requise.",
+  "uiAnnouncementPublished": "Annonce publiée",
+  "uiAnnouncementTitle": "Titre de l'annonce",
+  "uiAnnouncementsCouldNotBeLoadedCheckYour": "Les annonces n'ont pas pu être chargées. Vérifiez votre connexion et l'accès à la réservation confirmée.",
+  "uiAny": "N'importe lequel",
+  "uiAnyDestination": "N'importe quelle destination",
+  "uiAnyWilaya": "Toute wilaya",
+  "uiAppliesTo": "S'applique à",
+  "uiApplyFilters": "Appliquer des filtres",
+  "uiApprove": "Approuver",
+  "uiApproveCancellation": "Approuver l'annulation",
+  "uiApproveCancellation2": "Approuver l'annulation ?",
+  "uiApproved": "approuvé",
+  "uiApproving": "Approuver...",
+  "uiApr": "avril",
+  "uiAr": "ar",
+  "uiAtLeast12Characters": "Au moins 12 caractères",
+  "uiAtLeast6Characters": "Au moins 6 caractères",
+  "uiAttachAFile": "Joindre un fichier",
+  "uiAug": "Août",
+  "uiAvailable": "Disponible",
+  "uiAvailablePlaces": "Places disponibles",
+  "uiBackToWelcome": "Retour à l'accueil",
+  "uiBody": "corps",
+  "uiBooking": "Réservation",
+  "uiBooking2": "réservation",
+  "uiBothStartAndEndDatesAreRequired": "Les dates de début et de fin sont obligatoires.",
+  "uiBroadcastAnnouncement": "Annonce diffusée",
+  "uiBroadcastTripAnnouncement": "Annonce de voyage diffusée",
+  "uiBuildYourNextExpedition": "CONSTRUISEZ VOTRE PROCHAINE EXPÉDITION",
+  "uiCalculatedAutomaticallyIncludingBothDates": "Calculé automatiquement, incluant les deux dates.",
+  "uiCancel": "Annuler",
+  "uiCancelRequest": "Annuler la demande",
+  "uiCancelTrip": "Annuler le voyage",
+  "uiCancelTrip2": "Annuler le voyage ?",
+  "uiCancellationApproved": "Annulation approuvée",
+  "uiCancellationRequested": "Annulation demandée",
+  "uiCancelled": "annulé",
+  "uiCancelled2": "Annulé",
+  "uiCapacity": "capacité",
+  "uiCapacity2": "Capacité",
+  "uiCapacityRemaining": "Capacité restante",
+  "uiCategories": "catégories",
+  "uiCategory": "Catégorie",
+  "uiCategory2": "catégorie",
+  "uiChangeInformation": "Modifier les informations",
+  "uiChooseACoverImage": "Choisissez une image de couverture",
+  "uiChooseADifferentAccountType": "Choisissez un autre type de compte",
+  "uiChooseADifferentImage": "Choisissez une autre image",
+  "uiChooseAJpegPngOrWebpImage": "Choisissez une image JPEG, PNG ou WEBP jusqu'à 10 Mo.",
+  "uiChooseAPermittedPdfOrImageFile": "Choisissez un fichier PDF ou image autorisé.",
+  "uiChooseAnAvailableOption": "Choisissez une option disponible.",
+  "uiChooseAnOption": "Choisissez une option",
+  "uiChooseAvailableOptions": "Choisissez les options disponibles.",
+  "uiChooseDate": "Choisir une date",
+  "uiChooseFile": "Choisir un fichier",
+  "uiChooseImage": "Choisir une image",
+  "uiChooseTheExperienceThatFitsYourJourney": "Choisissez l'expérience qui correspond à votre voyage.",
+  "uiChooseYourDateOfBirth": "Choisissez votre date de naissance",
+  "uiChooseYourWilaya": "Choisissez votre wilaya",
+  "uiCity": "ville",
+  "uiCity2": "Ville",
+  "uiClearSearch": "Effacer la recherche",
+  "uiCode": "coder",
+  "uiCompanyDetails": "Détails de l'entreprise",
+  "uiCompleteTheTripInformationBeforePublishingDrafts": "Complétez les informations du voyage avant de publier. Les brouillons peuvent être mis à jour ultérieurement.",
+  "uiCompleted": "terminé",
+  "uiConfigureRequiredAndOptionalTravelerFields": "Configurez les champs de voyageur obligatoires et facultatifs.",
+  "uiConfigureTravelerQuestions": "Configurer les questions des voyageurs",
+  "uiConfirm": "Confirmer",
+  "uiConfirm2": "confirmer",
+  "uiConfirmFromWaitingList": "Confirmer depuis la liste d'attente",
+  "uiConfirmPassword": "Confirmer le mot de passe",
+  "uiConfirmWaitingTraveler": "Confirmer le voyageur en attente ?",
+  "uiConfirmed": "confirmé",
+  "uiConfirmed2": "Confirmé",
+  "uiConfirmedTravelersInRecentReservations": "Voyageurs confirmés dans les réservations récentes",
+  "uiConfirmedTravelersWillBeNotified": "Les voyageurs confirmés seront informés.",
+  "uiContactEmail": "E-mail de contact",
+  "uiContactPhone": "Téléphone de contact",
+  "uiContinueToParticipants": "Continuer vers les participants",
+  "uiCouldNotSignOutOnDevice": "Impossible de se déconnecter de cet appareil. Réessayez.",
+  "uiCouldNotLoadTripsCheckYourConnection": "Impossible de charger les voyages. Vérifiez votre connexion et réessayez.",
+  "uiCouldNotMarkNotificationsAsReadPlease": "Impossible de marquer les notifications comme lues. Veuillez réessayer.",
+  "uiCouldNotReadTheSelectedImage": "Impossible de lire l'image sélectionnée.",
+  "uiCouldNotUpdateReservationReviewRequiredAnswers": "Impossible de mettre à jour la réservation. Vérifiez les réponses requises et réessayez.",
+  "uiCoverImageUploaded": "Image de couverture téléchargée",
+  "uiCreateANewTrip": "Créer un nouveau voyage",
+  "uiCreateAgencyAccount": "Créer un compte d'agence",
+  "uiCreateAnAccount": "Créer un compte",
+  "uiCreateAnAgencyAccount": "Créer un compte d'agence",
+  "uiCreateAndPublishExpeditionsReviewReservationsAnd": "Créez et publiez des expéditions, examinez les réservations et gérez les voyageurs.",
+  "uiCreateDraft": "Créer un brouillon",
+  "uiCreateNewExpedition": "Créer une nouvelle expédition",
+  "uiCreatePassword": "Créer un mot de passe",
+  "uiCreateTravelerAccount": "Créer un compte voyageur",
+  "uiCreateTrip": "Créer un voyage",
+  "uiCreateYourSafraAccount": "Créez votre compte Safra",
+  "uiCreateYourTravelerAccountToDiscoverTrips": "Créez votre compte voyageur pour découvrir des voyages et conserver chaque demande au même endroit.",
+  "uiCurrentTripDetailsUnavailableReservationDetailsAbove": "Les détails du voyage actuel ne sont pas disponibles ; Les détails de réservation ci-dessus sont toujours disponibles.",
+  "uiDate": "rendez-vous",
+  "uiDateOfBirth": "Date de naissance",
+  "uiDatesPriceAvailability": "Dates, prix et disponibilité",
+  "uiDec": "décembre",
+  "uiDecision": "décision",
+  "uiDeparture": "départ",
+  "uiDeparture2": "Départ",
+  "uiDepartureWilaya": "Départ Wilaya",
+  "uiDepartureWilaya2": "Wilaya de départ",
+  "uiDescription": "descriptif",
+  "uiDescription2": "Descriptif",
+  "uiDestination": "destination",
+  "uiDestination2": "Destination",
+  "uiDestinationWilaya": "Destination wilaya",
+  "uiDetails": "Détails",
+  "uiDiscoverAlgeriaTogether": "DÉCOUVREZ L'ALGÉRIE ENSEMBLE",
+  "uiDiscoverAndShareYourNextExpedition": "Découvrez et partagez votre prochaine expédition",
+  "uiDiscoverExpeditionsBookTripsManageReservationsAnd": "Découvrez des expéditions, réservez des voyages, gérez les réservations et recevez des mises à jour.",
+  "uiDraft": "brouillon",
+  "uiDuration": "durée",
+  "uiDuration2": "Durée",
+  "uiDurationInDays": "Durée en jours",
+  "uiEachParticipant": "Chaque participant",
+  "uiEditFormQuestions": "Modifier les questions du formulaire",
+  "uiEditProfile": "Modifier le profil",
+  "uiEditRequest": "Modifier la demande",
+  "uiEditTrip": "Modifier le voyage",
+  "uiEditTripLogisticsInclusions": "Modifier la logistique du voyage et les inclusions",
+  "uiEditingKeepsTheSameParticipantsAndForm": "La modification conserve les mêmes participants et la même version du formulaire. L'agence examinera vos informations mises à jour.",
+  "uiEmail": "email",
+  "uiEmailAddress": "Adresse e-mail",
+  "uiEn": "fr",
+  "uiEndDateMustNotBeBeforeThe": "La date de fin ne doit pas être antérieure à la date de début.",
+  "uiEnds": "Se termine",
+  "uiEnterAFullName": "Entrez un nom complet.",
+  "uiEnterALongerAnswer": "Entrez une réponse plus longue",
+  "uiEnterATitleAndMessage": "Saisissez un titre et un message.",
+  "uiEnterAValidAlgerianPhoneNumber": "Entrez un numéro de téléphone algérien valide",
+  "uiEnterAValidEmailAddress": "Entrez une adresse e-mail valide",
+  "uiEnterAValidEmailAddress2": "Entrez une adresse e-mail valide.",
+  "uiEnterAValidInternationalPhoneNumber": "Entrez un numéro de téléphone international valide",
+  "uiEnterAValidNumber": "Entrez un numéro valide.",
+  "uiEnterAnAnswer": "Entrez une réponse",
+  "uiEnterValidCapacityAndPriceValues": "Saisissez des valeurs de capacité et de prix valides.",
+  "uiEnterYourAgencyName": "Entrez le nom de votre agence",
+  "uiEnterYourFullName": "Entrez votre nom complet.",
+  "uiEnterYourPassword": "Entrez votre mot de passe",
+  "uiError": "erreur",
+  "uiExpeditionsCannotExceed365Days": "Les expéditions ne peuvent excéder 365 jours.",
+  "uiExploreAlgeria": "Explorez l'Algérie",
+  "uiFeatured": "en vedette",
+  "uiFeb": "Février",
+  "uiFieldType": "Type de champ",
+  "uiFields": "champs",
+  "uiFile": "fichier",
+  "uiFilterTrips": "Filtrer les voyages",
+  "uiFilterTrips2": "Filtrer les voyages",
+  "uiFindAndManageYourExpeditions": "Recherchez et gérez vos expéditions",
+  "uiFirstName": "Prénom",
+  "uiFolder": "dossier",
+  "uiFormBuilder": "Générateur de formulaires",
+  "uiFormPreview": "Aperçu du formulaire",
+  "uiFormTitle": "Titre du formulaire",
+  "uiFr": "fr",
+  "uiFull": "Plein",
+  "uiFullName": "Nom complet",
+  "uiFullName2": "Nom complet *",
+  "uiGoodMorning": "Bonjour",
+  "uiHereIsWhatIsHappeningWithYour": "Voici ce qui se passe avec vos expéditions.",
+  "uiHidePassword": "Masquer le mot de passe",
+  "uiHomeCity": "Ville de résidence",
+  "uiHomeCityOptional": "Ville de résidence (facultatif)",
+  "uiHowSafraWorks": "Comment fonctionne Safra",
+  "uiIConfirmTheseDetailsAreAccurate": "Je confirme que ces détails sont exacts",
+  "uiId": "identifiant",
+  "uiImage": "photo",
+  "uiImportantUpdate": "Mise à jour importante",
+  "uiIncluded": "Inclus",
+  "uiIncludedServices": "Services inclus",
+  "uiIndividualReservationsOnly": "Réservations individuelles uniquement",
+  "uiInfo": "infos",
+  "uiInstructions": "mode d'emploi",
+  "uiInstructions2": "Instructions",
+  "uiInsufficientCapacity": "INSUFFICIENT_CAPACITY",
+  "uiJan": "janvier",
+  "uiJoinTheJourney": "Rejoignez le voyage",
+  "uiJpeg": "jpeg",
+  "uiJpegPngOrWebpUpTo10": "JPEG, PNG ou WEBP · jusqu'à 10 Mo",
+  "uiJpg": "jpg",
+  "uiJul": "juillet",
+  "uiJun": "juin",
+  "uiKeepReservation": "Garder la réservation",
+  "uiKeepReservation2": "Garder la réservation",
+  "uiKeepTravelersInformedWithAClearTrip": "Tenez les voyageurs informés grâce à une annonce de voyage claire.",
+  "uiKeepTrip": "Conserver le voyage",
+  "uiKeepYourExpeditionInformationAndRegistrationForms": "Gardez vos informations d’expédition et vos formulaires d’inscription à jour avant de les publier.",
+  "uiLabel": "étiquette",
+  "uiLastName": "Nom de famille",
+  "uiLeaveWaitingList": "Quitter la liste d'attente",
+  "uiLetATravelerRegisterAdditionalParticipants": "Laissez un voyageur inscrire des participants supplémentaires.",
+  "uiLiveTripServiceIsNotEnabledStart": "Le service de voyage en direct n'est pas activé. Démarrez le backend et activez le mode API.",
+  "uiLocalPreferenceForThisAppSessionOnly": "Préférence locale pour cette session d'application uniquement. N'active pas la livraison push et ne modifie pas votre boîte de réception.",
+  "uiLogOut": "Se déconnecter",
+  "uiLogOut2": "Se déconnecter",
+  "uiLogOutOfSafra": "Se déconnecter de Safra ?",
+  "uiManageExpedition": "Gérer l'expédition",
+  "uiMar": "mars",
+  "uiMarkAllAsRead": "Marquer tout comme lu",
+  "uiMarkAsUrgent": "Marquer comme urgent",
+  "uiMax": "maximum",
+  "uiMaximumParticipantsPerReservation": "Nombre maximum de participants par réservation",
+  "uiMay": "mai",
+  "uiMessageToAcceptedTravelers": "Message aux voyageurs acceptés",
+  "uiMin": "min",
+  "uiMostAvailable": "Le plus disponible",
+  "uiMyExpeditions": "Mes expéditions",
+  "uiMyReservations": "Mes réservations",
+  "uiName": "nom",
+  "uiNewQuestion": "Nouvelle question",
+  "uiNewToSafraCreateAnAccount": "Nouveau chez Safra ? Créer un compte",
+  "uiNoAlertsYet": "Aucune alerte pour l'instant.",
+  "uiNoAnnouncementsHaveBeenPublishedForThis": "Aucune annonce n'a été publiée pour ce voyage.",
+  "uiNoConfirmedParticipantsYet": "Aucun participant confirmé pour l'instant.",
+  "uiNoPriceRangeAvailableYet": "Aucune fourchette de prix disponible pour l'instant",
+  "uiNoPublishedRegistrationFormIsAvailable": "Aucun formulaire d'inscription publié n'est disponible.",
+  "uiNoReservationRequestsFound": "Aucune demande de réservation trouvée.",
+  "uiNoReservationRequestsYet": "Aucune demande de réservation pour l'instant.",
+  "uiNoReservationsInThisCategoryYet": "Aucune réservation dans cette catégorie pour l'instant.",
+  "uiNoTripsMatchYourSearch": "Aucun voyage ne correspond à votre recherche.",
+  "uiNoTripsYet": "Pas encore de voyages.",
+  "uiNoTripsYetCreateYourFirstTrip": "Pas encore de voyages. Créez votre premier voyage.",
+  "uiNotIncluded": "Non inclus",
+  "uiNotProvided": "Non fourni",
+  "uiNotificationPreference": "Préférence de notification",
+  "pushCopyTestToken": "Copier le jeton de test Firebase",
+  "pushTestTokenCopied": "Jeton de test Firebase copi?.",
+  "pushNotifications": "Notifications push",
+  "pushNotificationsDescription": "Recevez les mises à jour des réservations et des voyages sur cet appareil.",
+  "pushPermissionBlocked": "Les notifications sont bloquées. Activez-les dans les paramètres de votre appareil.",
+  "pushSettingsError": "Impossible de modifier les paramètres de notification. Réessayez.",
+  "uiNotifications": "Notifications",
+  "uiNotificationsCouldNotBeLoadedCheckYour": "Les notifications n'ont pas pu être chargées. Vérifiez votre connexion et votre statut de connexion.",
+  "uiNov": "novembre",
+  "uiNumber": "numéro",
+  "uiOccupancy0": "Occupation: 0%",
+  "uiOct": "octobre",
+  "uiOfferOpenedSeatsToWaitingTravelersIn": "Offrez des sièges ouverts aux voyageurs en attente dans l’ordre de la file d’attente.",
+  "uiOfficialOneWayUpdatesFromYourTrip": "Mises à jour officielles à sens unique de votre organisateur de voyage. Aucune identité de participant n’est partagée.",
+  "uiOpenAnnouncementsFromAConfirmedReservationOr": "Ouvrir les annonces d'une réservation confirmée ou d'une notification de voyage.",
+  "uiOptionalReason": "Raison facultative",
+  "uiParticipant": "participant",
+  "uiParticipants": "participants",
+  "uiParticipants2": "Participants",
+  "uiParticipantsRoster": "Liste des participants",
+  "uiParticipantsRoster2": "Liste des participants",
+  "uiPassword": "Mot de passe",
+  "uiPasswordsMustMatch": "Les mots de passe doivent correspondre",
+  "uiPdf": "pdf",
+  "uiPending": "En attente",
+  "uiPending2": "en attente",
+  "uiPendingRequestsInRecentReservations": "Demandes en attente dans les réservations récentes",
+  "uiPendingReview": "En attente d'examen",
+  "uiPhone": "téléphone",
+  "uiPhone213": "Téléphone (+213…)",
+  "uiPhoneNumber": "Numéro de téléphone",
+  "uiPhoneE164": "téléphone_e164",
+  "uiPlaceholder": "espace réservé",
+  "uiPlaces": "Lieux",
+  "uiPlanRequirements": "Plan et exigences",
+  "uiPleaseCheckYourConnectionAndTryAgain": "Veuillez vérifier votre connexion et réessayer.",
+  "uiPng": "png",
+  "uiPremium": "prime",
+  "uiPreview": "Aperçu",
+  "uiPreviewPublicListing": "Aperçu de la liste publique",
+  "uiPrice": "Prix",
+  "uiPriceDzd": "Prix (DZD)",
+  "uiPricePerPerson": "Prix par personne",
+  "uiPrice2": "Prix ↑",
+  "uiPrice3": "Prix ↓",
+  "uiPriceHighToLow": "Prix : haut à bas",
+  "uiPriceLowToHigh": "Prix : faible à élevé",
+  "uiPrimaryParticipantFullName": "Nom complet du participant principal *",
+  "uiPrimaryTraveler": "Voyageur principal",
+  "uiProfileDetailsAreUnavailableSignInOr": "Les détails du profil ne sont pas disponibles. Connectez-vous ou vérifiez votre connexion.",
+  "uiProfileUpdated": "Profil mis à jour",
+  "uiProfileWasNotSavedCheckYourConnection": "Le profil n'a pas été enregistré. Vérifiez votre connexion et réessayez.",
+  "uiPublicCoverImage": "Image de couverture publique",
+  "uiPublishAnnouncement": "Publier une annonce",
+  "uiPublishExpeditionsAndManageEveryTravelerRequest": "Publiez des expéditions et gérez toutes les demandes des voyageurs en un seul endroit.",
+  "uiPublishRegistrationForm": "Publier le formulaire d'inscription",
+  "uiPublishTrip": "Publier le voyage",
+  "uiPublished": "publié",
+  "uiPublishedExpeditions": "Expéditions publiées",
+  "uiPurpose": "but",
+  "uiQuery": "requête",
+  "uiQuestionLabel": "Étiquette de question",
+  "uiRead": "Lire",
+  "uiReason": "raison",
+  "uiReasonForRejection": "Motif du refus",
+  "uiRecentRequests": "Demandes récentes",
+  "uiRefreshRequests": "Actualiser les demandes",
+  "uiRegistrationCouldNotBeCompleted": "L'inscription n'a pas pu être finalisée.",
+  "uiRegistrationForm": "Formulaire d'inscription",
+  "uiRegistrationFormBuilder": "Générateur de formulaire d'inscription",
+  "uiRegistrationFormPublished": "Formulaire d'inscription publié",
+  "uiRegistrationFormSaved": "Formulaire d'inscription enregistré",
+  "uiRegistrationQuestions": "Questions d'inscription",
+  "uiRegisterAsMe": "M'inscrire avec mon profil",
+  "uiReject": "rejeter",
+  "uiReject2": "Rejeter",
+  "uiRejectWithReason": "Rejeter avec raison",
+  "uiRejected": "Rejeté",
+  "uiRejected2": "rejeté",
+  "uiRemoveCompanion": "Supprimer un compagnon",
+  "uiRemoveFile": "Supprimer le fichier",
+  "uiRemoveSelection": "Supprimer la sélection",
+  "uiReplaceCover": "Remplacer le couvercle",
+  "uiRequestAPlace": "Demander une place",
+  "uiRequestCancellation": "Demande d'annulation",
+  "uiRequestCancellation2": "Demander l'annulation",
+  "uiRequestCancellation3": "Demander une annulation ?",
+  "uiRequestSent": "Demande envoyée",
+  "uiRequestUpdated": "Demande mise à jour",
+  "uiRequests": "Demandes",
+  "uiRequired": "Obligatoire",
+  "uiRequirements": "Exigences",
+  "uiReservationConfirmed": "Réservation confirmée",
+  "uiReservationDetails": "Détails de la réservation",
+  "uiReservationNotFound": "Réservation non trouvée.",
+  "uiReservationRejected": "Réservation rejetée",
+  "uiReservationRequest": "Demande de réservation",
+  "uiReservationRequestSent": "Demande de réservation envoyée",
+  "uiReservationStatusUpdated": "Statut de réservation mis à jour",
+  "uiResetAllFilters": "Réinitialiser tous les filtres",
+  "uiRetry": "Réessayer",
+  "uiRetryLoadingWilayas": "Réessayez de charger les wilayas",
+  "uiRetryReservationCheck": "Réessayez la vérification de la réservation",
+  "uiReview": "Examen",
+  "uiReviewParticipantRequests": "Examiner les demandes des participants",
+  "uiReviewRequestsAndMakeDecisions": "Examiner les demandes et prendre des décisions",
+  "uiReviewReservation": "Examiner la réservation",
+  "uiReviewReservation2": "Vérifier la réservation",
+  "uiRoute": "Itinéraire",
+  "uiSafra": "Safra",
+  "uiSaveChanges": "Enregistrer les modifications",
+  "uiSaveProfile": "Enregistrer le profil",
+  "uiSaveQuestion": "Enregistrer la question",
+  "uiSaveRegistrationForm": "Enregistrer le formulaire d'inscription",
+  "uiSavedCover": "Couverture enregistrée",
+  "uiSavedCoverImageCouldNotBeDisplayed": "L’image de couverture enregistrée n’a pas pu être affichée.",
+  "uiSaving": "Sauvegarde…",
+  "uiSchedule": "Calendrier",
+  "uiScheduleDetails": "Détails du calendrier",
+  "uiSearch58Wilayas": "Rechercher 58 Wilayas",
+  "uiSearchTravelerName": "Rechercher le nom du voyageur...",
+  "uiSearchTravelerName2": "Rechercher le nom du voyageur…",
+  "uiSearchTrips": "Rechercher des voyages",
+  "uiSearchTripsPlacesOrAgencies": "Rechercher des voyages, des lieux ou des agences",
+  "uiSeeReservationDetails": "Voir les détails de la réservation",
+  "uiSeeWhatTravelersWillSee": "Découvrez ce que les voyageurs verront",
+  "uiSelectACategoryAndBothWilayas": "Sélectionnez une catégorie et les deux Wilayas.",
+  "uiSelectADate": "Sélectionnez une date",
+  "uiSelectStartAndEndDates": "Sélectionnez les dates de début et de fin",
+  "uiSelectedCover": "Couverture sélectionnée",
+  "uiSendAnUpdateToConfirmedTravelers": "Envoyer une mise à jour aux voyageurs confirmés",
+  "uiSep": "septembre",
+  "uiServices": "Prestations",
+  "uiShowPassword": "Afficher le mot de passe",
+  "uiSignIn": "Connectez-vous",
+  "uiSignInToDiscoverExpeditionsOrManage": "Connectez-vous pour découvrir des expéditions ou gérer celles que vous publiez.",
+  "uiSignInToRequestAPlaceOr": "Connectez-vous pour demander une place ou vérifier votre réservation.",
+  "uiSignInToSeeYourReservations": "Connectez-vous pour voir vos réservations.",
+  "uiSignature": "signature",
+  "uiSigningOut": "Déconnexion...",
+  "uiSoonest": "Le plus tôt",
+  "uiSoonestDeparture": "Départ le plus proche",
+  "uiSortTrips": "Trier les voyages",
+  "uiStarts": "Commence",
+  "uiStatus": "statut",
+  "uiStatusHistory": "Historique du statut",
+  "uiSubmitReservationRequest": "Soumettre une demande de réservation",
+  "uiT": "T",
+  "uiTargetExpeditionConfirmedTravelers": "Expédition ciblée · voyageurs confirmés",
+  "uiText": "texte",
+  "uiTextarea": "zone de texte",
+  "uiTheAgencyReviewsWaitlistedRequestsAndChooses": "L'agence examine les demandes sur liste d'attente et choisit les remplacements manuellement. Aucun siège n'est attribué automatiquement.",
+  "uiTheLocalWilayaCatalogIsUnavailableOr": "Le catalogue local de la Wilaya est indisponible ou incomplet.",
+  "uiTheRequestCouldNotBeSubmittedCheck": "La demande n'a pas pu être soumise. Vérifiez les réponses requises et les fichiers téléchargés, puis réessayez.",
+  "uiTheWaitingListIsEmpty": "La liste d'attente est vide.",
+  "uiTheWilayaCatalogCouldNotBeLoaded": "Le catalogue de la wilaya n'a pas pu être chargé.",
+  "uiThisFileExceedsTheQuestionSizeLimit": "Ce fichier dépasse la taille limite des questions.",
+  "uiThisIsHowTravelersWillSeeAnd": "C'est ainsi que les voyageurs verront et rempliront le formulaire.",
+  "uiThisReservationWillBeCancelledImmediatelyAnd": "Cette réservation sera annulée immédiatement et ne pourra pas être restaurée.",
+  "uiThisTripIsNotCurrentlyAvailable": "Ce voyage n'est pas disponible actuellement.",
+  "uiThisWillTriggerAnUrgentNotificationFor": "Cela déclenchera une notification urgente pour les voyageurs.",
+  "uiTimestamp": "horodatage",
+  "uiTitle": "titre",
+  "uiTooManyFiles": "Trop de fichiers.",
+  "uiTotal": "Total",
+  "uiTravelAgency": "Agence de voyages",
+  "uiTravelTogether": "Voyager ensemble",
+  "uiTraveler": "Voyageur",
+  "uiTraveler2": "voyageur",
+  "uiTravelerProfile": "Profil du voyageur",
+  "uiTravelerRequest": "Demande du voyageur",
+  "uiTravelerViewSimulator": "Simulateur de vue des voyageurs",
+  "uiTravelersDiscoverMemorableTripsAgenciesCreateAnd": "Les voyageurs découvrent des voyages mémorables. Les agences les créent et les gèrent. Safra rassemble les deux camps à travers l’Algérie.",
+  "uiTrip": "voyage",
+  "uiTrip2": "Voyage",
+  "uiTripAnnouncements": "Annonces de voyage",
+  "uiTripAnnouncements2": "Annonces de voyage",
+  "uiTripCancelled": "Voyage annulé",
+  "uiTripDetails": "Détails du voyage",
+  "uiTripDetailsUnavailable": "Détails du voyage indisponibles",
+  "uiTripHasStarted": "Le voyage a commencé",
+  "uiTripManagement": "Gestion des voyages",
+  "uiTripMedia": "Médias de voyage",
+  "uiTripNotFound": "Voyage introuvable",
+  "uiTripPublished": "Voyage publié",
+  "uiTripRegistration": "Inscription au voyage",
+  "uiTripTitle": "Titre du voyage",
+  "uiTripsPublishedByTravelAgencies": "Voyages publiés par les agences de voyages",
+  "uiTryAgain": "Réessayez",
+  "uiUnableToChangeReservationStatusPleaseTry": "Impossible de modifier le statut de la réservation. Veuillez réessayer.",
+  "uiUnableToLeaveTheWaitingList": "Impossible de quitter la liste d'attente.",
+  "uiUnableToLoadReservationRetry": "Impossible de charger la réservation. Réessayer",
+  "uiUnableToLoadReservationsCheckYourConnection": "Impossible de charger les réservations. Vérifiez votre connexion et réessayez.",
+  "uiUnableToLoadTheAgencyRegistrationForm": "Impossible de charger le formulaire d'inscription de l'agence.",
+  "uiUnableToLoadThisReservationPleaseSign": "Impossible de charger cette réservation. Veuillez vous connecter ou réessayer.",
+  "uiUnableToLoadTripFiltersCheckYour": "Impossible de charger les filtres de déclenchement. Vérifiez votre connexion et réessayez.",
+  "uiUnableToSignInPleaseTryAgain": "Impossible de se connecter. Veuillez réessayer.",
+  "uiUnavailable": "Indisponible",
+  "uiUnread": "Non lu",
+  "uiUnverified": "non vérifié",
+  "uiUpdateTripDetails": "Mettre à jour les détails du voyage",
+  "uiUploadCover": "Télécharger la couverture",
+  "uiUploadFailedCheckYourConnectionAndTry": "Le téléchargement a échoué. Vérifiez votre connexion et réessayez.",
+  "uiUploading": "Téléchargement...",
+  "uiUrl": "URL",
+  "uiUseAValidDateInYyyyMm": "Utilisez une date valide au format AAAA-MM-JJ.",
+  "uiUseAtLeast12Characters": "Utilisez au moins 12 caractères",
+  "uiUseAtLeast6Characters": "Utilisez au moins 6 caractères",
+  "uiUse6To128Characters": "Utilisez entre 6 et 128 caractères",
+  "uiUseAtMost128Characters": "Utilisez au maximum 128 caractères",
+  "uiUseAtMost160CharactersForYour": "Utilisez au maximum 160 caractères pour votre nom complet",
+  "uiUseInternationalFormatForExample213555123456": "Utilisez le format international, par exemple +213555123456",
+  "uiUseInternationalFormatForExample2135551234562": "Utilisez le format international, par exemple +213555123456.",
+  "uiUseInternationalPhoneFormat": "Utilisez le format téléphonique international.",
+  "uiValue": "valeur",
+  "uiVerified": "vérifié",
+  "uiViewAll": "Voir tout",
+  "uiViewConfirmedTravelers": "Afficher les voyageurs confirmés",
+  "uiViewTheFifoWaitingQueue": "Afficher la file d'attente FIFO",
+  "uiViewTripReservationDetails": "Afficher les détails du voyage et de la réservation",
+  "uiVisibility": "visibilité",
+  "uiWaitForUploadsToFinish": "Attendez la fin des téléchargements.",
+  "uiWaitingList": "Liste d'attente",
+  "uiWaitingListQueue": "File d'attente sur liste d'attente",
+  "uiWaitlisted": "Sur liste d'attente",
+  "uiWaitlisted2": "sur liste d'attente",
+  "uiWebp": "webp",
+  "uiWebsite": "Site Web",
+  "uiWebsiteUrl": "URL du site Web",
+  "uiWelcomeBack": "Bon retour",
+  "uiWhereToBegin": "Par où commencer",
+  "uiWilaya": "Wilaya",
+  "uiWilayaOfResidence": "Wilaya de résidence",
+  "uiWilayas": "wilayas",
+  "uiWithdraw": "Retirer",
+  "uiWithdrawReservation": "Annuler la réservation ?",
+  "uiYouHaveNoNotificationsYet": "Vous n'avez pas encore de notifications.",
+  "uiYouLeftTheWaitingList": "Vous avez quitté la liste d’attente",
+  "uiYouExampleCom": "vous@exemple.com",
+  "uiYourRequests": "Vos demandes",
+  "uiYourReservationWillStayConfirmedUntilThe": "Votre réservation restera confirmée jusqu'à ce que l'agence approuve votre demande d'annulation.",
+  "uiYourSafraJourneyStartsHere": "VOTRE VOYAGE SAFRA COMMENCE ICI",
+  "uiYourTrip": "Votre voyage",
+  "tripCategorySahara": "Sahara",
+  "tripCategoryHiking": "Randonnée",
+  "tripCategoryCamping": "Camping",
+  "tripCategoryCultural": "Culture",
+  "tripCategoryBeach": "Plage",
+  "tripCategoryFamily": "Famille",
+  "tripCategorySchool": "Scolaire",
+  "tripCategoryOthers": "Autres",
+  "tripCount": "{count, plural, =1{1 voyage} other{{count} voyages}}",
+  "@tripCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{count, plural, =1{1 jour} other{{count} jours}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelerCount": "{count, plural, =1{1 voyageur} other{{count} voyageurs}}",
+  "@travelerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "participantCount": "{count, plural, =1{1 participant} other{{count} participants}}",
+  "@participantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spotCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@spotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@placeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "availablePlaces": "{available} places disponibles sur {total}",
+  "@availablePlaces": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerTraveler": "{price} DZD / voyageur",
+  "@pricePerTraveler": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerPerson": "{price} DZD / personne",
+  "@pricePerPerson": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerTravelerLong": "{price} DZD par voyageur",
+  "@pricePerTravelerLong": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "companionNumber": "Accompagnant {number}",
+  "@companionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "goodMorningName": "Bonjour, {name}",
+  "@goodMorningName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestCount": "{count} demandes",
+  "@requestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmedTravelerCount": "{count} voyageurs confirmés",
+  "@confirmedTravelerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attachmentCount": "{count} pièces jointes envoyées",
+  "@attachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationReference": "Référence : {code}",
+  "@reservationReference": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingReference": "Référence de réservation : {code}",
+  "@bookingReference": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationStatus": "Statut : {status}",
+  "@reservationStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyStatus": "Statut de l’agence : {status}",
+  "@agencyStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "departureRoute": "{departure} vers {destination} · {days} jours",
+  "@departureRoute": {
+    "placeholders": {
+      "departure": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "placeAvailable": "{count} places restantes",
+  "@placeAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingPoint": "Point de rendez-vous : {location}",
+  "@meetingPoint": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyNameLabel": "Agence : {name}",
+  "@agencyNameLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "destinationLabel": "Destination : {name}",
+  "@destinationLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startsLabel": "Début : {date}",
+  "@startsLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsLabel": "Fin : {date}",
+  "@endsLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLabel": "Durée : {days} jours",
+  "@durationLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerTravelerLabel": "Prix par voyageur : {price} DZD",
+  "@pricePerTravelerLabel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldRequired": "Le champ {field} est obligatoire.",
+  "@fieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumValue": "Minimum : {value}",
+  "@minimumValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "maximumValue": "Maximum : {value}",
+  "@maximumValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumLength": "Saisissez au moins {count} caractères.",
+  "@minimumLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maximumLength": "Saisissez au maximum {count} caractères.",
+  "@maximumLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileLimit": "Cette question accepte au maximum {count} fichiers.",
+  "@fileLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enterField": "Saisissez {field}",
+  "@enterField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "selectField": "Sélectionnez {field}",
+  "@selectField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadedAttachment": "Pièce jointe envoyée {number}",
+  "@uploadedAttachment": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "enterFirstName": "Saisissez votre prénom",
+  "enterLastName": "Saisissez votre nom",
+  "newExpeditionStep": "Nouvelle expédition (1/3)",
+  "helpBody": "Safra met en relation les voyageurs et les organisateurs de voyages en Algérie.\n\nLes demandes de réservation sont examinées manuellement par l’agence. Les demandes en attente ne réservent pas de places.\n\nLes voyageurs confirmés peuvent lire les annonces de leur voyage. Il n’y a pas de discussion entre participants.\n\nSafra ne traite pas les paiements ni les remboursements dans l’application.\n\nLa modification du profil nécessite une connexion. Vous pouvez activer les notifications push dans les paramètres de l’appareil.",
+  "submittedOn": "Envoyée le {date}",
+  "@submittedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "departureCountdown": "Départ dans {days} jours et {hours} heures",
+  "@departureCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "requestSentCount": "Votre demande pour {count} participants a été envoyée à l’agence pour examen manuel.",
+  "@requestSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestApprovalSpots": "Approuver la demande ({count} places)",
+  "@requestApprovalSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reserveSeats": "Réserver {count} places pour {code} ?",
+  "@reserveSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "waitQueueSpots": "{count} places · Liste d’attente",
+  "@waitQueueSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationWithStatus": "Voir votre réservation {status}",
+  "@reservationWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "upToTravelers": "Jusqu’à {count} voyageurs, vous compris. Chaque accompagnant répond aux mêmes questions individuelles.",
+  "@upToTravelers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripPriceRange": "Prix des voyages publiés : de {minimum} à {maximum} DZD",
+  "@tripPriceRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlgeria": "Algérie",
+  "uiDepartureCity": "Ville de départ",
+  "uiDestinationCity": "Ville de destination",
+  "uiDepartureLocation": "Lieu de départ",
+  "uiDestinationLocation": "Lieu de destination",
+  "uiDestinationWilaya2": "Wilaya de destination",
+  "uiOptional": "Facultatif",
+  "uiNoPhone": "Aucun numéro",
+  "uiQuestion": "Question",
+  "uiWaitlisted": "Sur liste d’attente",
+  "uiSingleChoice": "Choix unique",
+  "uiMultipleChoice": "Choix multiples",
+  "upToParticipantsPerRequest": "Jusqu’à {count} participants par demande",
+  "@upToParticipantsPerRequest": {"placeholders": {"count": {"type": "int"}}},
+  "confirmedCapacity": "{confirmed}/{capacity} confirmés",
+  "@confirmedCapacity": {"placeholders": {"confirmed": {"type": "int"}, "capacity": {"type": "int"}}},
+  "participantNumber": "Participant {number}",
+  "@participantNumber": {"placeholders": {"number": {"type": "int"}}},
+  "cancelReservedSeats": "Annuler {code} et libérer {count} places réservées ?",
+  "@cancelReservedSeats": {"placeholders": {"code": {"type": "String"}, "count": {"type": "int"}}},
+  "nextActionPending": "Attendez l’examen de l’agence. Vous pouvez modifier ou retirer cette demande.",
+  "nextActionWaitlisted": "L’agence vous contactera si une place se libère.",
+  "nextActionConfirmed": "Votre place est confirmée. Vérifiez les détails du rendez-vous avant le départ.",
+  "nextActionCancellation": "Votre demande d’annulation attend l’approbation de l’agence.",
+  "nextActionRejected": "L’agence a refusé cette demande.",
+  "nextActionClosed": "Cette réservation est clôturée.",
+  "uiUnableVerifySession": "Impossible de vérifier votre session. Vérifiez votre connexion.",
+  "uiSessionExpired": "Votre session a expiré.",
+  "uiSessionRefreshFailed": "Votre session n’a pas pu être actualisée.",
+  "uiRequestCouldNotBeCompleted": "La demande n’a pas pu être effectuée.",
+  "uiCancellationRequestSubmitted": "Demande d’annulation envoyée",
+  "uiReservationCancelled": "Réservation annulée",
+  "uiReservationWaitlisted": "Réservation sur liste d’attente",
+  "uiReservationCancellationApproved": "Annulation de la réservation approuvée",
+  "uiNewReservationRequest": "Nouvelle demande de réservation",
+  "statusCancelledByTraveler": "Annulée par le voyageur",
+  "statusCancelledByAgency": "Annulée par l’agence",
+  "notificationTripCancelled": "Le voyage « {trip} » a été annulé par l’agence.",
+  "@notificationTripCancelled": {"placeholders": {"trip": {"type": "String"}}},
+  "notificationTripCancelledByAgency": "{agency} a annulé le voyage « {trip} ».",
+  "@notificationTripCancelledByAgency": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationTravelerRequest": "{traveler} a demandé une place pour {trip}.",
+  "@notificationTravelerRequest": {"placeholders": {"traveler": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationTravelerCancellationRequest": "{traveler} a demandé l’annulation de sa réservation pour {trip}.",
+  "@notificationTravelerCancellationRequest": {"placeholders": {"traveler": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyConfirmed": "{agency} a confirmé votre réservation pour {trip}.",
+  "@notificationAgencyConfirmed": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyDeclined": "{agency} a refusé votre réservation pour {trip}.",
+  "@notificationAgencyDeclined": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyWaitlisted": "{agency} a placé votre réservation pour {trip} sur liste d’attente.",
+  "@notificationAgencyWaitlisted": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyCancellationApproved": "{agency} a approuvé l’annulation de votre réservation pour {trip}.",
+  "@notificationAgencyCancellationApproved": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationReason": "Motif : {reason}",
+  "@notificationReason": {"placeholders": {"reason": {"type": "String"}}},
+  "notificationCancellationSubmitted": "Une demande d’annulation a été envoyée pour {trip}.",
+  "@notificationCancellationSubmitted": {"placeholders": {"trip": {"type": "String"}}},
+  "notificationReservationCancelled": "Votre réservation pour {trip} a été annulée.",
+  "@notificationReservationCancelled": {"placeholders": {"trip": {"type": "String"}}},
+  "notificationReservationStatus": "Votre réservation pour {trip} est maintenant {status}.",
+  "@notificationReservationStatus": {"placeholders": {"trip": {"type": "String"}, "status": {"type": "String"}}},
+  "notificationNewRequest": "{code} a été envoyée pour {trip}.",
+  "@notificationNewRequest": {"placeholders": {"code": {"type": "String"}, "trip": {"type": "String"}}},
+  "createAccountType": "Créer un compte {type}",
+  "@createAccountType": {"placeholders": {"type": {"type": "String"}}},
+  "integrationOffline": "Vous êtes hors ligne",
+  "integrationSavedInformation": "Affichage des informations enregistrées précédemment.",
+  "integrationBackendUnavailable": "Safra ne peut pas se connecter pour le moment",
+  "integrationSynchronizing": "Synchronisation de vos informations...",
+  "integrationCacheEmpty": "Ces informations ne sont pas encore enregistrées sur votre appareil. Connectez-vous à Internet pour les charger.",
+  "integrationCacheMiss": "Ces informations ne sont pas enregistrées sur cet appareil. Connectez-vous à Internet pour les charger.",
+  "integrationBackOnlineUpdated": "Vous êtes de nouveau en ligne. Informations mises à jour.",
+  "integrationBackOnline": "Vous êtes de nouveau en ligne.",
+  "integrationOfflineAction": "Connectez-vous à Internet pour effectuer cette action.",
+  "integrationAttachmentOffline": "Connectez-vous à Internet pour ouvrir ou télécharger cette pièce jointe.",
+  "integrationNoPreview": "Aucun aperçu n'est disponible pour ce type de fichier. Utilisez Télécharger.",
+  "integrationNoOpenApp": "Aucune application ne peut ouvrir ce fichier. Utilisez Télécharger.",
+  "integrationTapToOpen": "Appuyez pour ouvrir",
+  "integrationDownloadAttachment": "Télécharger la pièce jointe",
+  "integrationAttachmentForbidden": "Vous n'avez pas accès à cette pièce jointe.",
+  "integrationAttachmentMissing": "Cette pièce jointe n'est plus disponible.",
+  "integrationAttachmentError": "Impossible d'ouvrir la pièce jointe. Vérifiez votre connexion et réessayez.",
+  "integrationPublishChanges": "Publiez les modifications pour mettre à jour les questions des nouvelles réservations.",
+  "integrationSaveDraft": "Enregistrer le brouillon",
+  "integrationAgencyProfileOptional": "Profil de l'agence (facultatif)",
+  "integrationAgencyDescription": "Description de l'agence",
+  "integrationPhoneExample": "Exemple : +213555123456",
+  "integrationSavedTripWarning": "Détails du voyage enregistrés. Les places et les prix ont peut-être changé. Connectez-vous avant de demander une place.",
+  "integrationMarkReadOffline": "Connectez-vous à Internet pour marquer les notifications comme lues.",
+  "integrationVerifySessionOffline": "Connectez-vous à Internet pour vérifier votre session ou vous identifier.",
+  "integrationImageDisplayError": "Impossible d'afficher cette image.",
+  "integrationPushRegistrationPending": "Configuration des notifications en cours. Safra réessaiera automatiquement.",
+  "integrationLastSynced": "Dernière synchronisation : {day} à {time}",
+  "@integrationLastSynced": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "integrationToday": "aujourd'hui",
+  "integrationSavedTripCount": "{count} voyages enregistrés",
+  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}}
+}

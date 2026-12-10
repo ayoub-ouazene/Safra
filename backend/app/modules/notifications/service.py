@@ -55,7 +55,9 @@ class NotificationService:
             self.db.add(device)
         else:
             if device.user_id != user_id:
-                raise AppError("PUSH_DEVICE_CONFLICT", "This push token belongs to another account.", status_code=409)
+                if device.revoked_at is None:
+                    raise AppError("PUSH_DEVICE_CONFLICT", "This push token belongs to another account.", status_code=409)
+                device.user_id = user_id
             device.platform = data.platform
             device.device_label = data.device_label
             device.last_seen_at = now

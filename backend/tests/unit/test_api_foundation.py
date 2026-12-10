@@ -18,6 +18,31 @@ def test_health_check() -> None:
     assert response.headers["X-Request-ID"]
 
 
+def test_development_cors_allows_local_flutter_web_only() -> None:
+    from app.core.config import get_settings
+
+    if get_settings().environment != "development":
+        return
+    response = client.options(
+        "/api/v1/trips",
+        headers={
+            "Origin": "http://localhost:55288",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:55288"
+    denied = client.options(
+        "/api/v1/trips",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert "access-control-allow-origin" not in denied.headers
+
+
 def test_api_routes_use_configured_v1_prefix() -> None:
     schema = client.get("/openapi.json").json()
     assert "/api/v1/health" in schema["paths"]

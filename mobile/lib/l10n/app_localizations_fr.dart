@@ -1,0 +1,2248 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get language => 'Langue';
+
+  @override
+  String get useDeviceLanguage => 'Langue de l’appareil';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get french => 'Français';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get back => 'Retour';
+
+  @override
+  String get explore => 'Explorer';
+
+  @override
+  String get bookings => 'Réservations';
+
+  @override
+  String get alerts => 'Alertes';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get home => 'Accueil';
+
+  @override
+  String get trips => 'Voyages';
+
+  @override
+  String get settings => 'Paramètres de l’appareil';
+
+  @override
+  String get uiThereIsNotEnoughCapacityForThis =>
+      'Il n\'y a pas assez de capacité pour cette demande.';
+
+  @override
+  String get ui1Day => '1 jour';
+
+  @override
+  String get ui1Trip => '1 voyage';
+
+  @override
+  String get uiA => 'Un';
+
+  @override
+  String get uiActive => 'actif';
+
+  @override
+  String get uiActiveTrips => 'Voyages actifs';
+
+  @override
+  String get uiActiveTrips2 => 'Voyages actifs';
+
+  @override
+  String get uiAddAtLeastOneQuestion => 'Ajoutez au moins une question.';
+
+  @override
+  String get uiAddCompanion => 'Ajouter un compagnon';
+
+  @override
+  String get uiAddQuestionField => 'Ajouter un champ de question';
+
+  @override
+  String get uiAddress => 'Adresse';
+
+  @override
+  String get uiAgencyName => 'Nom de l\'agence';
+
+  @override
+  String get uiAgencyPortal => 'Portail de l\'agence';
+
+  @override
+  String get uiAgencyProfile => 'Profil de l\'agence';
+
+  @override
+  String get uiAll => 'tout';
+
+  @override
+  String get uiAll2 => 'Tout';
+
+  @override
+  String get uiAllMyReservations => 'Toutes mes réservations';
+
+  @override
+  String get uiAllowCompanions => 'Autoriser les compagnons';
+
+  @override
+  String get uiAlreadyHaveAnAccountSignIn =>
+      'Vous avez déjà un compte ? Connectez-vous';
+
+  @override
+  String get uiAnAgencySessionIsRequired => 'Une session d’agence est requise.';
+
+  @override
+  String get uiAnnouncementPublished => 'Annonce publiée';
+
+  @override
+  String get uiAnnouncementTitle => 'Titre de l\'annonce';
+
+  @override
+  String get uiAnnouncementsCouldNotBeLoadedCheckYour =>
+      'Les annonces n\'ont pas pu être chargées. Vérifiez votre connexion et l\'accès à la réservation confirmée.';
+
+  @override
+  String get uiAny => 'N\'importe lequel';
+
+  @override
+  String get uiAnyDestination => 'N\'importe quelle destination';
+
+  @override
+  String get uiAnyWilaya => 'Toute wilaya';
+
+  @override
+  String get uiAppliesTo => 'S\'applique à';
+
+  @override
+  String get uiApplyFilters => 'Appliquer des filtres';
+
+  @override
+  String get uiApprove => 'Approuver';
+
+  @override
+  String get uiApproveCancellation => 'Approuver l\'annulation';
+
+  @override
+  String get uiApproveCancellation2 => 'Approuver l\'annulation ?';
+
+  @override
+  String get uiApproved => 'approuvé';
+
+  @override
+  String get uiApproving => 'Approuver...';
+
+  @override
+  String get uiApr => 'avril';
+
+  @override
+  String get uiAr => 'ar';
+
+  @override
+  String get uiAtLeast12Characters => 'Au moins 12 caractères';
+
+  @override
+  String get uiAtLeast6Characters => 'Au moins 6 caractères';
+
+  @override
+  String get uiAttachAFile => 'Joindre un fichier';
+
+  @override
+  String get uiAug => 'Août';
+
+  @override
+  String get uiAvailable => 'Disponible';
+
+  @override
+  String get uiAvailablePlaces => 'Places disponibles';
+
+  @override
+  String get uiBackToWelcome => 'Retour à l\'accueil';
+
+  @override
+  String get uiBody => 'corps';
+
+  @override
+  String get uiBooking => 'Réservation';
+
+  @override
+  String get uiBooking2 => 'réservation';
+
+  @override
+  String get uiBothStartAndEndDatesAreRequired =>
+      'Les dates de début et de fin sont obligatoires.';
+
+  @override
+  String get uiBroadcastAnnouncement => 'Annonce diffusée';
+
+  @override
+  String get uiBroadcastTripAnnouncement => 'Annonce de voyage diffusée';
+
+  @override
+  String get uiBuildYourNextExpedition =>
+      'CONSTRUISEZ VOTRE PROCHAINE EXPÉDITION';
+
+  @override
+  String get uiCalculatedAutomaticallyIncludingBothDates =>
+      'Calculé automatiquement, incluant les deux dates.';
+
+  @override
+  String get uiCancel => 'Annuler';
+
+  @override
+  String get uiCancelRequest => 'Annuler la demande';
+
+  @override
+  String get uiCancelTrip => 'Annuler le voyage';
+
+  @override
+  String get uiCancelTrip2 => 'Annuler le voyage ?';
+
+  @override
+  String get uiCancellationApproved => 'Annulation approuvée';
+
+  @override
+  String get uiCancellationRequested => 'Annulation demandée';
+
+  @override
+  String get uiCancelled => 'annulé';
+
+  @override
+  String get uiCancelled2 => 'Annulé';
+
+  @override
+  String get uiCapacity => 'capacité';
+
+  @override
+  String get uiCapacity2 => 'Capacité';
+
+  @override
+  String get uiCapacityRemaining => 'Capacité restante';
+
+  @override
+  String get uiCategories => 'catégories';
+
+  @override
+  String get uiCategory => 'Catégorie';
+
+  @override
+  String get uiCategory2 => 'catégorie';
+
+  @override
+  String get uiChangeInformation => 'Modifier les informations';
+
+  @override
+  String get uiChooseACoverImage => 'Choisissez une image de couverture';
+
+  @override
+  String get uiChooseADifferentAccountType =>
+      'Choisissez un autre type de compte';
+
+  @override
+  String get uiChooseADifferentImage => 'Choisissez une autre image';
+
+  @override
+  String get uiChooseAJpegPngOrWebpImage =>
+      'Choisissez une image JPEG, PNG ou WEBP jusqu\'à 10 Mo.';
+
+  @override
+  String get uiChooseAPermittedPdfOrImageFile =>
+      'Choisissez un fichier PDF ou image autorisé.';
+
+  @override
+  String get uiChooseAnAvailableOption => 'Choisissez une option disponible.';
+
+  @override
+  String get uiChooseAnOption => 'Choisissez une option';
+
+  @override
+  String get uiChooseAvailableOptions => 'Choisissez les options disponibles.';
+
+  @override
+  String get uiChooseDate => 'Choisir une date';
+
+  @override
+  String get uiChooseFile => 'Choisir un fichier';
+
+  @override
+  String get uiChooseImage => 'Choisir une image';
+
+  @override
+  String get uiChooseTheExperienceThatFitsYourJourney =>
+      'Choisissez l\'expérience qui correspond à votre voyage.';
+
+  @override
+  String get uiChooseYourDateOfBirth => 'Choisissez votre date de naissance';
+
+  @override
+  String get uiChooseYourWilaya => 'Choisissez votre wilaya';
+
+  @override
+  String get uiCity => 'ville';
+
+  @override
+  String get uiCity2 => 'Ville';
+
+  @override
+  String get uiClearSearch => 'Effacer la recherche';
+
+  @override
+  String get uiCode => 'coder';
+
+  @override
+  String get uiCompanyDetails => 'Détails de l\'entreprise';
+
+  @override
+  String get uiCompleteTheTripInformationBeforePublishingDrafts =>
+      'Complétez les informations du voyage avant de publier. Les brouillons peuvent être mis à jour ultérieurement.';
+
+  @override
+  String get uiCompleted => 'terminé';
+
+  @override
+  String get uiConfigureRequiredAndOptionalTravelerFields =>
+      'Configurez les champs de voyageur obligatoires et facultatifs.';
+
+  @override
+  String get uiConfigureTravelerQuestions =>
+      'Configurer les questions des voyageurs';
+
+  @override
+  String get uiConfirm => 'Confirmer';
+
+  @override
+  String get uiConfirm2 => 'confirmer';
+
+  @override
+  String get uiConfirmFromWaitingList => 'Confirmer depuis la liste d\'attente';
+
+  @override
+  String get uiConfirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get uiConfirmWaitingTraveler => 'Confirmer le voyageur en attente ?';
+
+  @override
+  String get uiConfirmed => 'confirmé';
+
+  @override
+  String get uiConfirmed2 => 'Confirmé';
+
+  @override
+  String get uiConfirmedTravelersInRecentReservations =>
+      'Voyageurs confirmés dans les réservations récentes';
+
+  @override
+  String get uiConfirmedTravelersWillBeNotified =>
+      'Les voyageurs confirmés seront informés.';
+
+  @override
+  String get uiContactEmail => 'E-mail de contact';
+
+  @override
+  String get uiContactPhone => 'Téléphone de contact';
+
+  @override
+  String get uiContinueToParticipants => 'Continuer vers les participants';
+
+  @override
+  String get uiCouldNotSignOutOnDevice =>
+      'Impossible de se déconnecter de cet appareil. Réessayez.';
+
+  @override
+  String get uiCouldNotLoadTripsCheckYourConnection =>
+      'Impossible de charger les voyages. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get uiCouldNotMarkNotificationsAsReadPlease =>
+      'Impossible de marquer les notifications comme lues. Veuillez réessayer.';
+
+  @override
+  String get uiCouldNotReadTheSelectedImage =>
+      'Impossible de lire l\'image sélectionnée.';
+
+  @override
+  String get uiCouldNotUpdateReservationReviewRequiredAnswers =>
+      'Impossible de mettre à jour la réservation. Vérifiez les réponses requises et réessayez.';
+
+  @override
+  String get uiCoverImageUploaded => 'Image de couverture téléchargée';
+
+  @override
+  String get uiCreateANewTrip => 'Créer un nouveau voyage';
+
+  @override
+  String get uiCreateAgencyAccount => 'Créer un compte d\'agence';
+
+  @override
+  String get uiCreateAnAccount => 'Créer un compte';
+
+  @override
+  String get uiCreateAnAgencyAccount => 'Créer un compte d\'agence';
+
+  @override
+  String get uiCreateAndPublishExpeditionsReviewReservationsAnd =>
+      'Créez et publiez des expéditions, examinez les réservations et gérez les voyageurs.';
+
+  @override
+  String get uiCreateDraft => 'Créer un brouillon';
+
+  @override
+  String get uiCreateNewExpedition => 'Créer une nouvelle expédition';
+
+  @override
+  String get uiCreatePassword => 'Créer un mot de passe';
+
+  @override
+  String get uiCreateTravelerAccount => 'Créer un compte voyageur';
+
+  @override
+  String get uiCreateTrip => 'Créer un voyage';
+
+  @override
+  String get uiCreateYourSafraAccount => 'Créez votre compte Safra';
+
+  @override
+  String get uiCreateYourTravelerAccountToDiscoverTrips =>
+      'Créez votre compte voyageur pour découvrir des voyages et conserver chaque demande au même endroit.';
+
+  @override
+  String get uiCurrentTripDetailsUnavailableReservationDetailsAbove =>
+      'Les détails du voyage actuel ne sont pas disponibles ; Les détails de réservation ci-dessus sont toujours disponibles.';
+
+  @override
+  String get uiDate => 'rendez-vous';
+
+  @override
+  String get uiDateOfBirth => 'Date de naissance';
+
+  @override
+  String get uiDatesPriceAvailability => 'Dates, prix et disponibilité';
+
+  @override
+  String get uiDec => 'décembre';
+
+  @override
+  String get uiDecision => 'décision';
+
+  @override
+  String get uiDeparture => 'départ';
+
+  @override
+  String get uiDeparture2 => 'Départ';
+
+  @override
+  String get uiDepartureWilaya => 'Départ Wilaya';
+
+  @override
+  String get uiDepartureWilaya2 => 'Wilaya de départ';
+
+  @override
+  String get uiDescription => 'descriptif';
+
+  @override
+  String get uiDescription2 => 'Descriptif';
+
+  @override
+  String get uiDestination => 'destination';
+
+  @override
+  String get uiDestination2 => 'Destination';
+
+  @override
+  String get uiDestinationWilaya => 'Destination wilaya';
+
+  @override
+  String get uiDetails => 'Détails';
+
+  @override
+  String get uiDiscoverAlgeriaTogether => 'DÉCOUVREZ L\'ALGÉRIE ENSEMBLE';
+
+  @override
+  String get uiDiscoverAndShareYourNextExpedition =>
+      'Découvrez et partagez votre prochaine expédition';
+
+  @override
+  String get uiDiscoverExpeditionsBookTripsManageReservationsAnd =>
+      'Découvrez des expéditions, réservez des voyages, gérez les réservations et recevez des mises à jour.';
+
+  @override
+  String get uiDraft => 'brouillon';
+
+  @override
+  String get uiDuration => 'durée';
+
+  @override
+  String get uiDuration2 => 'Durée';
+
+  @override
+  String get uiDurationInDays => 'Durée en jours';
+
+  @override
+  String get uiEachParticipant => 'Chaque participant';
+
+  @override
+  String get uiEditFormQuestions => 'Modifier les questions du formulaire';
+
+  @override
+  String get uiEditProfile => 'Modifier le profil';
+
+  @override
+  String get uiEditRequest => 'Modifier la demande';
+
+  @override
+  String get uiEditTrip => 'Modifier le voyage';
+
+  @override
+  String get uiEditTripLogisticsInclusions =>
+      'Modifier la logistique du voyage et les inclusions';
+
+  @override
+  String get uiEditingKeepsTheSameParticipantsAndForm =>
+      'La modification conserve les mêmes participants et la même version du formulaire. L\'agence examinera vos informations mises à jour.';
+
+  @override
+  String get uiEmail => 'email';
+
+  @override
+  String get uiEmailAddress => 'Adresse e-mail';
+
+  @override
+  String get uiEn => 'fr';
+
+  @override
+  String get uiEndDateMustNotBeBeforeThe =>
+      'La date de fin ne doit pas être antérieure à la date de début.';
+
+  @override
+  String get uiEnds => 'Se termine';
+
+  @override
+  String get uiEnterAFullName => 'Entrez un nom complet.';
+
+  @override
+  String get uiEnterALongerAnswer => 'Entrez une réponse plus longue';
+
+  @override
+  String get uiEnterATitleAndMessage => 'Saisissez un titre et un message.';
+
+  @override
+  String get uiEnterAValidAlgerianPhoneNumber =>
+      'Entrez un numéro de téléphone algérien valide';
+
+  @override
+  String get uiEnterAValidEmailAddress => 'Entrez une adresse e-mail valide';
+
+  @override
+  String get uiEnterAValidEmailAddress2 => 'Entrez une adresse e-mail valide.';
+
+  @override
+  String get uiEnterAValidInternationalPhoneNumber =>
+      'Entrez un numéro de téléphone international valide';
+
+  @override
+  String get uiEnterAValidNumber => 'Entrez un numéro valide.';
+
+  @override
+  String get uiEnterAnAnswer => 'Entrez une réponse';
+
+  @override
+  String get uiEnterValidCapacityAndPriceValues =>
+      'Saisissez des valeurs de capacité et de prix valides.';
+
+  @override
+  String get uiEnterYourAgencyName => 'Entrez le nom de votre agence';
+
+  @override
+  String get uiEnterYourFullName => 'Entrez votre nom complet.';
+
+  @override
+  String get uiEnterYourPassword => 'Entrez votre mot de passe';
+
+  @override
+  String get uiError => 'erreur';
+
+  @override
+  String get uiExpeditionsCannotExceed365Days =>
+      'Les expéditions ne peuvent excéder 365 jours.';
+
+  @override
+  String get uiExploreAlgeria => 'Explorez l\'Algérie';
+
+  @override
+  String get uiFeatured => 'en vedette';
+
+  @override
+  String get uiFeb => 'Février';
+
+  @override
+  String get uiFieldType => 'Type de champ';
+
+  @override
+  String get uiFields => 'champs';
+
+  @override
+  String get uiFile => 'fichier';
+
+  @override
+  String get uiFilterTrips => 'Filtrer les voyages';
+
+  @override
+  String get uiFilterTrips2 => 'Filtrer les voyages';
+
+  @override
+  String get uiFindAndManageYourExpeditions =>
+      'Recherchez et gérez vos expéditions';
+
+  @override
+  String get uiFirstName => 'Prénom';
+
+  @override
+  String get uiFolder => 'dossier';
+
+  @override
+  String get uiFormBuilder => 'Générateur de formulaires';
+
+  @override
+  String get uiFormPreview => 'Aperçu du formulaire';
+
+  @override
+  String get uiFormTitle => 'Titre du formulaire';
+
+  @override
+  String get uiFr => 'fr';
+
+  @override
+  String get uiFull => 'Plein';
+
+  @override
+  String get uiFullName => 'Nom complet';
+
+  @override
+  String get uiFullName2 => 'Nom complet *';
+
+  @override
+  String get uiGoodMorning => 'Bonjour';
+
+  @override
+  String get uiHereIsWhatIsHappeningWithYour =>
+      'Voici ce qui se passe avec vos expéditions.';
+
+  @override
+  String get uiHidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get uiHomeCity => 'Ville de résidence';
+
+  @override
+  String get uiHomeCityOptional => 'Ville de résidence (facultatif)';
+
+  @override
+  String get uiHowSafraWorks => 'Comment fonctionne Safra';
+
+  @override
+  String get uiIConfirmTheseDetailsAreAccurate =>
+      'Je confirme que ces détails sont exacts';
+
+  @override
+  String get uiId => 'identifiant';
+
+  @override
+  String get uiImage => 'photo';
+
+  @override
+  String get uiImportantUpdate => 'Mise à jour importante';
+
+  @override
+  String get uiIncluded => 'Inclus';
+
+  @override
+  String get uiIncludedServices => 'Services inclus';
+
+  @override
+  String get uiIndividualReservationsOnly =>
+      'Réservations individuelles uniquement';
+
+  @override
+  String get uiInfo => 'infos';
+
+  @override
+  String get uiInstructions => 'mode d\'emploi';
+
+  @override
+  String get uiInstructions2 => 'Instructions';
+
+  @override
+  String get uiInsufficientCapacity => 'INSUFFICIENT_CAPACITY';
+
+  @override
+  String get uiJan => 'janvier';
+
+  @override
+  String get uiJoinTheJourney => 'Rejoignez le voyage';
+
+  @override
+  String get uiJpeg => 'jpeg';
+
+  @override
+  String get uiJpegPngOrWebpUpTo10 => 'JPEG, PNG ou WEBP · jusqu\'à 10 Mo';
+
+  @override
+  String get uiJpg => 'jpg';
+
+  @override
+  String get uiJul => 'juillet';
+
+  @override
+  String get uiJun => 'juin';
+
+  @override
+  String get uiKeepReservation => 'Garder la réservation';
+
+  @override
+  String get uiKeepReservation2 => 'Garder la réservation';
+
+  @override
+  String get uiKeepTravelersInformedWithAClearTrip =>
+      'Tenez les voyageurs informés grâce à une annonce de voyage claire.';
+
+  @override
+  String get uiKeepTrip => 'Conserver le voyage';
+
+  @override
+  String get uiKeepYourExpeditionInformationAndRegistrationForms =>
+      'Gardez vos informations d’expédition et vos formulaires d’inscription à jour avant de les publier.';
+
+  @override
+  String get uiLabel => 'étiquette';
+
+  @override
+  String get uiLastName => 'Nom de famille';
+
+  @override
+  String get uiLeaveWaitingList => 'Quitter la liste d\'attente';
+
+  @override
+  String get uiLetATravelerRegisterAdditionalParticipants =>
+      'Laissez un voyageur inscrire des participants supplémentaires.';
+
+  @override
+  String get uiLiveTripServiceIsNotEnabledStart =>
+      'Le service de voyage en direct n\'est pas activé. Démarrez le backend et activez le mode API.';
+
+  @override
+  String get uiLocalPreferenceForThisAppSessionOnly =>
+      'Préférence locale pour cette session d\'application uniquement. N\'active pas la livraison push et ne modifie pas votre boîte de réception.';
+
+  @override
+  String get uiLogOut => 'Se déconnecter';
+
+  @override
+  String get uiLogOut2 => 'Se déconnecter';
+
+  @override
+  String get uiLogOutOfSafra => 'Se déconnecter de Safra ?';
+
+  @override
+  String get uiManageExpedition => 'Gérer l\'expédition';
+
+  @override
+  String get uiMar => 'mars';
+
+  @override
+  String get uiMarkAllAsRead => 'Marquer tout comme lu';
+
+  @override
+  String get uiMarkAsUrgent => 'Marquer comme urgent';
+
+  @override
+  String get uiMax => 'maximum';
+
+  @override
+  String get uiMaximumParticipantsPerReservation =>
+      'Nombre maximum de participants par réservation';
+
+  @override
+  String get uiMay => 'mai';
+
+  @override
+  String get uiMessageToAcceptedTravelers => 'Message aux voyageurs acceptés';
+
+  @override
+  String get uiMin => 'min';
+
+  @override
+  String get uiMostAvailable => 'Le plus disponible';
+
+  @override
+  String get uiMyExpeditions => 'Mes expéditions';
+
+  @override
+  String get uiMyReservations => 'Mes réservations';
+
+  @override
+  String get uiName => 'nom';
+
+  @override
+  String get uiNewQuestion => 'Nouvelle question';
+
+  @override
+  String get uiNewToSafraCreateAnAccount =>
+      'Nouveau chez Safra ? Créer un compte';
+
+  @override
+  String get uiNoAlertsYet => 'Aucune alerte pour l\'instant.';
+
+  @override
+  String get uiNoAnnouncementsHaveBeenPublishedForThis =>
+      'Aucune annonce n\'a été publiée pour ce voyage.';
+
+  @override
+  String get uiNoConfirmedParticipantsYet =>
+      'Aucun participant confirmé pour l\'instant.';
+
+  @override
+  String get uiNoPriceRangeAvailableYet =>
+      'Aucune fourchette de prix disponible pour l\'instant';
+
+  @override
+  String get uiNoPublishedRegistrationFormIsAvailable =>
+      'Aucun formulaire d\'inscription publié n\'est disponible.';
+
+  @override
+  String get uiNoReservationRequestsFound =>
+      'Aucune demande de réservation trouvée.';
+
+  @override
+  String get uiNoReservationRequestsYet =>
+      'Aucune demande de réservation pour l\'instant.';
+
+  @override
+  String get uiNoReservationsInThisCategoryYet =>
+      'Aucune réservation dans cette catégorie pour l\'instant.';
+
+  @override
+  String get uiNoTripsMatchYourSearch =>
+      'Aucun voyage ne correspond à votre recherche.';
+
+  @override
+  String get uiNoTripsYet => 'Pas encore de voyages.';
+
+  @override
+  String get uiNoTripsYetCreateYourFirstTrip =>
+      'Pas encore de voyages. Créez votre premier voyage.';
+
+  @override
+  String get uiNotIncluded => 'Non inclus';
+
+  @override
+  String get uiNotProvided => 'Non fourni';
+
+  @override
+  String get uiNotificationPreference => 'Préférence de notification';
+
+  @override
+  String get pushCopyTestToken => 'Copier le jeton de test Firebase';
+
+  @override
+  String get pushTestTokenCopied => 'Jeton de test Firebase copi?.';
+
+  @override
+  String get pushNotifications => 'Notifications push';
+
+  @override
+  String get pushNotificationsDescription =>
+      'Recevez les mises à jour des réservations et des voyages sur cet appareil.';
+
+  @override
+  String get pushPermissionBlocked =>
+      'Les notifications sont bloquées. Activez-les dans les paramètres de votre appareil.';
+
+  @override
+  String get pushSettingsError =>
+      'Impossible de modifier les paramètres de notification. Réessayez.';
+
+  @override
+  String get uiNotifications => 'Notifications';
+
+  @override
+  String get uiNotificationsCouldNotBeLoadedCheckYour =>
+      'Les notifications n\'ont pas pu être chargées. Vérifiez votre connexion et votre statut de connexion.';
+
+  @override
+  String get uiNov => 'novembre';
+
+  @override
+  String get uiNumber => 'numéro';
+
+  @override
+  String get uiOccupancy0 => 'Occupation: 0%';
+
+  @override
+  String get uiOct => 'octobre';
+
+  @override
+  String get uiOfferOpenedSeatsToWaitingTravelersIn =>
+      'Offrez des sièges ouverts aux voyageurs en attente dans l’ordre de la file d’attente.';
+
+  @override
+  String get uiOfficialOneWayUpdatesFromYourTrip =>
+      'Mises à jour officielles à sens unique de votre organisateur de voyage. Aucune identité de participant n’est partagée.';
+
+  @override
+  String get uiOpenAnnouncementsFromAConfirmedReservationOr =>
+      'Ouvrir les annonces d\'une réservation confirmée ou d\'une notification de voyage.';
+
+  @override
+  String get uiOptionalReason => 'Raison facultative';
+
+  @override
+  String get uiParticipant => 'participant';
+
+  @override
+  String get uiParticipants => 'participants';
+
+  @override
+  String get uiParticipants2 => 'Participants';
+
+  @override
+  String get uiParticipantsRoster => 'Liste des participants';
+
+  @override
+  String get uiParticipantsRoster2 => 'Liste des participants';
+
+  @override
+  String get uiPassword => 'Mot de passe';
+
+  @override
+  String get uiPasswordsMustMatch => 'Les mots de passe doivent correspondre';
+
+  @override
+  String get uiPdf => 'pdf';
+
+  @override
+  String get uiPending => 'En attente';
+
+  @override
+  String get uiPending2 => 'en attente';
+
+  @override
+  String get uiPendingRequestsInRecentReservations =>
+      'Demandes en attente dans les réservations récentes';
+
+  @override
+  String get uiPendingReview => 'En attente d\'examen';
+
+  @override
+  String get uiPhone => 'téléphone';
+
+  @override
+  String get uiPhone213 => 'Téléphone (+213…)';
+
+  @override
+  String get uiPhoneNumber => 'Numéro de téléphone';
+
+  @override
+  String get uiPhoneE164 => 'téléphone_e164';
+
+  @override
+  String get uiPlaceholder => 'espace réservé';
+
+  @override
+  String get uiPlaces => 'Lieux';
+
+  @override
+  String get uiPlanRequirements => 'Plan et exigences';
+
+  @override
+  String get uiPleaseCheckYourConnectionAndTryAgain =>
+      'Veuillez vérifier votre connexion et réessayer.';
+
+  @override
+  String get uiPng => 'png';
+
+  @override
+  String get uiPremium => 'prime';
+
+  @override
+  String get uiPreview => 'Aperçu';
+
+  @override
+  String get uiPreviewPublicListing => 'Aperçu de la liste publique';
+
+  @override
+  String get uiPrice => 'Prix';
+
+  @override
+  String get uiPriceDzd => 'Prix (DZD)';
+
+  @override
+  String get uiPricePerPerson => 'Prix par personne';
+
+  @override
+  String get uiPrice2 => 'Prix ↑';
+
+  @override
+  String get uiPrice3 => 'Prix ↓';
+
+  @override
+  String get uiPriceHighToLow => 'Prix : haut à bas';
+
+  @override
+  String get uiPriceLowToHigh => 'Prix : faible à élevé';
+
+  @override
+  String get uiPrimaryParticipantFullName =>
+      'Nom complet du participant principal *';
+
+  @override
+  String get uiPrimaryTraveler => 'Voyageur principal';
+
+  @override
+  String get uiProfileDetailsAreUnavailableSignInOr =>
+      'Les détails du profil ne sont pas disponibles. Connectez-vous ou vérifiez votre connexion.';
+
+  @override
+  String get uiProfileUpdated => 'Profil mis à jour';
+
+  @override
+  String get uiProfileWasNotSavedCheckYourConnection =>
+      'Le profil n\'a pas été enregistré. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get uiPublicCoverImage => 'Image de couverture publique';
+
+  @override
+  String get uiPublishAnnouncement => 'Publier une annonce';
+
+  @override
+  String get uiPublishExpeditionsAndManageEveryTravelerRequest =>
+      'Publiez des expéditions et gérez toutes les demandes des voyageurs en un seul endroit.';
+
+  @override
+  String get uiPublishRegistrationForm =>
+      'Publier le formulaire d\'inscription';
+
+  @override
+  String get uiPublishTrip => 'Publier le voyage';
+
+  @override
+  String get uiPublished => 'publié';
+
+  @override
+  String get uiPublishedExpeditions => 'Expéditions publiées';
+
+  @override
+  String get uiPurpose => 'but';
+
+  @override
+  String get uiQuery => 'requête';
+
+  @override
+  String get uiQuestionLabel => 'Étiquette de question';
+
+  @override
+  String get uiRead => 'Lire';
+
+  @override
+  String get uiReason => 'raison';
+
+  @override
+  String get uiReasonForRejection => 'Motif du refus';
+
+  @override
+  String get uiRecentRequests => 'Demandes récentes';
+
+  @override
+  String get uiRefreshRequests => 'Actualiser les demandes';
+
+  @override
+  String get uiRegistrationCouldNotBeCompleted =>
+      'L\'inscription n\'a pas pu être finalisée.';
+
+  @override
+  String get uiRegistrationForm => 'Formulaire d\'inscription';
+
+  @override
+  String get uiRegistrationFormBuilder =>
+      'Générateur de formulaire d\'inscription';
+
+  @override
+  String get uiRegistrationFormPublished => 'Formulaire d\'inscription publié';
+
+  @override
+  String get uiRegistrationFormSaved => 'Formulaire d\'inscription enregistré';
+
+  @override
+  String get uiRegistrationQuestions => 'Questions d\'inscription';
+
+  @override
+  String get uiRegisterAsMe => 'M\'inscrire avec mon profil';
+
+  @override
+  String get uiReject => 'rejeter';
+
+  @override
+  String get uiReject2 => 'Rejeter';
+
+  @override
+  String get uiRejectWithReason => 'Rejeter avec raison';
+
+  @override
+  String get uiRejected => 'Rejeté';
+
+  @override
+  String get uiRejected2 => 'rejeté';
+
+  @override
+  String get uiRemoveCompanion => 'Supprimer un compagnon';
+
+  @override
+  String get uiRemoveFile => 'Supprimer le fichier';
+
+  @override
+  String get uiRemoveSelection => 'Supprimer la sélection';
+
+  @override
+  String get uiReplaceCover => 'Remplacer le couvercle';
+
+  @override
+  String get uiRequestAPlace => 'Demander une place';
+
+  @override
+  String get uiRequestCancellation => 'Demande d\'annulation';
+
+  @override
+  String get uiRequestCancellation2 => 'Demander l\'annulation';
+
+  @override
+  String get uiRequestCancellation3 => 'Demander une annulation ?';
+
+  @override
+  String get uiRequestSent => 'Demande envoyée';
+
+  @override
+  String get uiRequestUpdated => 'Demande mise à jour';
+
+  @override
+  String get uiRequests => 'Demandes';
+
+  @override
+  String get uiRequired => 'Obligatoire';
+
+  @override
+  String get uiRequirements => 'Exigences';
+
+  @override
+  String get uiReservationConfirmed => 'Réservation confirmée';
+
+  @override
+  String get uiReservationDetails => 'Détails de la réservation';
+
+  @override
+  String get uiReservationNotFound => 'Réservation non trouvée.';
+
+  @override
+  String get uiReservationRejected => 'Réservation rejetée';
+
+  @override
+  String get uiReservationRequest => 'Demande de réservation';
+
+  @override
+  String get uiReservationRequestSent => 'Demande de réservation envoyée';
+
+  @override
+  String get uiReservationStatusUpdated => 'Statut de réservation mis à jour';
+
+  @override
+  String get uiResetAllFilters => 'Réinitialiser tous les filtres';
+
+  @override
+  String get uiRetry => 'Réessayer';
+
+  @override
+  String get uiRetryLoadingWilayas => 'Réessayez de charger les wilayas';
+
+  @override
+  String get uiRetryReservationCheck =>
+      'Réessayez la vérification de la réservation';
+
+  @override
+  String get uiReview => 'Examen';
+
+  @override
+  String get uiReviewParticipantRequests =>
+      'Examiner les demandes des participants';
+
+  @override
+  String get uiReviewRequestsAndMakeDecisions =>
+      'Examiner les demandes et prendre des décisions';
+
+  @override
+  String get uiReviewReservation => 'Examiner la réservation';
+
+  @override
+  String get uiReviewReservation2 => 'Vérifier la réservation';
+
+  @override
+  String get uiRoute => 'Itinéraire';
+
+  @override
+  String get uiSafra => 'Safra';
+
+  @override
+  String get uiSaveChanges => 'Enregistrer les modifications';
+
+  @override
+  String get uiSaveProfile => 'Enregistrer le profil';
+
+  @override
+  String get uiSaveQuestion => 'Enregistrer la question';
+
+  @override
+  String get uiSaveRegistrationForm =>
+      'Enregistrer le formulaire d\'inscription';
+
+  @override
+  String get uiSavedCover => 'Couverture enregistrée';
+
+  @override
+  String get uiSavedCoverImageCouldNotBeDisplayed =>
+      'L’image de couverture enregistrée n’a pas pu être affichée.';
+
+  @override
+  String get uiSaving => 'Sauvegarde…';
+
+  @override
+  String get uiSchedule => 'Calendrier';
+
+  @override
+  String get uiScheduleDetails => 'Détails du calendrier';
+
+  @override
+  String get uiSearch58Wilayas => 'Rechercher 58 Wilayas';
+
+  @override
+  String get uiSearchTravelerName => 'Rechercher le nom du voyageur...';
+
+  @override
+  String get uiSearchTravelerName2 => 'Rechercher le nom du voyageur…';
+
+  @override
+  String get uiSearchTrips => 'Rechercher des voyages';
+
+  @override
+  String get uiSearchTripsPlacesOrAgencies =>
+      'Rechercher des voyages, des lieux ou des agences';
+
+  @override
+  String get uiSeeReservationDetails => 'Voir les détails de la réservation';
+
+  @override
+  String get uiSeeWhatTravelersWillSee =>
+      'Découvrez ce que les voyageurs verront';
+
+  @override
+  String get uiSelectACategoryAndBothWilayas =>
+      'Sélectionnez une catégorie et les deux Wilayas.';
+
+  @override
+  String get uiSelectADate => 'Sélectionnez une date';
+
+  @override
+  String get uiSelectStartAndEndDates =>
+      'Sélectionnez les dates de début et de fin';
+
+  @override
+  String get uiSelectedCover => 'Couverture sélectionnée';
+
+  @override
+  String get uiSendAnUpdateToConfirmedTravelers =>
+      'Envoyer une mise à jour aux voyageurs confirmés';
+
+  @override
+  String get uiSep => 'septembre';
+
+  @override
+  String get uiServices => 'Prestations';
+
+  @override
+  String get uiShowPassword => 'Afficher le mot de passe';
+
+  @override
+  String get uiSignIn => 'Connectez-vous';
+
+  @override
+  String get uiSignInToDiscoverExpeditionsOrManage =>
+      'Connectez-vous pour découvrir des expéditions ou gérer celles que vous publiez.';
+
+  @override
+  String get uiSignInToRequestAPlaceOr =>
+      'Connectez-vous pour demander une place ou vérifier votre réservation.';
+
+  @override
+  String get uiSignInToSeeYourReservations =>
+      'Connectez-vous pour voir vos réservations.';
+
+  @override
+  String get uiSignature => 'signature';
+
+  @override
+  String get uiSigningOut => 'Déconnexion...';
+
+  @override
+  String get uiSoonest => 'Le plus tôt';
+
+  @override
+  String get uiSoonestDeparture => 'Départ le plus proche';
+
+  @override
+  String get uiSortTrips => 'Trier les voyages';
+
+  @override
+  String get uiStarts => 'Commence';
+
+  @override
+  String get uiStatus => 'statut';
+
+  @override
+  String get uiStatusHistory => 'Historique du statut';
+
+  @override
+  String get uiSubmitReservationRequest =>
+      'Soumettre une demande de réservation';
+
+  @override
+  String get uiT => 'T';
+
+  @override
+  String get uiTargetExpeditionConfirmedTravelers =>
+      'Expédition ciblée · voyageurs confirmés';
+
+  @override
+  String get uiText => 'texte';
+
+  @override
+  String get uiTextarea => 'zone de texte';
+
+  @override
+  String get uiTheAgencyReviewsWaitlistedRequestsAndChooses =>
+      'L\'agence examine les demandes sur liste d\'attente et choisit les remplacements manuellement. Aucun siège n\'est attribué automatiquement.';
+
+  @override
+  String get uiTheLocalWilayaCatalogIsUnavailableOr =>
+      'Le catalogue local de la Wilaya est indisponible ou incomplet.';
+
+  @override
+  String get uiTheRequestCouldNotBeSubmittedCheck =>
+      'La demande n\'a pas pu être soumise. Vérifiez les réponses requises et les fichiers téléchargés, puis réessayez.';
+
+  @override
+  String get uiTheWaitingListIsEmpty => 'La liste d\'attente est vide.';
+
+  @override
+  String get uiTheWilayaCatalogCouldNotBeLoaded =>
+      'Le catalogue de la wilaya n\'a pas pu être chargé.';
+
+  @override
+  String get uiThisFileExceedsTheQuestionSizeLimit =>
+      'Ce fichier dépasse la taille limite des questions.';
+
+  @override
+  String get uiThisIsHowTravelersWillSeeAnd =>
+      'C\'est ainsi que les voyageurs verront et rempliront le formulaire.';
+
+  @override
+  String get uiThisReservationWillBeCancelledImmediatelyAnd =>
+      'Cette réservation sera annulée immédiatement et ne pourra pas être restaurée.';
+
+  @override
+  String get uiThisTripIsNotCurrentlyAvailable =>
+      'Ce voyage n\'est pas disponible actuellement.';
+
+  @override
+  String get uiThisWillTriggerAnUrgentNotificationFor =>
+      'Cela déclenchera une notification urgente pour les voyageurs.';
+
+  @override
+  String get uiTimestamp => 'horodatage';
+
+  @override
+  String get uiTitle => 'titre';
+
+  @override
+  String get uiTooManyFiles => 'Trop de fichiers.';
+
+  @override
+  String get uiTotal => 'Total';
+
+  @override
+  String get uiTravelAgency => 'Agence de voyages';
+
+  @override
+  String get uiTravelTogether => 'Voyager ensemble';
+
+  @override
+  String get uiTraveler => 'Voyageur';
+
+  @override
+  String get uiTraveler2 => 'voyageur';
+
+  @override
+  String get uiTravelerProfile => 'Profil du voyageur';
+
+  @override
+  String get uiTravelerRequest => 'Demande du voyageur';
+
+  @override
+  String get uiTravelerViewSimulator => 'Simulateur de vue des voyageurs';
+
+  @override
+  String get uiTravelersDiscoverMemorableTripsAgenciesCreateAnd =>
+      'Les voyageurs découvrent des voyages mémorables. Les agences les créent et les gèrent. Safra rassemble les deux camps à travers l’Algérie.';
+
+  @override
+  String get uiTrip => 'voyage';
+
+  @override
+  String get uiTrip2 => 'Voyage';
+
+  @override
+  String get uiTripAnnouncements => 'Annonces de voyage';
+
+  @override
+  String get uiTripAnnouncements2 => 'Annonces de voyage';
+
+  @override
+  String get uiTripCancelled => 'Voyage annulé';
+
+  @override
+  String get uiTripDetails => 'Détails du voyage';
+
+  @override
+  String get uiTripDetailsUnavailable => 'Détails du voyage indisponibles';
+
+  @override
+  String get uiTripHasStarted => 'Le voyage a commencé';
+
+  @override
+  String get uiTripManagement => 'Gestion des voyages';
+
+  @override
+  String get uiTripMedia => 'Médias de voyage';
+
+  @override
+  String get uiTripNotFound => 'Voyage introuvable';
+
+  @override
+  String get uiTripPublished => 'Voyage publié';
+
+  @override
+  String get uiTripRegistration => 'Inscription au voyage';
+
+  @override
+  String get uiTripTitle => 'Titre du voyage';
+
+  @override
+  String get uiTripsPublishedByTravelAgencies =>
+      'Voyages publiés par les agences de voyages';
+
+  @override
+  String get uiTryAgain => 'Réessayez';
+
+  @override
+  String get uiUnableToChangeReservationStatusPleaseTry =>
+      'Impossible de modifier le statut de la réservation. Veuillez réessayer.';
+
+  @override
+  String get uiUnableToLeaveTheWaitingList =>
+      'Impossible de quitter la liste d\'attente.';
+
+  @override
+  String get uiUnableToLoadReservationRetry =>
+      'Impossible de charger la réservation. Réessayer';
+
+  @override
+  String get uiUnableToLoadReservationsCheckYourConnection =>
+      'Impossible de charger les réservations. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get uiUnableToLoadTheAgencyRegistrationForm =>
+      'Impossible de charger le formulaire d\'inscription de l\'agence.';
+
+  @override
+  String get uiUnableToLoadThisReservationPleaseSign =>
+      'Impossible de charger cette réservation. Veuillez vous connecter ou réessayer.';
+
+  @override
+  String get uiUnableToLoadTripFiltersCheckYour =>
+      'Impossible de charger les filtres de déclenchement. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get uiUnableToSignInPleaseTryAgain =>
+      'Impossible de se connecter. Veuillez réessayer.';
+
+  @override
+  String get uiUnavailable => 'Indisponible';
+
+  @override
+  String get uiUnread => 'Non lu';
+
+  @override
+  String get uiUnverified => 'non vérifié';
+
+  @override
+  String get uiUpdateTripDetails => 'Mettre à jour les détails du voyage';
+
+  @override
+  String get uiUploadCover => 'Télécharger la couverture';
+
+  @override
+  String get uiUploadFailedCheckYourConnectionAndTry =>
+      'Le téléchargement a échoué. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get uiUploading => 'Téléchargement...';
+
+  @override
+  String get uiUrl => 'URL';
+
+  @override
+  String get uiUseAValidDateInYyyyMm =>
+      'Utilisez une date valide au format AAAA-MM-JJ.';
+
+  @override
+  String get uiUseAtLeast12Characters => 'Utilisez au moins 12 caractères';
+
+  @override
+  String get uiUseAtLeast6Characters => 'Utilisez au moins 6 caractères';
+
+  @override
+  String get uiUse6To128Characters => 'Utilisez entre 6 et 128 caractères';
+
+  @override
+  String get uiUseAtMost128Characters => 'Utilisez au maximum 128 caractères';
+
+  @override
+  String get uiUseAtMost160CharactersForYour =>
+      'Utilisez au maximum 160 caractères pour votre nom complet';
+
+  @override
+  String get uiUseInternationalFormatForExample213555123456 =>
+      'Utilisez le format international, par exemple +213555123456';
+
+  @override
+  String get uiUseInternationalFormatForExample2135551234562 =>
+      'Utilisez le format international, par exemple +213555123456.';
+
+  @override
+  String get uiUseInternationalPhoneFormat =>
+      'Utilisez le format téléphonique international.';
+
+  @override
+  String get uiValue => 'valeur';
+
+  @override
+  String get uiVerified => 'vérifié';
+
+  @override
+  String get uiViewAll => 'Voir tout';
+
+  @override
+  String get uiViewConfirmedTravelers => 'Afficher les voyageurs confirmés';
+
+  @override
+  String get uiViewTheFifoWaitingQueue => 'Afficher la file d\'attente FIFO';
+
+  @override
+  String get uiViewTripReservationDetails =>
+      'Afficher les détails du voyage et de la réservation';
+
+  @override
+  String get uiVisibility => 'visibilité';
+
+  @override
+  String get uiWaitForUploadsToFinish => 'Attendez la fin des téléchargements.';
+
+  @override
+  String get uiWaitingList => 'Liste d\'attente';
+
+  @override
+  String get uiWaitingListQueue => 'File d\'attente sur liste d\'attente';
+
+  @override
+  String get uiWaitlisted => 'Sur liste d’attente';
+
+  @override
+  String get uiSingleChoice => 'Choix unique';
+
+  @override
+  String get uiMultipleChoice => 'Choix multiples';
+
+  @override
+  String get uiWaitlisted2 => 'sur liste d\'attente';
+
+  @override
+  String get uiWebp => 'webp';
+
+  @override
+  String get uiWebsite => 'Site Web';
+
+  @override
+  String get uiWebsiteUrl => 'URL du site Web';
+
+  @override
+  String get uiWelcomeBack => 'Bon retour';
+
+  @override
+  String get uiWhereToBegin => 'Par où commencer';
+
+  @override
+  String get uiWilaya => 'Wilaya';
+
+  @override
+  String get uiWilayaOfResidence => 'Wilaya de résidence';
+
+  @override
+  String get uiWilayas => 'wilayas';
+
+  @override
+  String get uiWithdraw => 'Retirer';
+
+  @override
+  String get uiWithdrawReservation => 'Annuler la réservation ?';
+
+  @override
+  String get uiYouHaveNoNotificationsYet =>
+      'Vous n\'avez pas encore de notifications.';
+
+  @override
+  String get uiYouLeftTheWaitingList => 'Vous avez quitté la liste d’attente';
+
+  @override
+  String get uiYouExampleCom => 'vous@exemple.com';
+
+  @override
+  String get uiYourRequests => 'Vos demandes';
+
+  @override
+  String get uiYourReservationWillStayConfirmedUntilThe =>
+      'Votre réservation restera confirmée jusqu\'à ce que l\'agence approuve votre demande d\'annulation.';
+
+  @override
+  String get uiYourSafraJourneyStartsHere => 'VOTRE VOYAGE SAFRA COMMENCE ICI';
+
+  @override
+  String get uiYourTrip => 'Votre voyage';
+
+  @override
+  String get tripCategorySahara => 'Sahara';
+
+  @override
+  String get tripCategoryHiking => 'Randonnée';
+
+  @override
+  String get tripCategoryCamping => 'Camping';
+
+  @override
+  String get tripCategoryCultural => 'Culture';
+
+  @override
+  String get tripCategoryBeach => 'Plage';
+
+  @override
+  String get tripCategoryFamily => 'Famille';
+
+  @override
+  String get tripCategorySchool => 'Scolaire';
+
+  @override
+  String get tripCategoryOthers => 'Autres';
+
+  @override
+  String tripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyages',
+      one: '1 voyage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travelerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyageurs',
+      one: '1 voyageur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String participantCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String availablePlaces(int available, int total) {
+    return '$available places disponibles sur $total';
+  }
+
+  @override
+  String pricePerTraveler(String price) {
+    return '$price DZD / voyageur';
+  }
+
+  @override
+  String pricePerPerson(String price) {
+    return '$price DZD / personne';
+  }
+
+  @override
+  String pricePerTravelerLong(String price) {
+    return '$price DZD par voyageur';
+  }
+
+  @override
+  String companionNumber(int number) {
+    return 'Accompagnant $number';
+  }
+
+  @override
+  String goodMorningName(String name) {
+    return 'Bonjour, $name';
+  }
+
+  @override
+  String requestCount(int count) {
+    return '$count demandes';
+  }
+
+  @override
+  String confirmedTravelerCount(int count) {
+    return '$count voyageurs confirmés';
+  }
+
+  @override
+  String attachmentCount(int count) {
+    return '$count pièces jointes envoyées';
+  }
+
+  @override
+  String reservationReference(String code) {
+    return 'Référence : $code';
+  }
+
+  @override
+  String bookingReference(String code) {
+    return 'Référence de réservation : $code';
+  }
+
+  @override
+  String reservationStatus(String status) {
+    return 'Statut : $status';
+  }
+
+  @override
+  String agencyStatus(String status) {
+    return 'Statut de l’agence : $status';
+  }
+
+  @override
+  String departureRoute(String departure, String destination, int days) {
+    return '$departure vers $destination · $days jours';
+  }
+
+  @override
+  String placeAvailable(int count) {
+    return '$count places restantes';
+  }
+
+  @override
+  String meetingPoint(String location) {
+    return 'Point de rendez-vous : $location';
+  }
+
+  @override
+  String agencyNameLabel(String name) {
+    return 'Agence : $name';
+  }
+
+  @override
+  String destinationLabel(String name) {
+    return 'Destination : $name';
+  }
+
+  @override
+  String startsLabel(String date) {
+    return 'Début : $date';
+  }
+
+  @override
+  String endsLabel(String date) {
+    return 'Fin : $date';
+  }
+
+  @override
+  String durationLabel(int days) {
+    return 'Durée : $days jours';
+  }
+
+  @override
+  String pricePerTravelerLabel(String price) {
+    return 'Prix par voyageur : $price DZD';
+  }
+
+  @override
+  String fieldRequired(String field) {
+    return 'Le champ $field est obligatoire.';
+  }
+
+  @override
+  String minimumValue(String value) {
+    return 'Minimum : $value';
+  }
+
+  @override
+  String maximumValue(String value) {
+    return 'Maximum : $value';
+  }
+
+  @override
+  String minimumLength(int count) {
+    return 'Saisissez au moins $count caractères.';
+  }
+
+  @override
+  String maximumLength(int count) {
+    return 'Saisissez au maximum $count caractères.';
+  }
+
+  @override
+  String fileLimit(int count) {
+    return 'Cette question accepte au maximum $count fichiers.';
+  }
+
+  @override
+  String enterField(String field) {
+    return 'Saisissez $field';
+  }
+
+  @override
+  String selectField(String field) {
+    return 'Sélectionnez $field';
+  }
+
+  @override
+  String uploadedAttachment(int number) {
+    return 'Pièce jointe envoyée $number';
+  }
+
+  @override
+  String get enterFirstName => 'Saisissez votre prénom';
+
+  @override
+  String get enterLastName => 'Saisissez votre nom';
+
+  @override
+  String get newExpeditionStep => 'Nouvelle expédition (1/3)';
+
+  @override
+  String get helpBody =>
+      'Safra met en relation les voyageurs et les organisateurs de voyages en Algérie.\n\nLes demandes de réservation sont examinées manuellement par l’agence. Les demandes en attente ne réservent pas de places.\n\nLes voyageurs confirmés peuvent lire les annonces de leur voyage. Il n’y a pas de discussion entre participants.\n\nSafra ne traite pas les paiements ni les remboursements dans l’application.\n\nLa modification du profil nécessite une connexion. Vous pouvez activer les notifications push dans les paramètres de l’appareil.';
+
+  @override
+  String submittedOn(String date) {
+    return 'Envoyée le $date';
+  }
+
+  @override
+  String departureCountdown(int days, int hours) {
+    return 'Départ dans $days jours et $hours heures';
+  }
+
+  @override
+  String requestSentCount(int count) {
+    return 'Votre demande pour $count participants a été envoyée à l’agence pour examen manuel.';
+  }
+
+  @override
+  String requestApprovalSpots(int count) {
+    return 'Approuver la demande ($count places)';
+  }
+
+  @override
+  String reserveSeats(int count, String code) {
+    return 'Réserver $count places pour $code ?';
+  }
+
+  @override
+  String waitQueueSpots(int count) {
+    return '$count places · Liste d’attente';
+  }
+
+  @override
+  String reservationWithStatus(String status) {
+    return 'Voir votre réservation $status';
+  }
+
+  @override
+  String upToTravelers(int count) {
+    return 'Jusqu’à $count voyageurs, vous compris. Chaque accompagnant répond aux mêmes questions individuelles.';
+  }
+
+  @override
+  String tripPriceRange(String minimum, String maximum) {
+    return 'Prix des voyages publiés : de $minimum à $maximum DZD';
+  }
+
+  @override
+  String get uiAlgeria => 'Algérie';
+
+  @override
+  String get uiDepartureCity => 'Ville de départ';
+
+  @override
+  String get uiDestinationCity => 'Ville de destination';
+
+  @override
+  String get uiDepartureLocation => 'Lieu de départ';
+
+  @override
+  String get uiDestinationLocation => 'Lieu de destination';
+
+  @override
+  String get uiDestinationWilaya2 => 'Wilaya de destination';
+
+  @override
+  String get uiOptional => 'Facultatif';
+
+  @override
+  String get uiNoPhone => 'Aucun numéro';
+
+  @override
+  String get uiQuestion => 'Question';
+
+  @override
+  String upToParticipantsPerRequest(int count) {
+    return 'Jusqu’à $count participants par demande';
+  }
+
+  @override
+  String confirmedCapacity(int confirmed, int capacity) {
+    return '$confirmed/$capacity confirmés';
+  }
+
+  @override
+  String participantNumber(int number) {
+    return 'Participant $number';
+  }
+
+  @override
+  String cancelReservedSeats(String code, int count) {
+    return 'Annuler $code et libérer $count places réservées ?';
+  }
+
+  @override
+  String get nextActionPending =>
+      'Attendez l’examen de l’agence. Vous pouvez modifier ou retirer cette demande.';
+
+  @override
+  String get nextActionWaitlisted =>
+      'L’agence vous contactera si une place se libère.';
+
+  @override
+  String get nextActionConfirmed =>
+      'Votre place est confirmée. Vérifiez les détails du rendez-vous avant le départ.';
+
+  @override
+  String get nextActionCancellation =>
+      'Votre demande d’annulation attend l’approbation de l’agence.';
+
+  @override
+  String get nextActionRejected => 'L’agence a refusé cette demande.';
+
+  @override
+  String get nextActionClosed => 'Cette réservation est clôturée.';
+
+  @override
+  String get uiUnableVerifySession =>
+      'Impossible de vérifier votre session. Vérifiez votre connexion.';
+
+  @override
+  String get uiSessionExpired => 'Votre session a expiré.';
+
+  @override
+  String get uiSessionRefreshFailed =>
+      'Votre session n’a pas pu être actualisée.';
+
+  @override
+  String get uiRequestCouldNotBeCompleted =>
+      'La demande n’a pas pu être effectuée.';
+
+  @override
+  String get uiCancellationRequestSubmitted => 'Demande d’annulation envoyée';
+
+  @override
+  String get uiReservationCancelled => 'Réservation annulée';
+
+  @override
+  String get uiReservationWaitlisted => 'Réservation sur liste d’attente';
+
+  @override
+  String get uiReservationCancellationApproved =>
+      'Annulation de la réservation approuvée';
+
+  @override
+  String get uiNewReservationRequest => 'Nouvelle demande de réservation';
+
+  @override
+  String get statusCancelledByTraveler => 'Annulée par le voyageur';
+
+  @override
+  String get statusCancelledByAgency => 'Annulée par l’agence';
+
+  @override
+  String notificationTripCancelled(String trip) {
+    return 'Le voyage « $trip » a été annulé par l’agence.';
+  }
+
+  @override
+  String notificationTripCancelledByAgency(String agency, String trip) {
+    return '$agency a annulé le voyage « $trip ».';
+  }
+
+  @override
+  String notificationTravelerRequest(String traveler, String trip) {
+    return '$traveler a demandé une place pour $trip.';
+  }
+
+  @override
+  String notificationTravelerCancellationRequest(String traveler, String trip) {
+    return '$traveler a demandé l’annulation de sa réservation pour $trip.';
+  }
+
+  @override
+  String notificationAgencyConfirmed(String agency, String trip) {
+    return '$agency a confirmé votre réservation pour $trip.';
+  }
+
+  @override
+  String notificationAgencyDeclined(String agency, String trip) {
+    return '$agency a refusé votre réservation pour $trip.';
+  }
+
+  @override
+  String notificationAgencyWaitlisted(String agency, String trip) {
+    return '$agency a placé votre réservation pour $trip sur liste d’attente.';
+  }
+
+  @override
+  String notificationAgencyCancellationApproved(String agency, String trip) {
+    return '$agency a approuvé l’annulation de votre réservation pour $trip.';
+  }
+
+  @override
+  String notificationReason(String reason) {
+    return 'Motif : $reason';
+  }
+
+  @override
+  String notificationCancellationSubmitted(String trip) {
+    return 'Une demande d’annulation a été envoyée pour $trip.';
+  }
+
+  @override
+  String notificationReservationCancelled(String trip) {
+    return 'Votre réservation pour $trip a été annulée.';
+  }
+
+  @override
+  String notificationReservationStatus(String trip, String status) {
+    return 'Votre réservation pour $trip est maintenant $status.';
+  }
+
+  @override
+  String notificationNewRequest(String code, String trip) {
+    return '$code a été envoyée pour $trip.';
+  }
+
+  @override
+  String createAccountType(String type) {
+    return 'Créer un compte $type';
+  }
+
+  @override
+  String get integrationOffline => 'Vous êtes hors ligne';
+
+  @override
+  String get integrationSavedInformation =>
+      'Affichage des informations enregistrées précédemment.';
+
+  @override
+  String get integrationBackendUnavailable =>
+      'Safra ne peut pas se connecter pour le moment';
+
+  @override
+  String get integrationSynchronizing =>
+      'Synchronisation de vos informations...';
+
+  @override
+  String get integrationCacheEmpty =>
+      'Ces informations ne sont pas encore enregistrées sur votre appareil. Connectez-vous à Internet pour les charger.';
+
+  @override
+  String get integrationCacheMiss =>
+      'Ces informations ne sont pas enregistrées sur cet appareil. Connectez-vous à Internet pour les charger.';
+
+  @override
+  String get integrationBackOnlineUpdated =>
+      'Vous êtes de nouveau en ligne. Informations mises à jour.';
+
+  @override
+  String get integrationBackOnline => 'Vous êtes de nouveau en ligne.';
+
+  @override
+  String get integrationOfflineAction =>
+      'Connectez-vous à Internet pour effectuer cette action.';
+
+  @override
+  String get integrationAttachmentOffline =>
+      'Connectez-vous à Internet pour ouvrir ou télécharger cette pièce jointe.';
+
+  @override
+  String get integrationNoPreview =>
+      'Aucun aperçu n\'est disponible pour ce type de fichier. Utilisez Télécharger.';
+
+  @override
+  String get integrationNoOpenApp =>
+      'Aucune application ne peut ouvrir ce fichier. Utilisez Télécharger.';
+
+  @override
+  String get integrationTapToOpen => 'Appuyez pour ouvrir';
+
+  @override
+  String get integrationDownloadAttachment => 'Télécharger la pièce jointe';
+
+  @override
+  String get integrationAttachmentForbidden =>
+      'Vous n\'avez pas accès à cette pièce jointe.';
+
+  @override
+  String get integrationAttachmentMissing =>
+      'Cette pièce jointe n\'est plus disponible.';
+
+  @override
+  String get integrationAttachmentError =>
+      'Impossible d\'ouvrir la pièce jointe. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get integrationPublishChanges =>
+      'Publiez les modifications pour mettre à jour les questions des nouvelles réservations.';
+
+  @override
+  String get integrationSaveDraft => 'Enregistrer le brouillon';
+
+  @override
+  String get integrationAgencyProfileOptional =>
+      'Profil de l\'agence (facultatif)';
+
+  @override
+  String get integrationAgencyDescription => 'Description de l\'agence';
+
+  @override
+  String get integrationPhoneExample => 'Exemple : +213555123456';
+
+  @override
+  String get integrationSavedTripWarning =>
+      'Détails du voyage enregistrés. Les places et les prix ont peut-être changé. Connectez-vous avant de demander une place.';
+
+  @override
+  String get integrationMarkReadOffline =>
+      'Connectez-vous à Internet pour marquer les notifications comme lues.';
+
+  @override
+  String get integrationVerifySessionOffline =>
+      'Connectez-vous à Internet pour vérifier votre session ou vous identifier.';
+
+  @override
+  String get integrationImageDisplayError =>
+      'Impossible d\'afficher cette image.';
+
+  @override
+  String get integrationPushRegistrationPending =>
+      'Configuration des notifications en cours. Safra réessaiera automatiquement.';
+
+  @override
+  String integrationLastSynced(String day, String time) {
+    return 'Dernière synchronisation : $day à $time';
+  }
+
+  @override
+  String get integrationToday => 'aujourd\'hui';
+
+  @override
+  String integrationSavedTripCount(int count) {
+    return '$count voyages enregistrés';
+  }
+}

@@ -37,7 +37,15 @@ def test_access_token_has_expected_claims() -> None:
 
 
 def test_auth_schemas_normalize_email_and_validate_agency_phone() -> None:
-    traveler = TravelerRegistration(email="  USER@Example.COM ", password="A-strong-test-password-123!", full_name=" A Traveler ")
+    traveler = TravelerRegistration(
+        email="  USER@Example.COM ",
+        password="A-strong-test-password-123!",
+        first_name=" Test ",
+        last_name="Traveler",
+        phone_e164="0555123456",
+        date_of_birth="1998-03-12",
+        home_wilaya_code="16",
+    )
     agency = AgencyRegistration(
         email=" OWNER@Example.COM ", password="A-strong-test-password-123!", agency_name="Agency",
         contact_phone_e164="+213555123456",

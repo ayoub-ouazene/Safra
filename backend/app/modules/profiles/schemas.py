@@ -1,4 +1,22 @@
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from datetime import date
+from typing import Annotated
+
+from app.modules.profiles.validation import (
+    AlgerianPhone,
+    BirthDate,
+    ProfileName,
+    ResidenceWilaya,
+    normalize_phone,
+)
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 
 class IdentityResponse(BaseModel):
@@ -9,14 +27,18 @@ class IdentityResponse(BaseModel):
 
 
 class TravelerProfileResponse(BaseModel):
+    date_of_birth: date | None = None
+    phone_e164: str | None = None
     full_name: str
     home_wilaya_code: str | None = None
     home_city: str | None = None
 
 
 class TravelerProfileUpdate(BaseModel):
-    full_name: str | None = Field(default=None, min_length=1, max_length=160)
-    home_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    full_name: ProfileName | None = None
+    date_of_birth: BirthDate | None = None
+    phone_e164: AlgerianPhone | None = None
+    home_wilaya_code: ResidenceWilaya | None = None
     home_city: str | None = Field(default=None, max_length=120)
 
     model_config = ConfigDict(extra="forbid")
@@ -25,18 +47,47 @@ class TravelerProfileUpdate(BaseModel):
     def require_at_least_one_change(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one profile field to update")
+        if any(
+            getattr(self, key) is None for key in self.model_fields_set - {"home_city"}
+        ):
+            raise ValueError("Required profile fields cannot be cleared")
         return self
 
 
-class AgencyProfileUpdate(BaseModel):
-    agency_name: str | None = Field(default=None, min_length=1, max_length=180)
-    contact_email: str | None = Field(default=None, max_length=254)
-    contact_phone_e164: str | None = Field(default=None, max_length=20)
-    wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+AgencyName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=180)
+]
+AgencyPhone = Annotated[str, AfterValidator(normalize_phone)]
+ContactEmail = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        max_length=254,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    ),
+]
+
+
+class AgencyLocationDetails(BaseModel):
+    wilaya_code: ResidenceWilaya | None = None
     city: str | None = Field(default=None, max_length=120)
     address_text: str | None = None
     description: str | None = None
     website_url: str | None = None
+
+    @field_validator(
+        "city", "address_text", "description", "website_url", mode="before"
+    )
+    @classmethod
+    def clean_optional_text(cls, value):
+        return (value.strip() or None) if isinstance(value, str) else value
+
+
+class AgencyProfileUpdate(AgencyLocationDetails):
+    agency_name: AgencyName | None = None
+    contact_email: ContactEmail | None = None
+    contact_phone_e164: AgencyPhone | None = None
 
     model_config = ConfigDict(extra="forbid")
 
@@ -44,6 +95,11 @@ class AgencyProfileUpdate(BaseModel):
     def require_at_least_one_change(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one agency field to update")
+        if any(
+            getattr(self, key) is None
+            for key in self.model_fields_set & {"agency_name", "contact_phone_e164"}
+        ):
+            raise ValueError("Agency name and phone are required")
         return self
 
 

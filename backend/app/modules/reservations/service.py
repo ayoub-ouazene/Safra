@@ -1,6 +1,9 @@
 """Reservation submission. Pending requests do not consume seats."""
 
 import secrets
+import re
+import math
+from datetime import date
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
@@ -11,6 +14,7 @@ from app.core.errors import AppError
 from app.db.models import AgencyProfile, Notification
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
+    OCCUPIED_SEAT_STATUSES,
     Reservation,
     ReservationAnswer,
     ReservationAnswerFile,
@@ -21,6 +25,7 @@ from app.db.models_reservations import (
 )
 from app.db.models_trips import Trip
 from app.modules.reservations.schemas import AnswerInput, ParticipantAnswerInput, ReservationCreateRequest
+from app.modules.notifications.enqueue import add_notification
 
 
 class ReservationService:
@@ -72,12 +77,15 @@ class ReservationService:
                 status_code=409,
             )
 
-        confirmed_seats = self.db.scalar(
-            select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
-                Reservation.trip_id == trip_id,
-                Reservation.status == "confirmed",
+        confirmed_seats = (
+            self.db.scalar(
+                select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
+                    Reservation.trip_id == trip_id,
+                    Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+                )
             )
-        ) or 0
+            or 0
+        )
         available = trip.capacity - int(confirmed_seats)
         if seat_count > available:
             raise AppError(
@@ -144,11 +152,11 @@ class ReservationService:
         self.db.refresh(reservation)
         return self._response(reservation)
 
-    def list_for_traveler(self, traveler_user_id: UUID, reservation_status: str | None = None) -> list[Reservation]:
+    def list_for_traveler(self, traveler_user_id: UUID, reservation_status: str | None = None) -> list[dict]:
         query = select(Reservation).where(Reservation.booker_user_id == traveler_user_id).order_by(Reservation.created_at.desc(), Reservation.id)
         if reservation_status is not None:
             query = query.where(Reservation.status == reservation_status)
-        return list(self.db.scalars(query))
+        return self._list_payload(list(self.db.scalars(query)))
 
     def get_for_traveler(self, traveler_user_id: UUID, reservation_id: UUID) -> dict:
         reservation = self.db.scalar(select(Reservation).where(
@@ -157,6 +165,41 @@ class ReservationService:
         ))
         if reservation is None:
             raise AppError("RESERVATION_NOT_FOUND", "Reservation was not found.", status_code=404)
+        return self._response(reservation)
+
+    def edit(self, traveler_user_id: UUID, reservation_id: UUID, data: ReservationCreateRequest) -> dict:
+        reservation = self.db.scalar(select(Reservation).where(
+            Reservation.id == reservation_id, Reservation.booker_user_id == traveler_user_id,
+        ).with_for_update())
+        if reservation is None:
+            raise AppError("RESERVATION_NOT_FOUND", "Reservation was not found.", status_code=404)
+        if reservation.status not in {"pending_review", "waitlisted"}:
+            raise AppError("RESERVATION_STATE_CONFLICT", "Only pending or waitlisted requests can be edited.", status_code=409)
+        if data.form_version_id != reservation.form_version_id or len(data.participants) != reservation.seat_count:
+            raise AppError("RESERVATION_EDIT_INVALID", "Editing must preserve the original form and participant count.", status_code=422)
+        fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id)))
+        self._validate_answers(traveler_user_id, fields, data, reservation.seat_count)
+        participants = list(self.db.scalars(select(ReservationParticipant).where(ReservationParticipant.reservation_id == reservation.id).order_by(ReservationParticipant.participant_order)))
+        for participant, incoming in zip(participants, data.participants, strict=True):
+            participant.full_name = incoming.full_name.strip()
+            participant.phone_e164 = incoming.phone_e164
+            participant.email = incoming.email
+            participant.date_of_birth = incoming.date_of_birth
+        old_answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
+        for answer in old_answers:
+            for attached in self.db.scalars(select(ReservationAnswerFile).where(ReservationAnswerFile.answer_id == answer.id)):
+                self.db.delete(attached)
+            self.db.flush()
+            self.db.delete(answer)
+        self.db.flush()
+        now = datetime.now(timezone.utc)
+        for answer in data.booking_answers:
+            self._add_answer(reservation, reservation.form_version_id, answer, None, now)
+        for answer in data.participant_answers:
+            self._add_answer(reservation, reservation.form_version_id, answer, participants[answer.participant_order - 1].id, now)
+        reservation.updated_at = now
+        self._notify_agency(self.db.get(Trip, reservation.trip_id), reservation, now)
+        self.db.commit()
         return self._response(reservation)
 
     def withdraw(self, traveler_user_id: UUID, reservation_id: UUID, reason: str | None) -> dict:
@@ -175,12 +218,10 @@ class ReservationService:
             new_status = "cancellation_requested"
             notification_type = "reservation_cancellation_requested"
             title = "Cancellation request submitted"
-            body = reason or f"A cancellation request was submitted for {trip.title}."
         else:
             new_status = "cancelled_by_traveler"
             notification_type = "reservation_cancelled_by_traveler"
             title = "Reservation cancelled"
-            body = f"Your reservation for {trip.title} was cancelled."
 
         old_status = reservation.status
         reservation.status = new_status
@@ -194,29 +235,38 @@ class ReservationService:
         if new_status == "cancellation_requested":
             owner_id = self.db.scalar(select(AgencyProfile.owner_user_id).where(AgencyProfile.id == trip.agency_id))
             if owner_id is not None:
-                self.db.add(Notification(
+                traveler_name = self._primary_name(reservation.id)
+                add_notification(self.db, Notification(
                     id=uuid4(), recipient_user_id=owner_id, notification_type=notification_type,
-                    title=title, body=body, data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
+                    title=title,
+                    body=f"{traveler_name} requested to cancel a reservation for {trip.title}." + (f" Reason: {reason}" if reason else ""),
+                    data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
                     related_trip_id=trip.id, related_reservation_id=reservation.id,
-                    push_status="skipped", created_at=now,
+                    created_at=now,
                 ))
         self.db.commit()
         self.db.refresh(reservation)
         return self._response(reservation)
 
-    def list_for_agency(self, owner_user_id: UUID, trip_id: UUID, reservation_status: str | None = None) -> list[Reservation]:
+    def list_for_agency(self, owner_user_id: UUID, trip_id: UUID, reservation_status: str | None = None) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
         query = select(Reservation).where(Reservation.trip_id == trip_id).order_by(Reservation.submitted_at.desc(), Reservation.id)
         if reservation_status is not None:
             query = query.where(Reservation.status == reservation_status)
-        return list(self.db.scalars(query))
+        return self._list_payload(list(self.db.scalars(query)))
 
     def list_confirmed_participants(self, owner_user_id: UUID, trip_id: UUID) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
         rows = self.db.execute(
-            select(Reservation, ReservationParticipant).join(
-                ReservationParticipant, ReservationParticipant.reservation_id == Reservation.id
-            ).where(Reservation.trip_id == trip_id, Reservation.status == "confirmed")
+            select(Reservation, ReservationParticipant)
+            .join(
+                ReservationParticipant,
+                ReservationParticipant.reservation_id == Reservation.id,
+            )
+            .where(
+                Reservation.trip_id == trip_id,
+                Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+            )
             .order_by(Reservation.created_at, ReservationParticipant.participant_order)
         )
         return [{
@@ -230,13 +280,38 @@ class ReservationService:
             "email": participant.email,
         } for reservation, participant in rows]
 
-    def list_waiting_list(self, owner_user_id: UUID, trip_id: UUID) -> list[Reservation]:
+    def list_waiting_list(self, owner_user_id: UUID, trip_id: UUID) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
-        return list(self.db.scalars(
+        return self._list_payload(list(self.db.scalars(
             select(Reservation)
             .where(Reservation.trip_id == trip_id, Reservation.status == "waitlisted")
             .order_by(Reservation.waitlisted_at, Reservation.id)
-        ))
+        )))
+
+    def _list_payload(self, reservations: list[Reservation]) -> list[dict]:
+        if not reservations:
+            return []
+        ids = [item.id for item in reservations]
+        trip_ids = {item.trip_id for item in reservations}
+        names = dict(self.db.execute(select(
+            ReservationParticipant.reservation_id,
+            ReservationParticipant.full_name,
+        ).where(
+            ReservationParticipant.reservation_id.in_(ids),
+            ReservationParticipant.is_primary.is_(True),
+        )).all())
+        trip_titles = dict(self.db.execute(select(Trip.id, Trip.title).where(Trip.id.in_(trip_ids))).all())
+        return [{
+            "id": item.id,
+            "reference_code": item.reference_code,
+            "trip_id": item.trip_id,
+            "booker_user_id": item.booker_user_id,
+            "status": item.status,
+            "seat_count": item.seat_count,
+            "submitted_at": item.submitted_at,
+            "primary_name": names.get(item.id),
+            "trip_title": trip_titles.get(item.trip_id),
+        } for item in reservations]
 
     def get_for_agency(self, owner_user_id: UUID, reservation_id: UUID) -> dict:
         reservation = self._agency_reservation(owner_user_id, reservation_id)
@@ -263,15 +338,25 @@ class ReservationService:
             self.db.commit()
             self.db.refresh(reservation)
             return self._response(reservation)
-        if reservation.status != "pending_review":
-            raise AppError("RESERVATION_STATE_CONFLICT", "Only pending reservations can be decided.", status_code=409)
+        previous_status = reservation.status
+        if previous_status != "pending_review" and not (
+            previous_status == "waitlisted" and decision == "confirm"
+        ):
+            raise AppError(
+                "RESERVATION_STATE_CONFLICT",
+                "This decision is unavailable in the current state.",
+                status_code=409,
+            )
         if decision == "confirm":
-            confirmed = self.db.scalar(
-                select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
-                    Reservation.trip_id == trip.id,
-                    Reservation.status == "confirmed",
+            confirmed = (
+                self.db.scalar(
+                    select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
+                        Reservation.trip_id == trip.id,
+                        Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+                    )
                 )
-            ) or 0
+                or 0
+            )
             available = trip.capacity - int(confirmed)
             if reservation.seat_count > available:
                 raise AppError(
@@ -290,10 +375,17 @@ class ReservationService:
         reservation.rejection_reason = reason if new_status == "rejected" else None
         reservation.waitlisted_at = now if new_status == "waitlisted" else None
         reservation.updated_at = now
-        self.db.add(ReservationStatusHistory(
-            id=uuid4(), reservation_id=reservation.id, from_status="pending_review", to_status=new_status,
-            changed_by_user_id=owner_user_id, reason=reason, created_at=now,
-        ))
+        self.db.add(
+            ReservationStatusHistory(
+                id=uuid4(),
+                reservation_id=reservation.id,
+                from_status=previous_status,
+                to_status=new_status,
+                changed_by_user_id=owner_user_id,
+                reason=reason,
+                created_at=now,
+            )
+        )
         self._notify_traveler(reservation, trip, new_status, reason, now)
         self.db.commit()
         self.db.refresh(reservation)
@@ -327,13 +419,21 @@ class ReservationService:
             "waitlisted": "Reservation waitlisted",
             "cancelled_by_traveler": "Reservation cancellation approved",
         }
-        self.db.add(Notification(
+        agency = self.db.get(AgencyProfile, trip.agency_id)
+        agency_name = agency.agency_name if agency else "The agency"
+        actions = {
+            "confirmed": "confirmed",
+            "rejected": "declined",
+            "waitlisted": "waitlisted",
+            "cancelled_by_traveler": "approved cancellation of",
+        }
+        add_notification(self.db, Notification(
             id=uuid4(), recipient_user_id=reservation.booker_user_id,
             notification_type=f"reservation_{status}", title=titles[status],
-            body=reason or f"Your reservation for {trip.title} is now {status.replace('_', ' ')}.",
+            body=f"{agency_name} {actions[status]} your reservation for {trip.title}." + (f" Reason: {reason}" if reason else ""),
             data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id), "status": status},
             related_trip_id=trip.id, related_reservation_id=reservation.id,
-            push_status="skipped", created_at=now,
+            created_at=now,
         ))
 
     def _validate_answers(
@@ -343,6 +443,10 @@ class ReservationService:
         data: ReservationCreateRequest,
         seat_count: int,
     ) -> None:
+        booking_ids = [a.field_id for a in data.booking_answers]
+        participant_ids = [(a.participant_order, a.field_id) for a in data.participant_answers]
+        if len(set(booking_ids)) != len(booking_ids) or len(set(participant_ids)) != len(participant_ids):
+            raise AppError("DUPLICATE_ANSWER", "Answer each question once per scope.", status_code=422)
         by_id = {field.id: field for field in fields}
         booking = {answer.field_id: answer for answer in data.booking_answers}
         by_participant: dict[int, dict[UUID, ParticipantAnswerInput]] = {}
@@ -351,19 +455,7 @@ class ReservationService:
                 raise AppError("ANSWER_PARTICIPANT_INVALID", "An answer references a participant that was not submitted.", status_code=422)
             by_participant.setdefault(answer.participant_order, {})[answer.field_id] = answer
 
-        file_ids = [file_id for answer in [*data.booking_answers, *data.participant_answers] for file_id in answer.file_ids]
-        if file_ids:
-            owned = set(self.db.scalars(
-                select(FileAsset.id).where(
-                    FileAsset.id.in_(file_ids),
-                    FileAsset.uploaded_by_user_id == traveler_user_id,
-                    FileAsset.purpose == "reservation_upload",
-                    FileAsset.asset_status == "active",
-                )
-            ))
-            if owned != set(file_ids):
-                raise AppError("FILE_NOT_AUTHORIZED", "One or more files are missing or not authorized for this reservation.", status_code=403)
-
+        self._validate_answer_files(traveler_user_id, by_id, [*data.booking_answers, *data.participant_answers])
         for field in fields:
             if not field.is_required or not field.is_active:
                 continue
@@ -384,17 +476,124 @@ class ReservationService:
         self._check_scope(by_id, data.booking_answers, "booking")
         self._check_scope(by_id, data.participant_answers, "participant")
 
+    def _validate_answer_files(
+        self,
+        traveler_user_id: UUID,
+        by_id: dict[UUID, TripFormField],
+        answers: list[AnswerInput | ParticipantAnswerInput],
+    ) -> None:
+        file_ids = [file_id for answer in answers for file_id in answer.file_ids]
+        if not file_ids:
+            return
+        assets = {
+            asset.id: asset
+            for asset in self.db.scalars(
+                select(FileAsset).where(
+                    FileAsset.id.in_(file_ids),
+                    FileAsset.uploaded_by_user_id == traveler_user_id,
+                    FileAsset.purpose == "reservation_upload",
+                    FileAsset.asset_status == "active",
+                )
+            )
+        }
+        if assets.keys() != set(file_ids):
+            raise AppError(
+                "FILE_NOT_AUTHORIZED",
+                "One or more files are missing or not authorized for this reservation.",
+                status_code=403,
+            )
+
+        total = sum(assets[file_id].size_bytes for file_id in file_ids)
+        if total > 30 * 1024 * 1024:
+            raise AppError(
+                "RESERVATION_UPLOAD_LIMIT_EXCEEDED",
+                "Reservation attachments exceed 30 MB.",
+                status_code=422,
+            )
+        for answer in answers:
+            field = by_id.get(answer.field_id)
+            if field is None:
+                continue
+            if len(set(answer.file_ids)) != len(answer.file_ids):
+                raise AppError(
+                    "DUPLICATE_FILE",
+                    "Attach each file only once per answer.",
+                    status_code=422,
+                )
+            limit = (field.validation_json or {}).get(
+                "max_size_bytes", 10 * 1024 * 1024
+            )
+            for file_id in answer.file_ids:
+                asset = assets[file_id]
+                scoped_prefix = f"reservation_upload/{traveler_user_id}/fields/"
+                _, scoped, suffix = asset.object_key.rpartition(scoped_prefix)
+                if scoped and suffix.split("/", 1)[0] != str(field.id):
+                    raise AppError(
+                        "FILE_FIELD_INVALID",
+                        "The attachment belongs to another question.",
+                        status_code=422,
+                    )
+                if (
+                    field.allowed_mime_types
+                    and asset.mime_type not in field.allowed_mime_types
+                    or isinstance(limit, (int, float))
+                    and asset.size_bytes > limit
+                ):
+                    raise AppError(
+                        "FILE_FIELD_INVALID",
+                        f"Attachment does not meet the requirements for '{field.label}'.",
+                        status_code=422,
+                    )
+
     def _check_scope(self, by_id: dict[UUID, TripFormField], answers: list[AnswerInput] | list[ParticipantAnswerInput], scope: str) -> None:
         for answer in answers:
             field = by_id.get(answer.field_id)
             if field is None:
                 raise AppError("UNKNOWN_FORM_FIELD", "An answer references a field outside this form version.", status_code=422)
+            if not field.is_active:
+                raise AppError("FORM_FIELD_INVALID", "Inactive questions cannot be answered.", status_code=422)
+            self._validate_value(field, answer.value)
             if field.answer_scope != scope:
                 raise AppError("ANSWER_SCOPE_MISMATCH", f"Field '{field.field_key}' does not accept this answer scope.", status_code=422)
             if field.field_type != "file" and answer.file_ids:
                 raise AppError("FILES_NOT_ALLOWED", f"Field '{field.field_key}' does not accept files.", status_code=422)
             if field.field_type == "file" and field.max_file_count is not None and len(answer.file_ids) > field.max_file_count:
                 raise AppError("TOO_MANY_FILES", f"Field '{field.field_key}' accepts at most {field.max_file_count} files.", status_code=422)
+
+    @staticmethod
+    def _validate_value(field: TripFormField, value) -> None:
+        if value in (None, "", []) or field.field_type == "file":
+            return
+        kind = field.field_type
+        valid = True
+        options = field.options_json or []
+        if isinstance(options, dict):
+            options = options.get("options", [])
+        allowed = [item.get("value", item.get("label")) if isinstance(item, dict) else item for item in options]
+        if kind == "number":
+            valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        elif kind == "multiple_choice":
+            valid = isinstance(value, list) and len(value) == len(set(map(str, value))) and all(v in allowed for v in value)
+        elif kind == "single_choice":
+            valid = isinstance(value, str) and value in allowed
+        else:
+            valid = isinstance(value, str)
+            if valid and kind == "email":
+                valid = re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value) is not None
+            elif valid and kind == "phone":
+                valid = re.fullmatch(r"(?:0(?:[1-4][0-9]{7}|[5-79][0-9]{8})|\+[1-9][0-9]{7,14})", value) is not None
+            elif valid and kind == "date":
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    valid = False
+        rules = field.validation_json or {}
+        if valid and kind == "number":
+            valid = ("min" not in rules or value >= rules["min"]) and ("max" not in rules or value <= rules["max"])
+        if valid and isinstance(value, str):
+            valid = ("min_length" not in rules or len(value) >= rules["min_length"]) and ("max_length" not in rules or len(value) <= rules["max_length"])
+        if not valid:
+            raise AppError("FORM_VALIDATION_FAILED", f"Invalid answer for '{field.label}'.", status_code=422)
 
     def _has_value(self, field: TripFormField, value, file_ids: list[UUID]) -> bool:
         if field.field_type == "file":
@@ -434,18 +633,24 @@ class ReservationService:
         owner_id = self.db.scalar(select(AgencyProfile.owner_user_id).where(AgencyProfile.id == trip.agency_id))
         if owner_id is None:
             return
-        self.db.add(Notification(
+        add_notification(self.db, Notification(
             id=uuid4(),
             recipient_user_id=owner_id,
             notification_type="reservation_submitted",
             title="New reservation request",
-            body=f"{reservation.reference_code} was submitted for {trip.title}.",
+            body=f"{self._primary_name(reservation.id)} requested a place on {trip.title}.",
             data_json={"reservation_id": str(reservation.id), "trip_id": str(trip.id)},
             related_trip_id=trip.id,
             related_reservation_id=reservation.id,
-            push_status="skipped",
             created_at=now,
         ))
+
+    def _primary_name(self, reservation_id: UUID) -> str:
+        name = self.db.scalar(select(ReservationParticipant.full_name).where(
+            ReservationParticipant.reservation_id == reservation_id,
+            ReservationParticipant.is_primary.is_(True),
+        ))
+        return name or "A traveler"
 
     def _response(self, reservation: Reservation) -> dict:
         trip = self.db.get(Trip, reservation.trip_id)
@@ -459,7 +664,36 @@ class ReservationService:
             .where(ReservationStatusHistory.reservation_id == reservation.id)
             .order_by(ReservationStatusHistory.created_at)
         ))
+        fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id).order_by(TripFormField.sort_order)))
+        form = self.db.get(TripFormVersion, reservation.form_version_id)
+        answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
+        files_by_answer = {}
+        for answer_id, asset in self.db.execute(
+            select(ReservationAnswerFile.answer_id, FileAsset)
+            .join(FileAsset, FileAsset.id == ReservationAnswerFile.file_asset_id)
+            .join(ReservationAnswer, ReservationAnswer.id == ReservationAnswerFile.answer_id)
+            .where(ReservationAnswer.reservation_id == reservation.id)
+            .order_by(ReservationAnswerFile.sort_order)
+        ):
+            files_by_answer.setdefault(answer_id, []).append({
+                "id": asset.id, "filename": asset.original_filename, "mime_type": asset.mime_type,
+                "size_bytes": asset.size_bytes,
+            })
+        orders = {p.id: p.participant_order for p in participants}
+        agency = self.db.get(AgencyProfile, trip.agency_id)
         return {
+            "form_version_id": reservation.form_version_id,
+            "form": {
+                "id": str(form.id), "trip_id": str(trip.id), "title": form.title, "instructions": form.instructions,
+                "fields": [{"id": str(f.id), "form_version_id": str(f.form_version_id), "label": f.label,
+                            "field_type": f.field_type, "answer_scope": f.answer_scope, "is_required": f.is_required,
+                            "is_active": f.is_active, "options_json": f.options_json, "validation_json": f.validation_json,
+                            "allowed_mime_types": f.allowed_mime_types, "max_file_count": f.max_file_count,
+                            "help_text": f.help_text, "placeholder": f.placeholder} for f in fields],
+            },
+            "answers": [{"field_id": a.form_field_id, "participant_order": orders.get(a.participant_id),
+                         "value": a.answer_value, "files": files_by_answer.get(a.id, []),
+                         "file_ids": [f["id"] for f in files_by_answer.get(a.id, [])]} for a in answers],
             "id": reservation.id,
             "reference_code": reservation.reference_code,
             "status": reservation.status,
@@ -468,6 +702,14 @@ class ReservationService:
             "trip": {
                 "id": trip.id,
                 "title": trip.title,
+                "departure_city": trip.departure_city,
+                "departure_location": trip.departure_location,
+                "destination_location": trip.destination_location,
+                "price_per_person_dzd": str(trip.price_per_person_dzd),
+                "agency_name": agency.agency_name if agency else "",
+                "description": trip.description,
+                "schedule_description": trip.schedule_description,
+                "requirements_description": trip.requirements_description,
                 "destination_wilaya_code": trip.destination_wilaya_code,
                 "destination_city": trip.destination_city,
                 "starts_at": trip.starts_at,
@@ -475,7 +717,13 @@ class ReservationService:
             },
             "participants": participants,
             "status_history": history,
-            "next_action": "Wait for the agency to review this request.",
+            "next_action": {
+                "pending_review": "Wait for agency review. You may edit or withdraw this request.",
+                "waitlisted": "The agency will contact you if a place becomes available.",
+                "confirmed": "Your place is confirmed. Check the meeting details before departure.",
+                "cancellation_requested": "Awaiting agency approval of your cancellation.",
+                "rejected": "The agency declined this request.",
+            }.get(reservation.status, "This reservation is closed."),
         }
 
     @staticmethod

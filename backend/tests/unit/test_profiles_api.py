@@ -1,13 +1,14 @@
-﻿import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
+﻿from uuid import uuid4
 
+import pytest
 from app.core.config import get_settings
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.main import app
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 @pytest.fixture
@@ -31,9 +32,18 @@ def client(monkeypatch):
 
 
 def register_traveler(client) -> dict[str, str]:
-    response = client.post("/api/v1/auth/register/traveler", json={
-        "email": "traveler@example.com", "password": "A-strong-test-password-123!", "full_name": "Traveler",
-    })
+    response = client.post(
+        "/api/v1/auth/register/traveler",
+        json={
+            "email": "traveler@example.com",
+            "password": "A-strong-test-password-123!",
+            "first_name": "Test",
+            "last_name": "Traveler",
+            "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+            "date_of_birth": "1998-03-12",
+            "home_wilaya_code": "16",
+        },
+    )
     assert response.status_code == 201
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
@@ -46,7 +56,7 @@ def test_me_and_traveler_profile_read_update_and_ownership(client) -> None:
 
     profile = client.get("/api/v1/me/traveler-profile", headers=headers)
     assert profile.status_code == 200
-    assert profile.json()["full_name"] == "Traveler"
+    assert profile.json()["full_name"] == "Test Traveler"
 
     updated = client.patch("/api/v1/me/traveler-profile", headers=headers, json={
         "full_name": "Updated Traveler", "home_wilaya_code": "16", "home_city": "Algiers",
@@ -87,3 +97,33 @@ def test_agency_profile_owner_can_read_but_traveler_cannot(client) -> None:
     traveler_headers = register_traveler(client)
     assert client.get("/api/v1/agency/me", headers=traveler_headers).status_code == 403
 
+
+def test_birth_date_migration_preserves_existing_rows():
+    import runpy
+    from pathlib import Path
+
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from sqlalchemy import inspect, text
+
+    revision = runpy.run_path(
+        str(
+            Path(__file__).resolve().parents[2]
+            / "alembic/versions/20261201_0005_traveler_birth_date.py"
+        )
+    )
+    engine = create_engine("sqlite+pysqlite://")
+    with engine.begin() as connection:
+        connection.execute(
+            text("CREATE TABLE traveler_profiles (full_name VARCHAR(160) NOT NULL)")
+        )
+        connection.execute(
+            text("INSERT INTO traveler_profiles VALUES ('Legacy Traveler')")
+        )
+        with Operations.context(MigrationContext.configure(connection)):
+            revision["upgrade"]()
+        assert connection.execute(
+            text("SELECT full_name, date_of_birth FROM traveler_profiles")
+        ).one() == ("Legacy Traveler", None)
+        assert inspect(connection).get_columns("traveler_profiles")[-1]["nullable"]
+    engine.dispose()

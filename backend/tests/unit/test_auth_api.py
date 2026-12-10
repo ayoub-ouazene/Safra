@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -32,7 +32,15 @@ def client(monkeypatch):
 
 @pytest.fixture
 def traveler_payload():
-    return {"email": "traveler@example.com", "password": "A-strong-test-password-123!", "full_name": "Test Traveler"}
+    return {
+        "email": "traveler@example.com",
+        "password": "A-strong-test-password-123!",
+        "first_name": "Test",
+        "last_name": "Traveler",
+        "phone_e164": "0555123456",
+        "date_of_birth": "1998-03-12",
+        "home_wilaya_code": "16",
+    }
 
 
 def test_traveler_register_login_refresh_and_logout(client, traveler_payload) -> None:
@@ -71,6 +79,20 @@ def test_agency_registration_defaults_unverified(client) -> None:
     assert session.json()["account_type"] == "agency_owner"
 
 
+def test_six_character_password_and_local_agency_phone(client, traveler_payload) -> None:
+    traveler = client.post("/api/v1/auth/register/traveler", json={
+        **traveler_payload, "password": "secret",
+    })
+    assert traveler.status_code == 201, traveler.text
+    agency = client.post("/api/v1/auth/register/agency", json={
+        "email": "local-agency@example.com",
+        "password": "secret",
+        "agency_name": "Local Agency",
+        "contact_phone_e164": "0555123456",
+    })
+    assert agency.status_code == 201, agency.text
+
+
 def test_auth_rejects_invalid_email_duplicate_and_weak_password(client, traveler_payload) -> None:
     invalid = client.post("/api/v1/auth/register/traveler", json={**traveler_payload, "email": "not-an-email"})
     assert invalid.status_code == 422
@@ -94,3 +116,119 @@ def test_authentication_requires_valid_active_user(client) -> None:
     assert invalid.status_code == 401
     assert invalid.json()["error"]["code"] == "INVALID_ACCESS_TOKEN"
 
+
+@pytest.mark.parametrize(
+    "field,bad",
+    [
+        ("first_name", "  "),
+        ("first_name", "123"),
+        ("last_name", ""),
+        ("email", "user@example"),
+        ("phone_e164", "+33123456789"),
+        ("date_of_birth", "2999-01-01"),
+        ("date_of_birth", "2001-02-29"),
+        ("home_wilaya_code", "59"),
+    ],
+)
+def test_traveler_registration_validates_demographics(
+    client, traveler_payload, field, bad
+):
+    assert (
+        client.post(
+            "/api/v1/auth/register/traveler", json={**traveler_payload, field: bad}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/auth/register/traveler",
+            json={k: v for k, v in traveler_payload.items() if k != field},
+        ).status_code
+        == 422
+    )
+
+
+def test_registered_profile_survives_login_and_patch(client, traveler_payload):
+    assert (
+        client.post("/api/v1/auth/register/traveler", json=traveler_payload).status_code
+        == 201
+    )
+
+    def login():
+        result = client.post(
+            "/api/v1/auth/login",
+            json={k: traveler_payload[k] for k in ("email", "password")},
+        )
+        return {"Authorization": "Bearer " + result.json()["access_token"]}
+
+    path = "/api/v1/me/traveler-profile"
+    data = client.get(path, headers=login()).json()
+    assert (
+        data["full_name"],
+        data["phone_e164"],
+        data["date_of_birth"],
+        data["home_wilaya_code"],
+    ) == ("Test Traveler", "+213555123456", "1998-03-12", "16")
+    patch = {
+        "phone_e164": "021123456",
+        "date_of_birth": "2000-02-29",
+        "home_wilaya_code": "58",
+    }
+    assert client.patch(path, headers=login(), json=patch).status_code == 200
+    assert client.get(path, headers=login()).json() == {
+        **data,
+        **patch,
+        "phone_e164": "+21321123456",
+    }
+    assert (
+        client.patch(
+            path, headers=login(), json={"email": "other@example.com"}
+        ).status_code
+        == 422
+    )
+
+
+def test_agency_registration_populates_editable_profile(client):
+    body = {
+        "email": "agency@example.org",
+        "password": "twelve-characters-long",
+        "agency_name": " Safra Tours ",
+        "contact_phone_e164": "+213555123456",
+        "city": "Oran",
+        "wilaya_code": "31",
+        "description": "Local expeditions",
+        "address_text": "Station road",
+        "website_url": "https://example.org",
+    }
+    for key, value in [
+        ("wilaya_code", "00"),
+        ("contact_phone_e164", "12345678"),
+        ("agency_name", "  "),
+    ]:
+        assert (
+            client.post(
+                "/api/v1/auth/register/agency", json={**body, key: value}
+            ).status_code
+            == 422
+        )
+    created = client.post("/api/v1/auth/register/agency", json=body)
+    assert created.status_code == 201
+    headers = {"Authorization": f"Bearer {created.json()['access_token']}"}
+    profile = client.get("/api/v1/agency/me", headers=headers).json()
+    assert profile["agency_name"] == "Safra Tours"
+    assert profile["contact_email"] == body["email"]
+    for key in [
+        "city",
+        "wilaya_code",
+        "description",
+        "address_text",
+        "website_url",
+        "contact_phone_e164",
+    ]:
+        assert profile[key] == body[key]
+    assert (
+        client.patch(
+            "/api/v1/agency/me", headers=headers, json={"city": "Algiers"}
+        ).json()["city"]
+        == "Algiers"
+    )

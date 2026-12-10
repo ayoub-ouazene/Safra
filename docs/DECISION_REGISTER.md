@@ -24,7 +24,7 @@ Use these statuses: **Confirmed**, **Proposed**, **Pending**. Copilot must not s
 | D-17 | Dynamic forms | Versioned custom registration form, typed fields, optional/required, per-booking or per-participant answers | Confirmed |
 | D-18 | Companion booking | Only when agency permits; each agency configures the maximum participants per reservation | Confirmed |
 | D-19 | Reservation decisions | Manual agency decisions; individual or bulk confirm, reject, or waitlist selected pending requests, whether or not trip is full | Confirmed |
-| D-20 | Capacity rule | Trip capacity is total trip seats; only confirmed reservations consume seats; pending requests do not hold capacity; confirmation locks trip row and rechecks capacity | Confirmed |
+| D-20 | Capacity rule | Trip capacity is total trip seats; confirmed groups hold their seats through cancellation review until approval; pending requests do not hold capacity; confirmation locks trip row and rechecks capacity | Confirmed |
 | D-21 | Waitlist | Agency may waitlist or reject pending requests individually or in bulk; confirmed requests consume capacity; released seats are offered by individual notifications, agency selects/confirms manually | Confirmed |
 | D-22 | Automatic waitlist offer timer | Not implemented in MVP; Figma mentions a six-hour offer window | Pending / default excluded |
 | D-23 | Cancellation | Pending/waitlisted reservations cancel immediately by traveler; confirmed reservations enter `cancellation_requested`; agency must approve, with no rejection; final status is `cancelled_by_traveler`, releasing the seat | Confirmed |
@@ -45,6 +45,7 @@ Use these statuses: **Confirmed**, **Proposed**, **Pending**. Copilot must not s
 | D-35 | Seller/marketplace | Excluded from MVP | Future work |
 | D-36 | Premium features | No functional subscription or Pro feature in MVP; UI may show nonfunctional preview | Confirmed |
 | D-37 | MVP exclusions | Preserve all approved exclusions: payments/refunds, marketplace/sellers, subscriptions, QR/check-in, memories, itinerary/pricing tools, advanced analytics, promotions, OAuth, OCR/document verification, local guides and international travel | Confirmed |
+| D-38 | Same-day trips | A trip may start and end at the same timestamp/date; the end must not be earlier than the start, and the duration remains at least one day | Confirmed |
 
 ## Remaining implementation decisions
 

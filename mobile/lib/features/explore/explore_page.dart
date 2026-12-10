@@ -1,0 +1,547 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/catalog_labels.dart';
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/network/api_config.dart';
+import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_spacing.dart';
+import '../../core/theme/safra_typography.dart';
+import '../../data/models/trip_models.dart';
+import '../../providers/api_providers.dart';
+import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/network/connectivity_service.dart';
+import '../../core/storage/offline_cache_service.dart';
+import '../../providers/offline_cache_providers.dart';
+import 'remote_trip_card.dart';
+
+class ExplorePage extends ConsumerStatefulWidget {
+  const ExplorePage({super.key, this.initialFilters = const {}});
+
+  final Map<String, String> initialFilters;
+
+  @override
+  ConsumerState<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends ConsumerState<ExplorePage> {
+  final _searchController = TextEditingController();
+  Timer? _debounce;
+  List<Map<String, String>> _wilayas = const [];
+  String? _departureCode;
+  String? _destinationCode;
+  String? _categoryCode;
+  int? _durationDays;
+  String? _minPrice;
+  String? _maxPrice;
+  String _sortBy = 'starts_soon';
+  int _offset = 0;
+  final List<TripSearchResult> _items = [];
+  int _total = 0;
+  bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  String? _error;
+  int _generation = 0;
+  bool _manualRefresh = false;
+
+  String _safeSort(String? sort) =>
+      const {
+        'starts_soon',
+        'price_low_to_high',
+        'price_high_to_low',
+        'most_available',
+      }.contains(sort)
+      ? sort!
+      : 'starts_soon';
+
+  @override
+  void initState() {
+    super.initState();
+    _departureCode = widget.initialFilters['departure'];
+    _destinationCode = widget.initialFilters['destination'];
+    _categoryCode = widget.initialFilters['category'];
+    _durationDays = int.tryParse(widget.initialFilters['duration'] ?? '');
+    _minPrice = widget.initialFilters['min_price_dzd'];
+    _maxPrice = widget.initialFilters['max_price_dzd'];
+    _searchController.text = widget.initialFilters['query'] ?? '';
+    _sortBy = _safeSort(widget.initialFilters['sort_by']);
+    _loadWilayas();
+    _loadTrips(reset: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant ExplorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialFilters.toString() !=
+        widget.initialFilters.toString()) {
+      _departureCode = widget.initialFilters['departure'];
+      _destinationCode = widget.initialFilters['destination'];
+      _categoryCode = widget.initialFilters['category'];
+      _durationDays = int.tryParse(widget.initialFilters['duration'] ?? '');
+      _minPrice = widget.initialFilters['min_price_dzd'];
+      _maxPrice = widget.initialFilters['max_price_dzd'];
+      _sortBy = _safeSort(widget.initialFilters['sort_by']);
+      _searchController.text = widget.initialFilters['query'] ?? '';
+      _loadTrips(reset: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadWilayas() async {
+    try {
+      final raw = await rootBundle.loadString('assets/data/wilayas.json');
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _wilayas = (json['wilayas'] as List<dynamic>)
+            .map((item) => Map<String, String>.from(item as Map))
+            .toList(growable: false);
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'The wilaya catalog could not be loaded.');
+      }
+    }
+  }
+
+  Future<void> _loadTrips({
+    required bool reset,
+    bool keepVisible = false,
+  }) async {
+    if (!ApiConfig.useApi) {
+      setState(() {
+        _loading = false;
+        _loadingMore = false;
+        _error = 'Live trip service is not enabled. Start the backend and enable API mode.';
+        _items.clear();
+      });
+      return;
+    }
+    if (!reset && (_loading || _loadingMore || !_hasMore)) return;
+    final generation = reset ? ++_generation : _generation;
+    final offset = reset ? 0 : _offset;
+    final query = _searchController.text.trim();
+    final sortBy = _sortBy;
+    setState(() {
+      if (reset) {
+        if (!keepVisible) {
+          _items.clear();
+          _offset = 0;
+        }
+        _loading = true;
+      } else {
+        _loadingMore = true;
+      }
+      _error = null;
+    });
+    try {
+      final page = await ref
+          .read(tripsRepositoryProvider)
+          .listPublicTrips(
+            query: query.isEmpty ? null : query,
+            departureWilayaCode: _departureCode,
+            destinationWilayaCode: _destinationCode,
+            categoryCode: _categoryCode,
+            durationDays: _durationDays,
+            minPriceDzd: _minPrice,
+            maxPriceDzd: _maxPrice,
+            sortBy: sortBy,
+            availableOnly: false,
+            limit: 20,
+            offset: offset,
+          );
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        if (reset) _items.clear();
+        _items.addAll(page.items);
+        _total = page.total;
+        _offset = page.offset + page.items.length;
+        _hasMore = page.hasMore;
+        _loading = false;
+        _loadingMore = false;
+      });
+    } on OfflineCacheMiss {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _loading = false;
+        _loadingMore = false;
+        _hasMore = false;
+        _error = _items.isNotEmpty ? null : 'offline_cache_miss';
+      });
+    } catch (_) {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _loading = false;
+        _loadingMore = false;
+        _hasMore = false;
+        _error = _items.isNotEmpty
+            ? null
+            : 'Could not load trips. Check your connection and retry.';
+      });
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    ++_generation;
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _loadTrips(reset: true),
+    );
+  }
+
+  Future<void> _chooseWilaya({required bool departure}) async {
+    if (_wilayas.length != 58) {
+      setState(
+        () => _error = 'The local Wilaya catalog is unavailable or incomplete.',
+      );
+      return;
+    }
+    final selected = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheet) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
+        child: _WilayaPicker(wilayas: _wilayas),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    setState(() {
+      if (departure) {
+        _departureCode = selected['code'];
+      } else {
+        _destinationCode = selected['code'];
+      }
+    });
+    _loadTrips(reset: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(connectionStatusProvider);
+    ref.listen<int>(cacheCollectionRevisionProvider('public_trips'), (_, _) {
+      if (!_manualRefresh && !_loading && mounted) {
+        _loadTrips(reset: true, keepVisible: true);
+      }
+    });
+    return Scaffold(
+      appBar: const SafraPageAppBar(title: 'Explore Algeria', showBack: false),
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: _tripList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tripList() {
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < 300 &&
+            _hasMore &&
+            !_loadingMore &&
+            !_loading) {
+          _loadTrips(reset: false);
+        }
+        return false;
+      },
+      child: RefreshIndicator(
+        onRefresh: () async {
+          _manualRefresh = true;
+          try {
+            await ref.read(offlineCacheProvider).invalidateCollections([
+              'public_trips',
+            ], discardSaved: false);
+            if (mounted) await _loadTrips(reset: true, keepVisible: true);
+          } finally {
+            _manualRefresh = false;
+          }
+        },
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            SafraSpacing.screen,
+            12,
+            SafraSpacing.screen,
+            24,
+          ),
+          children: [
+            const LocalizedText(
+              'Trips published by travel agencies',
+              style: SafraTypography.secondary,
+            ),
+            ListenableBuilder(
+              listenable: ref.read(connectivityServiceProvider),
+              builder: (context, _) =>
+                  !ref.read(connectivityServiceProvider).showingSavedData
+                  ? const SizedBox.shrink()
+                  : const Text(
+                      'Offline results include only previously loaded pages and searches.',
+                      style: SafraTypography.caption,
+                    ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                _LocationButton(
+                  label: _wilayaLabel(_departureCode, 'Departure Wilaya'),
+                  onTap: () => _chooseWilaya(departure: true),
+                ),
+                _LocationButton(
+                  label: _wilayaLabel(_destinationCode, 'Any destination'),
+                  onTap: () => _chooseWilaya(departure: false),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    onSubmitted: (_) => _loadTrips(reset: true),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: translateUi(
+                        context,
+                        'Search trips, places, or agencies',
+                      ),
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        tooltip: translateUi(context, 'Clear search'),
+                        onPressed: () {
+                          _searchController.clear();
+                          _loadTrips(reset: true);
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                IconButton.filledTonal(
+                  tooltip: translateUi(context, 'Filter trips'),
+                  onPressed: () => context.push('/traveler/filters'),
+                  icon: const Icon(Icons.tune),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: ref.read(connectivityServiceProvider),
+                    builder: (context, _) => LocalizedText(
+                      !ref.read(connectivityServiceProvider).showingSavedData
+                          ? (_total == 1 ? '1 trip' : '$_total trips')
+                          : context.l10n.integrationSavedTripCount(
+                              _items.length,
+                            ),
+                      style: SafraTypography.sectionHeading,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 132,
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _sortBy,
+                    onChanged: (value) {
+                      if (value == null || value == _sortBy) return;
+                      _debounce?.cancel();
+                      setState(() => _sortBy = value);
+                      _loadTrips(reset: true);
+                    },
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'starts_soon',
+                        child: LocalizedText('Soonest'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_low_to_high',
+                        child: LocalizedText('Price ↑'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_high_to_low',
+                        child: LocalizedText('Price ↓'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'most_available',
+                        child: LocalizedText('Available'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (_minPrice != null && _maxPrice != null)
+              LocalizedText(
+                'Published trip prices: $_minPrice to $_maxPrice DZD',
+                style: SafraTypography.caption,
+              ),
+            const SizedBox(height: 12),
+            if (_loading && _items.isEmpty)
+              SizedBox(
+                height: (MediaQuery.sizeOf(context).height * .48).clamp(
+                  220.0,
+                  520.0,
+                ),
+                child: const Center(child: CircularProgressIndicator()),
+              )
+            else if (_error == 'offline_cache_miss')
+              SafraOfflineEmptyCard(onRetry: () => _loadTrips(reset: true))
+            else if (_error != null)
+              Column(
+                children: [
+                  LocalizedText(_error!, style: SafraTypography.secondary),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => _loadTrips(reset: true),
+                    child: const LocalizedText('Retry'),
+                  ),
+                ],
+              )
+            else if (_items.isEmpty)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: LocalizedText(
+                    'No trips match your search.',
+                    style: SafraTypography.secondary,
+                  ),
+                ),
+              )
+            else ...[
+              ..._items.map(
+                (result) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: RemoteTripCard(
+                    result: result,
+                    offline: ref
+                        .read(connectivityServiceProvider)
+                        .showingSavedData,
+                  ),
+                ),
+              ),
+              if (_loadingMore)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _wilayaLabel(String? code, String fallback) {
+    if (code == null) return fallback;
+    for (final item in _wilayas) {
+      if (item['code'] == code) {
+        return '${item['code']}  -  ${wilayaName(context, item)}';
+      }
+    }
+    return fallback;
+  }
+}
+
+class _LocationButton extends StatelessWidget {
+  const _LocationButton({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onTap,
+    icon: const Icon(Icons.location_on_outlined, size: 18),
+    label: LocalizedText(label),
+    style: TextButton.styleFrom(
+      foregroundColor: SafraColors.primary,
+      padding: EdgeInsets.zero,
+    ),
+  );
+}
+
+class _WilayaPicker extends StatefulWidget {
+  const _WilayaPicker({required this.wilayas});
+  final List<Map<String, String>> wilayas;
+
+  @override
+  State<_WilayaPicker> createState() => _WilayaPickerState();
+}
+
+class _WilayaPickerState extends State<_WilayaPicker> {
+  String query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = widget.wilayas
+        .where(
+          (item) =>
+              '${item['code']} ${item['name']} ${item['nameFr']} ${item['nameAr']}'
+                  .toLowerCase()
+                  .contains(query.toLowerCase()),
+        )
+        .toList(growable: false);
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.8,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                onChanged: (value) => setState(() => query = value),
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: translateUi(context, 'Search 58 Wilayas'),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: matches.length,
+                itemBuilder: (context, index) {
+                  final wilaya = matches[index];
+                  return ListTile(
+                    title: LocalizedText(
+                      '${wilaya['code']}  -  ${wilayaName(context, wilaya)}',
+                    ),
+                    onTap: () => Navigator.pop(context, wilaya),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

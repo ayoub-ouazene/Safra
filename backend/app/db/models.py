@@ -1,7 +1,17 @@
-﻿from datetime import datetime
+﻿from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, SmallInteger, String, Text, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    SmallInteger,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -22,6 +32,7 @@ class User(Base):
     account_type: Mapped[str] = mapped_column(String(24), nullable=False)
     email: Mapped[str | None] = mapped_column(String(254))
     phone_e164: Mapped[str | None] = mapped_column(String(20))
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     account_status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="active")
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -38,6 +49,8 @@ class TravelerProfile(Base):
     __tablename__ = "traveler_profiles"
 
     user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    date_of_birth: Mapped[date | None] = mapped_column(Date)
+
     full_name: Mapped[str] = mapped_column(String(160), nullable=False)
     home_wilaya_code: Mapped[str | None] = mapped_column(String(2))
     home_city: Mapped[str | None] = mapped_column(String(120))
@@ -46,6 +59,10 @@ class TravelerProfile(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
     user: Mapped[User] = relationship(back_populates="traveler_profile")
+
+    @property
+    def phone_e164(self) -> str | None:
+        return self.user.phone_e164
 
 
 class AgencyProfile(Base):

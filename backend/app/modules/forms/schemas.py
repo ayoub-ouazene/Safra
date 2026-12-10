@@ -44,6 +44,7 @@ class FormFieldInput(BaseModel):
 
 
 class FormDraftUpdate(BaseModel):
+    expected_revision: str | None = None
     title: str = Field(min_length=1, max_length=180)
     instructions: str | None = None
     fields: list[FormFieldInput] = Field(min_length=1, max_length=100)
@@ -79,7 +80,8 @@ class FormFieldResponse(BaseModel):
 
 
 class FormResponse(BaseModel):
-    id: UUID
+    revision: str | None = None
+    id: UUID | None
     trip_id: UUID
     version_number: int
     title: str

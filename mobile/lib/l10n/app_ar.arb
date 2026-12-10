@@ -1,0 +1,1078 @@
+{
+  "@@locale": "ar",
+  "language": "اللغة",
+  "useDeviceLanguage": "لغة الجهاز",
+  "english": "English",
+  "french": "Français",
+  "arabic": "العربية",
+  "back": "رجوع",
+  "explore": "استكشف",
+  "bookings": "الحجوزات",
+  "alerts": "التنبيهات",
+  "profile": "الملف الشخصي",
+  "home": "الرئيسية",
+  "trips": "الرحلات",
+  "settings": "إعدادات الجهاز",
+  "uiThereIsNotEnoughCapacityForThis": "لا توجد سعة كافية لهذا الطلب.",
+  "ui1Day": "يوم واحد",
+  "ui1Trip": "رحلة واحدة",
+  "uiA": "أ",
+  "uiActive": "نشط",
+  "uiActiveTrips": "الرحلات النشطة",
+  "uiActiveTrips2": "الرحلات النشطة",
+  "uiAddAtLeastOneQuestion": "أضف سؤالاً واحداً على الأقل.",
+  "uiAddCompanion": "إضافة مرافق",
+  "uiAddQuestionField": "إضافة سؤال",
+  "uiAddress": "العنوان",
+  "uiAgencyName": "اسم الوكالة",
+  "uiAgencyPortal": "بوابة الوكالة",
+  "uiAgencyProfile": "الملف الشخصي للوكالة",
+  "uiAll": "الكل",
+  "uiAll2": "الكل",
+  "uiAllMyReservations": "جميع حجوزاتي",
+  "uiAllowCompanions": "السماح بالمرافقين",
+  "uiAlreadyHaveAnAccountSignIn": "لديك حساب بالفعل؟ سجّل الدخول",
+  "uiAnAgencySessionIsRequired": "يجب تسجيل الدخول بحساب وكالة.",
+  "uiAnnouncementPublished": "تم نشر الإعلان",
+  "uiAnnouncementTitle": "عنوان الإعلان",
+  "uiAnnouncementsCouldNotBeLoadedCheckYour": "تعذّر تحميل الإعلانات. تحقق من اتصالك وأن لديك حجزًا مؤكدًا.",
+  "uiAny": "أي",
+  "uiAnyDestination": "أي وجهة",
+  "uiAnyWilaya": "أي ولاية",
+  "uiAppliesTo": "ينطبق على",
+  "uiApplyFilters": "تطبيق عوامل التصفية",
+  "uiApprove": "الموافقة",
+  "uiApproveCancellation": "الموافقة على الإلغاء",
+  "uiApproveCancellation2": "هل توافق على الإلغاء؟",
+  "uiApproved": "تمت الموافقة عليه",
+  "uiApproving": "جارٍ الموافقة...",
+  "uiApr": "أبريل",
+  "uiAr": "ar",
+  "uiAtLeast12Characters": "ما لا يقل عن 12 حرفًا",
+  "uiAtLeast6Characters": "6 أحرف على الأقل",
+  "uiAttachAFile": "إرفاق ملف",
+  "uiAug": "أغسطس",
+  "uiAvailable": "متاح",
+  "uiAvailablePlaces": "الأماكن المتاحة",
+  "uiBackToWelcome": "العودة إلى صفحة الترحيب",
+  "uiBody": "نص الرسالة",
+  "uiBooking": "الحجز",
+  "uiBooking2": "الحجز",
+  "uiBothStartAndEndDatesAreRequired": "كلا تاريخي البدء والانتهاء مطلوبان.",
+  "uiBroadcastAnnouncement": "نشر إعلان",
+  "uiBroadcastTripAnnouncement": "نشر إعلان للرحلة",
+  "uiBuildYourNextExpedition": "أنشئ رحلتك القادمة",
+  "uiCalculatedAutomaticallyIncludingBothDates": "يتم حسابه تلقائيًا، بما في ذلك كلا التاريخين.",
+  "uiCancel": "إلغاء",
+  "uiCancelRequest": "إلغاء الطلب",
+  "uiCancelTrip": "إلغاء الرحلة",
+  "uiCancelTrip2": "إلغاء الرحلة؟",
+  "uiCancellationApproved": "تمت الموافقة على الإلغاء",
+  "uiCancellationRequested": "تم طلب الإلغاء",
+  "uiCancelled": "تم الإلغاء",
+  "uiCancelled2": "تم الإلغاء",
+  "uiCapacity": "السعة",
+  "uiCapacity2": "السعة",
+  "uiCapacityRemaining": "السعة المتبقية",
+  "uiCategories": "الفئات",
+  "uiCategory": "الفئة",
+  "uiCategory2": "فئة",
+  "uiChangeInformation": "تغيير المعلومات",
+  "uiChooseACoverImage": "اختر صورة الغلاف",
+  "uiChooseADifferentAccountType": "اختر نوع حساب مختلف",
+  "uiChooseADifferentImage": "اختر صورة مختلفة",
+  "uiChooseAJpegPngOrWebpImage": "اختر صورة JPEG أو PNG أو WEBP بحجم يصل إلى 10 ميجابايت.",
+  "uiChooseAPermittedPdfOrImageFile": "اختر ملف PDF أو صورة مسموحًا به.",
+  "uiChooseAnAvailableOption": "اختر خيارًا متاحًا.",
+  "uiChooseAnOption": "اختر خيارًا",
+  "uiChooseAvailableOptions": "اختر الخيارات المتاحة.",
+  "uiChooseDate": "اختر التاريخ",
+  "uiChooseFile": "اختر الملف",
+  "uiChooseImage": "اختر الصورة",
+  "uiChooseTheExperienceThatFitsYourJourney": "اختر التجربة التي تناسب رحلتك.",
+  "uiChooseYourDateOfBirth": "اختر تاريخ ميلادك",
+  "uiChooseYourWilaya": "اختر ولايتك",
+  "uiCity": "مدينة",
+  "uiCity2": "المدينة",
+  "uiClearSearch": "مسح البحث",
+  "uiCode": "الرمز",
+  "uiCompanyDetails": "بيانات الشركة",
+  "uiCompleteTheTripInformationBeforePublishingDrafts": "أكمل معلومات الرحلة قبل النشر. يمكن تحديث المسودات لاحقا.",
+  "uiCompleted": "اكتمل",
+  "uiConfigureRequiredAndOptionalTravelerFields": "حدّد حقول بيانات المسافر الإلزامية والاختيارية.",
+  "uiConfigureTravelerQuestions": "إعداد أسئلة المسافر",
+  "uiConfirm": "تأكيد",
+  "uiConfirm2": "تأكيد",
+  "uiConfirmFromWaitingList": "التأكيد من قائمة الانتظار",
+  "uiConfirmPassword": "تأكيد كلمة المرور",
+  "uiConfirmWaitingTraveler": "تأكيد المسافر في قائمة الانتظار؟",
+  "uiConfirmed": "مؤكد",
+  "uiConfirmed2": "مؤكّد",
+  "uiConfirmedTravelersInRecentReservations": "المسافرون المؤكدون في الحجوزات الأخيرة",
+  "uiConfirmedTravelersWillBeNotified": "سيتم إخطار المسافرين المؤكدين.",
+  "uiContactEmail": "البريد الإلكتروني للتواصل",
+  "uiContactPhone": "رقم هاتف التواصل",
+  "uiContinueToParticipants": "المتابعة إلى المشاركين",
+  "uiCouldNotSignOutOnDevice": "تعذر تسجيل الخروج من هذا الجهاز. حاول مرة أخرى.",
+  "uiCouldNotLoadTripsCheckYourConnection": "تعذر تحميل الرحلات. تحقق من اتصالك وأعد المحاولة.",
+  "uiCouldNotMarkNotificationsAsReadPlease": "لا يمكن وضع علامة على الإشعارات كمقروءة. يرجى المحاولة مرة أخرى.",
+  "uiCouldNotReadTheSelectedImage": "لا يمكن قراءة الصورة المحددة.",
+  "uiCouldNotUpdateReservationReviewRequiredAnswers": "لا يمكن تحديث الحجز. قم بمراجعة الإجابات المطلوبة ثم أعد المحاولة.",
+  "uiCoverImageUploaded": "تم رفع صورة الغلاف",
+  "uiCreateANewTrip": "إنشاء رحلة جديدة",
+  "uiCreateAgencyAccount": "إنشاء حساب الوكالة",
+  "uiCreateAnAccount": "إنشاء حساب",
+  "uiCreateAnAgencyAccount": "إنشاء حساب الوكالة",
+  "uiCreateAndPublishExpeditionsReviewReservationsAnd": "أنشئ الرحلات وانشرها، وراجع الحجوزات وأدر شؤون المسافرين.",
+  "uiCreateDraft": "إنشاء مسودة",
+  "uiCreateNewExpedition": "إنشاء رحلة استكشافية جديدة",
+  "uiCreatePassword": "إنشاء كلمة المرور",
+  "uiCreateTravelerAccount": "إنشاء حساب المسافر",
+  "uiCreateTrip": "إنشاء رحلة",
+  "uiCreateYourSafraAccount": "أنشئ حسابك في سفرة",
+  "uiCreateYourTravelerAccountToDiscoverTrips": "أنشئ حساب مسافر لاكتشاف الرحلات ومتابعة جميع طلباتك في مكان واحد.",
+  "uiCurrentTripDetailsUnavailableReservationDetailsAbove": "تفاصيل الرحلة الحالية غير متاحة؛ تفاصيل الحجز المذكورة أعلاه لا تزال متاحة.",
+  "uiDate": "تاريخ",
+  "uiDateOfBirth": "تاريخ الميلاد",
+  "uiDatesPriceAvailability": "التواريخ والسعر والتوافر",
+  "uiDec": "ديسمبر",
+  "uiDecision": "القرار",
+  "uiDeparture": "المغادرة",
+  "uiDeparture2": "المغادرة",
+  "uiDepartureWilaya": "ولاية المغادرة",
+  "uiDepartureWilaya2": "ولاية المغادرة",
+  "uiDescription": "الوصف",
+  "uiDescription2": "الوصف",
+  "uiDestination": "الوجهة",
+  "uiDestination2": "الوجهة",
+  "uiDestinationWilaya": "ولاية الوجهة",
+  "uiDetails": "التفاصيل",
+  "uiDiscoverAlgeriaTogether": "اكتشفوا الجزائر معًا",
+  "uiDiscoverAndShareYourNextExpedition": "اكتشف وشارك رحلتك القادمة",
+  "uiDiscoverExpeditionsBookTripsManageReservationsAnd": "استكشف الرحلات، واحجز مكانك، وأدر حجوزاتك، وتلقّ التحديثات.",
+  "uiDraft": "مسودة",
+  "uiDuration": "المدة",
+  "uiDuration2": "المدة",
+  "uiDurationInDays": "المدة بالأيام",
+  "uiEachParticipant": "كل مشارك",
+  "uiEditFormQuestions": "تحرير أسئلة النموذج",
+  "uiEditProfile": "تحرير الملف الشخصي",
+  "uiEditRequest": "تحرير الطلب",
+  "uiEditTrip": "تحرير الرحلة",
+  "uiEditTripLogisticsInclusions": "تعديل ترتيبات الرحلة وما تشمله",
+  "uiEditingKeepsTheSameParticipantsAndForm": "عند تعديل الطلب، يبقى المشاركون وإصدار النموذج كما هما. ستراجع الوكالة التفاصيل المحدّثة.",
+  "uiEmail": "البريد الإلكتروني",
+  "uiEmailAddress": "عنوان البريد الإلكتروني",
+  "uiEn": "en",
+  "uiEndDateMustNotBeBeforeThe": "يجب ألا يكون تاريخ الانتهاء قبل تاريخ البدء.",
+  "uiEnds": "ينتهي",
+  "uiEnterAFullName": "أدخل الاسم الكامل.",
+  "uiEnterALongerAnswer": "أدخل إجابة أطول",
+  "uiEnterATitleAndMessage": "أدخل عنوانًا ورسالة.",
+  "uiEnterAValidAlgerianPhoneNumber": "أدخل رقم هاتف جزائري صالح",
+  "uiEnterAValidEmailAddress": "أدخل عنوان بريد إلكتروني صالحًا",
+  "uiEnterAValidEmailAddress2": "أدخل عنوان بريد إلكتروني صالحًا.",
+  "uiEnterAValidInternationalPhoneNumber": "أدخل رقم هاتف دولي صالح",
+  "uiEnterAValidNumber": "أدخل رقمًا صالحًا.",
+  "uiEnterAnAnswer": "أدخل إجابة",
+  "uiEnterValidCapacityAndPriceValues": "أدخل قيم السعة والسعر الصحيحة.",
+  "uiEnterYourAgencyName": "أدخل اسم وكالتك",
+  "uiEnterYourFullName": "أدخل اسمك الكامل.",
+  "uiEnterYourPassword": "أدخل كلمة المرور الخاصة بك",
+  "uiError": "خطأ",
+  "uiExpeditionsCannotExceed365Days": "لا يمكن أن تتجاوز الرحلات الاستكشافية 365 يومًا.",
+  "uiExploreAlgeria": "اكتشف الجزائر",
+  "uiFeatured": "مميزة",
+  "uiFeb": "فبراير",
+  "uiFieldType": "نوع الحقل",
+  "uiFields": "الحقول",
+  "uiFile": "ملف",
+  "uiFilterTrips": "تصفية الرحلات",
+  "uiFilterTrips2": "تصفية الرحلات",
+  "uiFindAndManageYourExpeditions": "ابحث عن رحلاتك وأدرها",
+  "uiFirstName": "الاسم الأول",
+  "uiFolder": "المجلد",
+  "uiFormBuilder": "منشئ النموذج",
+  "uiFormPreview": "معاينة النموذج",
+  "uiFormTitle": "عنوان النموذج",
+  "uiFr": "fr",
+  "uiFull": "ممتلئة",
+  "uiFullName": "الاسم الكامل",
+  "uiFullName2": "الاسم الكامل *",
+  "uiGoodMorning": "صباح الخير",
+  "uiHereIsWhatIsHappeningWithYour": "إليك ما يحدث مع رحلاتك الاستكشافية.",
+  "uiHidePassword": "إخفاء كلمة المرور",
+  "uiHomeCity": "مدينة الإقامة",
+  "uiHomeCityOptional": "مدينة الإقامة (اختياري)",
+  "uiHowSafraWorks": "كيف تعمل سفرة",
+  "uiIConfirmTheseDetailsAreAccurate": "أؤكد أن هذه التفاصيل دقيقة",
+  "uiId": "معرف",
+  "uiImage": "صورة",
+  "uiImportantUpdate": "تحديث مهم",
+  "uiIncluded": "مشمول",
+  "uiIncludedServices": "الخدمات المشمولة",
+  "uiIndividualReservationsOnly": "الحجوزات الفردية فقط",
+  "uiInfo": "معلومات",
+  "uiInstructions": "تعليمات",
+  "uiInstructions2": "تعليمات",
+  "uiInsufficientCapacity": "لا توجد مقاعد كافية",
+  "uiJan": "يناير",
+  "uiJoinTheJourney": "انضم إلى الرحلة",
+  "uiJpeg": "jpeg",
+  "uiJpegPngOrWebpUpTo10": "JPEG أو PNG أو WEBP · ما يصل إلى 10 ميغابايت",
+  "uiJpg": "jpg",
+  "uiJul": "يوليو",
+  "uiJun": "يونيو",
+  "uiKeepReservation": "الإبقاء على الحجز",
+  "uiKeepReservation2": "الإبقاء على الحجز",
+  "uiKeepTravelersInformedWithAClearTrip": "إبقاء المسافرين على اطلاع بإعلان واضح عن الرحلة.",
+  "uiKeepTrip": "الإبقاء على الرحلة",
+  "uiKeepYourExpeditionInformationAndRegistrationForms": "حدّث معلومات رحلتك ونموذج التسجيل قبل نشرها.",
+  "uiLabel": "التسمية",
+  "uiLastName": "اسم العائلة",
+  "uiLeaveWaitingList": "مغادرة قائمة الانتظار",
+  "uiLetATravelerRegisterAdditionalParticipants": "اسمح للمسافر بتسجيل مشاركين إضافيين.",
+  "uiLiveTripServiceIsNotEnabledStart": "خدمة الرحلات غير مفعّلة. شغّل الخادم وفعّل وضع واجهة البرمجة.",
+  "uiLocalPreferenceForThisAppSessionOnly": "هذا الإعداد محلي لهذه الجلسة فقط. لن يفعّل الإشعارات الفورية أو يغيّر صندوق الإشعارات.",
+  "uiLogOut": "تسجيل الخروج",
+  "uiLogOut2": "تسجيل الخروج",
+  "uiLogOutOfSafra": "تسجيل الخروج من سفرة؟",
+  "uiManageExpedition": "إدارة الرحلة",
+  "uiMar": "مارس",
+  "uiMarkAllAsRead": "وضع علامة على الكل كمقروءة",
+  "uiMarkAsUrgent": "وضع علامة كعاجل",
+  "uiMax": "الحد الأقصى",
+  "uiMaximumParticipantsPerReservation": "الحد الأقصى للمشاركين لكل حجز",
+  "uiMay": "مايو",
+  "uiMessageToAcceptedTravelers": "رسالة إلى المسافرين المقبولين",
+  "uiMin": "الحد الأدنى",
+  "uiMostAvailable": "الأكثر توفرا",
+  "uiMyExpeditions": "رحلاتي",
+  "uiMyReservations": "حجوزاتي",
+  "uiName": "اسم",
+  "uiNewQuestion": "سؤال جديد",
+  "uiNewToSafraCreateAnAccount": "جديد في سفرة؟ أنشئ حسابًا",
+  "uiNoAlertsYet": "لا توجد تنبيهات حتى الآن.",
+  "uiNoAnnouncementsHaveBeenPublishedForThis": "لم يتم نشر أي إعلانات لهذه الرحلة.",
+  "uiNoConfirmedParticipantsYet": "لا يوجد مشاركون مؤكدون حتى الآن.",
+  "uiNoPriceRangeAvailableYet": "لا يوجد نطاق سعري متاح بعد",
+  "uiNoPublishedRegistrationFormIsAvailable": "لا يتوفر نموذج تسجيل منشور.",
+  "uiNoReservationRequestsFound": "لم يتم العثور على طلبات الحجز.",
+  "uiNoReservationRequestsYet": "لا توجد طلبات حجز حتى الآن.",
+  "uiNoReservationsInThisCategoryYet": "لا توجد حجوزات في هذه الفئة بعد.",
+  "uiNoTripsMatchYourSearch": "لا توجد رحلات تطابق بحثك.",
+  "uiNoTripsYet": "لا توجد رحلات بعد.",
+  "uiNoTripsYetCreateYourFirstTrip": "لا توجد رحلات بعد. أنشئ رحلتك الأولى.",
+  "uiNotIncluded": "غير مشمول",
+  "uiNotProvided": "غير متوفر",
+  "uiNotificationPreference": "تفضيلات الإشعارات",
+  "pushCopyTestToken": "??? ??? ?????? Firebase",
+  "pushTestTokenCopied": "?? ??? ??? ?????? Firebase.",
+  "pushNotifications": "الإشعارات الفورية",
+  "pushNotificationsDescription": "استقبل تحديثات الحجوزات والرحلات على هذا الجهاز.",
+  "pushPermissionBlocked": "الإشعارات محظورة. فعّلها من إعدادات جهازك.",
+  "pushSettingsError": "تعذّر تغيير إعدادات الإشعارات. حاول مرة أخرى.",
+  "uiNotifications": "الإشعارات",
+  "uiNotificationsCouldNotBeLoadedCheckYour": "تعذّر تحميل الإشعارات. تحقق من اتصالك وحالة تسجيل دخولك.",
+  "uiNov": "نوفمبر",
+  "uiNumber": "رقم",
+  "uiOccupancy0": "الإشغال: 0%",
+  "uiOct": "أكتوبر",
+  "uiOfferOpenedSeatsToWaitingTravelersIn": "اعرض المقاعد المتاحة على المسافرين في قائمة الانتظار حسب ترتيبهم.",
+  "uiOfficialOneWayUpdatesFromYourTrip": "تحديثات رسمية أحادية الاتجاه من منظم رحلتك. لا تتم مشاركة هويات المشاركين.",
+  "uiOpenAnnouncementsFromAConfirmedReservationOr": "افتح الإعلانات من حجز مؤكد أو إشعار رحلة.",
+  "uiOptionalReason": "سبب اختياري",
+  "uiParticipant": "مشارك",
+  "uiParticipants": "المشاركين",
+  "uiParticipants2": "المشاركون",
+  "uiParticipantsRoster": "قائمة المشاركين",
+  "uiParticipantsRoster2": "قائمة المشاركين",
+  "uiPassword": "كلمة المرور",
+  "uiPasswordsMustMatch": "يجب أن تتطابق كلمات المرور",
+  "uiPdf": "PDF",
+  "uiPending": "قيد الانتظار",
+  "uiPending2": "قيد الانتظار",
+  "uiPendingRequestsInRecentReservations": "الطلبات المعلقة في الحجوزات الأخيرة",
+  "uiPendingReview": "في انتظار المراجعة",
+  "uiPhone": "هاتف",
+  "uiPhone213": "الهاتف (+213…)",
+  "uiPhoneNumber": "رقم الهاتف",
+  "uiPhoneE164": "phone_e164",
+  "uiPlaceholder": "النص الإرشادي",
+  "uiPlaces": "الأماكن",
+  "uiPlanRequirements": "الخطة والمتطلبات",
+  "uiPleaseCheckYourConnectionAndTryAgain": "يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+  "uiPng": "png",
+  "uiPremium": "مميّز",
+  "uiPreview": "معاينة",
+  "uiPreviewPublicListing": "معاينة عرض الرحلة للعموم",
+  "uiPrice": "السعر",
+  "uiPriceDzd": "السعر (دج)",
+  "uiPricePerPerson": "السعر للشخص الواحد",
+  "uiPrice2": "السعر ↑",
+  "uiPrice3": "السعر ↓",
+  "uiPriceHighToLow": "السعر: من الأعلى إلى الأدنى",
+  "uiPriceLowToHigh": "السعر: من الأقل إلى الأعلى",
+  "uiPrimaryParticipantFullName": "الاسم الكامل للمشارك الأساسي *",
+  "uiPrimaryTraveler": "المسافر الأساسي",
+  "uiProfileDetailsAreUnavailableSignInOr": "تفاصيل الملف الشخصي غير متوفرة. قم بتسجيل الدخول أو تحقق من اتصالك.",
+  "uiProfileUpdated": "تم تحديث الملف الشخصي",
+  "uiProfileWasNotSavedCheckYourConnection": "لم يتم حفظ الملف الشخصي. تحقق من اتصالك وحاول مرة أخرى.",
+  "uiPublicCoverImage": "صورة الغلاف المعروضة للعموم",
+  "uiPublishAnnouncement": "نشر إعلان",
+  "uiPublishExpeditionsAndManageEveryTravelerRequest": "انشر الرحلات وأدر طلبات المسافرين من مكان واحد.",
+  "uiPublishRegistrationForm": "نشر استمارة التسجيل",
+  "uiPublishTrip": "نشر الرحلة",
+  "uiPublished": "منشورة",
+  "uiPublishedExpeditions": "الرحلات المنشورة",
+  "uiPurpose": "الغرض",
+  "uiQuery": "الاستعلام",
+  "uiQuestionLabel": "نص السؤال",
+  "uiRead": "مقروء",
+  "uiReason": "السبب",
+  "uiReasonForRejection": "سبب الرفض",
+  "uiRecentRequests": "الطلبات الأخيرة",
+  "uiRefreshRequests": "تحديث الطلبات",
+  "uiRegistrationCouldNotBeCompleted": "لا يمكن إكمال التسجيل.",
+  "uiRegistrationForm": "نموذج التسجيل",
+  "uiRegistrationFormBuilder": "منشئ نموذج التسجيل",
+  "uiRegistrationFormPublished": "تم نشر نموذج التسجيل",
+  "uiRegistrationFormSaved": "تم حفظ نموذج التسجيل",
+  "uiRegistrationQuestions": "أسئلة التسجيل",
+  "uiRegisterAsMe": "التسجيل ببياناتي",
+  "uiReject": "رفض",
+  "uiReject2": "رفض",
+  "uiRejectWithReason": "رفض مع السبب",
+  "uiRejected": "مرفوض",
+  "uiRejected2": "مرفوض",
+  "uiRemoveCompanion": "إزالة المرافق",
+  "uiRemoveFile": "إزالة الملف",
+  "uiRemoveSelection": "إزالة التحديد",
+  "uiReplaceCover": "استبدال صورة الغلاف",
+  "uiRequestAPlace": "طلب مكان",
+  "uiRequestCancellation": "طلب الإلغاء",
+  "uiRequestCancellation2": "طلب الإلغاء",
+  "uiRequestCancellation3": "طلب الإلغاء؟",
+  "uiRequestSent": "تم إرسال الطلب",
+  "uiRequestUpdated": "تم تحديث الطلب",
+  "uiRequests": "الطلبات",
+  "uiRequired": "مطلوب",
+  "uiRequirements": "المتطلبات",
+  "uiReservationConfirmed": "تم تأكيد الحجز",
+  "uiReservationDetails": "تفاصيل الحجز",
+  "uiReservationNotFound": "لم يتم العثور على الحجز.",
+  "uiReservationRejected": "تم رفض الحجز",
+  "uiReservationRequest": "طلب الحجز",
+  "uiReservationRequestSent": "تم إرسال طلب الحجز",
+  "uiReservationStatusUpdated": "تم تحديث حالة الحجز",
+  "uiResetAllFilters": "إعادة ضبط جميع عوامل التصفية",
+  "uiRetry": "أعد المحاولة",
+  "uiRetryLoadingWilayas": "أعد محاولة تحميل الولايات",
+  "uiRetryReservationCheck": "أعد محاولة التحقق من الحجز",
+  "uiReview": "مراجعة",
+  "uiReviewParticipantRequests": "مراجعة طلبات المشاركين",
+  "uiReviewRequestsAndMakeDecisions": "مراجعة الطلبات واتخاذ القرارات",
+  "uiReviewReservation": "مراجعة الحجز",
+  "uiReviewReservation2": "مراجعة الحجز",
+  "uiRoute": "المسار",
+  "uiSafra": "سفرة",
+  "uiSaveChanges": "حفظ التغييرات",
+  "uiSaveProfile": "حفظ الملف الشخصي",
+  "uiSaveQuestion": "حفظ السؤال",
+  "uiSaveRegistrationForm": "حفظ استمارة التسجيل",
+  "uiSavedCover": "الغلاف المحفوظ",
+  "uiSavedCoverImageCouldNotBeDisplayed": "لا يمكن عرض صورة الغلاف المحفوظة.",
+  "uiSaving": "جارٍ الحفظ…",
+  "uiSchedule": "الجدول الزمني",
+  "uiScheduleDetails": "تفاصيل الجدول الزمني",
+  "uiSearch58Wilayas": "البحث بين 58 ولاية",
+  "uiSearchTravelerName": "البحث عن اسم المسافر...",
+  "uiSearchTravelerName2": "البحث عن اسم المسافر…",
+  "uiSearchTrips": "البحث عن رحلات",
+  "uiSearchTripsPlacesOrAgencies": "ابحث عن الرحلات أو الأماكن أو الوكالات",
+  "uiSeeReservationDetails": "عرض تفاصيل الحجز",
+  "uiSeeWhatTravelersWillSee": "اعرض ما سيراه المسافرون",
+  "uiSelectACategoryAndBothWilayas": "اختر الفئة وولايتي الانطلاق والوجهة.",
+  "uiSelectADate": "حدد تاريخا",
+  "uiSelectStartAndEndDates": "حدد تاريخي البدء والانتهاء",
+  "uiSelectedCover": "الغلاف المختار",
+  "uiSendAnUpdateToConfirmedTravelers": "أرسل تحديثًا للمسافرين المؤكدين",
+  "uiSep": "سبتمبر",
+  "uiServices": "الخدمات",
+  "uiShowPassword": "إظهار كلمة المرور",
+  "uiSignIn": "تسجيل الدخول",
+  "uiSignInToDiscoverExpeditionsOrManage": "سجّل الدخول لاستكشاف الرحلات أو إدارة ما نشرته منها.",
+  "uiSignInToRequestAPlaceOr": "قم بتسجيل الدخول لطلب مكان أو التحقق من الحجز الخاص بك.",
+  "uiSignInToSeeYourReservations": "قم بتسجيل الدخول لرؤية حجوزاتك.",
+  "uiSignature": "التوقيع",
+  "uiSigningOut": "تسجيل الخروج...",
+  "uiSoonest": "الأقرب موعدًا",
+  "uiSoonestDeparture": "أقرب موعد مغادرة",
+  "uiSortTrips": "فرز الرحلات",
+  "uiStarts": "يبدأ",
+  "uiStatus": "الحالة",
+  "uiStatusHistory": "سجل الحالات",
+  "uiSubmitReservationRequest": "تقديم طلب الحجز",
+  "uiT": "ت",
+  "uiTargetExpeditionConfirmedTravelers": "الرحلة المستهدفة · المسافرون المؤكدون",
+  "uiText": "نص",
+  "uiTextarea": "نص متعدد الأسطر",
+  "uiTheAgencyReviewsWaitlistedRequestsAndChooses": "تراجع الوكالة طلبات قائمة الانتظار وتختار البدلاء يدويًا. لا يُخصّص أي مقعد تلقائيًا.",
+  "uiTheLocalWilayaCatalogIsUnavailableOr": "قائمة الولايات المحلية غير متاحة أو غير مكتملة.",
+  "uiTheRequestCouldNotBeSubmittedCheck": "لا يمكن تقديم الطلب. تحقق من الإجابات المطلوبة والملفات التي تم تحميلها، ثم حاول مرة أخرى.",
+  "uiTheWaitingListIsEmpty": "قائمة الانتظار فارغة.",
+  "uiTheWilayaCatalogCouldNotBeLoaded": "تعذّر تحميل قائمة الولايات.",
+  "uiThisFileExceedsTheQuestionSizeLimit": "يتجاوز هذا الملف الحد الأقصى للحجم المسموح به لهذا السؤال.",
+  "uiThisIsHowTravelersWillSeeAnd": "هكذا سيرى المسافرون النموذج ويملؤونه.",
+  "uiThisReservationWillBeCancelledImmediatelyAnd": "سيتم إلغاء هذا الحجز على الفور ولا يمكن استعادته.",
+  "uiThisTripIsNotCurrentlyAvailable": "هذه الرحلة غير متوفرة حاليا.",
+  "uiThisWillTriggerAnUrgentNotificationFor": "سيؤدي هذا إلى إرسال إشعار عاجل للمسافرين.",
+  "uiTimestamp": "الطابع الزمني",
+  "uiTitle": "عنوان",
+  "uiTooManyFiles": "عدد كبير جدًا من الملفات.",
+  "uiTotal": "المجموع",
+  "uiTravelAgency": "وكالة سفر",
+  "uiTravelTogether": "السفر معا",
+  "uiTraveler": "مسافر",
+  "uiTraveler2": "مسافر",
+  "uiTravelerProfile": "الملف الشخصي للمسافر",
+  "uiTravelerRequest": "طلب المسافر",
+  "uiTravelerViewSimulator": "محاكي عرض المسافر",
+  "uiTravelersDiscoverMemorableTripsAgenciesCreateAnd": "يكتشف المسافرون رحلات لا تُنسى، وتنظمها الوكالات وتديرها. تربط سفرة بين الطرفين في أنحاء الجزائر.",
+  "uiTrip": "رحلة",
+  "uiTrip2": "رحلة",
+  "uiTripAnnouncements": "إعلانات الرحلة",
+  "uiTripAnnouncements2": "إعلانات الرحلة",
+  "uiTripCancelled": "تم إلغاء الرحلة",
+  "uiTripDetails": "تفاصيل الرحلة",
+  "uiTripDetailsUnavailable": "تفاصيل الرحلة غير متاحة",
+  "uiTripHasStarted": "بدأت الرحلة",
+  "uiTripManagement": "إدارة الرحلة",
+  "uiTripMedia": "وسائط الرحلة",
+  "uiTripNotFound": "لم يتم العثور على الرحلة",
+  "uiTripPublished": "تم نشر الرحلة",
+  "uiTripRegistration": "التسجيل في الرحلة",
+  "uiTripTitle": "عنوان الرحلة",
+  "uiTripsPublishedByTravelAgencies": "الرحلات التي تنشرها وكالات السفر",
+  "uiTryAgain": "حاول مرة أخرى",
+  "uiUnableToChangeReservationStatusPleaseTry": "تعذّر تغيير حالة الحجز. حاول مرة أخرى.",
+  "uiUnableToLeaveTheWaitingList": "تعذّرت مغادرة قائمة الانتظار.",
+  "uiUnableToLoadReservationRetry": "تعذّر تحميل الحجز. حاول مرة أخرى.",
+  "uiUnableToLoadReservationsCheckYourConnection": "تعذّر تحميل الحجوزات. تحقق من اتصالك وحاول مرة أخرى.",
+  "uiUnableToLoadTheAgencyRegistrationForm": "تعذّر تحميل نموذج تسجيل الوكالة.",
+  "uiUnableToLoadThisReservationPleaseSign": "تعذّر تحميل هذا الحجز. سجّل الدخول أو حاول مرة أخرى.",
+  "uiUnableToLoadTripFiltersCheckYour": "تعذّر تحميل عوامل تصفية الرحلات. تحقق من اتصالك وحاول مرة أخرى.",
+  "uiUnableToSignInPleaseTryAgain": "تعذّر تسجيل الدخول. حاول مرة أخرى.",
+  "uiUnavailable": "غير متاح",
+  "uiUnread": "غير مقروء",
+  "uiUnverified": "غير موثّقة",
+  "uiUpdateTripDetails": "تحديث تفاصيل الرحلة",
+  "uiUploadCover": "رفع صورة الغلاف",
+  "uiUploadFailedCheckYourConnectionAndTry": "فشل رفع الملف. تحقق من اتصالك وحاول مرة أخرى.",
+  "uiUploading": "جارٍ الرفع...",
+  "uiUrl": "الرابط",
+  "uiUseAValidDateInYyyyMm": "استخدم تاريخًا صالحًا بتنسيق YYYY-MM-DD.",
+  "uiUseAtLeast12Characters": "استخدم 12 حرفًا على الأقل",
+  "uiUseAtLeast6Characters": "استخدم 6 أحرف على الأقل",
+  "uiUse6To128Characters": "استخدم بين 6 و128 حرفًا",
+  "uiUseAtMost128Characters": "استخدم 128 حرفًا على الأكثر",
+  "uiUseAtMost160CharactersForYour": "استخدم 160 حرفًا على الأكثر لاسمك الكامل",
+  "uiUseInternationalFormatForExample213555123456": "استخدم التنسيق الدولي، على سبيل المثال +213555123456",
+  "uiUseInternationalFormatForExample2135551234562": "استخدم التنسيق الدولي، على سبيل المثال +213555123456.",
+  "uiUseInternationalPhoneFormat": "استخدم تنسيق الهاتف الدولي.",
+  "uiValue": "قيمة",
+  "uiVerified": "موثّقة",
+  "uiViewAll": "عرض الكل",
+  "uiViewConfirmedTravelers": "عرض المسافرين المؤكدين",
+  "uiViewTheFifoWaitingQueue": "عرض قائمة الانتظار حسب ترتيب الطلبات",
+  "uiViewTripReservationDetails": "عرض تفاصيل الرحلة والحجز",
+  "uiVisibility": "الظهور",
+  "uiWaitForUploadsToFinish": "انتظر حتى تنتهي عمليات التحميل.",
+  "uiWaitingList": "قائمة الانتظار",
+  "uiWaitingListQueue": "قائمة الانتظار",
+  "uiWaitlisted": "على قائمة الانتظار",
+  "uiWaitlisted2": "على قائمة الانتظار",
+  "uiWebp": "webp",
+  "uiWebsite": "موقع إلكتروني",
+  "uiWebsiteUrl": "رابط الموقع الإلكتروني",
+  "uiWelcomeBack": "مرحبًا بعودتك",
+  "uiWhereToBegin": "من أين تبدأ",
+  "uiWilaya": "ولاية",
+  "uiWilayaOfResidence": "ولاية الإقامة",
+  "uiWilayas": "الولايات",
+  "uiWithdraw": "سحب",
+  "uiWithdrawReservation": "سحب الحجز؟",
+  "uiYouHaveNoNotificationsYet": "ليس لديك أي إشعارات حتى الآن.",
+  "uiYouLeftTheWaitingList": "لقد غادرت قائمة الانتظار",
+  "uiYouExampleCom": "you@example.com",
+  "uiYourRequests": "طلباتك",
+  "uiYourReservationWillStayConfirmedUntilThe": "سيظل حجزك مؤكدًا حتى توافق الوكالة على طلب الإلغاء الخاص بك.",
+  "uiYourSafraJourneyStartsHere": "رحلتك مع سفرة تبدأ هنا",
+  "uiYourTrip": "رحلتك",
+  "tripCategorySahara": "الصحراء",
+  "tripCategoryHiking": "المشي الجبلي",
+  "tripCategoryCamping": "التخييم",
+  "tripCategoryCultural": "ثقافية",
+  "tripCategoryBeach": "شاطئية",
+  "tripCategoryFamily": "عائلية",
+  "tripCategorySchool": "مدرسية",
+  "tripCategoryOthers": "أخرى",
+  "tripCount": "{count, plural, =0{لا توجد رحلات} =1{رحلة واحدة} =2{رحلتان} few{{count} رحلات} other{{count} رحلة}}",
+  "@tripCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{count, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} other{{count} يومًا}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelerCount": "{count, plural, =1{مسافر واحد} =2{مسافران} few{{count} مسافرين} other{{count} مسافرًا}}",
+  "@travelerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "participantCount": "{count, plural, =1{مشارك واحد} =2{مشاركان} few{{count} مشاركين} other{{count} مشاركًا}}",
+  "@participantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spotCount": "{count, plural, =1{مقعد واحد} =2{مقعدان} few{{count} مقاعد} other{{count} مقعدًا}}",
+  "@spotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeCount": "{count, plural, =1{مكان واحد} =2{مكانان} few{{count} أماكن} other{{count} مكانًا}}",
+  "@placeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "availablePlaces": "الأماكن المتاحة: {available} من {total}",
+  "@availablePlaces": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerTraveler": "{price} دج / مسافر",
+  "@pricePerTraveler": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerPerson": "{price} دج / شخص",
+  "@pricePerPerson": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerTravelerLong": "{price} دج لكل مسافر",
+  "@pricePerTravelerLong": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "companionNumber": "المرافق {number}",
+  "@companionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "goodMorningName": "صباح الخير، {name}",
+  "@goodMorningName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestCount": "الطلبات: {count}",
+  "@requestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmedTravelerCount": "المسافرون المؤكدون: {count}",
+  "@confirmedTravelerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attachmentCount": "المرفقات المرسلة: {count}",
+  "@attachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationReference": "المرجع: {code}",
+  "@reservationReference": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingReference": "مرجع الحجز: {code}",
+  "@bookingReference": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationStatus": "الحالة: {status}",
+  "@reservationStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyStatus": "حالة الوكالة: {status}",
+  "@agencyStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "departureRoute": "{departure} إلى {destination} · {days, plural, =1{يوم واحد} =2{يومان} few{{days} أيام} other{{days} يومًا}}",
+  "@departureRoute": {
+    "placeholders": {
+      "departure": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "placeAvailable": "الأماكن المتبقية: {count}",
+  "@placeAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingPoint": "نقطة اللقاء: {location}",
+  "@meetingPoint": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyNameLabel": "الوكالة: {name}",
+  "@agencyNameLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "destinationLabel": "الوجهة: {name}",
+  "@destinationLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startsLabel": "البداية: {date}",
+  "@startsLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsLabel": "النهاية: {date}",
+  "@endsLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLabel": "المدة: {days, plural, =1{يوم واحد} =2{يومان} few{{days} أيام} other{{days} يومًا}}",
+  "@durationLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerTravelerLabel": "السعر لكل مسافر: {price} دج",
+  "@pricePerTravelerLabel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldRequired": "حقل {field} مطلوب.",
+  "@fieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumValue": "الحد الأدنى: {value}",
+  "@minimumValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "maximumValue": "الحد الأقصى: {value}",
+  "@maximumValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumLength": "أدخل {count} أحرف على الأقل.",
+  "@minimumLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maximumLength": "أدخل {count} أحرف على الأكثر.",
+  "@maximumLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileLimit": "الحد الأقصى للملفات المسموح بها لهذا السؤال: {count}.",
+  "@fileLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enterField": "أدخل {field}",
+  "@enterField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "selectField": "اختر {field}",
+  "@selectField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadedAttachment": "المرفق المرسل {number}",
+  "@uploadedAttachment": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "enterFirstName": "أدخل اسمك الأول",
+  "enterLastName": "أدخل اسم العائلة",
+  "newExpeditionStep": "رحلة جديدة (1/3)",
+  "helpBody": "تربط سفرة المسافرين بمنظمي الرحلات الداخلية في الجزائر.\n\nتراجع الوكالة طلبات الحجز يدويًا. الطلبات قيد المراجعة لا تحجز مقاعد.\n\nيمكن للمسافرين المؤكدين قراءة إعلانات الرحلة. لا توجد دردشة بين المشاركين.\n\nلا تعالج سفرة المدفوعات أو المبالغ المستردة داخل التطبيق.\n\nيتطلب تعديل الملف الشخصي اتصالًا بالإنترنت. يمكنك تفعيل الإشعارات الفورية من إعدادات الجهاز.",
+  "submittedOn": "أُرسل في {date}",
+  "@submittedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "departureCountdown": "المغادرة بعد {days, plural, =0{أقل من يوم} =1{يوم واحد} =2{يومين} few{{days} أيام} other{{days} يومًا}} و{hours, plural, =1{ساعة واحدة} =2{ساعتين} few{{hours} ساعات} other{{hours} ساعة}}",
+  "@departureCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "requestSentCount": "أُرسل طلبك إلى الوكالة للمراجعة اليدوية. عدد المشاركين: {count}.",
+  "@requestSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestApprovalSpots": "الموافقة على الطلب (عدد المقاعد: {count})",
+  "@requestApprovalSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reserveSeats": "حجز المقاعد للمرجع {code} (العدد: {count})؟",
+  "@reserveSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "waitQueueSpots": "قائمة الانتظار · المقاعد: {count}",
+  "@waitQueueSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationWithStatus": "عرض حجزك بحالة {status}",
+  "@reservationWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "upToTravelers": "الحد الأقصى للمسافرين بمن فيهم أنت: {count}. يجيب كل مرافق عن أسئلة المشاركين نفسها.",
+  "@upToTravelers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripPriceRange": "أسعار الرحلات المنشورة: من {minimum} إلى {maximum} دج",
+  "@tripPriceRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlgeria": "الجزائر",
+  "uiDepartureCity": "مدينة الانطلاق",
+  "uiDestinationCity": "مدينة الوجهة",
+  "uiDepartureLocation": "مكان الانطلاق",
+  "uiDestinationLocation": "مكان الوجهة",
+  "uiDestinationWilaya2": "ولاية الوجهة",
+  "uiOptional": "اختياري",
+  "uiNoPhone": "لا يوجد رقم هاتف",
+  "uiQuestion": "السؤال",
+  "uiSingleChoice": "اختيار واحد",
+  "uiMultipleChoice": "اختيارات متعددة",
+  "upToParticipantsPerRequest": "الحد الأقصى للمشاركين في كل طلب: {count}",
+  "@upToParticipantsPerRequest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmedCapacity": "المؤكدون: {confirmed}/{capacity}",
+  "@confirmedCapacity": {
+    "placeholders": {
+      "confirmed": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "participantNumber": "المشارك {number}",
+  "@participantNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelReservedSeats": "إلغاء {code} وإتاحة {count} مقاعد محجوزة؟",
+  "@cancelReservedSeats": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextActionPending": "انتظر مراجعة الوكالة. يمكنك تعديل هذا الطلب أو سحبه.",
+  "nextActionWaitlisted": "ستتواصل معك الوكالة إذا توفر مكان.",
+  "nextActionConfirmed": "تم تأكيد مكانك. راجع تفاصيل نقطة اللقاء قبل المغادرة.",
+  "nextActionCancellation": "طلب الإلغاء ينتظر موافقة الوكالة.",
+  "nextActionRejected": "رفضت الوكالة هذا الطلب.",
+  "nextActionClosed": "هذا الحجز مغلق.",
+  "uiUnableVerifySession": "تعذّر التحقق من جلستك. تحقق من اتصالك بالإنترنت.",
+  "uiSessionExpired": "انتهت صلاحية جلستك.",
+  "uiSessionRefreshFailed": "تعذّر تجديد جلستك.",
+  "uiRequestCouldNotBeCompleted": "تعذّر إكمال الطلب.",
+  "uiCancellationRequestSubmitted": "تم إرسال طلب الإلغاء",
+  "uiReservationCancelled": "أُلغي الحجز",
+  "uiReservationWaitlisted": "الحجز على قائمة الانتظار",
+  "uiReservationCancellationApproved": "تمت الموافقة على إلغاء الحجز",
+  "uiNewReservationRequest": "طلب حجز جديد",
+  "statusCancelledByTraveler": "ألغاه المسافر",
+  "statusCancelledByAgency": "ألغته الوكالة",
+  "notificationTripCancelled": "ألغت الوكالة الرحلة «{trip}».",
+  "notificationTripCancelledByAgency": "ألغت {agency} الرحلة «{trip}».",
+  "@notificationTripCancelledByAgency": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationTravelerRequest": "طلب {traveler} مكانًا في رحلة {trip}.",
+  "@notificationTravelerRequest": {"placeholders": {"traveler": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationTravelerCancellationRequest": "طلب {traveler} إلغاء حجزه في رحلة {trip}.",
+  "@notificationTravelerCancellationRequest": {"placeholders": {"traveler": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyConfirmed": "أكدت {agency} حجزك في رحلة {trip}.",
+  "@notificationAgencyConfirmed": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyDeclined": "رفضت {agency} حجزك في رحلة {trip}.",
+  "@notificationAgencyDeclined": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyWaitlisted": "وضعت {agency} حجزك في رحلة {trip} على قائمة الانتظار.",
+  "@notificationAgencyWaitlisted": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationAgencyCancellationApproved": "وافقت {agency} على إلغاء حجزك في رحلة {trip}.",
+  "@notificationAgencyCancellationApproved": {"placeholders": {"agency": {"type": "String"}, "trip": {"type": "String"}}},
+  "notificationReason": "السبب: {reason}",
+  "@notificationReason": {"placeholders": {"reason": {"type": "String"}}},
+  "@notificationTripCancelled": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCancellationSubmitted": "تم إرسال طلب إلغاء للرحلة {trip}.",
+  "@notificationCancellationSubmitted": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReservationCancelled": "أُلغي حجزك للرحلة {trip}.",
+  "@notificationReservationCancelled": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReservationStatus": "حالة حجزك للرحلة {trip} الآن: {status}.",
+  "@notificationReservationStatus": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationNewRequest": "تم إرسال الطلب {code} للرحلة {trip}.",
+  "@notificationNewRequest": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "createAccountType": "إنشاء حساب {type}",
+  "integrationOffline": "أنت غير متصل بالإنترنت",
+  "integrationSavedInformation": "عرض المعلومات المحفوظة سابقًا.",
+  "integrationBackendUnavailable": "يتعذر على سفرة الاتصال الآن",
+  "integrationSynchronizing": "جارٍ مزامنة معلوماتك...",
+  "integrationCacheEmpty": "لم تُحفظ هذه المعلومات على جهازك بعد. اتصل بالإنترنت لتحميلها.",
+  "integrationCacheMiss": "هذه المعلومات غير محفوظة على هذا الجهاز. اتصل بالإنترنت لتحميلها.",
+  "integrationBackOnlineUpdated": "عدت إلى الاتصال بالإنترنت. تم تحديث المعلومات.",
+  "integrationBackOnline": "عدت إلى الاتصال بالإنترنت.",
+  "integrationOfflineAction": "اتصل بالإنترنت لإتمام هذا الإجراء.",
+  "integrationAttachmentOffline": "اتصل بالإنترنت لفتح هذا المرفق أو تنزيله.",
+  "integrationNoPreview": "لا تتوفر معاينة لهذا النوع من الملفات. استخدم خيار التنزيل.",
+  "integrationNoOpenApp": "لا يوجد تطبيق يمكنه فتح هذا الملف. استخدم خيار التنزيل.",
+  "integrationTapToOpen": "اضغط للفتح",
+  "integrationDownloadAttachment": "تنزيل المرفق",
+  "integrationAttachmentForbidden": "ليس لديك صلاحية الوصول إلى هذا المرفق.",
+  "integrationAttachmentMissing": "هذا المرفق لم يعد متاحًا.",
+  "integrationAttachmentError": "تعذر فتح المرفق. تحقق من اتصالك وحاول مرة أخرى.",
+  "integrationPublishChanges": "انشر التغييرات لتحديث أسئلة الحجوزات الجديدة.",
+  "integrationSaveDraft": "حفظ المسودة",
+  "integrationAgencyProfileOptional": "ملف الوكالة (اختياري)",
+  "integrationAgencyDescription": "وصف الوكالة",
+  "integrationPhoneExample": "مثال: +213555123456",
+  "integrationSavedTripWarning": "هذه تفاصيل رحلة محفوظة. ربما تغيرت الأماكن والأسعار. اتصل بالإنترنت قبل طلب مكان.",
+  "integrationMarkReadOffline": "اتصل بالإنترنت لتحديد الإشعارات كمقروءة.",
+  "integrationVerifySessionOffline": "اتصل بالإنترنت للتحقق من جلستك أو تسجيل الدخول.",
+  "integrationImageDisplayError": "تعذر عرض هذه الصورة.",
+  "integrationPushRegistrationPending": "جارٍ إعداد التنبيهات. ستعيد سفرة المحاولة تلقائيًا.",
+  "integrationLastSynced": "آخر مزامنة {day} عند {time}",
+  "@integrationLastSynced": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "integrationToday": "اليوم",
+  "integrationSavedTripCount": "{count} رحلات محفوظة",
+  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}},
+  "@createAccountType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  }
+}

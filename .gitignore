@@ -5,6 +5,7 @@
 *.pem
 *.key
 service-account*.json
+/backend/secrets/
 
 # Flutter/Dart
 .dart_tool/
@@ -44,3 +45,16 @@ local_uploads/
 
 # Local planning notes
 SAFRA_IMPLEMENTATION_PLAN.md
+
+# Root-level Markdown notes and agent instructions
+/*.md
+**/AGENTS.md
+
+# Design reference folders
+/docs/design/agency/
+/docs/design/traveler/
+
+
+.github
+POST_MVP_FCM_LOCALIZATION_INTEGRATION_REPORT.md
+

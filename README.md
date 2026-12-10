@@ -1,100 +1,255 @@
+# Safra
 
-# Safra Development Kit — MVP v2
+Safra is a cross-platform travel marketplace MVP for domestic trips in Algeria. It connects travelers with trip agencies for trip discovery, dynamic registration forms, reservation requests, agency review, waiting lists, announcements, and in-app notifications.
 
-This kit supersedes the earlier full-scope development kit. It is intentionally scoped to the agreed MVP and is designed to guide GitHub Copilot and the development team without mixing future-version features into the first release.
+The initial release supports Android and iOS through Flutter, with a FastAPI backend and PostgreSQL on Neon. Flutter never connects directly to Neon.
 
-## Start here
+## MVP capabilities
 
-1. Read [`docs/SAFRA_MASTER_CONTEXT.md`](docs/SAFRA_MASTER_CONTEXT.md) for the project truth and scope.
-2. Read [`docs/DATABASE_ARCHITECTURE_MVP.md`](docs/DATABASE_ARCHITECTURE_MVP.md).
-3. Review [`database/schema_mvp.sql`](database/schema_mvp.sql) with the backend developer before creating Alembic migrations.
-4. Read [`mobile/FLUTTER_GUIDE.md`](mobile/FLUTTER_GUIDE.md) and [`mobile/DESIGN_SYSTEM.md`](mobile/DESIGN_SYSTEM.md) before building Flutter screens.
-5. Read [`mobile/LOCAL_CACHE_SCHEMA.md`](mobile/LOCAL_CACHE_SCHEMA.md) before implementing offline behavior.
-6. Use [`docs/COPILOT_PROMPT_SEQUENCE.md`](docs/COPILOT_PROMPT_SEQUENCE.md) to implement one small vertical slice at a time.
+- Traveler and agency-owner accounts
+- Traveler and agency profiles
+- Published trip discovery, search, details, and filters
+- One departure Wilaya and one destination per trip
+- Multi-day trips and a 58-Wilaya reference catalog
+- Versioned dynamic registration forms
+- Optional companion registration when enabled by the agency
+- Pending, confirmed, rejected, waitlisted, and cancellation-request reservation states
+- Transactional capacity checks and agency reservation decisions
+- FIFO waiting lists with manual agency confirmation
+- One-way trip announcements for confirmed participants
+- In-app notifications and FCM device registration
+- Public trip images and authorized private reservation file uploads through Cloudinary
+- Read-only local caching for supported mobile scenarios
 
-## MVP technology direction
+## Explicitly out of scope
 
-- Mobile: Flutter, Android and iOS.
-- Backend: FastAPI (Python).
-- Remote database: PostgreSQL hosted on Neon. Flutter must never connect directly to Neon.
-- Local database: SQLite, preferably through Drift.
-- Push: Firebase Cloud Messaging (FCM).
-- Design reference: `Safra Design.pdf`; the extracted design foundation is documented in `mobile/DESIGN_SYSTEM.md`.
+The MVP does not include payments or refunds, marketplace or sellers, subscriptions, QR tickets or check-in, memories, AI itinerary generation, pricing calculators, advanced analytics, promotions, OAuth, automated agency-document verification, OCR, local guides, international travel, or participant-to-participant chat.
 
-## MVP database
+Agency accounts start with `unverified` status but may publish trips. Agency verification is a future manual process.
 
-The MVP SQL blueprint contains **18 relational tables**. It intentionally excludes payments, refunds, marketplace, seller accounts, subscriptions, QR tickets/check-in, memories, itinerary generation, pricing calculator, advanced analytics, promotional campaigns, OAuth, and automated document verification.
+## Technology stack
 
-The future-version file is a domain roadmap only. Do not implement its future tables now.
+| Layer | Technology |
+|---|---|
+| Mobile | Flutter, Dart, Riverpod, GoRouter, Dio |
+| Local mobile storage | SharedPreferences, secure storage, SQLite/Drift for planned caching |
+| Backend | Python 3.13+, FastAPI, Pydantic, SQLAlchemy |
+| Database | PostgreSQL on Neon |
+| Migrations | Alembic |
+| File storage | Cloudinary |
+| Push notifications | Firebase Cloud Messaging |
+| Testing | pytest, HTTPX, Flutter test |
 
-## Repository layout
+## Repository structure
 
 ```text
 Safra/
-├── mobile/                  # Flutter app, assets and future local cache
-├── backend/                 # FastAPI service, SQLAlchemy models, Alembic and tests
-├── database/                # MVP SQL reference schema
-├── docs/                    # Product, architecture, decisions, API and guides
-├── .github/
-│   ├── copilot-instructions.md
-│   ├── instructions/        # Path-specific Copilot guidance
-│   └── prompts/             # Reusable implementation prompts
-├── backend/.env.example     # Safe backend configuration template
-└── .env.example              # Optional repository-level template
+├── backend/
+│   ├── app/
+│   │   ├── api/                 # API route composition and v1 health routes
+│   │   ├── core/                # Configuration, security, dependencies, errors
+│   │   ├── db/                  # SQLAlchemy models and database sessions
+│   │   └── modules/             # Auth, profiles, trips, forms, reservations,
+│   │                             # announcements, notifications, and files
+│   ├── alembic/                 # Database migrations
+│   ├── reference_data/          # Versioned Wilaya and trip-category catalogs
+│   ├── tests/unit/              # FastAPI and service unit tests
+│   ├── tests/integration/       # PostgreSQL and Cloudinary integration tests
+│   ├── .env.example
+│   └── pyproject.toml
+├── mobile/
+│   ├── lib/
+│   │   ├── app/                 # App bootstrap and router
+│   │   ├── core/                # Theme, network, storage, and shared widgets
+│   │   ├── data/                # API models and repositories
+│   │   ├── features/            # Traveler, trip, reservation, and profile UI
+│   │   └── providers/           # Riverpod providers
+│   ├── assets/
+│   │   ├── branding/
+│   │   ├── data/                # Local reference catalogs
+│   │   ├── fonts/
+│   │   ├── icons/
+│   │   └── images/
+│   ├── test/
+│   └── pubspec.yaml
+├── database/
+│   ├── schema_mvp.sql           # 18-table MVP SQL reference
+│   └── SCHEMA_REVIEW.md
+└── docs/
+    ├── SAFRA_MASTER_CONTEXT.md
+    ├── API_CONTRACT.md
+    ├── DATABASE_ARCHITECTURE_MVP.md
+    ├── ARCHITECTURE.md
+    └── decision and implementation references
 ```
 
-## Backend/database phase status
+## Architecture
 
-The backend/database reconstruction phase is complete for the MVP API surface. The backend currently includes:
+```text
+Flutter mobile app
+        |
+        | HTTPS / JSON
+        v
+FastAPI backend
+        |
+        +--> Neon PostgreSQL
+        +--> Cloudinary
+        +--> Firebase Cloud Messaging
+```
 
-- FastAPI authentication, sessions and bearer authorization.
-- Traveler and agency profiles, including agency profile updates.
-- Agency trip lifecycle, publication, search, detail and cancellation.
-- Versioned registration forms and file-field constraints.
-- Cloudinary signed upload authorization, Neon file metadata and authorized access URLs.
-- Reservation submission with idempotency, companion rules and transactional capacity checks.
-- Agency reservation decisions, FIFO waiting lists and confirmed participant rosters.
-- Traveler reservation listing, detail and cancellation approval flow.
-- One-way trip announcements restricted to confirmed travelers.
-- PostgreSQL-backed notifications, read state and push-device registration/revocation.
+- FastAPI is the only component with database credentials.
+- FastAPI owns authentication, account roles, ownership checks, validation, reservation capacity, status transitions, and file authorization.
+- PostgreSQL stores durable application data and notification records.
+- Cloudinary stores image and uploaded-file bytes; PostgreSQL stores metadata and public IDs.
+- Trip images are public. Reservation attachments require backend authorization.
+- PostgreSQL notification records are authoritative. FCM delivery is asynchronous and does not reverse database notification state.
+- The backend database schema has 18 MVP tables. Production schema changes must use Alembic migrations.
 
-The live Neon schema is managed with Alembic. The initial schema is followed by the form file-metadata migration [`20261125_0002_form_file_constraints.py`](backend/alembic/versions/20261125_0002_form_file_constraints.py).
+## Prerequisites
 
-Validation completed:
+### Backend
 
-- `60` unit tests passed.
-- Direct Neon PostgreSQL integration tests passed.
-- Real Cloudinary upload, Neon metadata persistence and authorized access test passed.
-- The full combined validation run passed with `64` tests.
+- Windows PowerShell or another supported shell
+- Python 3.13 or compatible project interpreter
+- PostgreSQL database, preferably an isolated Neon development branch
+- Optional: Cloudinary credentials for file integration tests
 
-FCM delivery credentials and the asynchronous delivery worker are intentionally deferred until the push-configuration phase. SQLite/Drift, Flutter integration and offline behavior belong to later phases.
+### Mobile
 
-## Copilot operating rules
+- Flutter SDK compatible with Dart `^3.13.2`
+- Android Studio or Xcode depending on target platform
+- Chrome or a desktop target for local UI development
 
-- Read the master context and relevant path-specific instructions before editing.
-- Do not add post-MVP features or tables to the MVP implementation.
-- Do not assume a provider or payment flow that is not approved.
-- Make small, testable changes; do not generate the whole app in one operation.
-- Never claim a migration, test, or integration was run unless it was actually run.
-- Keep domain/business rules in FastAPI; Flutter is not authoritative for permissions, reservation status, or capacity.
-- Preserve the approved Figma design and exact design tokens.
+## Backend setup
 
-## Important unresolved decisions
+From the repository root:
 
-See [`docs/DECISION_REGISTER.md`](docs/DECISION_REGISTER.md). Confirmed decisions include the historical 58-wilaya catalog, Cloudinary file storage, PostgreSQL-authoritative notifications with asynchronous FCM delivery, and manual agency verification without paid/trust badges. Email/SMS verification and password-reset delivery, plus a few reservation policies, remain open.
+```powershell
+cd backend
+python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[test]"
+Copy-Item .env.example .env
+```
 
-## Useful additional references
+Edit `backend/.env` and set at least:
 
-- [`mobile/TRAVELER_MVP_SCREEN_MAP.md`](mobile/TRAVELER_MVP_SCREEN_MAP.md): traveler screens extracted from the supplied design PDF.
-- [`mobile/PUBSPEC_GUIDE.md`](mobile/PUBSPEC_GUIDE.md): dependency and asset setup guidance.
-- [`docs/NEON_SETUP.md`](docs/NEON_SETUP.md): Neon environments, pooling and migration workflow.
-- [`docs/IMPLEMENTATION_READINESS_CHECKLIST.md`](docs/IMPLEMENTATION_READINESS_CHECKLIST.md): readiness checklist before implementation/release.
-- `mobile/lib/core/theme/`: starter Dart files for Safra colors, typography, spacing, shapes and ThemeData.
+- `DATABASE_URL`
+- `MIGRATION_DATABASE_URL`
+- `SECRET_KEY`
 
-## Validation status
+Use an application/pool-compatible PostgreSQL URL for `DATABASE_URL`. Use a migration-compatible direct URL for `MIGRATION_DATABASE_URL` when Neon pooling requires one. Never put database or Cloudinary secrets in the Flutter app or in source control.
 
-The backend/database phase has been validated against the configured direct Neon PostgreSQL database. Unit, endpoint workflow, schema, reservation, announcement, notification, and Cloudinary integration tests are passing.
+For push delivery, set `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete service account JSON in the backend runtime environment. The backend does not read a credential file from `backend/secrets/`. Set `CRON_SECRET` in Vercel Production for the protected daily retry job configured in `backend/vercel.json`. Push is opt-in from either profile page; reservation, trip, and announcement events create inbox records and per-device delivery jobs in one transaction. The backend makes an immediate best-effort send and retries pending jobs through the cron endpoint. Push titles and bodies remain backend-generated English text until dynamic content localization is implemented.
 
-The SQL file [`database/schema_mvp.sql`](database/schema_mvp.sql) remains the reviewed schema reference. Production database changes must continue to use Alembic migrations rather than application startup table creation.
+Start the API:
 
-Not yet production-certified: Flutter/mobile integration, SQLite/Drift offline behavior, FCM delivery, deployment infrastructure, load testing, monitoring, backup/restore, and final security/release review.
+```powershell
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open the local API documentation at:
+
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json`
+
+Run migrations:
+
+```powershell
+alembic upgrade head
+```
+
+Create a migration after reviewing the model/schema changes:
+
+```powershell
+alembic revision -m "describe_schema_change"
+```
+
+Do not use `Base.metadata.create_all()` for production schema changes.
+
+## Mobile setup
+
+From the repository root:
+
+```powershell
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+By default, `flutter run` connects to the deployed Safra API at `https://safra-woad.vercel.app/api/v1`. Debug, profile and release builds use the same default.
+
+To use a backend running on your computer, start it on port 8000 and run one of the following from `mobile`:
+
+```powershell
+# Desktop or web
+flutter run --dart-define=SAFRA_API_URL=http://127.0.0.1:8000/api/v1
+
+# Android emulator
+flutter run --dart-define=SAFRA_API_URL=http://10.0.2.2:8000/api/v1
+
+# USB-connected Android phone with USB debugging enabled
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=SAFRA_API_URL=http://127.0.0.1:8000/api/v1
+```
+
+`SAFRA_API_BASE_URL` is also supported. If both defines are supplied, `SAFRA_API_URL` takes precedence for all clients, including token refresh. Stop and rerun Flutter to change the compiled URL.
+
+## Testing
+
+Run the backend unit and integration suites:
+
+```powershell
+cd backend
+pytest
+```
+
+Run selected tests while developing:
+
+```powershell
+pytest tests/unit/test_reservations_api.py
+pytest tests/integration/test_mvp_workflow_postgres.py
+```
+
+Run mobile tests:
+
+```powershell
+cd mobile
+flutter test
+flutter analyze
+```
+
+Integration tests may require environment-specific Neon or Cloudinary configuration. Unit tests do not represent live database or third-party delivery results unless they are explicitly run.
+
+## Database and data rules
+
+- The authoritative MVP schema reference is [`database/schema_mvp.sql`](database/schema_mvp.sql).
+- The database is managed through Alembic migrations in [`backend/alembic/`](backend/alembic/).
+- The MVP catalog does not contain `wilayas` or `trip_categories` tables. Both clients use matching versioned JSON catalogs.
+- Reservation capacity is transactionally authoritative in FastAPI. The trip row is locked and confirmed seats are recalculated before approval.
+- Published form versions are immutable. Editing a form creates a new version.
+- Reservation submission is idempotent.
+- Status history and in-app notification changes are committed in the same database transaction as the triggering event.
+- Private local caches must be account-scoped and cleared on logout or account switch.
+
+## Project documentation
+
+- [`docs/SAFRA_MASTER_CONTEXT.md`](docs/SAFRA_MASTER_CONTEXT.md): project scope and MVP boundaries
+- [`docs/DECISION_REGISTER.md`](docs/DECISION_REGISTER.md): confirmed and pending product decisions
+- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md): REST API conventions and endpoint surface
+- [`docs/DATABASE_ARCHITECTURE_MVP.md`](docs/DATABASE_ARCHITECTURE_MVP.md): entities, relationships, and invariants
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): system and component boundaries
+- [`backend/BACKEND_GUIDE.md`](backend/BACKEND_GUIDE.md): backend conventions and module responsibilities
+- [`mobile/documents/FLUTTER_GUIDE.md`](mobile/documents/FLUTTER_GUIDE.md): mobile architecture and feature guidance
+- [`mobile/documents/DESIGN_SYSTEM.md`](mobile/documents/DESIGN_SYSTEM.md): approved colors, typography, spacing, and shapes
+- [`docs/NEON_SETUP.md`](docs/NEON_SETUP.md): Neon environments and migration workflow
+- [`docs/IMPLEMENTATION_READINESS_CHECKLIST.md`](docs/IMPLEMENTATION_READINESS_CHECKLIST.md): implementation and release readiness
+
+## Current implementation status
+
+The backend foundation, authentication, profiles, trip APIs, dynamic forms, reservation workflows, announcements, notification inbox, and Cloudinary upload authorization have been implemented. Database migrations and unit/integration test suites are present.
+
+The mobile FCM client, backend delivery worker, and database migration are implemented. The production database has been migrated; the backend sender will become live after the next GitHub-triggered Vercel deployment. Physical Android/iOS push delivery remains to be verified.

@@ -1,0 +1,175 @@
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/localized_text.dart';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/network/api_client.dart';
+import '../../core/theme/safra_typography.dart';
+import '../../core/theme/safra_colors.dart';
+import 'auth_layout.dart';
+import '../../providers/api_providers.dart';
+import '../../providers/profile_providers.dart';
+import '../../providers/reservation_providers.dart';
+import '../../providers/notification_providers.dart';
+
+class LoginPage extends ConsumerStatefulWidget {
+  const LoginPage({super.key});
+
+  @override
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends ConsumerState<LoginPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _submitting = false;
+  bool _showPassword = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .login(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
+      if (!mounted) return;
+      ref.invalidate(identityProvider);
+      ref.invalidate(travelerProfileProvider);
+      ref.invalidate(myReservationsProvider);
+      ref.invalidate(notificationsProvider);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Unable to sign in. Please try again.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AuthLayout(
+    eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
+    title: 'Welcome back',
+    subtitle: 'Sign in to discover expeditions or manage the ones you publish.',
+    form: Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_error != null) ...[
+            _ErrorBanner(message: _error!),
+            const SizedBox(height: 16),
+          ],
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Email address'),
+              prefixIcon: Icon(Icons.mail_outline),
+              hintText: translateUi(context, 'you@example.com'),
+            ),
+            validator: (value) =>
+                value == null ||
+                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value.trim())
+                ? translateUi(context, 'Enter a valid email address')
+                : null,
+          ),
+          const SizedBox(height: 18),
+          TextFormField(
+            controller: _passwordController,
+            obscureText: !_showPassword,
+            autofillHints: const [AutofillHints.password],
+            onFieldSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: translateUi(context, 'Password'),
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                tooltip: translateUi(
+                  context,
+                  _showPassword ? 'Hide password' : 'Show password',
+                ),
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+                icon: Icon(
+                  _showPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+              ),
+            ),
+            validator: (value) => value == null || value.isEmpty
+                ? translateUi(context, 'Enter your password')
+                : null,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _submitting ? null : _submit,
+            child: _submitting
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const LocalizedText('Sign in'),
+          ),
+        ],
+      ),
+    ),
+    footer: Column(
+      children: [
+        TextButton(
+          onPressed: () => context.go('/register'),
+          child: const LocalizedText('New to Safra? Create an account'),
+        ),
+        TextButton(
+          onPressed: () => context.go('/'),
+          child: const LocalizedText('Back to welcome'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: SafraColors.errorSurface,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: LocalizedText(
+      message,
+      style: SafraTypography.secondary.copyWith(color: SafraColors.error),
+    ),
+  );
+}

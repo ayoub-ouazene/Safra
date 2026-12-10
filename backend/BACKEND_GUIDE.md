@@ -93,7 +93,7 @@ Verify compatible current versions at implementation time:
 - pytest and HTTPX/TestClient for testing
 - Argon2 password hashing implementation
 - `python-jose`/PyJWT or another reviewed JWT library
-- Firebase Admin SDK for server-side FCM, if selected
+- Firebase Admin SDK for server-side FCM
 
 Choose synchronous or asynchronous SQLAlchemy intentionally. Do not mix sync/async session patterns in the same codebase. Use a session dependency with clear transaction ownership.
 
