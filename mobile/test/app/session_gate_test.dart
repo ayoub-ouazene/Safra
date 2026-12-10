@@ -1,5 +1,6 @@
 import 'package:mobile/providers/api_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,8 @@ import 'package:mobile/app/app_router.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/data/repositories/trips_repository.dart';
+import 'package:mobile/features/auth/auth_cubit.dart';
 import 'package:drift/native.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/local_cache_database.dart';
@@ -16,9 +19,11 @@ import 'package:mobile/providers/offline_cache_providers.dart';
 void main() {
   Widget testApp(Widget app) {
     final cache = LocalCacheDatabase(NativeDatabase.memory());
-    final connection = ConnectivityService(initialStatus: SafraConnection.online);
+    final connection = ConnectivityService(
+      initialStatus: SafraConnection.online,
+    );
     addTearDown(cache.close);
-    addTearDown(connection.dispose);
+    addTearDown(connection.close);
     final dio = Dio()
       ..interceptors.add(
         InterceptorsWrapper(
@@ -47,7 +52,13 @@ void main() {
         localCacheDatabaseProvider.overrideWithValue(cache),
         connectivityServiceProvider.overrideWithValue(connection),
       ],
-      child: app,
+      child: RepositoryProvider<TripsRepository>.value(
+        value: TripsRepository(dio),
+        child: BlocProvider(
+          create: (_) => AuthCubit(AuthRepository(Dio())),
+          child: app,
+        ),
+      ),
     );
   }
 
@@ -65,9 +76,9 @@ void main() {
   ) async {
     final session = gate(SessionState.guest);
     final router = buildAppRouter(session);
-    addTearDown(() {
+    addTearDown(() async {
       router.dispose();
-      session.dispose();
+      await session.close();
     });
     await tester.pumpWidget(testApp(MaterialApp.router(routerConfig: router)));
     for (final path in [
@@ -84,9 +95,9 @@ void main() {
   testWidgets('logout leaves a protected page for sign-in', (tester) async {
     final session = gate(SessionState.traveler);
     final router = buildAppRouter(session);
-    addTearDown(() {
+    addTearDown(() async {
       router.dispose();
-      session.dispose();
+      await session.close();
     });
     await tester.pumpWidget(testApp(MaterialApp.router(routerConfig: router)));
     await tester.pumpAndSettle();
@@ -100,9 +111,9 @@ void main() {
     (tester) async {
       final session = gate(SessionState.unavailable);
       final router = buildAppRouter(session);
-      addTearDown(() {
+      addTearDown(() async {
         router.dispose();
-        session.dispose();
+        await session.close();
       });
       await tester.pumpWidget(
         testApp(MaterialApp.router(routerConfig: router)),

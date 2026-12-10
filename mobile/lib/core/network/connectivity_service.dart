@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,19 +12,28 @@ enum SafraConnection { checking, online, offline, backendUnavailable, syncing }
 
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   final service = ConnectivityService();
-  ref.onDispose(service.dispose);
+  ref.onDispose(() => unawaited(service.close()));
   service.start();
   return service;
 });
 
 final connectionStatusProvider = Provider<SafraConnection>((ref) {
   final service = ref.watch(connectivityServiceProvider);
-  service.addListener(ref.invalidateSelf);
-  ref.onDispose(() => service.removeListener(ref.invalidateSelf));
+  final subscription = service.stream.listen((_) => ref.invalidateSelf());
+  ref.onDispose(() => unawaited(subscription.cancel()));
   return service.status;
 });
 
-class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
+@immutable
+class ConnectivitySnapshot {
+  const ConnectivitySnapshot({required this.status, required this.revision});
+
+  final SafraConnection status;
+  final int revision;
+}
+
+class ConnectivityService extends Cubit<ConnectivitySnapshot>
+    with WidgetsBindingObserver {
   ConnectivityService({
     Future<List<ConnectivityResult>> Function()? checkInterfaces,
     Stream<List<ConnectivityResult>>? interfaceChanges,
@@ -33,7 +43,10 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
        _interfaceChanges =
            interfaceChanges ?? Connectivity().onConnectivityChanged,
        _checkBackend = checkBackend ?? _defaultBackendCheck,
-       _status = initialStatus;
+       _status = initialStatus,
+       super(ConnectivitySnapshot(status: initialStatus, revision: 0)) {
+    _refreshListenable = _ConnectivityRefreshListenable(stream);
+  }
 
   final Future<List<ConnectivityResult>> Function() _checkInterfaces;
   final Stream<List<ConnectivityResult>> _interfaceChanges;
@@ -45,11 +58,14 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   int _failures = 0;
   int _restorations = 0;
   int _refreshRequests = 0;
+  int _revision = 0;
+  late final _ConnectivityRefreshListenable _refreshListenable;
   bool _started = false;
   bool _disposed = false;
   SafraConnection _status;
 
   SafraConnection get status => _status;
+  Listenable get refreshListenable => _refreshListenable;
   int get restorations => _restorations;
   int get refreshRequests => _refreshRequests;
   // A failed health probe is advisory. Let actual API requests (including
@@ -145,7 +161,7 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
         }
         if (wasDisconnected || refreshAfterSuccess) {
           _refreshRequests++;
-          notifyListeners();
+          _publish();
         }
         _scheduleOnlineCheck();
       } else {
@@ -184,7 +200,11 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   void _setStatus(SafraConnection next) {
     if (_status == next) return;
     _status = next;
-    notifyListeners();
+    _publish();
+  }
+
+  void _publish() {
+    emit(ConnectivitySnapshot(status: _status, revision: ++_revision));
   }
 
   static Future<bool> _defaultBackendCheck() async {
@@ -206,13 +226,28 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   @override
-  void dispose() {
+  Future<void> close() async {
     _disposed = true;
     _sequence++;
     _debounce?.cancel();
     _retry?.cancel();
-    _subscription?.cancel();
+    await _subscription?.cancel();
+    await _refreshListenable.dispose();
     if (_started) WidgetsBinding.instance.removeObserver(this);
+    await super.close();
+  }
+}
+
+class _ConnectivityRefreshListenable extends ChangeNotifier {
+  _ConnectivityRefreshListenable(Stream<ConnectivitySnapshot> states) {
+    _subscription = states.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<ConnectivitySnapshot> _subscription;
+
+  @override
+  Future<void> dispose() async {
+    await _subscription.cancel();
     super.dispose();
   }
 }

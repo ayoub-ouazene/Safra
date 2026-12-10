@@ -56,7 +56,10 @@ void main() {
         };
       });
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+        ],
       );
       addTearDown(() {
         container.dispose();
@@ -189,7 +192,10 @@ void main() {
         },
       );
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+        ],
       );
       final gate = container.read(sessionGateProvider);
       addTearDown(() {
@@ -199,10 +205,10 @@ void main() {
       Future<void> establish() async {
         final verified = Completer<void>();
         void onChange() {
-          if (gate.state == SessionState.agency) verified.complete();
+          if (gate.status == SessionState.agency) verified.complete();
         }
 
-        gate.addListener(onChange);
+        final subscription = gate.stream.listen((_) => onChange());
         try {
           await backend.client.saveSession(
             accessToken: owner,
@@ -210,7 +216,7 @@ void main() {
           );
           await verified.future;
         } finally {
-          gate.removeListener(onChange);
+          await subscription.cancel();
         }
       }
 
@@ -220,7 +226,7 @@ void main() {
         'first',
       );
       await backend.client.logout();
-      expect(gate.state, SessionState.guest);
+      expect(gate.status, SessionState.guest);
       expect(
         () => container.read(agencyRepositoryProvider),
         throwsA(

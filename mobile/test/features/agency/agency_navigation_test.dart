@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mobile/app/app_router.dart';
+import 'package:mobile/app/locale_controller.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/network/api_client_provider.dart';
@@ -51,7 +53,10 @@ void main() {
                 },
         );
         final container = ProviderContainer(
-          overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+          overrides: [
+            apiClientProvider.overrideWithValue(backend.client),
+            ...offlineTestOverrides(),
+          ],
         );
         final gate = container.read(sessionGateProvider);
         final router = buildAppRouter(gate, initialLocation: '/agency/profile');
@@ -63,7 +68,10 @@ void main() {
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
-            child: MaterialApp.router(routerConfig: router),
+            child: BlocProvider(
+              create: (_) => LocaleController(null),
+              child: MaterialApp.router(routerConfig: router),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -143,7 +151,10 @@ void main() {
         },
       );
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+        ],
       );
       final router = buildAppRouter(
         container.read(sessionGateProvider),
@@ -185,9 +196,9 @@ void main() {
     final backend = SessionBackend((_) => (401, null));
     final gate = SessionGate(backend.client, AuthRepository(backend.client));
     final router = buildAppRouter(gate);
-    addTearDown(() {
+    addTearDown(() async {
       router.dispose();
-      gate.dispose();
+      await gate.close();
       backend.client.close();
     });
     final paths = router.configuration.routes

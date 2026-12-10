@@ -13,85 +13,105 @@ import 'package:mobile/data/cache_snapshot_validation.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('an incompatible saved reservation cannot advertise a sync time', () async {
-    final db = LocalCacheDatabase(NativeDatabase.memory());
-    final connection = ConnectivityService(initialStatus: SafraConnection.offline);
-    final cache = OfflineCacheService(
-      database: db,
-      connection: connection,
-      currentAccount: () => const OfflineAccount('traveler-a', 'traveler'),
-      onUpdated: () {},
-      onUnauthorized: () {},
-    );
-    addTearDown(() async {
-      cache.dispose();
-      connection.dispose();
-      await db.close();
-    });
-    Future<void> save(Object? value) => db.replaceScope(
-      environment: ApiConfig.baseUrl,
-      accountId: 'traveler-a',
-      role: 'traveler',
-      collection: 'traveler_reservations',
-      scopeKey: 'all',
-      items: [{'value': value}],
-      itemId: (_) => 'response',
-    );
-    Future<DateTime?> synced() => cache.lastSynced(
-      collection: 'traveler_reservations',
-      scopeKey: 'all',
-      validate: (value) => validateCacheSnapshot('traveler_reservations', value),
-    );
-    await save([{'id': 'incomplete'}]);
-    expect(await synced(), isNull);
-    await expectLater(
-      cache.readThrough(
+  test(
+    'an incompatible saved reservation cannot advertise a sync time',
+    () async {
+      final db = LocalCacheDatabase(NativeDatabase.memory());
+      final connection = ConnectivityService(
+        initialStatus: SafraConnection.offline,
+      );
+      final cache = OfflineCacheService(
+        database: db,
+        connection: connection,
+        currentAccount: () => const OfflineAccount('traveler-a', 'traveler'),
+        onUpdated: () {},
+        onUnauthorized: () {},
+      );
+      addTearDown(() async {
+        cache.dispose();
+        await connection.close();
+        await db.close();
+      });
+      Future<void> save(Object? value) => db.replaceScope(
+        environment: ApiConfig.baseUrl,
+        accountId: 'traveler-a',
+        role: 'traveler',
         collection: 'traveler_reservations',
         scopeKey: 'all',
-        remote: () => throw StateError('Offline requests must not run'),
-        validate: (value) => validateCacheSnapshot('traveler_reservations', value),
-      ),
-      throwsA(isA<OfflineCacheMiss>()),
-    );
-    await save([{
-      'id': 'reservation-1',
-      'reference_code': 'S-1',
-      'trip_id': 'trip-1',
-      'status': 'pending_review',
-      'seat_count': 1,
-      'submitted_at': '2026-12-01T08:00:00Z',
-    }]);
-    expect(await synced(), isNotNull);
-  });
+        items: [
+          {'value': value},
+        ],
+        itemId: (_) => 'response',
+      );
+      Future<DateTime?> synced() => cache.lastSynced(
+        collection: 'traveler_reservations',
+        scopeKey: 'all',
+        validate: (value) =>
+            validateCacheSnapshot('traveler_reservations', value),
+      );
+      await save([
+        {'id': 'incomplete'},
+      ]);
+      expect(await synced(), isNull);
+      await expectLater(
+        cache.readThrough(
+          collection: 'traveler_reservations',
+          scopeKey: 'all',
+          remote: () => throw StateError('Offline requests must not run'),
+          validate: (value) =>
+              validateCacheSnapshot('traveler_reservations', value),
+        ),
+        throwsA(isA<OfflineCacheMiss>()),
+      );
+      await save([
+        {
+          'id': 'reservation-1',
+          'reference_code': 'S-1',
+          'trip_id': 'trip-1',
+          'status': 'pending_review',
+          'seat_count': 1,
+          'submitted_at': '2026-12-01T08:00:00Z',
+        },
+      ]);
+      expect(await synced(), isNotNull);
+    },
+  );
 
-  test('foreground cache saves do not reload screens; background updates do', () async {
-    final db = LocalCacheDatabase(NativeDatabase.memory());
-    final connection = ConnectivityService(initialStatus: SafraConnection.online);
-    final collections = <String>[];
-    final cache = OfflineCacheService(
-      database: db,
-      connection: connection,
-      currentAccount: () => const OfflineAccount('traveler-a', 'traveler'),
-      onUpdated: () {},
-      onCollectionUpdated: collections.add,
-      onUnauthorized: () {},
-    );
-    addTearDown(() async {
-      cache.dispose();
-      connection.dispose();
-      await db.close();
-    });
-    var calls = 0;
-    Future<Object?> remote() async => [++calls];
-    await cache.readThrough(
-      collection: 'notifications', scopeKey: 'all', remote: remote,
-    );
-    expect(collections, isEmpty);
-    expect(await cache.synchronizeObserved(), 1);
-    expect(collections, ['notifications']);
-    await cache.invalidateCollections(['notifications'], discardSaved: false);
-    expect(collections, ['notifications', 'notifications']);
-  });
+  test(
+    'foreground cache saves do not reload screens; background updates do',
+    () async {
+      final db = LocalCacheDatabase(NativeDatabase.memory());
+      final connection = ConnectivityService(
+        initialStatus: SafraConnection.online,
+      );
+      final collections = <String>[];
+      final cache = OfflineCacheService(
+        database: db,
+        connection: connection,
+        currentAccount: () => const OfflineAccount('traveler-a', 'traveler'),
+        onUpdated: () {},
+        onCollectionUpdated: collections.add,
+        onUnauthorized: () {},
+      );
+      addTearDown(() async {
+        cache.dispose();
+        await connection.close();
+        await db.close();
+      });
+      var calls = 0;
+      Future<Object?> remote() async => [++calls];
+      await cache.readThrough(
+        collection: 'notifications',
+        scopeKey: 'all',
+        remote: remote,
+      );
+      expect(collections, isEmpty);
+      expect(await cache.synchronizeObserved(), 1);
+      expect(collections, ['notifications']);
+      await cache.invalidateCollections(['notifications'], discardSaved: false);
+      expect(collections, ['notifications', 'notifications']);
+    },
+  );
 
   test(
     'a fresh launch can read live data when SQLite cannot save it',
@@ -101,7 +121,7 @@ void main() {
       await db.customSelect('SELECT 1').get();
       await db.customStatement('PRAGMA query_only = ON');
       final connection = ConnectivityService();
-      addTearDown(connection.dispose);
+      addTearDown(connection.close);
       final service = OfflineCacheService(
         database: db,
         connection: connection,
@@ -130,7 +150,7 @@ void main() {
       interfaceChanges: const Stream.empty(),
       checkBackend: () async => true,
     );
-    addTearDown(connection.dispose);
+    addTearDown(connection.close);
     OfflineAccount? account = const OfflineAccount('traveler-a', 'traveler');
     var updates = 0;
     OfflineCacheService service() => OfflineCacheService(
@@ -166,9 +186,11 @@ void main() {
     ) as List;
     expect(offline.single['status'], 'pending');
     expect(calls, 1);
-      await expectLater(
+    await expectLater(
       first.lastSynced(
-        collection: 'reservations', scopeKey: 'all', validate: (value) => value as List,
+        collection: 'reservations',
+        scopeKey: 'all',
+        validate: (value) => value as List,
       ),
       completion(isNotNull),
     );
@@ -192,7 +214,7 @@ void main() {
       final connection = ConnectivityService(
         initialStatus: SafraConnection.online,
       );
-      addTearDown(connection.dispose);
+      addTearDown(connection.close);
       final service = OfflineCacheService(
         database: db,
         connection: connection,
@@ -223,7 +245,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(
         await service.lastSynced(
-          collection: 'requests', scopeKey: 'all', validate: (value) => value as List,
+          collection: 'requests',
+          scopeKey: 'all',
+          validate: (value) => value as List,
         ),
         before,
       );
@@ -241,7 +265,9 @@ void main() {
       await service.synchronizeObserved();
       expect(
         await service.lastSynced(
-          collection: 'requests', scopeKey: 'all', validate: (value) => value as List,
+          collection: 'requests',
+          scopeKey: 'all',
+          validate: (value) => value as List,
         ),
         isNull,
       );
@@ -256,7 +282,7 @@ void main() {
       final connection = ConnectivityService(
         initialStatus: SafraConnection.online,
       );
-      addTearDown(connection.dispose);
+      addTearDown(connection.close);
       OfflineAccount? account = const OfflineAccount('a', 'traveler');
       final pending = Completer<Object?>();
       final service = OfflineCacheService(
@@ -295,7 +321,7 @@ void main() {
     final connection = ConnectivityService(
       initialStatus: SafraConnection.online,
     );
-    addTearDown(connection.dispose);
+    addTearDown(connection.close);
     final service = OfflineCacheService(
       database: db,
       connection: connection,
@@ -345,7 +371,7 @@ void main() {
     final connection = ConnectivityService(
       initialStatus: SafraConnection.online,
     );
-    addTearDown(connection.dispose);
+    addTearDown(connection.close);
     final service = OfflineCacheService(
       database: db,
       connection: connection,

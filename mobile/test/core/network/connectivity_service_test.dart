@@ -16,7 +16,7 @@ void main() {
         checkInterfaces: () async => [ConnectivityResult.wifi],
         checkBackend: () async => true,
       );
-      addTearDown(service.dispose);
+      addTearDown(service.close);
       service.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await Future<void>.delayed(const Duration(milliseconds: 600));
       expect(service.refreshRequests, 0);
@@ -30,7 +30,7 @@ void main() {
       final service = ConnectivityService(
         initialStatus: SafraConnection.online,
       );
-      addTearDown(service.dispose);
+      addTearDown(service.close);
       service.reportRequestFailure();
       expect(service.status, SafraConnection.backendUnavailable);
       expect(service.showingSavedData, isTrue);
@@ -43,19 +43,22 @@ void main() {
     },
   );
 
-  test('a failed health probe does not displace a working API connection', () async {
-    final service = ConnectivityService(
-      initialStatus: SafraConnection.online,
-      checkInterfaces: () async => [ConnectivityResult.wifi],
-      checkBackend: () async => false,
-    );
-    addTearDown(service.dispose);
-    await service.check();
-    expect(service.status, SafraConnection.online);
-    expect(service.refreshRequests, 0);
-    service.reportRequestFailure();
-    expect(service.status, SafraConnection.backendUnavailable);
-  });
+  test(
+    'a failed health probe does not displace a working API connection',
+    () async {
+      final service = ConnectivityService(
+        initialStatus: SafraConnection.online,
+        checkInterfaces: () async => [ConnectivityResult.wifi],
+        checkBackend: () async => false,
+      );
+      addTearDown(service.close);
+      await service.check();
+      expect(service.status, SafraConnection.online);
+      expect(service.refreshRequests, 0);
+      service.reportRequestFailure();
+      expect(service.status, SafraConnection.backendUnavailable);
+    },
+  );
 
   test(
     'distinguishes no interface, unreachable backend, and recovery',
@@ -67,7 +70,7 @@ void main() {
         interfaceChanges: const Stream.empty(),
         checkBackend: () async => backend,
       );
-      addTearDown(service.dispose);
+      addTearDown(service.close);
       await service.check();
       expect(service.status, SafraConnection.offline);
       expect(service.canUseBackend, isFalse);
@@ -104,7 +107,7 @@ void main() {
         return true;
       },
     );
-    addTearDown(service.dispose);
+    addTearDown(service.close);
     service.start();
     await Future<void>.delayed(const Duration(milliseconds: 20));
     interfaces = [ConnectivityResult.mobile];

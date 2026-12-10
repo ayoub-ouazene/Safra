@@ -37,7 +37,7 @@ Check current stable versions on pub.dev before adding to `pubspec.yaml`; do not
 
 | Need | Suggested package | Notes |
 |---|---|---|
-| State management | `flutter_riverpod` | Provider/scoped feature state; repositories injected cleanly |
+| State management | `flutter_bloc` | Cubits own feature state; repositories are injected with `RepositoryProvider` |
 | Routing | `go_router` | Typed/centralized route config, auth redirects |
 | HTTP | `dio` | Interceptors, refresh-token handling, cancellation, typed errors |
 | Local DB | `drift` + platform SQLite support | Type-safe SQLite, transactions and schema migrations |
@@ -188,10 +188,10 @@ Configure one Dio instance, base URL by environment, JSON parsing, request IDs, 
 
 Suggested flow:
 
-`Widget -> ViewModel/Notifier -> Repository -> (Remote API + Local DAO)`
+`Widget -> Cubit -> Repository -> (Remote API + Local DAO)`
 
-- Widgets render state and forward user intents.
-- ViewModels/Notifiers own page state and call repositories.
+- Widgets render Cubit state and forward user intents.
+- Cubits own feature state and call repositories.
 - Repositories decide local/remote read behavior and map DTOs to UI/domain models.
 - Services perform HTTP/SQLite operations only.
 - API DTOs must not be used directly as long-lived UI state if field naming/shape is unstable.

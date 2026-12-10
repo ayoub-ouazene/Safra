@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/data/models/trip_models.dart';
 import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/features/trip_details/trip_details_page.dart';
 import 'package:mobile/core/widgets/safra_page_header.dart';
-import 'package:mobile/providers/trip_providers.dart';
 import 'package:mobile/providers/reservation_providers.dart';
 import 'package:mobile/providers/reservation_detail_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,9 +15,19 @@ import 'package:mobile/app/app.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/data/repositories/trips_repository.dart';
 import 'package:mobile/core/network/api_client.dart';
 
 import '../support/offline_test_overrides.dart';
+
+class _TripsRepositoryFake extends TripsRepository {
+  _TripsRepositoryFake(this.trip) : super(Dio());
+
+  final Trip trip;
+
+  @override
+  Future<Trip> getTrip(String tripId) async => trip;
+}
 
 void main() {
   testWidgets('reservation failure offers retry and recovers without sign-in', (
@@ -49,7 +59,6 @@ void main() {
       ProviderScope(
         overrides: [
           ...offlineTestOverrides(),
-          tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
           myReservationsProvider.overrideWith((ref) async {
             if (failRequest) {
               throw const ApiException('Temporarily unavailable', 503);
@@ -57,7 +66,10 @@ void main() {
             return [];
           }),
         ],
-        child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
+        child: RepositoryProvider<TripsRepository>(
+          create: (_) => _TripsRepositoryFake(trip),
+          child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
+        ),
       ),
     );
     await tester.pump();
@@ -121,12 +133,14 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
             myReservationsProvider.overrideWith((ref) async => [booking]),
             reservationDetailsProvider('reservation-id')
                 .overrideWith((ref) async => null),
           ],
-          child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
+          child: RepositoryProvider<TripsRepository>(
+            create: (_) => _TripsRepositoryFake(trip),
+            child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
+          ),
         ),
       );
       await tester.pump();

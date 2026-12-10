@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:dio/dio.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/offline_cache_service.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
 import 'package:mobile/features/reservations/my_reservations_page.dart';
-import 'package:mobile/providers/reservation_providers.dart';
+import 'package:mobile/features/reservations/reservations_cubit.dart';
+import 'package:mobile/data/models/reservation_models.dart';
+import 'package:mobile/data/repositories/reservations_repository.dart';
 
 import '../support/offline_test_overrides.dart';
+
+class _OfflineReservationsRepository extends ReservationsRepository {
+  _OfflineReservationsRepository() : super(Dio());
+
+  @override
+  Future<List<ReservationListItem>> listMine({String? status}) async =>
+      throw const OfflineCacheMiss();
+}
 
 void main() {
   testWidgets('offline and backend outage banners describe saved information', (
@@ -59,7 +71,10 @@ void main() {
     );
     expect(find.text('أنت غير متصل بالإنترنت'), findsNWidgets(2));
     expect(find.text('عرض المعلومات المحفوظة سابقًا.'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.byType(SafraOfflineBanner))), TextDirection.rtl);
+    expect(
+      Directionality.of(tester.element(find.byType(SafraOfflineBanner))),
+      TextDirection.rtl,
+    );
   });
 
   testWidgets('an uncached reservation list has an offline empty state', (
@@ -67,13 +82,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          myReservationsProvider.overrideWith(
-            (ref) async => throw const OfflineCacheMiss(),
-          ),
-        ],
-        child: const MaterialApp(home: MyReservationsPage()),
+        overrides: [...offlineTestOverrides()],
+        child: BlocProvider(
+          create: (_) => ReservationsCubit(_OfflineReservationsRepository()),
+          child: const MaterialApp(home: MyReservationsPage()),
+        ),
       ),
     );
     await tester.pumpAndSettle();

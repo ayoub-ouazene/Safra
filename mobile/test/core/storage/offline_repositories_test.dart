@@ -37,7 +37,7 @@ void main() {
   });
   tearDown(() async {
     cache.dispose();
-    connection.dispose();
+    await connection.close();
     await db.close();
   });
 

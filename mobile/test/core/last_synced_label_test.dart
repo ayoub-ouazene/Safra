@@ -8,15 +8,16 @@ import 'package:mobile/providers/offline_cache_providers.dart';
 void main() {
   testWidgets('last sync time is shown only while offline', (tester) async {
     const scope = CacheScopeKey('public_trip_detail', 'trip', isPublic: true);
-    final connection = ConnectivityService(initialStatus: SafraConnection.online);
-    addTearDown(connection.dispose);
+    final connection = ConnectivityService(
+      initialStatus: SafraConnection.online,
+    );
+    addTearDown(connection.close);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           connectivityServiceProvider.overrideWithValue(connection),
-          lastSyncedProvider(scope).overrideWith(
-            (ref) async => DateTime.now().toUtc(),
-          ),
+          lastSyncedProvider(scope)
+              .overrideWith((ref) async => DateTime.now().toUtc()),
         ],
         child: const MaterialApp(
           home: Scaffold(body: LastSyncedLabel(scope: scope)),

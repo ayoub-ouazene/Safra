@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/data/repositories/trips_repository.dart';
 import 'package:mobile/features/explore/explore_page.dart';
-import 'package:mobile/providers/api_providers.dart';
+import 'package:mobile/features/agency/agency_catalog_cubit.dart';
 import 'package:mobile/providers/offline_cache_providers.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
@@ -79,14 +80,17 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          tripsRepositoryProvider.overrideWithValue(TripsRepository(dio)),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ExplorePage()),
+        overrides: [...offlineTestOverrides()],
+        child: BlocProvider(
+          create: (_) => AgencyCatalogCubit()..load(),
+          child: RepositoryProvider<TripsRepository>.value(
+            value: TripsRepository(dio),
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(body: ExplorePage()),
+            ),
+          ),
         ),
       ),
     );
@@ -96,10 +100,14 @@ void main() {
       tester.element(find.byType(ExplorePage)),
     );
     container.read(cacheRevisionProvider.notifier).state++;
-    container.read(cacheCollectionRevisionProvider('notifications').notifier).state++;
+    container
+        .read(cacheCollectionRevisionProvider('notifications').notifier)
+        .state++;
     await tester.pump(const Duration(milliseconds: 50));
     expect(calls, 1);
-    container.read(cacheCollectionRevisionProvider('public_trips').notifier).state++;
+    container
+        .read(cacheCollectionRevisionProvider('public_trips').notifier)
+        .state++;
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(calls, 2);

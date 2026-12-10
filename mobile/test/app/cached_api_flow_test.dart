@@ -83,13 +83,13 @@ void main() {
         );
         addTearDown(() async {
           container.dispose();
-          connection.dispose();
+          await connection.close();
           backend.client.close();
           await database.close();
         });
         await container.read(sessionGateProvider).check();
         expect(
-          container.read(sessionGateProvider).state,
+          container.read(sessionGateProvider).status,
           SessionState.traveler,
         );
         // A failed background health probe must not block working endpoints.
@@ -114,29 +114,49 @@ void main() {
           hasLength(notificationData.length),
         );
         await container.pump();
-        final reservationRepository = container.read(reservationsRepositoryProvider);
-        final notificationRepository = container.read(notificationsRepositoryProvider);
+        final reservationRepository = container.read(
+          reservationsRepositoryProvider,
+        );
+        final notificationRepository = container.read(
+          notificationsRepositoryProvider,
+        );
         container.read(cacheRevisionProvider.notifier).state++;
-        container.read(cacheCollectionRevisionProvider('agency_trips').notifier).state++;
-        await container.pump();
-        expect(
-          identical(container.read(reservationsRepositoryProvider), reservationRepository),
-          isTrue,
-        );
-        expect(
-          identical(container.read(notificationsRepositoryProvider), notificationRepository),
-          isTrue,
-        );
         container
-            .read(cacheCollectionRevisionProvider('traveler_reservations').notifier)
+            .read(cacheCollectionRevisionProvider('agency_trips').notifier)
             .state++;
         await container.pump();
         expect(
-          identical(container.read(reservationsRepositoryProvider), reservationRepository),
+          identical(
+            container.read(reservationsRepositoryProvider),
+            reservationRepository,
+          ),
+          isTrue,
+        );
+        expect(
+          identical(
+            container.read(notificationsRepositoryProvider),
+            notificationRepository,
+          ),
+          isTrue,
+        );
+        container
+            .read(
+              cacheCollectionRevisionProvider('traveler_reservations').notifier,
+            )
+            .state++;
+        await container.pump();
+        expect(
+          identical(
+            container.read(reservationsRepositoryProvider),
+            reservationRepository,
+          ),
           isFalse,
         );
         expect(
-          identical(container.read(notificationsRepositoryProvider), notificationRepository),
+          identical(
+            container.read(notificationsRepositoryProvider),
+            notificationRepository,
+          ),
           isTrue,
         );
         expect(
@@ -175,7 +195,7 @@ void main() {
         }
         expect(backend.requests, hasLength(count));
         expect(
-          container.read(sessionGateProvider).state,
+          container.read(sessionGateProvider).status,
           SessionState.traveler,
         );
       },

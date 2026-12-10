@@ -2,12 +2,13 @@ import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/trip_models.dart';
 import '../../data/models/registration_models.dart';
 import '../../providers/form_providers.dart';
-import '../../providers/profile_providers.dart';
+import '../profile/profile_cubit.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
@@ -43,6 +44,12 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
   bool accepted = false;
 
   @override
+  void initState() {
+    super.initState();
+    context.read<ProfileCubit>().load();
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
@@ -53,9 +60,9 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
     List<RegistrationFormField> participantFields,
     List<RegistrationFormField> bookingFields,
   ) {
-    final profile = ref.read(travelerProfileProvider).valueOrNull;
+    final profile = context.read<ProfileCubit>().state.travelerProfile;
     if (profile == null) return;
-    final email = ref.read(identityProvider).valueOrNull?.email;
+    final email = context.read<ProfileCubit>().state.identity?.email;
     setState(() {
       _nameController.text = profile.fullName;
       _phoneController.text = displayAlgerianPhone(profile.phone);
@@ -104,7 +111,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(publicRegistrationFormProvider(widget.tripId));
-    final identity = ref.watch(identityProvider);
+    final profileState = context.watch<ProfileCubit>().state;
     return Scaffold(
       appBar: const SafraPageAppBar(title: 'Trip Registration'),
       body: SafeArea(
@@ -188,9 +195,10 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         const SizedBox(height: 16),
                         OutlinedButton.icon(
                           onPressed:
-                              ref.watch(travelerProfileProvider).valueOrNull ==
-                                      null ||
-                                  identity.isLoading
+                              profileState.travelerProfile == null ||
+                                  profileState.status ==
+                                      ProfileStatus.initial ||
+                                  profileState.status == ProfileStatus.loading
                               ? null
                               : () => _registerAsMe(
                                   participantFields,

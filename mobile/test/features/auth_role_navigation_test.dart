@@ -19,8 +19,8 @@ void main() {
       AuthRepository(backend.client),
       checkOnStart: false,
     )..setStateForTest(SessionState.guest);
-    addTearDown(() {
-      gate.dispose();
+    addTearDown(() async {
+      await gate.close();
       backend.client.close();
     });
 

@@ -3,19 +3,34 @@ import 'package:go_router/go_router.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/models/profile_models.dart';
 import 'package:mobile/data/repositories/profile_repository.dart';
 import 'package:mobile/features/profile/profile_page.dart';
-import 'package:mobile/providers/api_providers.dart';
-import 'package:mobile/providers/profile_providers.dart';
+import 'package:mobile/features/profile/profile_cubit.dart';
+import 'package:mobile/features/agency/agency_catalog_cubit.dart';
+import 'package:mobile/features/agency/agency_catalogs.dart';
+import 'package:mobile/app/locale_controller.dart';
 
 class _PendingProfileRepository extends ProfileRepository {
   _PendingProfileRepository() : super(Dio());
 
   final updateCompleter = Completer<TravelerProfile>();
+
+  @override
+  Future<Identity> getIdentity() async => const Identity(
+    userId: 'user',
+    accountType: 'traveler',
+    accountStatus: 'active',
+    email: 'traveler@example.test',
+  );
+
+  @override
+  Future<TravelerProfile> getTravelerProfile() async =>
+      const TravelerProfile(fullName: 'Traveler');
 
   @override
   Future<TravelerProfile> updateTravelerProfile({
@@ -48,21 +63,21 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          identityProvider.overrideWith(
-            (ref) async => const Identity(
-              userId: 'user',
-              accountType: 'traveler',
-              accountStatus: 'active',
-              email: 'traveler@example.test',
+        child: BlocProvider(
+          create: (_) => ProfileCubit(repository),
+          child: BlocProvider(
+            create: (_) => AgencyCatalogCubit(
+              wilayaLoader: () async => [
+                const AgencyCatalogOption(code: '16', label: 'Algiers'),
+              ],
+              categoryLoader: () async => [],
+            )..load(),
+            child: BlocProvider(
+              create: (_) => LocaleController(null),
+              child: MaterialApp.router(routerConfig: router),
             ),
           ),
-          travelerProfileProvider.overrideWith(
-            (ref) async => const TravelerProfile(fullName: 'Traveler'),
-          ),
-          profileRepositoryProvider.overrideWithValue(repository),
-        ],
-        child: MaterialApp.router(routerConfig: router),
+        ),
       ),
     );
     await tester.pumpAndSettle();

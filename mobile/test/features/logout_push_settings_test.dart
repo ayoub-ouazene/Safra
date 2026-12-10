@@ -73,9 +73,9 @@ void main() {
       ],
     );
     final router = GoRouter(
-      refreshListenable: gate,
+      refreshListenable: gate.routerRefreshListenable,
       redirect: (_, state) =>
-          gate.state == SessionState.guest && state.matchedLocation != '/login'
+          gate.status == SessionState.guest && state.matchedLocation != '/login'
           ? '/login'
           : null,
       routes: [
@@ -90,11 +90,11 @@ void main() {
         ),
       ],
     );
-    addTearDown(() {
+    addTearDown(() async {
       router.dispose();
       container.dispose();
-      gate.dispose();
-      connection.dispose();
+      await gate.close();
+      await connection.close();
       backend.client.close();
     });
 
@@ -125,7 +125,7 @@ void main() {
     );
     final push = _PendingPushController(gate);
     addTearDown(() {
-      gate.dispose();
+      gate.close();
       backend.client.close();
     });
 

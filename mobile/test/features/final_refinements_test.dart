@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/features/auth/auth_cubit.dart';
+import 'package:mobile/features/agency/agency_catalog_cubit.dart';
 import 'package:mobile/features/agency/agency_models.dart';
 import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
@@ -30,12 +35,16 @@ void main() {
     'traveler registration needs both names, birth date, residence and matching passwords',
     (tester) async {
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            residenceWilayasProvider.overrideWith(
-              (ref) async => [
-                const AgencyCatalogOption(code: '16', label: 'Algiers'),
-              ],
+        MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => AuthCubit(AuthRepository(Dio()))),
+            BlocProvider(
+              create: (_) => AgencyCatalogCubit(
+                wilayaLoader: () async => [
+                  const AgencyCatalogOption(code: '16', label: 'Algiers'),
+                ],
+                categoryLoader: () async => [],
+              )..load(),
             ),
           ],
           child: const MaterialApp(home: RegisterTravelerPage()),
@@ -78,13 +87,18 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 1400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            apiClientProvider.overrideWithValue(backend.client),
-            residenceWilayasProvider.overrideWith(
-              (ref) async => [
-                const AgencyCatalogOption(code: '16', label: 'Algiers'),
-              ],
+        MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => AuthCubit(AuthRepository(backend.client)),
+            ),
+            BlocProvider(
+              create: (_) => AgencyCatalogCubit(
+                wilayaLoader: () async => [
+                  const AgencyCatalogOption(code: '16', label: 'Algiers'),
+                ],
+                categoryLoader: () async => [],
+              )..load(),
             ),
           ],
           child: const MaterialApp(home: RegisterTravelerPage()),
@@ -162,7 +176,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final add = find.text('Add question field');
-      await tester.scrollUntilVisible(add, 120, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        add,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(add);
       await tester.pumpAndSettle();
       for (final keyboard in [0.0, 280.0]) {

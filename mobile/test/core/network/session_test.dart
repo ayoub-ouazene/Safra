@@ -21,7 +21,7 @@ void main() {
       final connection = ConnectivityService(
         initialStatus: SafraConnection.online,
       );
-      addTearDown(connection.dispose);
+      addTearDown(connection.close);
       var status = 503;
       final backend = SessionBackend(
         (_) => (status, {}),

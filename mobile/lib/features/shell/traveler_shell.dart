@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
-import '../../providers/profile_providers.dart';
 
 import '../../core/widgets/traveler_bottom_bar.dart';
 import '../explore/explore_page.dart';
@@ -36,10 +35,6 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
       _selectedIndex = widget.initialIndex;
       if (_selectedIndex == 1) ref.invalidate(myReservationsProvider);
       if (_selectedIndex == 2) ref.invalidate(notificationsProvider);
-      if (_selectedIndex == 3) {
-        ref.invalidate(identityProvider);
-        ref.invalidate(travelerProfileProvider);
-      }
     }
   }
 
@@ -57,10 +52,6 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
         onDestinationSelected: (index) {
           if (index == 1) ref.invalidate(myReservationsProvider);
           if (index == 2) ref.invalidate(notificationsProvider);
-          if (index == 3) {
-            ref.invalidate(identityProvider);
-            ref.invalidate(travelerProfileProvider);
-          }
           setState(() => _selectedIndex = index);
         },
       ),

@@ -18,7 +18,7 @@ void main() {
       checkOnStart: false,
     )..setStateForTest(SessionState.guest);
   });
-  tearDown(() => gate.dispose());
+  tearDown(() => gate.close());
 
   testWidgets('guest reaches sign-in and sees inline validation', (
     tester,

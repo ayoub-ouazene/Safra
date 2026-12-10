@@ -64,13 +64,13 @@ void main() {
         tokenStorage: tokens,
         offlineStore: identity,
       );
-      addTearDown(gate.dispose);
+      addTearDown(gate.close);
       await gate.check();
-      expect(gate.state, SessionState.traveler);
+      expect(gate.status, SessionState.traveler);
       expect(gate.userId, 'traveler-1');
       await client.clearSession();
       await Future<void>.delayed(Duration.zero);
-      expect(gate.state, SessionState.guest);
+      expect(gate.status, SessionState.guest);
       expect(identity.identity, isNull);
       expect(tokens.access, isNull);
     },
@@ -88,9 +88,9 @@ void main() {
       tokenStorage: tokens,
       offlineStore: identity,
     );
-    addTearDown(gate.dispose);
+    addTearDown(gate.close);
     await gate.check();
-    expect(gate.state, SessionState.unavailable);
+    expect(gate.status, SessionState.unavailable);
     expect(gate.userId, isNull);
   });
 
@@ -112,11 +112,14 @@ void main() {
       tokenStorage: tokens,
       offlineStore: identity,
     )..setStateForTest(SessionState.traveler);
-    addTearDown(gate.dispose);
+    addTearDown(gate.close);
     final states = <SessionState>[];
-    gate.addListener(() => states.add(gate.state));
+    final subscription = gate.stream.listen(
+      (state) => states.add(state.status),
+    );
+    addTearDown(subscription.cancel);
     await gate.check(keepCurrentState: true);
-    expect(gate.state, SessionState.traveler);
+    expect(gate.status, SessionState.traveler);
     expect(states, isNot(contains(SessionState.checking)));
 
     final rejected = SessionGate(
@@ -126,9 +129,9 @@ void main() {
       tokenStorage: tokens,
       offlineStore: identity,
     )..setStateForTest(SessionState.traveler);
-    addTearDown(rejected.dispose);
+    addTearDown(rejected.close);
     await rejected.check(keepCurrentState: true);
-    expect(rejected.state, SessionState.guest);
+    expect(rejected.status, SessionState.guest);
     expect(tokens.access, isNull);
   });
 

@@ -120,9 +120,9 @@ void main() {
         (_, {includeNotifications = true}) {},
         messaging: _Messaging(events),
       );
-      addTearDown(() {
+      addTearDown(() async {
         controller.dispose();
-        gate.dispose();
+        await gate.close();
         backend.client.close();
         debugDefaultTargetPlatformOverride = null;
       });
@@ -162,9 +162,9 @@ void main() {
       (_, {includeNotifications = true}) {},
       messaging: _Messaging(events),
     );
-    addTearDown(() {
+    addTearDown(() async {
       controller.dispose();
-      gate.dispose();
+      await gate.close();
       backend.client.close();
       debugDefaultTargetPlatformOverride = null;
     });

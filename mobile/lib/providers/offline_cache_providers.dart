@@ -15,11 +15,11 @@ final cacheCollectionRevisionProvider = StateProvider.family<int, String>(
 
 final offlineAccountProvider = Provider<OfflineAccount?>((ref) {
   final gate = ref.watch(sessionGateProvider);
-  gate.addListener(ref.invalidateSelf);
-  ref.onDispose(() => gate.removeListener(ref.invalidateSelf));
+  final subscription = gate.stream.listen((_) => ref.invalidateSelf());
+  ref.onDispose(() => unawaited(subscription.cancel()));
   final id = gate.userId;
   if (id == null) return null;
-  return switch (gate.state) {
+  return switch (gate.status) {
     SessionState.traveler => OfflineAccount(id, 'traveler'),
     SessionState.agency => OfflineAccount(id, 'agency'),
     _ => null,
@@ -73,7 +73,7 @@ final offlineCacheProvider = Provider<OfflineCacheService>((ref) {
       final gate = ref.read(sessionGateProvider);
       final userId = gate.userId;
       if (userId == null) return null;
-      return switch (gate.state) {
+      return switch (gate.status) {
         SessionState.traveler => OfflineAccount(userId, 'traveler'),
         SessionState.agency => OfflineAccount(userId, 'agency'),
         _ => null,

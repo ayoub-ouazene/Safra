@@ -88,12 +88,12 @@ final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
     (data, {includeNotifications = true}) {
       final gate = ref.read(sessionGateProvider);
       if (!pushTargetsUser(gate.userId, data) ||
-          (gate.state != SessionState.traveler &&
-              gate.state != SessionState.agency)) {
+          (gate.status != SessionState.traveler &&
+              gate.status != SessionState.agency)) {
         return;
       }
       final collections = pushAffectedCollections(
-        gate.state,
+        gate.status,
         data,
         includeNotifications: includeNotifications,
       );
@@ -130,7 +130,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     FirebaseMessaging? messaging,
   }) {
     _messaging = messaging;
-    _gate.addListener(_sessionChanged);
+    _gateChanges = _gate.stream.listen((_) => _sessionChanged());
     WidgetsBinding.instance.addObserver(this);
     _sessionChanged();
   }
@@ -147,6 +147,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   StreamSubscription<String>? _tokenRefresh;
   StreamSubscription<RemoteMessage>? _foreground;
   StreamSubscription<RemoteMessage>? _opened;
+  late final StreamSubscription<SessionSnapshot> _gateChanges;
   Map<String, dynamic>? _pendingTap;
   String? _userId;
   String? _token;
@@ -655,12 +656,12 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   void _sessionChanged() {
     final next =
-        _gate.state == SessionState.agency ||
-            _gate.state == SessionState.traveler
+        _gate.status == SessionState.agency ||
+            _gate.status == SessionState.traveler
         ? _gate.userId
         : null;
-    if (_gate.state == SessionState.checking ||
-        _gate.state == SessionState.unavailable) {
+    if (_gate.status == SessionState.checking ||
+        _gate.status == SessionState.unavailable) {
       return;
     }
     if (_targetUserId == next) {
@@ -760,7 +761,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     final tripId = data['trip_id'] as String?;
     final reservationId = data['reservation_id'] as String?;
     final announcementId = data['announcement_id'] as String?;
-    if (_gate.state == SessionState.agency) {
+    if (_gate.status == SessionState.agency) {
       router.go(
         reservationId != null
             ? '/agency/reservations/$reservationId'
@@ -799,7 +800,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     _disposed = true;
     _clearRegistrationRetry();
-    _gate.removeListener(_sessionChanged);
+    unawaited(_gateChanges.cancel());
     WidgetsBinding.instance.removeObserver(this);
     _tokenRefresh?.cancel();
     _foreground?.cancel();

@@ -1,33 +1,43 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/reservations/my_reservations_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mobile/providers/reservation_providers.dart';
 import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/core/network/api_client.dart';
-import 'package:mobile/providers/offline_cache_providers.dart';
+import 'package:mobile/data/repositories/reservations_repository.dart';
+import 'package:mobile/features/reservations/reservations_cubit.dart';
 
 import '../support/offline_test_overrides.dart';
+
+class _ReservationsRepositoryFake extends ReservationsRepository {
+  _ReservationsRepositoryFake(this.loader) : super(Dio());
+
+  final Future<List<ReservationListItem>> Function() loader;
+
+  @override
+  Future<List<ReservationListItem>> listMine({String? status}) => loader();
+}
 
 void main() {
   testWidgets('load errors do not claim zero reservations or a guest session', (
     tester,
   ) async {
     var statusCode = 503;
-    final container = ProviderContainer(
-      overrides: [
-        myReservationsProvider.overrideWith((ref) async {
-          throw ApiException('Failed', statusCode);
-        }),
-      ],
-    );
-    addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: MyReservationsPage()),
+      ProviderScope(
+        overrides: offlineTestOverrides(),
+        child: BlocProvider(
+          create: (_) => ReservationsCubit(
+            _ReservationsRepositoryFake(() async {
+              throw ApiException('Failed', statusCode);
+            }),
+          ),
+          child: const MaterialApp(home: MyReservationsPage()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -35,7 +45,7 @@ void main() {
     expect(find.textContaining('Unable to load reservations'), findsOneWidget);
     expect(find.text('Sign in to see your reservations.'), findsNothing);
     statusCode = 401;
-    container.invalidate(myReservationsProvider);
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.textContaining('All (0)'), findsNothing);
     expect(find.text('Sign in to see your reservations.'), findsOneWidget);
@@ -55,31 +65,33 @@ void main() {
     });
     final pending = Completer<List<ReservationListItem>>();
     var calls = 0;
-    final container = ProviderContainer(
-      overrides: [
-        myReservationsProvider.overrideWith((ref) {
-          calls++;
-          return calls == 1 ? Future.value([saved]) : pending.future;
-        }),
-      ],
-    );
-    addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: MyReservationsPage()),
+      ProviderScope(
+        overrides: offlineTestOverrides(),
+        child: BlocProvider(
+          create: (_) => ReservationsCubit(
+            _ReservationsRepositoryFake(() {
+              calls++;
+              return calls == 1 ? Future.value([saved]) : pending.future;
+            }),
+          ),
+          child: const MaterialApp(home: MyReservationsPage()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('All (1)'), findsOneWidget);
     expect(find.text('Test trip'), findsOneWidget);
     expect(find.text('S-1'), findsNothing);
-    container.invalidate(myReservationsProvider);
+    final refreshing = tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
     await tester.pump();
     expect(find.textContaining('All (1)'), findsOneWidget);
     expect(find.text('Test trip'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     pending.complete([]);
+    await refreshing;
     await tester.pumpAndSettle();
     expect(find.textContaining('All (0)'), findsOneWidget);
     expect(find.text('Test trip'), findsNothing);
@@ -91,20 +103,23 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          myReservationsProvider.overrideWith((ref) {
-            ref.watch(cacheCollectionRevisionProvider('traveler_reservations'));
-            calls++;
-            return Future.value(<ReservationListItem>[]);
-          }),
-        ],
-        child: const MaterialApp(home: MyReservationsPage()),
+        overrides: offlineTestOverrides(),
+        child: BlocProvider(
+          create: (_) => ReservationsCubit(
+            _ReservationsRepositoryFake(() async {
+              calls++;
+              return <ReservationListItem>[];
+            }),
+          ),
+          child: const MaterialApp(home: MyReservationsPage()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
     expect(calls, 1);
-    await tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
+    await tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
     await tester.pumpAndSettle();
     expect(calls, 2);
     expect(find.textContaining('All (0)'), findsOneWidget);
@@ -114,12 +129,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          myReservationsProvider.overrideWith(
-            (ref) async => <ReservationListItem>[],
+        child: BlocProvider(
+          create: (_) => ReservationsCubit(
+            _ReservationsRepositoryFake(() async => <ReservationListItem>[]),
           ),
-        ],
-        child: const MaterialApp(home: MyReservationsPage()),
+          child: const MaterialApp(home: MyReservationsPage()),
+        ),
       ),
     );
     await tester.pump();

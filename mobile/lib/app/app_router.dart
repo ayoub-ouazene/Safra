@@ -78,7 +78,7 @@ String _loginRedirect(GoRouterState state) {
 GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: gate,
+    refreshListenable: gate.routerRefreshListenable,
     redirect: (context, state) {
       final path = state.uri.path;
       final agencyRoute = _isAgencyRoute(path);
@@ -88,8 +88,8 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
           path == '/register' ||
           path.startsWith('/register/');
 
-      if (gate.state == SessionState.checking ||
-          gate.state == SessionState.unavailable) {
+      if (gate.status == SessionState.checking ||
+          gate.status == SessionState.unavailable) {
         return path == '/session'
             ? null
             : Uri(
@@ -106,9 +106,9 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
             !origin.hasScheme &&
             !origin.hasAuthority &&
             origin.path == '/login';
-        if (gate.state == SessionState.agency ||
-            gate.state == SessionState.traveler) {
-          final home = gate.state == SessionState.agency
+        if (gate.status == SessionState.agency ||
+            gate.status == SessionState.traveler) {
+          final home = gate.status == SessionState.agency
               ? '/agency'
               : '/traveler';
           return login
@@ -119,7 +119,7 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
         return '/';
       }
 
-      if (gate.state == SessionState.agency) {
+      if (gate.status == SessionState.agency) {
         if (travelerRoute) return '/';
         if (path == '/' || publicAuthRoute) {
           return _roleDestination(state.uri, '/agency');
@@ -127,7 +127,7 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
         return null;
       }
 
-      if (gate.state == SessionState.traveler) {
+      if (gate.status == SessionState.traveler) {
         if (agencyRoute) return '/?blocked=agency';
         if (path == '/' || publicAuthRoute) {
           if (state.uri.queryParameters['blocked'] == 'agency') return null;
@@ -144,10 +144,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       GoRoute(
         path: '/session',
         builder: (context, state) => ListenableBuilder(
-          listenable: gate,
+          listenable: gate.routerRefreshListenable,
           builder: (context, _) => Scaffold(
             body: Center(
-              child: gate.state == SessionState.unavailable
+              child: gate.status == SessionState.unavailable
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

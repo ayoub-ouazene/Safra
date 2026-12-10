@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/api_client.dart';
@@ -19,13 +20,21 @@ final sessionGateProvider = Provider<SessionGate>((ref) {
     ref.watch(authRepositoryProvider),
     tokenStorage: ref.watch(tokenStorageProvider),
   );
-  ref.onDispose(gate.dispose);
+  ref.onDispose(() => unawaited(gate.close()));
   return gate;
 });
 
 enum SessionState { checking, guest, traveler, agency, unavailable }
 
-class SessionGate extends ChangeNotifier {
+@immutable
+class SessionSnapshot {
+  const SessionSnapshot(this.status, {this.userId});
+
+  final SessionState status;
+  final String? userId;
+}
+
+class SessionGate extends Cubit<SessionSnapshot> {
   SessionGate(
     Object clientOrTokens,
     this._auth, {
@@ -40,7 +49,9 @@ class SessionGate extends ChangeNotifier {
            (clientOrTokens is TokenStorage
                ? clientOrTokens
                : const TokenStorage()),
-       _offlineStore = offlineStore ?? const OfflineSessionStore() {
+       _offlineStore = offlineStore ?? const OfflineSessionStore(),
+       super(const SessionSnapshot(SessionState.checking)) {
+    _routerRefresh = _SessionRouterRefresh(stream);
     _changes = _client.sessionChanges.listen((signedIn) {
       if (signedIn) {
         unawaited(check());
@@ -58,14 +69,14 @@ class SessionGate extends ChangeNotifier {
   final AuthRepository _auth;
   final TokenStorage _tokens;
   final OfflineSessionStore _offlineStore;
+  late final _SessionRouterRefresh _routerRefresh;
   Timer? _expiryTimer;
   late final StreamSubscription<bool> _changes;
   int _checkId = 0;
-  SessionState _state = SessionState.checking;
-  String? _userId;
 
-  SessionState get state => _state;
-  String? get userId => _userId;
+  SessionState get status => state.status;
+  String? get userId => state.userId;
+  Listenable get routerRefreshListenable => _routerRefresh;
 
   @visibleForTesting
   void setStateForTest(SessionState value, [String? userId]) =>
@@ -148,17 +159,30 @@ class SessionGate extends ChangeNotifier {
   }
 
   void _setState(SessionState state, [String? userId]) {
-    if (_state == state && _userId == userId) return;
-    _state = state;
-    _userId = userId;
-    notifyListeners();
+    if (this.state.status == state && this.state.userId == userId) return;
+    emit(SessionSnapshot(state, userId: userId));
   }
 
   @override
-  void dispose() {
+  Future<void> close() async {
     ++_checkId;
     _expiryTimer?.cancel();
-    _changes.cancel();
+    await _changes.cancel();
+    await _routerRefresh.dispose();
+    await super.close();
+  }
+}
+
+class _SessionRouterRefresh extends ChangeNotifier {
+  _SessionRouterRefresh(Stream<SessionSnapshot> states) {
+    _subscription = states.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<SessionSnapshot> _subscription;
+
+  @override
+  Future<void> dispose() async {
+    await _subscription.cancel();
     super.dispose();
   }
 }

@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/shell/traveler_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:mobile/providers/api_providers.dart';
+import 'package:mobile/data/repositories/trips_repository.dart';
+import 'package:mobile/data/repositories/reservations_repository.dart';
+import 'package:mobile/features/agency/agency_catalog_cubit.dart';
+import 'package:mobile/features/reservations/reservations_cubit.dart';
+
 import '../support/offline_test_overrides.dart';
 
 void main() {
@@ -38,8 +44,25 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [dioProvider.overrideWithValue(dio), ...offlineTestOverrides()],
-        child: const TestApp(),
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          ...offlineTestOverrides(),
+        ],
+        child: RepositoryProvider<TripsRepository>(
+          create: (_) => TripsRepository(dio),
+          child: RepositoryProvider<ReservationsRepository>(
+            create: (_) => ReservationsRepository(dio),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => AgencyCatalogCubit()..load()),
+                BlocProvider(
+                  create: (_) => ReservationsCubit(ReservationsRepository(dio)),
+                ),
+              ],
+              child: const TestApp(),
+            ),
+          ),
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 350));

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
-import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
 import '../../core/network/connectivity_service.dart';
@@ -51,8 +50,6 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
       await push.signOut();
       await auth.logout(localOnly: localOnly);
       // The route may have removed this button as soon as the session cleared.
-      container.invalidate(identityProvider);
-      container.invalidate(travelerProfileProvider);
       container.invalidate(notificationsProvider);
       container.invalidate(myReservationsProvider);
       container.invalidate(reservationDetailsProvider);

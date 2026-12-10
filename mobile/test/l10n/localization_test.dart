@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/locale_controller.dart';
 import 'package:mobile/core/widgets/language_setting_tile.dart';
@@ -31,11 +31,11 @@ void main() {
     SharedPreferences.setMockInitialValues({languagePreferenceKey: 'fr'});
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-        child: Consumer(
-          builder: (context, ref, _) => MaterialApp(
-            locale: ref.watch(localeControllerProvider),
+      BlocProvider(
+        create: (_) => LocaleController(preferences),
+        child: BlocBuilder<LocaleController, Locale?>(
+          builder: (context, locale) => MaterialApp(
+            locale: locale,
             supportedLocales: supportedAppLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,
@@ -139,11 +139,11 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-        child: Consumer(
-          builder: (context, ref, _) => MaterialApp(
-            locale: ref.watch(localeControllerProvider),
+      BlocProvider(
+        create: (_) => LocaleController(preferences),
+        child: BlocBuilder<LocaleController, Locale?>(
+          builder: (context, locale) => MaterialApp(
+            locale: locale,
             supportedLocales: supportedAppLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,

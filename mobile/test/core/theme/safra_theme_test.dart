@@ -59,7 +59,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    addTearDown(gate.dispose);
+    addTearDown(gate.close);
 
     expect(
       find.text('Discover and share your next expedition'),

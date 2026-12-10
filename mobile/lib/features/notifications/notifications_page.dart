@@ -173,9 +173,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                               Align(
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: ListenableBuilder(
-                                  listenable: ref.read(
-                                    connectivityServiceProvider,
-                                  ),
+                                  listenable: ref
+                                      .read(connectivityServiceProvider)
+                                      .refreshListenable,
                                   builder: (context, _) => TextButton(
                                     onPressed:
                                         _busy ||

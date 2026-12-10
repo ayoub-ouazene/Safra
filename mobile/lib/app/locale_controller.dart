@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,12 +9,7 @@ const languagePreferenceKey = 'safra.language';
 
 final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
 
-final localeControllerProvider =
-    StateNotifierProvider<LocaleController, Locale?>((ref) {
-      return LocaleController(ref.watch(sharedPreferencesProvider));
-    });
-
-class LocaleController extends StateNotifier<Locale?> {
+class LocaleController extends Cubit<Locale?> {
   LocaleController(this._preferences) : super(_savedLocale(_preferences));
 
   final SharedPreferences? _preferences;
@@ -28,12 +24,12 @@ class LocaleController extends StateNotifier<Locale?> {
       throw ArgumentError.value(languageCode, 'languageCode');
     }
     if (state?.languageCode == languageCode) return;
-    state = Locale(languageCode);
+    emit(Locale(languageCode));
     await _preferences?.setString(languagePreferenceKey, languageCode);
   }
 
   Future<void> useDeviceLanguage() async {
-    if (state != null) state = null;
+    if (state != null) emit(null);
     await _preferences?.remove(languagePreferenceKey);
   }
 }

@@ -2,8 +2,11 @@ import '../../l10n/localized_text.dart';
 import '../../l10n/formatters.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/repositories/trips_repository.dart';
+import 'trip_details_cubit.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
@@ -13,7 +16,6 @@ import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/network/connectivity_service.dart';
-import '../../providers/trip_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/offline_cache_providers.dart';
 import '../../core/widgets/last_synced_label.dart';
@@ -25,7 +27,11 @@ class TripDetailsPage extends StatelessWidget {
   final String tripId;
 
   @override
-  Widget build(BuildContext context) => _TripDetailsContent(tripId: tripId);
+  Widget build(BuildContext context) => BlocProvider(
+    create: (context) =>
+        TripDetailsCubit(context.read<TripsRepository>())..load(tripId),
+    child: _TripDetailsContent(tripId: tripId),
+  );
 }
 
 class _TripDetailsContent extends ConsumerWidget {
@@ -35,7 +41,7 @@ class _TripDetailsContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final connection = ref.read(connectivityServiceProvider);
-    final tripState = ref.watch(tripDetailsProvider(tripId));
+    final tripState = context.watch<TripDetailsCubit>().state;
     final reservations = ref.watch(myReservationsProvider);
     final matching = reservations.valueOrNull
         ?.where(
@@ -56,223 +62,228 @@ class _TripDetailsContent extends ConsumerWidget {
         title: 'Details',
         fallbackPath: '/traveler',
       ),
-      body: tripState.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => error is OfflineCacheMiss
-            ? _MessageState(
-                title: "You're offline",
-                message: error.toString(),
-                onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
-              )
-            : _MessageState(
-                title: 'Trip details unavailable',
-                message: 'Please check your connection and try again.',
-                onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
-              ),
-        data: (trip) {
-          if (trip == null) {
-            return const _MessageState(
-              title: 'Trip not found',
-              message: 'This trip is not currently available.',
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              SafraSpacing.screen,
-              12,
-              SafraSpacing.screen,
-              24,
-            ),
-            children: [
-              LastSyncedLabel(
-                scope: CacheScopeKey(
-                  'public_trip_detail',
-                  tripId,
-                  isPublic: true,
+      body: switch (tripState.status) {
+        TripDetailsStatus.loading => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        TripDetailsStatus.failed =>
+          tripState.error is OfflineCacheMiss
+              ? _MessageState(
+                  title: "You're offline",
+                  message: tripState.error.toString(),
+                  onRetry: () => context.read<TripDetailsCubit>().load(tripId),
+                )
+              : _MessageState(
+                  title: 'Trip details unavailable',
+                  message: 'Please check your connection and try again.',
+                  onRetry: () => context.read<TripDetailsCubit>().load(tripId),
                 ),
+        TripDetailsStatus.loaded => Builder(
+          builder: (context) {
+            final trip = tripState.trip;
+            if (trip == null) {
+              return const _MessageState(
+                title: 'Trip not found',
+                message: 'This trip is not currently available.',
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                SafraSpacing.screen,
+                12,
+                SafraSpacing.screen,
+                24,
               ),
-              const SizedBox(height: 12),
-              SafraSurfaceCard(
-                padding: EdgeInsets.zero,
-                child: ClipRRect(
-                  borderRadius: SafraShapes.cardRadius,
-                  child: trip.media.where((item) => item.isCover).isNotEmpty
-                      ? Image.network(
-                          trip.media.firstWhere((item) => item.isCover).url,
-                          height: 220,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              const _TripImagePlaceholder(),
-                        )
-                      : const _TripImagePlaceholder(),
+              children: [
+                LastSyncedLabel(
+                  scope: CacheScopeKey(
+                    'public_trip_detail',
+                    tripId,
+                    isPublic: true,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              LocalizedText(
-                trip.title,
-                translate: false,
-                style: SafraTypography.pageTitle,
-              ),
-              const SizedBox(height: 8),
-              LocalizedText(
-                trip.description,
-                translate: false,
-                style: SafraTypography.body,
-              ),
-              ListenableBuilder(
-                listenable: connection,
-                builder: (context, _) => !connection.showingSavedData
-                    ? const SizedBox.shrink()
-                    : const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: LocalizedText(
-                          'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
-                          style: SafraTypography.caption,
+                const SizedBox(height: 12),
+                SafraSurfaceCard(
+                  padding: EdgeInsets.zero,
+                  child: ClipRRect(
+                    borderRadius: SafraShapes.cardRadius,
+                    child: trip.media.where((item) => item.isCover).isNotEmpty
+                        ? Image.network(
+                            trip.media.firstWhere((item) => item.isCover).url,
+                            height: 220,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) =>
+                                const _TripImagePlaceholder(),
+                          )
+                        : const _TripImagePlaceholder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                LocalizedText(
+                  trip.title,
+                  translate: false,
+                  style: SafraTypography.pageTitle,
+                ),
+                const SizedBox(height: 8),
+                LocalizedText(
+                  trip.description,
+                  translate: false,
+                  style: SafraTypography.body,
+                ),
+                ListenableBuilder(
+                  listenable: connection.refreshListenable,
+                  builder: (context, _) => !connection.showingSavedData
+                      ? const SizedBox.shrink()
+                      : const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: LocalizedText(
+                            'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
+                            style: SafraTypography.caption,
+                          ),
                         ),
-                      ),
-              ),
-              const SizedBox(height: 16),
-              _InfoCard(
-                title: 'Route',
-                rows: [
-                  (
-                    'Departure',
-                    '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
-                  ),
-                  (
-                    'Destination',
-                    '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _InfoCard(
-                title: 'Dates, price & availability',
-                rows: [
-                  ('Starts', localizedDateTime(context, trip.startsAt)),
-                  ('Ends', localizedDateTime(context, trip.endsAt)),
-                  ('Duration', '${trip.durationDays} days'),
-                  ('Price', '${trip.pricePerPersonDzd} DZD / traveler'),
-                  (
-                    'Places',
-                    trip.availableSeats == null
-                        ? 'Unavailable'
-                        : '${trip.availableSeats} of ${trip.capacity} available',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (trip.agencyName != null)
-                _AgencyCard(
-                  name: trip.agencyName!,
-                  verificationStatus:
-                      trip.agencyVerificationStatus ?? 'unverified',
                 ),
-              const SizedBox(height: 12),
-              if (trip.includedServices.isNotEmpty)
-                _BulletCard(
-                  title: 'Included services',
-                  values: trip.includedServices,
-                ),
-              if (trip.excludedServices.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _BulletCard(
-                  title: 'Not included',
-                  values: trip.excludedServices,
-                ),
-              ],
-              if (trip.scheduleDescription?.isNotEmpty == true) ...[
-                const SizedBox(height: 12),
-                _TextCard(title: 'Schedule', text: trip.scheduleDescription!),
-              ],
-              if (trip.requirementsDescription?.isNotEmpty == true) ...[
-                const SizedBox(height: 12),
-                _TextCard(
-                  title: 'Requirements',
-                  text: trip.requirementsDescription!,
-                ),
-              ],
-              const SizedBox(height: 16),
-              SafraSurfaceCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LocalizedText(
-                      localizedDzd(context, trip.pricePerPersonDzd),
-                      style: SafraTypography.sectionHeading.copyWith(
-                        color: SafraColors.primary,
-                      ),
+                const SizedBox(height: 16),
+                _InfoCard(
+                  title: 'Route',
+                  rows: [
+                    (
+                      'Departure',
+                      '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
                     ),
-                    const SizedBox(height: 4),
-                    LocalizedText(
-                      trip.allowCompanions
-                          ? 'Up to ${trip.maxParticipantsPerReservation} participants per request'
-                          : 'Individual reservations only',
-                      style: SafraTypography.secondary,
+                    (
+                      'Destination',
+                      '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
                     ),
-                    const SizedBox(height: 12),
-                    if (existing != null)
-                      ElevatedButton.icon(
-                        icon: const Icon(Icons.bookmark_added_outlined),
-                        onPressed: () => Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (_) => ReservationDetailsPage(
-                              reservationId: existing.id,
-                            ),
-                          ),
-                        ),
-                        label: LocalizedText(
-                          'View your ${existing.status.replaceAll('_', ' ')} reservation',
-                        ),
-                      )
-                    else if (reservations.isLoading &&
-                        reservations.valueOrNull == null)
-                      const Center(child: CircularProgressIndicator())
-                    else if (reservations.hasError)
-                      Column(
-                        children: [
-                          const LocalizedText(
-                            'Unable to load reservations. Check your connection and retry.',
-                          ),
-                          TextButton(
-                            onPressed: () =>
-                                ref.invalidate(myReservationsProvider),
-                            child: const LocalizedText(
-                              'Retry reservation check',
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      ListenableBuilder(
-                        listenable: connection,
-                        builder: (context, _) => ElevatedButton(
-                          onPressed:
-                              trip.status == 'published' &&
-                                  (trip.availableSeats ?? 0) > 0 &&
-                                  connection.canUseBackend
-                              ? () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => RegistrationFormPage(
-                                      tripId: trip.id,
-                                      trip: trip,
-                                    ),
-                                  ),
-                                )
-                              : null,
-                          child: const LocalizedText('Request a place'),
-                        ),
-                      ),
                   ],
                 ),
-              ),
-            ],
-          );
-        },
-      ),
+                const SizedBox(height: 12),
+                _InfoCard(
+                  title: 'Dates, price & availability',
+                  rows: [
+                    ('Starts', localizedDateTime(context, trip.startsAt)),
+                    ('Ends', localizedDateTime(context, trip.endsAt)),
+                    ('Duration', '${trip.durationDays} days'),
+                    ('Price', '${trip.pricePerPersonDzd} DZD / traveler'),
+                    (
+                      'Places',
+                      trip.availableSeats == null
+                          ? 'Unavailable'
+                          : '${trip.availableSeats} of ${trip.capacity} available',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (trip.agencyName != null)
+                  _AgencyCard(
+                    name: trip.agencyName!,
+                    verificationStatus:
+                        trip.agencyVerificationStatus ?? 'unverified',
+                  ),
+                const SizedBox(height: 12),
+                if (trip.includedServices.isNotEmpty)
+                  _BulletCard(
+                    title: 'Included services',
+                    values: trip.includedServices,
+                  ),
+                if (trip.excludedServices.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _BulletCard(
+                    title: 'Not included',
+                    values: trip.excludedServices,
+                  ),
+                ],
+                if (trip.scheduleDescription?.isNotEmpty == true) ...[
+                  const SizedBox(height: 12),
+                  _TextCard(title: 'Schedule', text: trip.scheduleDescription!),
+                ],
+                if (trip.requirementsDescription?.isNotEmpty == true) ...[
+                  const SizedBox(height: 12),
+                  _TextCard(
+                    title: 'Requirements',
+                    text: trip.requirementsDescription!,
+                  ),
+                ],
+                const SizedBox(height: 16),
+                SafraSurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      LocalizedText(
+                        localizedDzd(context, trip.pricePerPersonDzd),
+                        style: SafraTypography.sectionHeading.copyWith(
+                          color: SafraColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      LocalizedText(
+                        trip.allowCompanions
+                            ? 'Up to ${trip.maxParticipantsPerReservation} participants per request'
+                            : 'Individual reservations only',
+                        style: SafraTypography.secondary,
+                      ),
+                      const SizedBox(height: 12),
+                      if (existing != null)
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.bookmark_added_outlined),
+                          onPressed: () =>
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (_) => ReservationDetailsPage(
+                                    reservationId: existing.id,
+                                  ),
+                                ),
+                              ),
+                          label: LocalizedText(
+                            'View your ${existing.status.replaceAll('_', ' ')} reservation',
+                          ),
+                        )
+                      else if (reservations.isLoading &&
+                          reservations.valueOrNull == null)
+                        const Center(child: CircularProgressIndicator())
+                      else if (reservations.hasError)
+                        Column(
+                          children: [
+                            const LocalizedText(
+                              'Unable to load reservations. Check your connection and retry.',
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  ref.invalidate(myReservationsProvider),
+                              child: const LocalizedText(
+                                'Retry reservation check',
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        ListenableBuilder(
+                          listenable: connection.refreshListenable,
+                          builder: (context, _) => ElevatedButton(
+                            onPressed:
+                                trip.status == 'published' &&
+                                    (trip.availableSeats ?? 0) > 0 &&
+                                    connection.canUseBackend
+                                ? () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => RegistrationFormPage(
+                                        tripId: trip.id,
+                                        trip: trip,
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                            child: const LocalizedText('Request a place'),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      },
     );
   }
 }

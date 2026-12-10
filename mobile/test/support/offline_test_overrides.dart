@@ -9,7 +9,7 @@ List<Override> offlineTestOverrides() {
   final database = LocalCacheDatabase(NativeDatabase.memory());
   final connection = ConnectivityService(initialStatus: SafraConnection.online);
   addTearDown(database.close);
-  addTearDown(connection.dispose);
+  addTearDown(connection.close);
   return [
     localCacheDatabaseProvider.overrideWithValue(database),
     connectivityServiceProvider.overrideWithValue(connection),

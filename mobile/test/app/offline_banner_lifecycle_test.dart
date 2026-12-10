@@ -18,11 +18,10 @@ import 'package:mobile/providers/offline_cache_providers.dart';
 
 class _Gate extends SessionGate {
   _Gate(ApiClient client)
-    : super(client, AuthRepository(client), checkOnStart: false);
-  @override
-  SessionState get state => SessionState.traveler;
-  @override
-  String get userId => 'traveler';
+    : super(client, AuthRepository(client), checkOnStart: false) {
+    setStateForTest(SessionState.traveler, 'traveler');
+  }
+
   @override
   Future<void> check({bool keepCurrentState = false}) async {}
 }
@@ -70,10 +69,10 @@ void main() {
       );
       addTearDown(() async {
         router.dispose();
-        gate.dispose();
+        await gate.close();
         client.close();
         cache.dispose();
-        connection.dispose();
+        await connection.close();
         await db.close();
       });
       await tester.pumpWidget(
@@ -92,17 +91,17 @@ void main() {
       expect(find.text("You're offline"), findsNothing);
       interfaces = [ConnectivityResult.none];
       await connection.check();
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text("You're offline"), findsOneWidget);
       expect(find.text('Cached screen'), findsOneWidget);
       interfaces = [ConnectivityResult.wifi];
       reachable = false;
       await connection.check();
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text("Safra can't connect right now"), findsOneWidget);
       reachable = true;
       await connection.check();
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('Synchronizing your information...'), findsNothing);
       expect(find.text('Cached screen'), findsOneWidget);
       expect(cache.calls, 1);
