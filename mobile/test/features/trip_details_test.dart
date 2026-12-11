@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile/providers/api_providers.dart';
 import 'package:mobile/app/app.dart';
+import 'package:mobile/app/startup_splash.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
@@ -197,5 +198,7 @@ void main() {
     expect(find.text('Explore Algeria'), findsOneWidget);
     expect(find.text('No trips match your search.'), findsOneWidget);
     expect(find.text('Timimoun Red Oasis & Desert Dunes Trek'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(StartupSplash), findsNothing);
   });
 }

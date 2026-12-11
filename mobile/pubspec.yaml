@@ -45,6 +45,7 @@ flutter:
     - assets/branding/Safra_mini_logo.svg
     - assets/branding/safra_full_logo.svg
     - assets/branding/safra_mini_logo.png
+    - assets/branding/safra_splash_mark.png
     - assets/branding/brand.png
     - assets/branding/app_logo.png
     - assets/branding/small_brand.png

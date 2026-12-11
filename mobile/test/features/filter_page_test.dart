@@ -8,6 +8,7 @@ import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/providers/api_providers.dart';
+
 import '../support/offline_test_overrides.dart';
 
 void main() {
@@ -54,6 +55,7 @@ void main() {
     expect(find.text('Explore Algeria'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byTooltip('Filter trips'),
       150,

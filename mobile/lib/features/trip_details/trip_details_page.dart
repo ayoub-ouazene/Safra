@@ -17,6 +17,7 @@ import '../../providers/trip_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/offline_cache_providers.dart';
 import '../../core/widgets/last_synced_label.dart';
+import '../../app/startup_splash.dart';
 import '../reservations/reservation_details_page.dart';
 import '../booking_form/registration_form_page.dart';
 
@@ -36,6 +37,13 @@ class _TripDetailsContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final connection = ref.read(connectivityServiceProvider);
     final tripState = ref.watch(tripDetailsProvider(tripId));
+    if (tripState.valueOrNull != null || !tripState.isLoading) {
+      markStartupContentReady(
+        ref,
+        context,
+        routePath: '/traveler/trip-details',
+      );
+    }
     final reservations = ref.watch(myReservationsProvider);
     final matching = reservations.valueOrNull
         ?.where(

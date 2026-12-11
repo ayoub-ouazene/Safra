@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/app/app.dart';
 import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/startup_splash.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/network/api_client_provider.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
@@ -84,6 +85,7 @@ void main() {
             sessionGateProvider.overrideWithValue(gate),
             offlineCacheProvider.overrideWithValue(cache),
             appRouterProvider.overrideWithValue(router),
+            startupContentReadyProvider.overrideWith((ref) => true),
           ],
           child: const SafraApp(),
         ),

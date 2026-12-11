@@ -27,6 +27,7 @@ import '../../core/network/connectivity_service.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/last_synced_label.dart';
+import '../../app/startup_splash.dart';
 import '../announcements/trip_announcements_page.dart';
 import 'withdraw_reservation_dialog.dart';
 import 'edit_reservation_page.dart';
@@ -38,6 +39,13 @@ class ReservationDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reservationDetailsProvider(reservationId));
+    if (state.valueOrNull != null || !state.isLoading) {
+      markStartupContentReady(
+        ref,
+        context,
+        routePath: '/traveler/reservations/$reservationId',
+      );
+    }
     return Scaffold(
       appBar: const SafraPageAppBar(
         title: 'Details',

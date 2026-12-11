@@ -30,6 +30,7 @@ void main() {
         child: const SafraApp(),
       ),
     );
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Create an account'));
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();

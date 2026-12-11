@@ -19,6 +19,7 @@ import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
 import '../../providers/offline_cache_providers.dart';
 import '../../core/widgets/last_synced_label.dart';
+import '../../app/startup_splash.dart';
 import '../announcements/trip_announcements_page.dart';
 import '../reservations/reservation_details_page.dart';
 
@@ -109,6 +110,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   @override
   Widget build(BuildContext context) {
     final inbox = ref.watch(notificationsProvider);
+    if (widget.bottomNavigationBar != null &&
+        (inbox.valueOrNull != null || !inbox.isLoading)) {
+      markStartupContentReady(ref, context, routePath: '/agency/alerts');
+    }
     return Scaffold(
       appBar: SafraPageAppBar(
         title: _Copy.title,

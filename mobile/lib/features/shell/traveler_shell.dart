@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
 import '../../providers/profile_providers.dart';
+import '../../app/startup_splash.dart';
 
 import '../../core/widgets/traveler_bottom_bar.dart';
 import '../explore/explore_page.dart';
@@ -45,6 +46,17 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
 
   @override
   Widget build(BuildContext context) {
+    bool resolved(AsyncValue<dynamic> value) =>
+        value.valueOrNull != null || !value.isLoading;
+    final selectedTabReady = switch (_selectedIndex) {
+      1 => resolved(ref.watch(myReservationsProvider)),
+      2 => resolved(ref.watch(notificationsProvider)),
+      3 =>
+        resolved(ref.watch(identityProvider)) &&
+            resolved(ref.watch(travelerProfileProvider)),
+      _ => false,
+    };
+    if (selectedTabReady) markStartupContentReady(ref, context);
     return Scaffold(
       body: switch (_selectedIndex) {
         1 => const MyReservationsPage(),

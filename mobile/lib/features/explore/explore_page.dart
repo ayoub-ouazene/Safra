@@ -22,6 +22,7 @@ import '../../core/widgets/offline_banner.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../providers/offline_cache_providers.dart';
+import '../../app/startup_splash.dart';
 import 'remote_trip_card.dart';
 
 class ExplorePage extends ConsumerStatefulWidget {
@@ -131,6 +132,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         _error = 'Live trip service is not enabled. Start the backend and enable API mode.';
         _items.clear();
       });
+      markStartupContentReady(ref, context);
       return;
     }
     if (!reset && (_loading || _loadingMore || !_hasMore)) return;
@@ -194,6 +196,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             ? null
             : 'Could not load trips. Check your connection and retry.';
       });
+    } finally {
+      if (mounted && generation == _generation && !_loading) {
+        markStartupContentReady(ref, context);
+      }
     }
   }
 
