@@ -16,6 +16,7 @@ import '../features/notifications/push_controller.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
+import 'startup_splash.dart';
 
 export 'session_gate.dart' show sessionGateProvider;
 
@@ -40,6 +41,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   int _seenRefreshRequests = 0;
   String? _lastUser;
   bool _syncRunning = false;
+  bool _splashComplete = false;
 
   @override
   void initState() {
@@ -125,6 +127,9 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   @override
   Widget build(BuildContext context) {
     final connection = ref.watch(connectivityServiceProvider);
+    final gate = ref.watch(sessionGateProvider);
+    final contentReady = ref.watch(startupContentReadyProvider);
+    final routeReady = ref.watch(startupRouteReadyProvider);
     final router = ref.watch(appRouterProvider);
     ref.read(pushControllerProvider).attachRouter(router);
     return MaterialApp.router(
@@ -141,21 +146,57 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       routerConfig: router,
       scaffoldMessengerKey: _messengerKey,
       builder: (context, child) => ListenableBuilder(
-        listenable: connection,
+        listenable: Listenable.merge([
+          connection,
+          gate,
+          router.routeInformationProvider,
+        ]),
         builder: (context, _) {
           final visible =
               connection.status == SafraConnection.offline ||
               connection.status == SafraConnection.backendUnavailable;
-          return Column(
+          final path = router.routeInformationProvider.value.uri.path;
+          final landing = path == '/traveler' || path == '/agency';
+          final notificationDestination =
+              path == '/traveler/trip-details' ||
+              RegExp(r'^/traveler/reservations/[^/]+$').hasMatch(path) ||
+              RegExp(r'^/traveler/trips/[^/]+/announcements/[^/]+$')
+                  .hasMatch(path) ||
+              RegExp(r'^/agency/reservations/[^/]+$').hasMatch(path) ||
+              RegExp(r'^/agency/trips/[^/]+$').hasMatch(path) ||
+              path == '/agency/alerts';
+          final ready = switch (gate.state) {
+            SessionState.checking => false,
+            SessionState.guest || SessionState.unavailable => true,
+            _ =>
+              landing
+                  ? contentReady
+                  : notificationDestination
+                  ? routeReady == path
+                  : true,
+          };
+          return Stack(
+            fit: StackFit.expand,
             children: [
-              if (visible) SafraOfflineBanner(status: connection.status),
-              Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeTop: visible,
-                  child: child ?? const SizedBox.shrink(),
-                ),
+              Column(
+                children: [
+                  if (visible) SafraOfflineBanner(status: connection.status),
+                  Expanded(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: visible,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
               ),
+              if (!_splashComplete)
+                StartupSplash(
+                  ready: ready,
+                  onComplete: () {
+                    if (mounted) setState(() => _splashComplete = true);
+                  },
+                ),
             ],
           );
         },

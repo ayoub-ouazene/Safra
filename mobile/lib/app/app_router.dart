@@ -17,6 +17,7 @@ import '../features/profile/profile_page.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
 import 'session_gate.dart';
+import '../core/theme/safra_colors.dart';
 
 CustomTransitionPage<void> _pageTransition({
   required Widget child,
@@ -160,7 +161,7 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
                         ),
                       ],
                     )
-                  : const CircularProgressIndicator(),
+                  : const ColoredBox(color: SafraColors.background),
             ),
           ),
         ),

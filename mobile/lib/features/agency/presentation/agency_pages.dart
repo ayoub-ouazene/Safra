@@ -28,6 +28,7 @@ import '../../../core/widgets/last_synced_label.dart';
 import '../../../providers/offline_cache_providers.dart';
 import '../../../providers/trip_providers.dart';
 import '../../../providers/api_providers.dart';
+import '../../../app/startup_splash.dart';
 import '../../notifications/notifications_page.dart';
 import '../../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
@@ -48,6 +49,11 @@ class AgencyDashboardPage extends ConsumerWidget {
     final profile = ref.watch(agencyProfileProvider);
     final trips = ref.watch(agencyTripsProvider);
     final recentReservations = ref.watch(agencyRecentReservationsProvider);
+    bool resolved(AsyncValue<dynamic> value) =>
+        value.valueOrNull != null || !value.isLoading;
+    if (resolved(profile) && resolved(trips) && resolved(recentReservations)) {
+      markStartupContentReady(ref, context);
+    }
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Agency Portal', showBack: false),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 0),
@@ -379,6 +385,9 @@ class AgencyTripManagementPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trip = ref.watch(agencyTripProvider(tripId));
+    if (trip.valueOrNull != null || !trip.isLoading) {
+      markStartupContentReady(ref, context, routePath: '/agency/trips/$tripId');
+    }
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Manage Expedition'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
@@ -1064,6 +1073,13 @@ class AgencyReservationDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reservation = ref.watch(agencyReservationProvider(reservationId));
+    if (reservation.valueOrNull != null || !reservation.isLoading) {
+      markStartupContentReady(
+        ref,
+        context,
+        routePath: '/agency/reservations/$reservationId',
+      );
+    }
     final busy =
         ref.watch(agencyReservationMutationProvider)[reservationId] == true;
     return Scaffold(

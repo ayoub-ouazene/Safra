@@ -1,4 +1,5 @@
 import '../../l10n/localized_text.dart';
+import '../../app/startup_splash.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,17 @@ class TripAnnouncementsPage extends ConsumerWidget {
     final updates = id == null || id.isEmpty
         ? null
         : ref.watch(tripAnnouncementsProvider(id));
+    if (id != null &&
+        announcementId != null &&
+        (updates == null ||
+            updates.valueOrNull != null ||
+            !updates.isLoading)) {
+      markStartupContentReady(
+        ref,
+        context,
+        routePath: '/traveler/trips/$id/announcements/$announcementId',
+      );
+    }
     return Scaffold(
       appBar: const SafraPageAppBar(title: _Copy.title),
       body: SafeArea(
