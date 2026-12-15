@@ -8,15 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../app/locale_controller.dart' show sharedPreferencesProvider;
-import '../../app/session_gate.dart';
+import '../../app/session_cubit.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../data/repositories/notifications_repository.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/offline_cache_providers.dart';
 
 const _channel = AndroidNotificationChannel(
   'safra_notifications',
@@ -80,38 +77,39 @@ Set<String> pushAffectedCollections(
 
 enum PushToggleResult { enabled, disabled, pending, permissionDenied, failed }
 
-final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
-  final controller = PushController(
-    ref.watch(sessionGateProvider),
-    ref.read(notificationsRepositoryProvider),
-    ref.watch(sharedPreferencesProvider),
-    (data, {includeNotifications = true}) {
-      final gate = ref.read(sessionGateProvider);
-      if (!pushTargetsUser(gate.userId, data) ||
-          (gate.state != SessionState.traveler &&
-              gate.state != SessionState.agency)) {
-        return;
-      }
-      final collections = pushAffectedCollections(
-        gate.state,
-        data,
-        includeNotifications: includeNotifications,
+PushController startPush(
+  SessionCubit gate,
+  NotificationsRepository repository,
+  SharedPreferences? preferences,
+  OfflineCacheService cache,
+) {
+  final controller = PushController(gate, repository, preferences, (
+    data, {
+    includeNotifications = true,
+  }) {
+    if (!pushTargetsUser(gate.userId, data) ||
+        (gate.status != SessionState.traveler &&
+            gate.status != SessionState.agency)) {
+      return;
+    }
+    final collections = pushAffectedCollections(
+      gate.status,
+      data,
+      includeNotifications: includeNotifications,
+    );
+    if (collections.isEmpty) return;
+    try {
+      unawaited(
+        cache
+            .invalidateCollections(collections, discardSaved: false)
+            .catchError((Object error) {
+              debugPrint('Push inbox refresh failed: ${error.runtimeType}');
+            }),
       );
-      if (collections.isEmpty) return;
-      try {
-        unawaited(
-          ref
-              .read(offlineCacheProvider)
-              .invalidateCollections(collections, discardSaved: false)
-              .catchError((Object error) {
-                debugPrint('Push inbox refresh failed: ${error.runtimeType}');
-              }),
-        );
-      } catch (error) {
-        debugPrint('Push inbox refresh failed: ${error.runtimeType}');
-      }
-    },
-  );
+    } catch (error) {
+      debugPrint('Push inbox refresh failed: ${error.runtimeType}');
+    }
+  });
   unawaited(
     controller.start().catchError((Object error) {
       debugPrint('Push setup failed: ${error.runtimeType}');
@@ -119,7 +117,7 @@ final pushControllerProvider = ChangeNotifierProvider<PushController>((ref) {
     }),
   );
   return controller;
-});
+}
 
 class PushController extends ChangeNotifier with WidgetsBindingObserver {
   PushController(
@@ -130,12 +128,12 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     FirebaseMessaging? messaging,
   }) {
     _messaging = messaging;
-    _gate.addListener(_sessionChanged);
+    _gate.refresh.addListener(_sessionChanged);
     WidgetsBinding.instance.addObserver(this);
     _sessionChanged();
   }
 
-  final SessionGate _gate;
+  final SessionCubit _gate;
   final NotificationsRepository _repository;
   final SharedPreferences? _preferences;
   final void Function(Map<String, dynamic>, {bool includeNotifications})
@@ -243,6 +241,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
       );
     }
     await refreshPermission();
+    if (_disposed) return;
     // The server currently stores FCM tokens rather than installation IDs.
     // ignore: deprecated_member_use
     _tokenRefresh = messaging.onTokenRefresh.listen((token) {
@@ -265,7 +264,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {
       // Launch payload recovery must not disable token registration.
     }
-    if (_userId != null) unawaited(synchronizeAfterReconnect());
+    if (!_disposed && _userId != null) unawaited(synchronizeAfterReconnect());
     _notify();
   }
 
@@ -655,12 +654,12 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   void _sessionChanged() {
     final next =
-        _gate.state == SessionState.agency ||
-            _gate.state == SessionState.traveler
+        _gate.status == SessionState.agency ||
+            _gate.status == SessionState.traveler
         ? _gate.userId
         : null;
-    if (_gate.state == SessionState.checking ||
-        _gate.state == SessionState.unavailable) {
+    if (_gate.status == SessionState.checking ||
+        _gate.status == SessionState.unavailable) {
       return;
     }
     if (_targetUserId == next) {
@@ -736,7 +735,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _queueTap(Map<String, dynamic> data) {
-    if (data.isEmpty) return;
+    if (_disposed || data.isEmpty) return;
     _pendingTap = data;
     _openPendingTap();
   }
@@ -760,7 +759,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     final tripId = data['trip_id'] as String?;
     final reservationId = data['reservation_id'] as String?;
     final announcementId = data['announcement_id'] as String?;
-    if (_gate.state == SessionState.agency) {
+    if (_gate.status == SessionState.agency) {
       router.go(
         reservationId != null
             ? '/agency/reservations/$reservationId'
@@ -798,8 +797,10 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _disposed = true;
+    ++_accountGeneration;
+    _router = null;
     _clearRegistrationRetry();
-    _gate.removeListener(_sessionChanged);
+    _gate.refresh.removeListener(_sessionChanged);
     WidgetsBinding.instance.removeObserver(this);
     _tokenRefresh?.cancel();
     _foreground?.cancel();

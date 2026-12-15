@@ -1,27 +1,28 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/trip_models.dart';
-import '../../data/models/registration_models.dart';
-import '../../providers/form_providers.dart';
-import '../../providers/profile_providers.dart';
+import '../../app/dependencies.dart';
+import '../../core/state/load_cubit.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../data/models/registration_models.dart';
+import '../../data/models/trip_models.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 import '../companions/participant_draft.dart';
 import '../companions/participants_page.dart';
-import '../reservations/review_reservation_page.dart';
-import '../../core/storage/offline_cache_service.dart';
-import '../../core/widgets/offline_banner.dart';
-import 'dynamic_answers.dart';
 import '../profile/traveler_contact_fields.dart'
     show calendarDate, displayAlgerianPhone;
+import '../reservations/review_reservation_page.dart';
+import '../shared_cubits.dart';
+import 'dynamic_answers.dart';
 
-class RegistrationFormPage extends ConsumerStatefulWidget {
+class RegistrationFormPage extends StatefulWidget {
   const RegistrationFormPage({
     super.key,
     required this.tripId,
@@ -30,10 +31,10 @@ class RegistrationFormPage extends ConsumerStatefulWidget {
   final String tripId;
   final Trip trip;
   @override
-  ConsumerState<RegistrationFormPage> createState() => _RegistrationFormState();
+  State<RegistrationFormPage> createState() => _RegistrationFormState();
 }
 
-class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
+class _RegistrationFormState extends State<RegistrationFormPage> {
   final formKey = GlobalKey<FormState>();
   final primary = ParticipantDraft(fullName: '');
   final booking = ParticipantDraft(fullName: '');
@@ -53,9 +54,9 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
     List<RegistrationFormField> participantFields,
     List<RegistrationFormField> bookingFields,
   ) {
-    final profile = ref.read(travelerProfileProvider).valueOrNull;
+    final profile = context.read<TravelerProfileCubit>().current.value;
     if (profile == null) return;
-    final email = ref.read(identityProvider).valueOrNull?.email;
+    final email = context.read<IdentityCubit>().current.value?.email;
     setState(() {
       _nameController.text = profile.fullName;
       _phoneController.text = displayAlgerianPhone(profile.phone);
@@ -103,8 +104,18 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(publicRegistrationFormProvider(widget.tripId));
-    final identity = ref.watch(identityProvider);
+    return LoadView<RegistrationForm?>(
+      key: ValueKey(widget.tripId),
+      collection: 'public_form',
+      accountScoped: false,
+      fetch: () =>
+          context.read<AppServices>().publicRegistrationForm(widget.tripId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<RegistrationForm?> state) {
+    final identity = context.watch<IdentityCubit>().current;
     return Scaffold(
       appBar: const SafraPageAppBar(title: 'Trip Registration'),
       body: SafeArea(
@@ -141,18 +152,16 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
             else if (state.hasError) ...[
               if (state.error is OfflineCacheMiss)
                 SafraOfflineEmptyCard(
-                  onRetry: () => ref.invalidate(
-                    publicRegistrationFormProvider(widget.tripId),
-                  ),
+                  onRetry: () =>
+                      context.read<CacheChanges>().changed('public_form'),
                 )
               else ...[
                 const LocalizedText(
                   'Unable to load the agency registration form.',
                 ),
                 OutlinedButton(
-                  onPressed: () => ref.invalidate(
-                    publicRegistrationFormProvider(widget.tripId),
-                  ),
+                  onPressed: () =>
+                      context.read<CacheChanges>().changed('public_form'),
                   child: const LocalizedText('Retry'),
                 ),
               ],
@@ -188,7 +197,10 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         const SizedBox(height: 16),
                         OutlinedButton.icon(
                           onPressed:
-                              ref.watch(travelerProfileProvider).valueOrNull ==
+                              context
+                                          .watch<TravelerProfileCubit>()
+                                          .current
+                                          .value ==
                                       null ||
                                   identity.isLoading
                               ? null

@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mobile/app/app_router.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/dependencies.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/api_client.dart';
-import 'package:mobile/core/network/api_client_provider.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/welcome/welcome_page.dart';
 
 import '../../support/session_backend.dart';
-import '../../support/offline_test_overrides.dart';
+import '../../support/test_services.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -50,10 +49,8 @@ void main() {
                   'safra.refresh_token': 'refresh',
                 },
         );
-        final container = ProviderContainer(
-          overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
-        );
-        final gate = container.read(sessionGateProvider);
+        final container = TestServices(apiClient: backend.client);
+        final gate = container.session;
         final router = buildAppRouter(gate, initialLocation: '/agency/profile');
         addTearDown(() {
           router.dispose();
@@ -61,8 +58,8 @@ void main() {
           backend.client.close();
         });
         await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
+          SafraDependencies(
+            services: container,
             child: MaterialApp.router(routerConfig: router),
           ),
         );
@@ -142,11 +139,9 @@ void main() {
           'safra.refresh_token': 'refresh',
         },
       );
-      final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
-      );
+      final container = TestServices(apiClient: backend.client);
       final router = buildAppRouter(
-        container.read(sessionGateProvider),
+        container.session,
         initialLocation: '/agency',
       );
       addTearDown(() {
@@ -155,8 +150,8 @@ void main() {
         backend.client.close();
       });
       await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
+        SafraDependencies(
+          services: container,
           child: MaterialApp.router(routerConfig: router),
         ),
       );
@@ -183,11 +178,11 @@ void main() {
 
   test('registers the Agency routes with GoRouter', () {
     final backend = SessionBackend((_) => (401, null));
-    final gate = SessionGate(backend.client, AuthRepository(backend.client));
+    final gate = SessionCubit(backend.client, AuthRepository(backend.client));
     final router = buildAppRouter(gate);
     addTearDown(() {
       router.dispose();
-      gate.dispose();
+      gate.close();
       backend.client.close();
     });
     final paths = router.configuration.routes

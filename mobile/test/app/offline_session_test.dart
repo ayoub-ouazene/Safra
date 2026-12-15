@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/app/session_gate.dart';
+
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/security/offline_session_store.dart';
 import 'package:mobile/core/security/token_storage.dart';
@@ -57,20 +58,20 @@ void main() {
       );
       final client = ApiClient(tokenStorage: tokens);
       addTearDown(client.close);
-      final gate = SessionGate(
+      final gate = SessionCubit(
         client,
         _UnavailableAuth(client),
         checkOnStart: false,
         tokenStorage: tokens,
         offlineStore: identity,
       );
-      addTearDown(gate.dispose);
+      addTearDown(gate.close);
       await gate.check();
-      expect(gate.state, SessionState.traveler);
+      expect(gate.status, SessionState.traveler);
       expect(gate.userId, 'traveler-1');
       await client.clearSession();
       await Future<void>.delayed(Duration.zero);
-      expect(gate.state, SessionState.guest);
+      expect(gate.status, SessionState.guest);
       expect(identity.identity, isNull);
       expect(tokens.access, isNull);
     },
@@ -81,16 +82,16 @@ void main() {
     final identity = _StoredIdentity(null);
     final client = ApiClient(tokenStorage: tokens);
     addTearDown(client.close);
-    final gate = SessionGate(
+    final gate = SessionCubit(
       client,
       _UnavailableAuth(client),
       checkOnStart: false,
       tokenStorage: tokens,
       offlineStore: identity,
     );
-    addTearDown(gate.dispose);
+    addTearDown(gate.close);
     await gate.check();
-    expect(gate.state, SessionState.unavailable);
+    expect(gate.status, SessionState.unavailable);
     expect(gate.userId, isNull);
   });
 
@@ -105,30 +106,30 @@ void main() {
     );
     final client = ApiClient(tokenStorage: tokens);
     addTearDown(client.close);
-    final gate = SessionGate(
+    final gate = SessionCubit(
       client,
       _UnavailableAuth(client),
       checkOnStart: false,
       tokenStorage: tokens,
       offlineStore: identity,
     )..setStateForTest(SessionState.traveler);
-    addTearDown(gate.dispose);
+    addTearDown(gate.close);
     final states = <SessionState>[];
-    gate.addListener(() => states.add(gate.state));
+    gate.refresh.addListener(() => states.add(gate.status));
     await gate.check(keepCurrentState: true);
-    expect(gate.state, SessionState.traveler);
+    expect(gate.status, SessionState.traveler);
     expect(states, isNot(contains(SessionState.checking)));
 
-    final rejected = SessionGate(
+    final rejected = SessionCubit(
       client,
       _RejectedAuth(client),
       checkOnStart: false,
       tokenStorage: tokens,
       offlineStore: identity,
     )..setStateForTest(SessionState.traveler);
-    addTearDown(rejected.dispose);
+    addTearDown(rejected.close);
     await rejected.check(keepCurrentState: true);
-    expect(rejected.state, SessionState.guest);
+    expect(rejected.status, SessionState.guest);
     expect(tokens.access, isNull);
   });
 

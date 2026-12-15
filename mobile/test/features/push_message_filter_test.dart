@@ -1,6 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/features/notifications/push_controller.dart';
 
 void main() {
@@ -52,28 +53,22 @@ void main() {
       'reservation_id': 'r',
       'trip_id': 't',
     };
-    expect(
-      pushAffectedCollections(SessionState.traveler, reservation),
-      {
-        'notifications',
-        'traveler_reservations',
-        'traveler_reservation_detail',
-        'public_trips',
-        'public_trip_detail',
-      },
-    );
-    expect(
-      pushAffectedCollections(SessionState.agency, reservation),
-      {
-        'notifications',
-        'agency_reservations',
-        'agency_reservation_detail',
-        'agency_waiting_list',
-        'agency_trips',
-        'public_trips',
-        'public_trip_detail',
-      },
-    );
+    expect(pushAffectedCollections(SessionState.traveler, reservation), {
+      'notifications',
+      'traveler_reservations',
+      'traveler_reservation_detail',
+      'public_trips',
+      'public_trip_detail',
+    });
+    expect(pushAffectedCollections(SessionState.agency, reservation), {
+      'notifications',
+      'agency_reservations',
+      'agency_reservation_detail',
+      'agency_waiting_list',
+      'agency_trips',
+      'public_trips',
+      'public_trip_detail',
+    });
     expect(
       pushAffectedCollections(SessionState.traveler, const {
         'notification_id': 'n',

@@ -4,12 +4,13 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:mobile/features/agency/agency_models.dart';
-import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/agency_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
+
+import '../../support/test_services.dart';
 
 final class _Picture extends PlatformFile {
   @override
@@ -111,8 +112,8 @@ void main() {
       addTearDown(() => FilePickerPlatform.instance = old);
       final repo = _Repo();
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [agencyRepositoryProvider.overrideWithValue(repo)],
+        testTree(
+          services: TestServices(agencyRepository: repo),
           child: const MaterialApp(home: AgencyMediaPage(tripId: 'trip')),
         ),
       );
@@ -145,8 +146,8 @@ void main() {
     (tester) async {
       final repo = _Repo();
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [agencyRepositoryProvider.overrideWithValue(repo)],
+        testTree(
+          services: TestServices(agencyRepository: repo),
           child: const MaterialApp(
             home: AgencyReservationDetailPage(reservationId: 'r'),
           ),

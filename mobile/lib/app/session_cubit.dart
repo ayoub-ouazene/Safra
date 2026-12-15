@@ -1,38 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../core/network/api_client.dart';
-import '../core/network/api_client_provider.dart';
-import '../core/security/token_storage.dart';
 import '../core/security/offline_session_store.dart';
+import '../core/security/token_storage.dart';
 import '../data/repositories/auth_repository.dart';
-import '../providers/api_providers.dart'
-    show authRepositoryProvider, tokenStorageProvider;
-
-export '../providers/api_providers.dart' show authRepositoryProvider;
-
-final sessionGateProvider = Provider<SessionGate>((ref) {
-  final gate = SessionGate(
-    ref.watch(apiClientProvider),
-    ref.watch(authRepositoryProvider),
-    tokenStorage: ref.watch(tokenStorageProvider),
-  );
-  ref.onDispose(gate.dispose);
-  return gate;
-});
 
 enum SessionState { checking, guest, traveler, agency, unavailable }
 
-class SessionGate extends ChangeNotifier {
-  SessionGate(
+typedef SessionSnapshot = ({SessionState status, String? userId});
+
+class SessionCubit extends Cubit<SessionSnapshot> {
+  SessionCubit(
     Object clientOrTokens,
     this._auth, {
     bool checkOnStart = true,
     TokenStorage? tokenStorage,
     OfflineSessionStore? offlineStore,
-  }) : _client = clientOrTokens is ApiClient
+  }) : _ownsClient = clientOrTokens is TokenStorage,
+       _client = clientOrTokens is ApiClient
            ? clientOrTokens
            : ApiClient(tokenStorage: clientOrTokens as TokenStorage),
        _tokens =
@@ -40,38 +28,39 @@ class SessionGate extends ChangeNotifier {
            (clientOrTokens is TokenStorage
                ? clientOrTokens
                : const TokenStorage()),
-       _offlineStore = offlineStore ?? const OfflineSessionStore() {
+       _offlineStore = offlineStore ?? const OfflineSessionStore(),
+       super((status: SessionState.checking, userId: null)) {
+    _refresh = ValueNotifier(state);
     _changes = _client.sessionChanges.listen((signedIn) {
       if (signedIn) {
         unawaited(check());
       } else {
-        ++_checkId;
-        _expiryTimer?.cancel();
-        unawaited(_offlineStore.clear().catchError((Object _) {}));
-        _setState(SessionState.guest);
+        signedOut();
       }
     });
     if (checkOnStart) unawaited(check());
   }
 
+  final bool _ownsClient;
   final ApiClient _client;
   final AuthRepository _auth;
   final TokenStorage _tokens;
   final OfflineSessionStore _offlineStore;
+  late final ValueNotifier<SessionSnapshot> _refresh;
   Timer? _expiryTimer;
   late final StreamSubscription<bool> _changes;
   int _checkId = 0;
-  SessionState _state = SessionState.checking;
-  String? _userId;
 
-  SessionState get state => _state;
-  String? get userId => _userId;
+  SessionState get status => state.status;
+  String? get userId => state.userId;
+  Listenable get refresh => _refresh;
 
   @visibleForTesting
   void setStateForTest(SessionState value, [String? userId]) =>
       _setState(value, userId);
 
   Future<void> check({bool keepCurrentState = false}) async {
+    if (isClosed) return;
     final id = ++_checkId;
     if (!keepCurrentState) _setState(SessionState.checking);
     try {
@@ -140,6 +129,15 @@ class SessionGate extends ChangeNotifier {
     }
   }
 
+  Future<void> logout({
+    required Future<void> Function() detachDevice,
+    required bool localOnly,
+  }) async {
+    final owner = state;
+    await detachDevice();
+    if (!isClosed && state == owner) await _auth.logout(localOnly: localOnly);
+  }
+
   void signedOut() {
     ++_checkId;
     _expiryTimer?.cancel();
@@ -148,17 +146,18 @@ class SessionGate extends ChangeNotifier {
   }
 
   void _setState(SessionState state, [String? userId]) {
-    if (_state == state && _userId == userId) return;
-    _state = state;
-    _userId = userId;
-    notifyListeners();
+    if (isClosed || this.state == (status: state, userId: userId)) return;
+    emit((status: state, userId: userId));
+    // Router and account-scoped caches must see logout synchronously.
+    _refresh.value = this.state;
   }
 
   @override
-  void dispose() {
+  Future<void> close() async {
     ++_checkId;
     _expiryTimer?.cancel();
-    _changes.cancel();
-    super.dispose();
+    _refresh.dispose();
+    await Future.wait([_changes.cancel(), super.close()]);
+    if (_ownsClient) _client.close();
   }
 }

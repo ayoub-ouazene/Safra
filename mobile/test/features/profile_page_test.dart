@@ -1,20 +1,18 @@
-import 'package:go_router/go_router.dart';
-
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:mobile/features/profile/traveler_contact_fields.dart';
-import 'package:mobile/features/agency/agency_catalogs.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:mobile/data/models/profile_models.dart';
 import 'package:mobile/data/repositories/profile_repository.dart';
+import 'package:mobile/features/agency/agency_catalogs.dart';
 import 'package:mobile/features/profile/profile_page.dart';
-import 'package:mobile/providers/api_providers.dart';
-import 'package:mobile/providers/profile_providers.dart';
+
+import '../support/test_services.dart';
 
 class _Transport implements HttpClientAdapter {
   Map<String, dynamic>? submitted;
@@ -53,18 +51,16 @@ void main() {
   ) async {
     final pending = Completer<TravelerProfile>();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          identityProvider.overrideWith(
-            (ref) async => const Identity(
-              userId: 'user',
-              accountType: 'traveler',
-              accountStatus: 'active',
-              email: 'traveler@example.test',
-            ),
+      testTree(
+        services: TestServices(
+          loadIdentity: () async => const Identity(
+            userId: 'user',
+            accountType: 'traveler',
+            accountStatus: 'active',
+            email: 'traveler@example.test',
           ),
-          travelerProfileProvider.overrideWith((ref) => pending.future),
-        ],
+          loadTravelerProfile: () => pending.future,
+        ),
         child: const MaterialApp(home: ProfilePage()),
       ),
     );
@@ -84,21 +80,19 @@ void main() {
   ) async {
     var attempts = 0;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          identityProvider.overrideWith(
-            (ref) async => const Identity(
-              userId: 'user',
-              accountType: 'traveler',
-              accountStatus: 'active',
-              email: 'traveler@example.test',
-            ),
+      testTree(
+        services: TestServices(
+          loadIdentity: () async => const Identity(
+            userId: 'user',
+            accountType: 'traveler',
+            accountStatus: 'active',
+            email: 'traveler@example.test',
           ),
-          travelerProfileProvider.overrideWith((ref) async {
+          loadTravelerProfile: () async {
             if (attempts++ == 0) throw StateError('offline');
             return const TravelerProfile(fullName: 'Actual traveler');
-          }),
-        ],
+          },
+        ),
         child: const MaterialApp(home: ProfilePage()),
       ),
     );
@@ -135,32 +129,26 @@ void main() {
     addTearDown(router.dispose);
     final dio = Dio()..httpClientAdapter = transport;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          identityProvider.overrideWith(
-            (ref) async => const Identity(
-              userId: 'user',
-              accountType: 'traveler',
-              accountStatus: 'active',
-              email: 'traveler@example.test',
-            ),
+      testTree(
+        services: TestServices(
+          loadIdentity: () async => const Identity(
+            userId: 'user',
+            accountType: 'traveler',
+            accountStatus: 'active',
+            email: 'traveler@example.test',
           ),
-          travelerProfileProvider.overrideWith(
-            (ref) async => TravelerProfile(
-              fullName: transport.fail
-                  ? 'Actual traveler'
-                  : transport.submitted!['full_name'],
-              homeWilayaCode: '16',
-              homeCity: 'Algiers',
-            ),
+          loadTravelerProfile: () async => TravelerProfile(
+            fullName: transport.fail
+                ? 'Actual traveler'
+                : transport.submitted!['full_name'],
+            homeWilayaCode: '16',
+            homeCity: 'Algiers',
           ),
-          residenceWilayasProvider.overrideWith(
-            (ref) async => [
-              const AgencyCatalogOption(code: '16', label: 'Algiers'),
-            ],
-          ),
-          profileRepositoryProvider.overrideWithValue(ProfileRepository(dio)),
-        ],
+          loadWilayas: () async => [
+            const AgencyCatalogOption(code: '16', label: 'Algiers'),
+          ],
+          profileRepository: ProfileRepository(dio),
+        ),
         child: MaterialApp.router(routerConfig: router),
       ),
     );

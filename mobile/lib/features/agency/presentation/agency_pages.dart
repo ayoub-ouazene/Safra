@@ -1,88 +1,83 @@
-import '../../../l10n/translation_lookup.dart';
-import '../../../l10n/ui_translation.dart';
-import '../../../l10n/formatters.dart';
-import '../../../l10n/localized_text.dart';
-
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../core/widgets/profile_logout_button.dart';
-import '../../../core/widgets/language_setting_tile.dart';
-import '../../../core/widgets/push_setting_tile.dart';
-import '../../../l10n/l10n.dart';
+import '../../../app/dependencies.dart';
+import '../../../app/startup_splash.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/state/load_cubit.dart';
+import '../../../core/storage/cache_changes.dart';
+import '../../../core/storage/offline_cache_service.dart';
 import '../../../core/theme/safra_colors.dart';
-import '../../../core/theme/safra_theme.dart';
 import '../../../core/theme/safra_shapes.dart';
 import '../../../core/theme/safra_spacing.dart';
+import '../../../core/theme/safra_theme.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
-import '../../../core/widgets/safra_status_badge.dart';
+import '../../../core/widgets/language_setting_tile.dart';
 import '../../../core/widgets/last_synced_label.dart';
-import '../../../providers/offline_cache_providers.dart';
-import '../../../providers/trip_providers.dart';
-import '../../../providers/api_providers.dart';
-import '../../../app/startup_splash.dart';
+import '../../../core/widgets/profile_logout_button.dart';
+import '../../../core/widgets/push_setting_tile.dart';
+import '../../../core/widgets/safra_status_badge.dart';
+import '../../../data/models/reservation_models.dart';
+import '../../../data/models/trip_models.dart';
+import '../../../data/repositories/files_repository.dart';
+import '../../../l10n/formatters.dart';
+import '../../../l10n/l10n.dart';
+import '../../../l10n/localized_text.dart';
+import '../../../l10n/translation_lookup.dart';
+import '../../../l10n/ui_translation.dart';
 import '../../notifications/notifications_page.dart';
 import '../../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
-import '../../../data/models/reservation_models.dart';
-import '../agency_catalogs.dart';
+import '../../shared_cubits.dart';
+import '../agency_cubits.dart';
 import '../agency_models.dart';
-import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_forms.dart';
 import 'agency_widgets.dart';
 import 'attachment_opener.dart';
 
-class AgencyDashboardPage extends ConsumerWidget {
+class AgencyDashboardPage extends StatelessWidget {
   const AgencyDashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(agencyProfileProvider);
-    final trips = ref.watch(agencyTripsProvider);
-    final recentReservations = ref.watch(agencyRecentReservationsProvider);
-    bool resolved(AsyncValue<dynamic> value) =>
-        value.valueOrNull != null || !value.isLoading;
+  Widget build(BuildContext context) {
+    final profile = context.watch<AgencyProfileCubit>().current;
+    final trips = context.watch<AgencyTripsCubit>().current;
+    final recentReservations = context.watch<RecentReservationsCubit>().current;
+    bool resolved(LoadState<dynamic> value) =>
+        value.value != null || !value.isLoading;
     if (resolved(profile) && resolved(trips) && resolved(recentReservations)) {
-      markStartupContentReady(ref, context);
+      markStartupContentReady(context);
     }
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Agency Portal', showBack: false),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 0),
       body: RefreshIndicator(
         onRefresh: () async {
-          await ref.read(offlineCacheProvider).invalidateCollections([
+          await context.read<OfflineCacheService>().invalidateCollections([
             'agency_profile',
             'agency_trips',
             'agency_reservations',
           ], discardSaved: false);
           if (!context.mounted) return;
-          ref.invalidate(agencyProfileProvider);
-          ref.invalidate(agencyTripsProvider);
-          try {
-            await Future.wait([
-              ref.read(agencyProfileProvider.future),
-              ref.read(agencyTripsProvider.future),
-            ]);
-          } catch (_) {
-            /* The watched providers display the error. */
-          }
+
+          await Future.wait([
+            context.read<AgencyProfileCubit>().ensureLoaded(),
+            context.read<AgencyTripsCubit>().ensureLoaded(),
+          ]);
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: AgencyDesign.pagePadding.copyWith(bottom: 32),
           children: [
             profile.when(
-              skipLoadingOnRefresh: true,
-              skipLoadingOnReload: true,
               loading: () => LocalizedText(
                 'Good morning',
                 style: SafraTypography.pageTitle.copyWith(fontSize: 22),
@@ -108,19 +103,17 @@ class AgencyDashboardPage extends ConsumerWidget {
             const LastSyncedLabel(scope: CacheScopeKey('agency_trips', 'all')),
             const SizedBox(height: SafraSpacing.lg),
             profile.when(
-              skipLoadingOnRefresh: true,
-              skipLoadingOnReload: true,
               loading: () => const LinearProgressIndicator(),
               error: (error, _) => SafraErrorCard(
                 message: _message(error),
-                onRetry: () => ref.invalidate(agencyProfileProvider),
+                onRetry: () => context.read<AgencyProfileCubit>().refresh(),
               ),
               data: (value) => _ProfileSummary(profile: value),
             ),
             const SizedBox(height: SafraSpacing.section),
             _DashboardMetrics(
-              trips: trips.valueOrNull,
-              reservations: recentReservations.valueOrNull,
+              trips: trips.value,
+              reservations: recentReservations.value,
             ),
             const SizedBox(height: SafraSpacing.md),
             FilledButton.icon(
@@ -130,12 +123,10 @@ class AgencyDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: SafraSpacing.section),
             trips.when(
-              skipLoadingOnRefresh: true,
-              skipLoadingOnReload: true,
               loading: () => const _DashboardLoading(),
               error: (error, _) => SafraErrorCard(
                 message: _message(error),
-                onRetry: () => ref.invalidate(agencyTripsProvider),
+                onRetry: () => context.read<AgencyTripsCubit>().refresh(),
               ),
               data: (items) => _DashboardTrips(trips: items),
             ),
@@ -163,12 +154,11 @@ class AgencyDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: SafraSpacing.section),
             recentReservations.when(
-              skipLoadingOnRefresh: true,
-              skipLoadingOnReload: true,
               loading: () => const LinearProgressIndicator(),
               error: (error, _) => SafraErrorCard(
                 message: _message(error),
-                onRetry: () => ref.invalidate(agencyRecentReservationsProvider),
+                onRetry: () =>
+                    context.read<RecentReservationsCubit>().refresh(),
               ),
               data: (items) => _RecentReservations(reservations: items),
             ),
@@ -179,20 +169,20 @@ class AgencyDashboardPage extends ConsumerWidget {
   }
 }
 
-class AgencyTripsPage extends ConsumerStatefulWidget {
+class AgencyTripsPage extends StatefulWidget {
   const AgencyTripsPage({super.key});
 
   @override
-  ConsumerState<AgencyTripsPage> createState() => _AgencyTripsPageState();
+  State<AgencyTripsPage> createState() => _AgencyTripsPageState();
 }
 
-class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
+class _AgencyTripsPageState extends State<AgencyTripsPage> {
   String _filter = 'all';
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final trips = ref.watch(agencyTripsProvider);
+    final trips = context.watch<AgencyTripsCubit>().current;
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'My Expeditions',
@@ -207,14 +197,12 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
         label: const LocalizedText('Create New Expedition'),
       ),
       body: trips.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () => ref.invalidate(agencyTripsProvider),
+            onRetry: () => context.read<AgencyTripsCubit>().refresh(),
           ),
         ),
         data: (items) {
@@ -316,21 +304,21 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
   }
 }
 
-class AgencyTripEditorPage extends ConsumerWidget {
+class AgencyTripEditorPage extends StatelessWidget {
   const AgencyTripEditorPage({this.tripId, super.key});
 
   final String? tripId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     if (tripId != null) {
-      final trip = ref.watch(agencyTripProvider(tripId!));
+      final trip = context.watch<AgencyTripsCubit>().current.map(
+        (trips) => trips.firstWhere((item) => item.id == tripId!),
+      );
       return Scaffold(
         appBar: const AgencyTopBar(title: 'Edit trip'),
         bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
         body: trip.when(
-          skipLoadingOnRefresh: true,
-          skipLoadingOnReload: true,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Padding(
             padding: const EdgeInsets.all(SafraSpacing.screen),
@@ -348,23 +336,22 @@ class AgencyTripEditorPage extends ConsumerWidget {
   }
 }
 
-class _TripEditorBody extends ConsumerWidget {
+class _TripEditorBody extends StatelessWidget {
   const _TripEditorBody({this.trip});
 
   final AgencyTrip? trip;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return AgencyTripEditorForm(
       trip: trip,
       onSubmit: (data) async {
-        final repository = ref.read(agencyRepositoryProvider);
         try {
-          final saved = trip == null
-              ? await repository.createTrip(data.toJson())
-              : await repository.updateTrip(trip!.id, data.toJson());
+          final saved = await context.read<AgencyActionsCubit>().saveTrip(
+            trip?.id,
+            data.toJson(),
+          );
           if (!context.mounted) return;
-          ref.invalidate(agencyTripsProvider);
           context.go('/agency/trips/${saved.id}');
         } on ApiException catch (error) {
           if (context.mounted) {
@@ -377,29 +364,29 @@ class _TripEditorBody extends ConsumerWidget {
   }
 }
 
-class AgencyTripManagementPage extends ConsumerWidget {
+class AgencyTripManagementPage extends StatelessWidget {
   const AgencyTripManagementPage({required this.tripId, super.key});
 
   final String tripId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trip = ref.watch(agencyTripProvider(tripId));
-    if (trip.valueOrNull != null || !trip.isLoading) {
-      markStartupContentReady(ref, context, routePath: '/agency/trips/$tripId');
+  Widget build(BuildContext context) {
+    final trip = context.watch<AgencyTripsCubit>().current.map(
+      (trips) => trips.firstWhere((item) => item.id == tripId),
+    );
+    if (trip.value != null || !trip.isLoading) {
+      markStartupContentReady(context, routePath: '/agency/trips/$tripId');
     }
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Manage Expedition'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: trip.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () => ref.invalidate(agencyTripProvider(tripId)),
+            onRetry: () => context.read<AgencyTripsCubit>().refresh(),
           ),
         ),
         data: (value) => ListView(
@@ -464,14 +451,14 @@ class AgencyTripManagementPage extends ConsumerWidget {
             const SizedBox(height: SafraSpacing.lg),
             if (value.status == 'draft')
               FilledButton.icon(
-                onPressed: () => _publish(context, ref, value),
+                onPressed: () => _publish(context, value),
                 icon: const Icon(Icons.publish),
                 label: const LocalizedText('Publish trip'),
               )
             else if (value.status == 'published')
               OutlinedButton.icon(
                 style: safraOutlineButtonStyle(foreground: SafraColors.error),
-                onPressed: () => _cancel(context, ref, value),
+                onPressed: () => _cancel(context, value),
                 icon: const Icon(Icons.cancel_outlined),
                 label: const LocalizedText('Cancel trip'),
               ),
@@ -481,18 +468,12 @@ class AgencyTripManagementPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _publish(
-    BuildContext context,
-    WidgetRef ref,
-    AgencyTrip trip,
-  ) async {
+  Future<void> _publish(BuildContext context, AgencyTrip trip) async {
     try {
-      final published = await ref
-          .read(agencyRepositoryProvider)
-          .publishTrip(trip.id);
+      final published = await context.read<AgencyActionsCubit>().publishTrip(
+        trip.id,
+      );
       if (!context.mounted) return;
-      ref.invalidate(agencyTripProvider(trip.id));
-      ref.invalidate(agencyTripsProvider);
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Trip published'));
       context.go('/agency/trips/${published.id}');
@@ -504,11 +485,7 @@ class AgencyTripManagementPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _cancel(
-    BuildContext context,
-    WidgetRef ref,
-    AgencyTrip trip,
-  ) async {
+  Future<void> _cancel(BuildContext context, AgencyTrip trip) async {
     final confirmed =
         await showDialog<bool>(
           context: context,
@@ -533,12 +510,10 @@ class AgencyTripManagementPage extends ConsumerWidget {
           ),
         ) ??
         false;
-    if (!confirmed) return;
+    if (!confirmed || !context.mounted) return;
     try {
-      await ref.read(agencyRepositoryProvider).cancelTrip(trip.id);
+      await context.read<AgencyActionsCubit>().cancelTrip(trip.id);
       if (!context.mounted) return;
-      ref.invalidate(agencyTripProvider(trip.id));
-      ref.invalidate(agencyTripsProvider);
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.status('Trip cancelled', 'cancelled'));
     } on ApiException catch (error) {
@@ -550,15 +525,13 @@ class AgencyTripManagementPage extends ConsumerWidget {
   }
 }
 
-final _profileWilayasProvider = FutureProvider((ref) => loadWilayas());
-
-class AgencyProfilePage extends ConsumerWidget {
+class AgencyProfilePage extends StatelessWidget {
   const AgencyProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(agencyProfileProvider);
-    final wilayas = ref.watch(_profileWilayasProvider).valueOrNull ?? const [];
+  Widget build(BuildContext context) {
+    final profile = context.watch<AgencyProfileCubit>().current;
+    final wilayas = context.watch<WilayasCubit>().current.value ?? const [];
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Agency profile', showBack: false),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 3),
@@ -566,12 +539,12 @@ class AgencyProfilePage extends ConsumerWidget {
         padding: const EdgeInsets.all(SafraSpacing.screen),
         children: [
           ...profile.when<List<Widget>>(
-            skipLoadingOnRefresh: false,
+            keepVisible: false,
             loading: () => [const Center(child: CircularProgressIndicator())],
             error: (error, _) => [
               SafraErrorCard(
                 message: _message(error),
-                onRetry: () => ref.invalidate(agencyProfileProvider),
+                onRetry: () => context.read<AgencyProfileCubit>().refresh(),
               ),
             ],
             data: (agency) => [
@@ -652,15 +625,14 @@ class AgencyProfilePage extends ConsumerWidget {
   }
 }
 
-class AgencyEditProfilePage extends ConsumerStatefulWidget {
+class AgencyEditProfilePage extends StatefulWidget {
   const AgencyEditProfilePage({super.key});
 
   @override
-  ConsumerState<AgencyEditProfilePage> createState() =>
-      _AgencyEditProfilePageState();
+  State<AgencyEditProfilePage> createState() => _AgencyEditProfilePageState();
 }
 
-class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
+class _AgencyEditProfilePageState extends State<AgencyEditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _email;
@@ -704,8 +676,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final profile = ref.watch(agencyProfileProvider);
-    final wilayas = ref.watch(_profileWilayasProvider).valueOrNull ?? const [];
+    final profile = context.watch<AgencyProfileCubit>().current;
+    final wilayas = context.watch<WilayasCubit>().current.value ?? const [];
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'Edit profile',
@@ -713,14 +685,12 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 3),
       body: profile.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () => ref.invalidate(agencyProfileProvider),
+            onRetry: () => context.read<AgencyProfileCubit>().refresh(),
           ),
         ),
         data: (value) {
@@ -856,7 +826,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      await ref.read(agencyActionProvider.notifier).updateProfile({
+      await context.read<AgencyActionsCubit>().updateProfile({
         'agency_name': _name.text.trim(),
         if (normalizedAlgerianPhone(_phone.text) != _original.phone)
           'contact_phone_e164': normalizedAlgerianPhone(_phone.text),
@@ -892,29 +862,42 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
   }
 }
 
-class AgencyReservationsPage extends ConsumerStatefulWidget {
+class AgencyReservationsPage extends StatefulWidget {
   const AgencyReservationsPage({required this.tripId, super.key});
   final String tripId;
 
   @override
-  ConsumerState<AgencyReservationsPage> createState() =>
-      _AgencyReservationsPageState();
+  State<AgencyReservationsPage> createState() => _AgencyReservationsPageState();
 }
 
-class _AgencyReservationsPageState
-    extends ConsumerState<AgencyReservationsPage> {
+class _AgencyReservationsPageState extends State<AgencyReservationsPage> {
   String? _status;
   String _search = '';
 
   @override
   Widget build(BuildContext context) {
     final query = AgencyReservationQuery(widget.tripId, _status);
-    final reservations = ref.watch(agencyReservationsProvider(query));
-    final available = ref
-        .watch(tripDetailsProvider(widget.tripId))
-        .valueOrNull
-        ?.availableSeats;
-    final mutation = ref.watch(agencyReservationMutationProvider);
+    return LoadView<Trip?>(
+      key: ValueKey(widget.tripId),
+      collection: 'public_trip_detail',
+      accountScoped: false,
+      fetch: () => context.read<AppServices>().tripDetails(widget.tripId),
+      builder: (context, trip) => LoadView<List<AgencyReservation>>(
+        key: ValueKey(query),
+        collection: 'agency_reservations',
+        fetch: () => context.read<AppServices>().agencyReservations(query),
+        builder: (context, reservations) =>
+            _requests(context, reservations, trip.value?.availableSeats),
+      ),
+    );
+  }
+
+  Widget _requests(
+    BuildContext context,
+    LoadState<List<AgencyReservation>> reservations,
+    int? available,
+  ) {
+    final mutation = context.watch<AgencyDecisionsCubit>().state;
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'Requests',
@@ -923,22 +906,21 @@ class _AgencyReservationsPageState
             tooltip: translateUi(context, 'Refresh requests'),
             icon: const Icon(Icons.refresh),
             onPressed: () {
-              ref.invalidate(agencyReservationsProvider(query));
-              ref.invalidate(tripDetailsProvider(widget.tripId));
+              context.read<CacheChanges>().changed('agency_reservations');
+              context.read<CacheChanges>().changed('public_trip_detail');
             },
           ),
         ],
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: reservations.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () => ref.invalidate(agencyReservationsProvider(query)),
+            onRetry: () =>
+                context.read<CacheChanges>().changed('agency_reservations'),
           ),
         ),
         data: (items) {
@@ -1021,7 +1003,7 @@ class _AgencyReservationsPageState
                 for (final reservation in filtered)
                   _ReservationCard(
                     reservation: reservation,
-                    busy: mutation[reservation.id] == true,
+                    busy: mutation.contains(reservation.id),
                     onTap: () =>
                         context.push('/agency/reservations/${reservation.id}'),
                     onDecision: (decision) => _decide(reservation, decision),
@@ -1039,15 +1021,12 @@ class _AgencyReservationsPageState
       if (!mounted || !approve) return;
     }
     try {
-      await ref
-          .read(agencyReservationMutationProvider.notifier)
-          .decide(widget.tripId, reservation.id, decision);
-      if (!mounted) return;
-      ref.invalidate(
-        agencyReservationsProvider(
-          AgencyReservationQuery(widget.tripId, _status),
-        ),
+      await context.read<AgencyDecisionsCubit>().decide(
+        reservation.id,
+        decision,
       );
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(switch (decision) {
         'approve_cancellation' => SafraFeedback.success(
           'Cancellation approved',
@@ -1066,22 +1045,33 @@ class _AgencyReservationsPageState
   }
 }
 
-class AgencyReservationDetailPage extends ConsumerWidget {
+class AgencyReservationDetailPage extends StatelessWidget {
   const AgencyReservationDetailPage({required this.reservationId, super.key});
   final String reservationId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reservation = ref.watch(agencyReservationProvider(reservationId));
-    if (reservation.valueOrNull != null || !reservation.isLoading) {
+  Widget build(BuildContext context) {
+    return LoadView<AgencyReservation>(
+      key: ValueKey(reservationId),
+      collection: 'agency_reservation_detail',
+      fetch: () => context.read<AppServices>().agencyReservation(reservationId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    LoadState<AgencyReservation> reservation,
+  ) {
+    if (reservation.value != null || !reservation.isLoading) {
       markStartupContentReady(
-        ref,
         context,
         routePath: '/agency/reservations/$reservationId',
       );
     }
-    final busy =
-        ref.watch(agencyReservationMutationProvider)[reservationId] == true;
+    final busy = context.watch<AgencyDecisionsCubit>().state.contains(
+      reservationId,
+    );
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Details'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
@@ -1091,8 +1081,9 @@ class AgencyReservationDetailPage extends ConsumerWidget {
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () =>
-                ref.invalidate(agencyReservationProvider(reservationId)),
+            onRetry: () => context.read<CacheChanges>().changed(
+              'agency_reservation_detail',
+            ),
           ),
         ),
         data: (item) => ListView(
@@ -1179,7 +1170,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               FilledButton(
                 onPressed: busy
                     ? null
-                    : () => _decide(context, ref, item, 'approve_cancellation'),
+                    : () => _decide(context, item, 'approve_cancellation'),
                 child: LocalizedText(
                   busy ? 'Approving...' : 'Approve cancellation',
                 ),
@@ -1188,7 +1179,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               FilledButton(
                 onPressed: busy
                     ? null
-                    : () => _decide(context, ref, item, 'confirm'),
+                    : () => _decide(context, item, 'confirm'),
                 child: const LocalizedText('Confirm from waiting list'),
               ),
             if (item.status == 'pending_review') ...[
@@ -1196,7 +1187,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               FilledButton(
                 onPressed: busy
                     ? null
-                    : () => _decide(context, ref, item, 'confirm'),
+                    : () => _decide(context, item, 'confirm'),
                 child: LocalizedText(
                   'Approve request (${item.seatCount} spots)',
                 ),
@@ -1204,9 +1195,7 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               const SizedBox(height: SafraSpacing.sm),
               OutlinedButton(
                 style: safraOutlineButtonStyle(foreground: SafraColors.error),
-                onPressed: busy
-                    ? null
-                    : () => _decide(context, ref, item, 'reject'),
+                onPressed: busy ? null : () => _decide(context, item, 'reject'),
                 child: const LocalizedText('Reject with reason'),
               ),
             ],
@@ -1218,7 +1207,6 @@ class AgencyReservationDetailPage extends ConsumerWidget {
 
   Future<void> _decide(
     BuildContext context,
-    WidgetRef ref,
     AgencyReservation item,
     String decision,
   ) async {
@@ -1252,9 +1240,11 @@ class AgencyReservationDetailPage extends ConsumerWidget {
     if (!context.mounted) return;
     if (decision == 'reject' && reason == null) return;
     try {
-      await ref
-          .read(agencyReservationMutationProvider.notifier)
-          .decide(item.tripId, item.id, decision, reason: reason);
+      await context.read<AgencyDecisionsCubit>().decide(
+        item.id,
+        decision,
+        reason: reason,
+      );
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Request updated'));
@@ -1297,15 +1287,15 @@ class AgencyReservationDetailPage extends ConsumerWidget {
   }
 }
 
-class _AttachmentTile extends ConsumerStatefulWidget {
+class _AttachmentTile extends StatefulWidget {
   const _AttachmentTile({required this.file});
   final AnswerAttachment file;
 
   @override
-  ConsumerState<_AttachmentTile> createState() => _AttachmentTileState();
+  State<_AttachmentTile> createState() => _AttachmentTileState();
 }
 
-class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
+class _AttachmentTileState extends State<_AttachmentTile> {
   bool _busy = false;
 
   static const _imageTypes = {'image/jpeg', 'image/png', 'image/webp'};
@@ -1325,9 +1315,9 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
     }
     setState(() => _busy = true);
     try {
-      final bytes = await ref
-          .read(filesRepositoryProvider)
-          .downloadAttachment(file.id);
+      final bytes = await context.read<FilesRepository>().downloadAttachment(
+        file.id,
+      );
       if (!mounted) return;
       if (_imageTypes.contains(mimeType)) {
         await Navigator.of(context).push(
@@ -1336,9 +1326,7 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
           ),
         );
       } else {
-        final opened = await ref
-            .read(attachmentOpenerProvider)
-            .open(file, bytes);
+        final opened = await context.read<AttachmentOpener>().open(file, bytes);
         if (mounted && !opened) {
           ScaffoldMessenger.of(context).showSnackBar(
             SafraFeedback.error(
@@ -1362,9 +1350,9 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
     setState(() => _busy = true);
     try {
       final file = widget.file;
-      final bytes = await ref
-          .read(filesRepositoryProvider)
-          .downloadAttachment(file.id);
+      final bytes = await context.read<FilesRepository>().downloadAttachment(
+        file.id,
+      );
       if (!mounted) return;
       await FilePicker.saveFile(
         fileName: file.filename.split(RegExp(r'[/\\]')).last,
@@ -1474,22 +1462,32 @@ class _AttachmentImagePreview extends StatelessWidget {
   );
 }
 
-class AgencyParticipantsPage extends ConsumerStatefulWidget {
+class AgencyParticipantsPage extends StatefulWidget {
   const AgencyParticipantsPage({required this.tripId, super.key});
   final String tripId;
 
   @override
-  ConsumerState<AgencyParticipantsPage> createState() =>
-      _AgencyParticipantsPageState();
+  State<AgencyParticipantsPage> createState() => _AgencyParticipantsPageState();
 }
 
-class _AgencyParticipantsPageState
-    extends ConsumerState<AgencyParticipantsPage> {
+class _AgencyParticipantsPageState extends State<AgencyParticipantsPage> {
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final participants = ref.watch(agencyParticipantsProvider(widget.tripId));
+    return LoadView<List<AgencyRosterParticipant>>(
+      key: ValueKey(widget.tripId),
+      collection: 'agency_participants',
+      fetch: () =>
+          context.read<AppServices>().agencyParticipants(widget.tripId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    LoadState<List<AgencyRosterParticipant>> participants,
+  ) {
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Participants Roster'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
@@ -1500,7 +1498,7 @@ class _AgencyParticipantsPageState
           child: SafraErrorCard(
             message: _message(error),
             onRetry: () =>
-                ref.invalidate(agencyParticipantsProvider(widget.tripId)),
+                context.read<CacheChanges>().changed('agency_participants'),
           ),
         ),
         data: (items) {
@@ -1580,13 +1578,24 @@ class _AgencyParticipantsPageState
   }
 }
 
-class AgencyWaitingListPage extends ConsumerWidget {
+class AgencyWaitingListPage extends StatelessWidget {
   const AgencyWaitingListPage({required this.tripId, super.key});
   final String tripId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final waiting = ref.watch(agencyWaitingListProvider(tripId));
+  Widget build(BuildContext context) {
+    return LoadView<List<AgencyReservation>>(
+      key: ValueKey(tripId),
+      collection: 'agency_waiting_list',
+      fetch: () => context.read<AppServices>().agencyWaitingList(tripId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    LoadState<List<AgencyReservation>> waiting,
+  ) {
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Waiting List Queue'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
@@ -1596,7 +1605,8 @@ class AgencyWaitingListPage extends ConsumerWidget {
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () => ref.invalidate(agencyWaitingListProvider(tripId)),
+            onRetry: () =>
+                context.read<CacheChanges>().changed('agency_waiting_list'),
           ),
         ),
         data: (items) => ListView(
@@ -1676,16 +1686,15 @@ class AgencyWaitingListPage extends ConsumerWidget {
   }
 }
 
-class AgencyFormBuilderPage extends ConsumerStatefulWidget {
+class AgencyFormBuilderPage extends StatefulWidget {
   const AgencyFormBuilderPage({required this.tripId, super.key});
   final String tripId;
 
   @override
-  ConsumerState<AgencyFormBuilderPage> createState() =>
-      _AgencyFormBuilderPageState();
+  State<AgencyFormBuilderPage> createState() => _AgencyFormBuilderPageState();
 }
 
-class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
+class _AgencyFormBuilderPageState extends State<AgencyFormBuilderPage> {
   final _title = TextEditingController(text: 'Registration form');
   final _instructions = TextEditingController();
   final List<AgencyFormFieldDraft> _fields = [];
@@ -1714,8 +1723,16 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final loaded = ref.watch(agencyFormProvider(widget.tripId));
-    final savedForm = loaded.valueOrNull;
+    return LoadView<AgencyForm>(
+      key: ValueKey(widget.tripId),
+      collection: 'agency_form',
+      fetch: () => context.read<AppServices>().agencyForm(widget.tripId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<AgencyForm> loaded) {
+    final savedForm = loaded.value;
     if (!_initialized && savedForm != null) {
       _initialized = true;
       _revision = savedForm.revision;
@@ -1749,7 +1766,7 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
           padding: const EdgeInsets.all(SafraSpacing.screen),
           child: SafraErrorCard(
             message: _message(error),
-            onRetry: () => ref.invalidate(agencyFormProvider(widget.tripId)),
+            onRetry: () => context.read<CacheChanges>().changed('agency_form'),
           ),
         ),
         data: (form) {
@@ -1881,9 +1898,9 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
     }
     setState(() => _saving = true);
     try {
-      final repo = ref.read(agencyRepositoryProvider);
+      final actions = context.read<AgencyActionsCubit>();
       if (_dirty) {
-        final draft = await repo.saveFormDraft(widget.tripId, {
+        final draft = await actions.saveFormDraft(widget.tripId, {
           'expected_revision': _revision,
           'title': _title.text.trim(),
           'instructions': _instructions.text.trim().isEmpty
@@ -1897,19 +1914,17 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
         });
         _revision = draft.revision;
         _dirty = false;
-        if (mounted && publish) {
-          ref.invalidate(agencyFormProvider(widget.tripId));
-        }
+        if (!mounted) return;
       }
       if (publish) {
-        final current = await repo.publishForm(
+        final current = await actions.publishForm(
           widget.tripId,
           revision: _revision,
         );
         _revision = current.revision;
       }
       if (!mounted) return;
-      ref.invalidate(agencyFormProvider(widget.tripId));
+
       ScaffoldMessenger.of(context).showSnackBar(
         SafraFeedback.success(
           publish ? 'Registration form published' : 'Registration form saved',
@@ -1989,16 +2004,14 @@ class AgencyFormPreviewPage extends StatelessWidget {
   };
 }
 
-class AgencyAnnouncementPage extends ConsumerStatefulWidget {
+class AgencyAnnouncementPage extends StatefulWidget {
   const AgencyAnnouncementPage({required this.tripId, super.key});
   final String tripId;
   @override
-  ConsumerState<AgencyAnnouncementPage> createState() =>
-      _AgencyAnnouncementPageState();
+  State<AgencyAnnouncementPage> createState() => _AgencyAnnouncementPageState();
 }
 
-class _AgencyAnnouncementPageState
-    extends ConsumerState<AgencyAnnouncementPage> {
+class _AgencyAnnouncementPageState extends State<AgencyAnnouncementPage> {
   final _title = TextEditingController();
   final _body = TextEditingController();
   bool _urgent = false;
@@ -2085,7 +2098,7 @@ class _AgencyAnnouncementPageState
     }
     setState(() => _sending = true);
     try {
-      await ref.read(agencyRepositoryProvider).publishAnnouncement(
+      await context.read<AgencyActionsCubit>().publishAnnouncement(
         widget.tripId,
         {
           'title': _title.text.trim(),
@@ -2094,7 +2107,6 @@ class _AgencyAnnouncementPageState
         },
       );
       if (!mounted) return;
-      ref.invalidate(agencyAnnouncementsProvider(widget.tripId));
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Announcement published'));
       context.pop();
@@ -2109,16 +2121,16 @@ class _AgencyAnnouncementPageState
   }
 }
 
-class AgencyMediaPage extends ConsumerStatefulWidget {
+class AgencyMediaPage extends StatefulWidget {
   const AgencyMediaPage({required this.tripId, super.key});
 
   final String tripId;
 
   @override
-  ConsumerState<AgencyMediaPage> createState() => _AgencyMediaPageState();
+  State<AgencyMediaPage> createState() => _AgencyMediaPageState();
 }
 
-class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
+class _AgencyMediaPageState extends State<AgencyMediaPage> {
   double? _progress;
   bool _busy = false;
   String? _filename;
@@ -2127,7 +2139,15 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final cover = ref.watch(agencyCoverProvider(widget.tripId));
+    return LoadView<AgencyTripCover?>(
+      key: ValueKey(widget.tripId),
+      collection: 'agency_cover',
+      fetch: () => context.read<AppServices>().agencyCover(widget.tripId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<AgencyTripCover?> cover) {
     return Scaffold(
       appBar: AppBar(title: const LocalizedText('Trip media')),
       body: SafeArea(
@@ -2150,7 +2170,7 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
                 SafraErrorCard(
                   message: _message(error),
                   onRetry: () =>
-                      ref.invalidate(agencyCoverProvider(widget.tripId)),
+                      context.read<CacheChanges>().changed('agency_cover'),
                 ),
               ],
               data: (saved) => [
@@ -2268,31 +2288,27 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
       _progress = 0;
     });
     try {
-      await ref
-          .read(agencyRepositoryProvider)
-          .uploadTripImage(
-            widget.tripId,
-            _bytes!,
-            _filename!,
-            _mime!,
-            isCover: true,
-            replaceCoverId: saved?.fileId,
-            onSendProgress: (sent, total) {
-              if (mounted && total > 0) {
-                setState(() => _progress = sent / total);
-              }
-            },
-          );
+      await context.read<AgencyActionsCubit>().uploadCover(
+        widget.tripId,
+        _bytes!,
+        _filename!,
+        _mime!,
+
+        replaceCoverId: saved?.fileId,
+        onSendProgress: (sent, total) {
+          if (mounted && total > 0) {
+            setState(() => _progress = sent / total);
+          }
+        },
+      );
       if (!mounted) return;
       setState(_clearSelection);
-      ref.invalidate(agencyCoverProvider(widget.tripId));
-      ref.invalidate(tripDetailsProvider(widget.tripId));
-      ref.invalidate(exploreTripsProvider);
+
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Cover image uploaded'));
     } catch (error) {
       if (!mounted) return;
-      ref.invalidate(agencyCoverProvider(widget.tripId));
+      context.read<CacheChanges>().changed('agency_cover');
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.error(_message(error)));
     } finally {

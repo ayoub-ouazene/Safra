@@ -1,27 +1,26 @@
-import '../../l10n/localized_text.dart';
-import '../../l10n/catalog_labels.dart';
-import '../../l10n/formatters.dart';
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
-import '../../providers/api_providers.dart';
+import '../../data/repositories/trips_repository.dart';
+import '../../l10n/catalog_labels.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/localized_text.dart';
 
-class FilterPage extends ConsumerStatefulWidget {
+class FilterPage extends StatefulWidget {
   const FilterPage({super.key});
 
   @override
-  ConsumerState<FilterPage> createState() => _FilterPageState();
+  State<FilterPage> createState() => _FilterPageState();
 }
 
-class _FilterPageState extends ConsumerState<FilterPage> {
+class _FilterPageState extends State<FilterPage> {
   List<Map<String, dynamic>> _wilayas = const [];
   List<String> _categories = const [];
   String? _departure;
@@ -57,9 +56,10 @@ class _FilterPageState extends ConsumerState<FilterPage> {
       final categories =
           (jsonDecode(results[1]) as Map<String, dynamic>)['categories']
               as List<dynamic>;
-      final page = await ref
-          .read(tripsRepositoryProvider)
-          .listPublicTrips(limit: 1);
+      if (!mounted) return;
+      final page = await context.read<TripsRepository>().listPublicTrips(
+        limit: 1,
+      );
       if (!mounted) return;
       final floor = double.tryParse(page.minPriceDzd ?? '') ?? 0;
       final ceiling = double.tryParse(page.maxPriceDzd ?? '') ?? floor;

@@ -1,30 +1,26 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/network/api_client.dart';
-
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/reservation_models.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/reservation_detail_providers.dart';
-import '../../providers/reservation_providers.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 import '../booking_form/dynamic_answers.dart';
 import '../companions/participant_draft.dart';
+import '../shared_cubits.dart';
 
-class EditReservationPage extends ConsumerStatefulWidget {
+class EditReservationPage extends StatefulWidget {
   const EditReservationPage({super.key, required this.reservation});
   final ReservationDetails reservation;
   @override
-  ConsumerState<EditReservationPage> createState() => _EditReservationState();
+  State<EditReservationPage> createState() => _EditReservationState();
 }
 
-class _EditReservationState extends ConsumerState<EditReservationPage> {
+class _EditReservationState extends State<EditReservationPage> {
   final formKey = GlobalKey<FormState>();
   late final List<ParticipantDraft> participants;
   late final ParticipantDraft booking;
@@ -66,36 +62,32 @@ class _EditReservationState extends ConsumerState<EditReservationPage> {
       error = null;
     });
     try {
-      await ref
-          .read(reservationsRepositoryProvider)
-          .edit(
-            reservationId: reservation.id,
-            formVersionId: reservation.formVersionId!,
-            participants: [
-              for (final person in participants)
-                {
-                  'full_name': person.fullName.trim(),
-                  'phone_e164': person.phone,
-                  'email': person.email,
-                  'date_of_birth': person.dateOfBirth,
-                },
-            ],
-            bookingAnswers: answerPayload(
-              fields.where((f) => f.answerScope == 'booking').toList(),
-              booking,
-            ),
-            participantAnswers: [
-              for (var i = 0; i < participants.length; i++)
-                for (final answer in answerPayload(
-                  fields.where((f) => f.answerScope == 'participant').toList(),
-                  participants[i],
-                ))
-                  {...answer, 'participant_order': i + 1},
-            ],
-          );
+      await context.read<ReservationsCubit>().edit(
+        reservationId: reservation.id,
+        formVersionId: reservation.formVersionId!,
+        participants: [
+          for (final person in participants)
+            {
+              'full_name': person.fullName.trim(),
+              'phone_e164': person.phone,
+              'email': person.email,
+              'date_of_birth': person.dateOfBirth,
+            },
+        ],
+        bookingAnswers: answerPayload(
+          fields.where((f) => f.answerScope == 'booking').toList(),
+          booking,
+        ),
+        participantAnswers: [
+          for (var i = 0; i < participants.length; i++)
+            for (final answer in answerPayload(
+              fields.where((f) => f.answerScope == 'participant').toList(),
+              participants[i],
+            ))
+              {...answer, 'participant_order': i + 1},
+        ],
+      );
       if (!mounted) return;
-      ref.invalidate(reservationDetailsProvider(reservation.id));
-      ref.invalidate(myReservationsProvider);
       Navigator.of(context).pop();
     } on ApiException catch (failure) {
       if (mounted) setState(() => error = failure.message);

@@ -1,22 +1,24 @@
-import 'package:mobile/providers/api_providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/material.dart';
+
 import 'package:mobile/app/app_router.dart';
-import 'package:mobile/app/session_gate.dart';
-import 'package:mobile/core/storage/token_storage.dart';
-import 'package:mobile/data/repositories/auth_repository.dart';
-import 'package:drift/native.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/local_cache_database.dart';
-import 'package:mobile/providers/offline_cache_providers.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
+
+import '../support/test_services.dart';
 
 void main() {
   Widget testApp(Widget app) {
     final cache = LocalCacheDatabase(NativeDatabase.memory());
-    final connection = ConnectivityService(initialStatus: SafraConnection.online);
+    final connection = ConnectivityService(
+      initialStatus: SafraConnection.online,
+    );
     addTearDown(cache.close);
     addTearDown(connection.dispose);
     final dio = Dio()
@@ -41,19 +43,19 @@ void main() {
         ),
       );
     addTearDown(dio.close);
-    return ProviderScope(
-      overrides: [
-        dioProvider.overrideWithValue(dio),
-        localCacheDatabaseProvider.overrideWithValue(cache),
-        connectivityServiceProvider.overrideWithValue(connection),
-      ],
+    return testTree(
+      services: TestServices(
+        dio: dio,
+        localCacheDatabase: cache,
+        connectivityService: connection,
+      ),
       child: app,
     );
   }
 
-  SessionGate gate(SessionState state) {
+  SessionCubit gate(SessionState state) {
     final tokens = TokenStorage(const FlutterSecureStorage());
-    return SessionGate(
+    return SessionCubit(
       tokens,
       AuthRepository(Dio(), tokens),
       checkOnStart: false,
@@ -67,7 +69,7 @@ void main() {
     final router = buildAppRouter(session);
     addTearDown(() {
       router.dispose();
-      session.dispose();
+      session.close();
     });
     await tester.pumpWidget(testApp(MaterialApp.router(routerConfig: router)));
     for (final path in [
@@ -86,7 +88,7 @@ void main() {
     final router = buildAppRouter(session);
     addTearDown(() {
       router.dispose();
-      session.dispose();
+      session.close();
     });
     await tester.pumpWidget(testApp(MaterialApp.router(routerConfig: router)));
     await tester.pumpAndSettle();
@@ -102,7 +104,7 @@ void main() {
       final router = buildAppRouter(session);
       addTearDown(() {
         router.dispose();
-        session.dispose();
+        session.close();
       });
       await tester.pumpWidget(
         testApp(MaterialApp.router(routerConfig: router)),

@@ -1,22 +1,21 @@
 import 'dart:async';
 
-import 'package:mobile/features/agency/agency_repository.dart';
-
-import '../../support/session_backend.dart';
-
-import 'package:mobile/providers/notification_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:mobile/app/dependencies.dart';
 import 'package:mobile/features/agency/agency_models.dart';
-import 'package:mobile/features/agency/agency_provider.dart';
+import 'package:mobile/features/agency/agency_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
 import 'package:mobile/features/agency/presentation/agency_forms.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/agency/presentation/agency_widgets.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+
+import '../../support/session_backend.dart';
+import '../../support/test_services.dart';
 
 void main() {
   testWidgets('agency dashboard keeps its profile visible during refresh', (
@@ -30,39 +29,43 @@ void main() {
     );
     final pending = Completer<AgencyProfile>();
     var calls = 0;
-    final container = ProviderContainer(overrides: [
-      agencyProfileProvider.overrideWith((ref) {
+    final container = TestServices(
+      loadAgencyProfile: () {
         calls++;
         return calls == 1 ? Future.value(profile) : pending.future;
-      }),
-      agencyTripsProvider.overrideWith((ref) async => const []),
-      agencyRecentReservationsProvider.overrideWith((ref) async => const []),
-    ]);
+      },
+      loadAgencyTrips: () async => const [],
+      loadRecentReservations: () async => const [],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: AgencyDashboardPage()),
-    ));
+    await tester.pumpWidget(
+      SafraDependencies(
+        services: container,
+        child: const MaterialApp(home: AgencyDashboardPage()),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
-    container.invalidate(agencyProfileProvider);
+    container.changes.changed('agency_profile');
     await tester.pump();
     expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    pending.complete(AgencyProfile(
-      id: 'agency-1',
-      name: 'Nomad Updated',
-      phone: '+213550000000',
-      verificationStatus: 'unverified',
-    ));
+    pending.complete(
+      AgencyProfile(
+        id: 'agency-1',
+        name: 'Nomad Updated',
+        phone: '+213550000000',
+        verificationStatus: 'unverified',
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Nomad Updated'), findsOneWidget);
   });
 
   testWidgets('uses Trips in the Agency bottom navigation', (tester) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [notificationsProvider.overrideWith((ref) async => [])],
+      testTree(
+        services: TestServices(loadNotifications: () async => []),
         child: const MaterialApp(
           home: Scaffold(body: AgencyBottomBar(currentIndex: 1)),
         ),
@@ -84,14 +87,12 @@ void main() {
     );
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          agencyProfileProvider.overrideWith((ref) async => profile),
-          agencyTripsProvider.overrideWith((ref) async => const []),
-          agencyRecentReservationsProvider.overrideWith(
-            (ref) async => const [],
-          ),
-        ],
+      testTree(
+        services: TestServices(
+          loadAgencyProfile: () async => profile,
+          loadAgencyTrips: () async => const [],
+          loadRecentReservations: () async => const [],
+        ),
         child: const MaterialApp(home: AgencyDashboardPage()),
       ),
     );
@@ -153,14 +154,12 @@ void main() {
       });
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            agencyProfileProvider.overrideWith((ref) async => profile),
-            agencyTripsProvider.overrideWith((ref) async => [trip]),
-            agencyRecentReservationsProvider.overrideWith(
-              (ref) async => [reservation()],
-            ),
-          ],
+        testTree(
+          services: TestServices(
+            loadAgencyProfile: () async => profile,
+            loadAgencyTrips: () async => [trip],
+            loadRecentReservations: () async => [reservation()],
+          ),
           child: const MaterialApp(home: AgencyDashboardPage()),
         ),
       );
@@ -179,10 +178,10 @@ void main() {
       reservationStatus = 'confirmed';
       // Re-invalidation is the same operation performed by the mutation
       // controller after the backend decision succeeds.
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(AgencyDashboardPage)),
-      );
-      container.invalidate(agencyRecentReservationsProvider);
+      final container = tester
+          .element(find.byType(AgencyDashboardPage))
+          .read<AppServices>();
+      container.changes.changed('agency_reservations');
       await tester.pumpAndSettle();
 
       expect(
@@ -255,12 +254,10 @@ void main() {
       });
       addTearDown(backend.client.close);
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            agencyRepositoryProvider.overrideWithValue(
-              AgencyRepository(backend.client),
-            ),
-          ],
+        testTree(
+          services: TestServices(
+            agencyRepository: AgencyRepository(backend.client),
+          ),
           child: const MaterialApp(home: AgencyFormBuilderPage(tripId: 't')),
         ),
       );
@@ -289,59 +286,67 @@ void main() {
     },
   );
 
-  testWidgets('French form editor localizes actions and keeps saved question text', (
-    tester,
-  ) async {
-    final form = AgencyForm.fromJson({
-      'id': 'v1',
-      'trip_id': 't',
-      'version_number': 1,
-      'title': 'Documents',
-      'version_status': 'published',
-      'is_current': true,
-      'fields': [
-        {
-          'id': 'f1',
-          'field_key': 'proof',
-          'label': 'Evidence',
-          'field_type': 'text',
-          'answer_scope': 'booking',
-          'is_required': true,
-          'sort_order': 0,
-          'is_active': true,
-        },
-      ],
-    });
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [agencyFormProvider('t').overrideWith((ref) async => form)],
-        child: const MaterialApp(
-          locale: Locale('fr'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: AgencyFormBuilderPage(tripId: 't'),
+  testWidgets(
+    'French form editor localizes actions and keeps saved question text',
+    (tester) async {
+      final form = AgencyForm.fromJson({
+        'id': 'v1',
+        'trip_id': 't',
+        'version_number': 1,
+        'title': 'Documents',
+        'version_status': 'published',
+        'is_current': true,
+        'fields': [
+          {
+            'id': 'f1',
+            'field_key': 'proof',
+            'label': 'Evidence',
+            'field_type': 'text',
+            'answer_scope': 'booking',
+            'is_required': true,
+            'sort_order': 0,
+            'is_active': true,
+          },
+        ],
+      });
+      await tester.pumpWidget(
+        testTree(
+          services: TestServices(
+            loadAgencyForm: (id) async {
+              expect(id, 't');
+              return form;
+            },
+          ),
+          child: const MaterialApp(
+            locale: Locale('fr'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: AgencyFormBuilderPage(tripId: 't'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Questions d\'inscription'), findsOneWidget);
-    expect(
-      find.text('Publiez les modifications pour mettre à jour les questions des nouvelles réservations.'),
-      findsOneWidget,
-    );
-    expect(find.text('Evidence'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Enregistrer le brouillon'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Enregistrer le brouillon'), findsOneWidget);
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Questions d\'inscription'), findsOneWidget);
+      expect(
+        find.text(
+          'Publiez les modifications pour mettre à jour les questions des nouvelles réservations.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Evidence'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Enregistrer le brouillon'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Enregistrer le brouillon'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'agency sees the historical label and submitted file on a reservation',
@@ -375,11 +380,13 @@ void main() {
         ],
       });
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            agencyReservationProvider('r')
-                .overrideWith((ref) async => reservation),
-          ],
+        testTree(
+          services: TestServices(
+            loadAgencyReservation: (id) async {
+              expect(id, 'r');
+              return reservation;
+            },
+          ),
           child: const MaterialApp(
             home: AgencyReservationDetailPage(reservationId: 'r'),
           ),
@@ -395,8 +402,8 @@ void main() {
 
   testWidgets('renders an empty Agency trips state', (tester) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [notificationsProvider.overrideWith((ref) async => [])],
+      testTree(
+        services: TestServices(loadNotifications: () async => []),
         child: const MaterialApp(home: AgencyTripsPage()),
       ),
     );

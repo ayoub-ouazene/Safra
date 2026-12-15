@@ -1,22 +1,18 @@
 import 'package:dio/dio.dart';
-
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/network/api_client.dart';
-
-import '../../providers/reservation_providers.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/trip_models.dart';
-import '../../providers/api_providers.dart';
+import '../../l10n/localized_text.dart';
 import '../companions/participant_draft.dart';
+import '../shared_cubits.dart';
 import 'request_submitted_page.dart';
 
 class ReviewReservationPage extends StatelessWidget {
@@ -53,7 +49,7 @@ class ReviewReservationPage extends StatelessWidget {
   );
 }
 
-class _ReviewContent extends ConsumerStatefulWidget {
+class _ReviewContent extends StatefulWidget {
   const _ReviewContent({
     required this.tripId,
     required this.formVersionId,
@@ -72,10 +68,10 @@ class _ReviewContent extends ConsumerStatefulWidget {
   final Map<String, List<String>> bookingFileIds;
 
   @override
-  ConsumerState<_ReviewContent> createState() => _ReviewContentState();
+  State<_ReviewContent> createState() => _ReviewContentState();
 }
 
-class _ReviewContentState extends ConsumerState<_ReviewContent> {
+class _ReviewContentState extends State<_ReviewContent> {
   final String idempotencyKey = const Uuid().v4();
   bool submitting = false;
   String? error;
@@ -95,38 +91,35 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
           ),
         ),
       ];
-      final result = await ref
-          .read(reservationsRepositoryProvider)
-          .submit(
-            tripId: widget.tripId,
-            formVersionId: widget.formVersionId,
-            participants: widget.participants
-                .map(
-                  (person) => {
-                    'full_name': person.fullName.trim(),
-                    'phone_e164': person.phone,
-                    'email': person.email,
-                    'date_of_birth': person.dateOfBirth,
-                  },
-                )
-                .toList(growable: false),
-            bookingAnswers: widget.bookingAnswers
-                .map((answer) {
-                  final fieldId = answer['field_id'] as String;
-                  return {
-                    ...answer,
-                    'file_ids':
-                        widget.bookingFileIds[fieldId] ??
-                        answer['file_ids'] ??
-                        const <String>[],
-                  };
-                })
-                .toList(growable: false),
-            participantAnswers: answers,
-            idempotencyKey: idempotencyKey,
-          );
+      final result = await context.read<ReservationsCubit>().submit(
+        tripId: widget.tripId,
+        formVersionId: widget.formVersionId,
+        participants: widget.participants
+            .map(
+              (person) => {
+                'full_name': person.fullName.trim(),
+                'phone_e164': person.phone,
+                'email': person.email,
+                'date_of_birth': person.dateOfBirth,
+              },
+            )
+            .toList(growable: false),
+        bookingAnswers: widget.bookingAnswers
+            .map((answer) {
+              final fieldId = answer['field_id'] as String;
+              return {
+                ...answer,
+                'file_ids':
+                    widget.bookingFileIds[fieldId] ??
+                    answer['file_ids'] ??
+                    const <String>[],
+              };
+            })
+            .toList(growable: false),
+        participantAnswers: answers,
+        idempotencyKey: idempotencyKey,
+      );
       if (!mounted) return;
-      ref.invalidate(myReservationsProvider);
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => RequestSubmittedPage(

@@ -1,26 +1,19 @@
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
-import '../../providers/profile_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/reservation_detail_providers.dart';
-import '../../core/network/connectivity_service.dart';
-import '../../features/notifications/push_controller.dart';
+import '../../app/dependencies.dart';
+import '../../app/session_cubit.dart';
+import '../../l10n/localized_text.dart';
 import 'feedback/async_state_widgets.dart';
 
-class ProfileLogoutButton extends ConsumerStatefulWidget {
+class ProfileLogoutButton extends StatefulWidget {
   const ProfileLogoutButton({super.key, this.enabled = true});
   final bool enabled;
   @override
-  ConsumerState<ProfileLogoutButton> createState() =>
-      _ProfileLogoutButtonState();
+  State<ProfileLogoutButton> createState() => _ProfileLogoutButtonState();
 }
 
-class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
+class _ProfileLogoutButtonState extends State<ProfileLogoutButton> {
   bool _busy = false;
 
   Future<void> _logout() async {
@@ -43,19 +36,12 @@ class _ProfileLogoutButtonState extends ConsumerState<ProfileLogoutButton> {
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
-    final container = ProviderScope.containerOf(context, listen: false);
-    final push = ref.read(pushControllerProvider);
-    final auth = ref.read(authRepositoryProvider);
-    final localOnly = !ref.read(connectivityServiceProvider).canUseBackend;
+    final services = context.read<AppServices>();
     try {
-      await push.signOut();
-      await auth.logout(localOnly: localOnly);
-      // The route may have removed this button as soon as the session cleared.
-      container.invalidate(identityProvider);
-      container.invalidate(travelerProfileProvider);
-      container.invalidate(notificationsProvider);
-      container.invalidate(myReservationsProvider);
-      container.invalidate(reservationDetailsProvider);
+      await context.read<SessionCubit>().logout(
+        detachDevice: services.push.signOut,
+        localOnly: !services.connection.canUseBackend,
+      );
     } catch (_) {
       if (messenger.mounted) {
         messenger.showSnackBar(

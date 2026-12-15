@@ -3,25 +3,10 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api_config.dart';
 
 enum SafraConnection { checking, online, offline, backendUnavailable, syncing }
-
-final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
-  final service = ConnectivityService();
-  ref.onDispose(service.dispose);
-  service.start();
-  return service;
-});
-
-final connectionStatusProvider = Provider<SafraConnection>((ref) {
-  final service = ref.watch(connectivityServiceProvider);
-  service.addListener(ref.invalidateSelf);
-  ref.onDispose(() => service.removeListener(ref.invalidateSelf));
-  return service.status;
-});
 
 class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   ConnectivityService({

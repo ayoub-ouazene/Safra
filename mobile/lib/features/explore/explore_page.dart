@@ -1,40 +1,39 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-import '../../l10n/l10n.dart';
-import '../../l10n/catalog_labels.dart';
-
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/network/api_config.dart';
+import '../../app/dependencies.dart';
+import '../../app/startup_splash.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
-import '../../data/models/trip_models.dart';
-import '../../providers/api_providers.dart';
-import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/offline_banner.dart';
-import '../../core/network/connectivity_service.dart';
-import '../../core/storage/offline_cache_service.dart';
-import '../../providers/offline_cache_providers.dart';
-import '../../app/startup_splash.dart';
+import '../../core/widgets/safra_page_header.dart';
+import '../../data/models/trip_models.dart';
+import '../../data/repositories/trips_repository.dart';
+import '../../l10n/catalog_labels.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 import 'remote_trip_card.dart';
+import 'trip_explore_cubit.dart';
 
-class ExplorePage extends ConsumerStatefulWidget {
+class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key, this.initialFilters = const {}});
 
   final Map<String, String> initialFilters;
 
   @override
-  ConsumerState<ExplorePage> createState() => _ExplorePageState();
+  State<ExplorePage> createState() => _ExplorePageState();
 }
 
-class _ExplorePageState extends ConsumerState<ExplorePage> {
+class _ExplorePageState extends State<ExplorePage> {
   final _searchController = TextEditingController();
   Timer? _debounce;
   List<Map<String, String>> _wilayas = const [];
@@ -45,14 +44,14 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   String? _minPrice;
   String? _maxPrice;
   String _sortBy = 'starts_soon';
-  int _offset = 0;
-  final List<TripSearchResult> _items = [];
-  int _total = 0;
-  bool _loading = true;
-  bool _loadingMore = false;
-  bool _hasMore = false;
-  String? _error;
-  int _generation = 0;
+  late final _trips = TripExploreCubit(context.read<TripsRepository>());
+  late final _changes = context.read<CacheChanges>();
+  bool get _loading => _trips.state.isLoading;
+  bool get _loadingMore => _trips.state.loadingMore;
+  bool get _hasMore => _trips.state.hasMore;
+  List<TripSearchResult> get _items => _trips.state.items;
+  String? get _error => _trips.state.errorMessage;
+  int get _total => _trips.state.total;
   bool _manualRefresh = false;
 
   String _safeSort(String? sort) =>
@@ -76,6 +75,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     _maxPrice = widget.initialFilters['max_price_dzd'];
     _searchController.text = widget.initialFilters['query'] ?? '';
     _sortBy = _safeSort(widget.initialFilters['sort_by']);
+    _changes.addListener(_onChange);
     _loadWilayas();
     _loadTrips(reset: true);
   }
@@ -100,6 +100,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _changes.removeListener(_onChange);
+    _trips.close();
     _searchController.dispose();
     super.dispose();
   }
@@ -116,7 +118,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'The wilaya catalog could not be loaded.');
+        _trips.showCatalogError('The wilaya catalog could not be loaded.');
       }
     }
   }
@@ -125,87 +127,23 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     required bool reset,
     bool keepVisible = false,
   }) async {
-    if (!ApiConfig.useApi) {
-      setState(() {
-        _loading = false;
-        _loadingMore = false;
-        _error = 'Live trip service is not enabled. Start the backend and enable API mode.';
-        _items.clear();
-      });
-      markStartupContentReady(ref, context);
-      return;
-    }
-    if (!reset && (_loading || _loadingMore || !_hasMore)) return;
-    final generation = reset ? ++_generation : _generation;
-    final offset = reset ? 0 : _offset;
-    final query = _searchController.text.trim();
-    final sortBy = _sortBy;
-    setState(() {
-      if (reset) {
-        if (!keepVisible) {
-          _items.clear();
-          _offset = 0;
-        }
-        _loading = true;
-      } else {
-        _loadingMore = true;
-      }
-      _error = null;
-    });
-    try {
-      final page = await ref
-          .read(tripsRepositoryProvider)
-          .listPublicTrips(
-            query: query.isEmpty ? null : query,
-            departureWilayaCode: _departureCode,
-            destinationWilayaCode: _destinationCode,
-            categoryCode: _categoryCode,
-            durationDays: _durationDays,
-            minPriceDzd: _minPrice,
-            maxPriceDzd: _maxPrice,
-            sortBy: sortBy,
-            availableOnly: false,
-            limit: 20,
-            offset: offset,
-          );
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        if (reset) _items.clear();
-        _items.addAll(page.items);
-        _total = page.total;
-        _offset = page.offset + page.items.length;
-        _hasMore = page.hasMore;
-        _loading = false;
-        _loadingMore = false;
-      });
-    } on OfflineCacheMiss {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _loading = false;
-        _loadingMore = false;
-        _hasMore = false;
-        _error = _items.isNotEmpty ? null : 'offline_cache_miss';
-      });
-    } catch (_) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _loading = false;
-        _loadingMore = false;
-        _hasMore = false;
-        _error = _items.isNotEmpty
-            ? null
-            : 'Could not load trips. Check your connection and retry.';
-      });
-    } finally {
-      if (mounted && generation == _generation && !_loading) {
-        markStartupContentReady(ref, context);
-      }
-    }
+    final filters = TripExploreFilters(
+      query: _searchController.text.trim(),
+      departureCode: _departureCode,
+      destinationCode: _destinationCode,
+      categoryCode: _categoryCode,
+      durationDays: _durationDays,
+      minPrice: _minPrice,
+      maxPrice: _maxPrice,
+      sortBy: _sortBy,
+    );
+    await _trips.load(reset: reset, keepVisible: keepVisible, search: filters);
+    if (mounted && !_loading) markStartupContentReady(context);
   }
 
   void _onSearchChanged(String value) {
     _debounce?.cancel();
-    ++_generation;
+    _trips.cancelPendingLoad();
     _debounce = Timer(
       const Duration(milliseconds: 350),
       () => _loadTrips(reset: true),
@@ -214,8 +152,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   Future<void> _chooseWilaya({required bool departure}) async {
     if (_wilayas.length != 58) {
-      setState(
-        () => _error = 'The local Wilaya catalog is unavailable or incomplete.',
+      _trips.showCatalogError(
+        'The local Wilaya catalog is unavailable or incomplete.',
       );
       return;
     }
@@ -239,14 +177,26 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     _loadTrips(reset: true);
   }
 
+  void _onChange() {
+    if (_changes.collection == 'public_trips' &&
+        !_manualRefresh &&
+        !_loading &&
+        mounted) {
+      _loadTrips(reset: true, keepVisible: true);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
-    ref.watch(connectionStatusProvider);
-    ref.listen<int>(cacheCollectionRevisionProvider('public_trips'), (_, _) {
-      if (!_manualRefresh && !_loading && mounted) {
-        _loadTrips(reset: true, keepVisible: true);
-      }
-    });
+  Widget build(BuildContext context) =>
+      BlocBuilder<TripExploreCubit, TripExploreState>(
+        bloc: _trips,
+        builder: (context, state) => ListenableBuilder(
+          listenable: context.read<AppServices>().connection,
+          builder: (context, _) => _page(),
+        ),
+      );
+
+  Widget _page() {
     return Scaffold(
       appBar: const SafraPageAppBar(title: 'Explore Algeria', showBack: false),
       body: SafeArea(
@@ -276,7 +226,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         onRefresh: () async {
           _manualRefresh = true;
           try {
-            await ref.read(offlineCacheProvider).invalidateCollections([
+            await context.read<OfflineCacheService>().invalidateCollections([
               'public_trips',
             ], discardSaved: false);
             if (mounted) await _loadTrips(reset: true, keepVisible: true);
@@ -297,9 +247,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               style: SafraTypography.secondary,
             ),
             ListenableBuilder(
-              listenable: ref.read(connectivityServiceProvider),
+              listenable: context.read<AppServices>().connection,
               builder: (context, _) =>
-                  !ref.read(connectivityServiceProvider).showingSavedData
+                  !context.read<AppServices>().connection.showingSavedData
                   ? const SizedBox.shrink()
                   : const Text(
                       'Offline results include only previously loaded pages and searches.',
@@ -360,9 +310,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               children: [
                 Expanded(
                   child: ListenableBuilder(
-                    listenable: ref.read(connectivityServiceProvider),
+                    listenable: context.read<AppServices>().connection,
                     builder: (context, _) => LocalizedText(
-                      !ref.read(connectivityServiceProvider).showingSavedData
+                      !context.read<AppServices>().connection.showingSavedData
                           ? (_total == 1 ? '1 trip' : '$_total trips')
                           : context.l10n.integrationSavedTripCount(
                               _items.length,
@@ -447,8 +397,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: RemoteTripCard(
                     result: result,
-                    offline: ref
-                        .read(connectivityServiceProvider)
+                    offline: context
+                        .read<AppServices>()
+                        .connection
                         .showingSavedData,
                   ),
                 ),

@@ -1,10 +1,5 @@
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../providers/reservation_providers.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -13,9 +8,11 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../l10n/localized_text.dart';
+import '../shared_cubits.dart';
 import 'reservation_details_page.dart';
 
-class RequestSubmittedPage extends ConsumerWidget {
+class RequestSubmittedPage extends StatelessWidget {
   const RequestSubmittedPage({
     super.key,
     required this.reservationId,
@@ -32,7 +29,7 @@ class RequestSubmittedPage extends ConsumerWidget {
   final int seatCount;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context) => Scaffold(
     appBar: const SafraPageAppBar(title: 'Request sent'),
     body: SafeArea(
       child: ListView(
@@ -84,7 +81,7 @@ class RequestSubmittedPage extends ConsumerWidget {
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () {
-              ref.invalidate(myReservationsProvider);
+              context.read<ReservationsCubit>().refresh();
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
                   builder: (_) =>
@@ -97,7 +94,7 @@ class RequestSubmittedPage extends ConsumerWidget {
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: () {
-              ref.invalidate(myReservationsProvider);
+              context.read<ReservationsCubit>().refresh();
               context.go('/traveler?tab=1');
             },
             child: const LocalizedText('All my reservations'),

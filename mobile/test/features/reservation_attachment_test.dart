@@ -5,20 +5,20 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/data/models/registration_models.dart';
 import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/data/repositories/files_repository.dart';
-import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/features/agency/agency_models.dart';
-import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
-import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/features/agency/presentation/attachment_opener.dart';
 import 'package:mobile/features/booking_form/dynamic_answers.dart';
 import 'package:mobile/features/companions/participant_draft.dart';
-import 'package:mobile/providers/api_providers.dart';
+import 'package:mobile/l10n/app_localizations.dart';
+
+import '../support/test_services.dart';
 
 void main() {
   test(
@@ -243,13 +243,15 @@ void main() {
     final repository = _StubFilesRepository();
     final opener = _StubAttachmentOpener();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          agencyReservationProvider('r')
-              .overrideWith((ref) async => _reservation('application/pdf')),
-          filesRepositoryProvider.overrideWithValue(repository),
-          attachmentOpenerProvider.overrideWithValue(opener),
-        ],
+      testTree(
+        services: TestServices(
+          loadAgencyReservation: (id) async {
+            expect(id, 'r');
+            return _reservation('application/pdf');
+          },
+          filesRepository: repository,
+          attachmentOpener: opener,
+        ),
         child: const MaterialApp(
           home: AgencyReservationDetailPage(reservationId: 'r'),
         ),
@@ -271,12 +273,14 @@ void main() {
   ) async {
     final repository = _StubFilesRepository();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          agencyReservationProvider('r')
-              .overrideWith((ref) async => _reservation('image/png')),
-          filesRepositoryProvider.overrideWithValue(repository),
-        ],
+      testTree(
+        services: TestServices(
+          loadAgencyReservation: (id) async {
+            expect(id, 'r');
+            return _reservation('image/png');
+          },
+          filesRepository: repository,
+        ),
         child: const MaterialApp(
           home: AgencyReservationDetailPage(reservationId: 'r'),
         ),
@@ -297,13 +301,14 @@ void main() {
   ) async {
     final repository = _StubFilesRepository();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          agencyReservationProvider('r').overrideWith(
-            (ref) async => _reservation('application/octet-stream'),
-          ),
-          filesRepositoryProvider.overrideWithValue(repository),
-        ],
+      testTree(
+        services: TestServices(
+          loadAgencyReservation: (id) async {
+            expect(id, 'r');
+            return _reservation('application/octet-stream');
+          },
+          filesRepository: repository,
+        ),
         child: const MaterialApp(
           home: AgencyReservationDetailPage(reservationId: 'r'),
         ),
@@ -317,13 +322,15 @@ void main() {
 
     repository.error = const ApiException('Missing', 404);
     await tester.pumpWidget(
-      ProviderScope(
+      testTree(
         key: const ValueKey('missing'),
-        overrides: [
-          agencyReservationProvider('r')
-              .overrideWith((ref) async => _reservation('application/pdf')),
-          filesRepositoryProvider.overrideWithValue(repository),
-        ],
+        services: TestServices(
+          loadAgencyReservation: (id) async {
+            expect(id, 'r');
+            return _reservation('application/pdf');
+          },
+          filesRepository: repository,
+        ),
         child: const MaterialApp(
           home: AgencyReservationDetailPage(reservationId: 'r'),
         ),
@@ -342,13 +349,15 @@ void main() {
     repository.pending = pending.future;
     final opener = _StubAttachmentOpener();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          agencyReservationProvider('r')
-              .overrideWith((ref) async => _reservation('application/pdf')),
-          filesRepositoryProvider.overrideWithValue(repository),
-          attachmentOpenerProvider.overrideWithValue(opener),
-        ],
+      testTree(
+        services: TestServices(
+          loadAgencyReservation: (id) async {
+            expect(id, 'r');
+            return _reservation('application/pdf');
+          },
+          filesRepository: repository,
+          attachmentOpener: opener,
+        ),
         child: const MaterialApp(
           home: AgencyReservationDetailPage(reservationId: 'r'),
         ),
@@ -365,14 +374,17 @@ void main() {
     expect(opener.launches, 1);
   });
 
-  testWidgets('French attachment actions keep the original filename', (tester) async {
+  testWidgets('French attachment actions keep the original filename', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          agencyReservationProvider('r').overrideWith(
-            (ref) async => _reservation('application/pdf'),
-          ),
-        ],
+      testTree(
+        services: TestServices(
+          loadAgencyReservation: (id) async {
+            expect(id, 'r');
+            return _reservation('application/pdf');
+          },
+        ),
         child: const MaterialApp(
           locale: Locale('fr'),
           supportedLocales: AppLocalizations.supportedLocales,

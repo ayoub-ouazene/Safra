@@ -1,25 +1,25 @@
-import '../../l10n/localized_text.dart';
-import '../../l10n/formatters.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../app/dependencies.dart';
+import '../../app/startup_splash.dart';
+import '../../core/state/load_cubit.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/last_synced_label.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
-import '../../core/storage/offline_cache_service.dart';
-import '../../core/network/connectivity_service.dart';
-import '../../providers/trip_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/offline_cache_providers.dart';
-import '../../core/widgets/last_synced_label.dart';
-import '../../app/startup_splash.dart';
-import '../reservations/reservation_details_page.dart';
+import '../../data/models/trip_models.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/localized_text.dart';
 import '../booking_form/registration_form_page.dart';
+import '../reservations/reservation_details_page.dart';
+import '../shared_cubits.dart';
 
 class TripDetailsPage extends StatelessWidget {
   const TripDetailsPage({super.key, required this.tripId});
@@ -29,23 +29,29 @@ class TripDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) => _TripDetailsContent(tripId: tripId);
 }
 
-class _TripDetailsContent extends ConsumerWidget {
+class _TripDetailsContent extends StatelessWidget {
   const _TripDetailsContent({required this.tripId});
   final String tripId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final connection = ref.read(connectivityServiceProvider);
-    final tripState = ref.watch(tripDetailsProvider(tripId));
-    if (tripState.valueOrNull != null || !tripState.isLoading) {
-      markStartupContentReady(
-        ref,
-        context,
-        routePath: '/traveler/trip-details',
-      );
+  Widget build(BuildContext context) {
+    return LoadView<Trip?>(
+      key: ValueKey(tripId),
+      collection: 'public_trip_detail',
+      accountScoped: false,
+      fetch: () => context.read<AppServices>().tripDetails(tripId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<Trip?> tripState) {
+    final connection = context.read<AppServices>().connection;
+
+    if (tripState.value != null || !tripState.isLoading) {
+      markStartupContentReady(context, routePath: '/traveler/trip-details');
     }
-    final reservations = ref.watch(myReservationsProvider);
-    final matching = reservations.valueOrNull
+    final reservations = context.watch<ReservationsCubit>().current;
+    final matching = reservations.value
         ?.where(
           (item) =>
               item.tripId == tripId &&
@@ -65,19 +71,19 @@ class _TripDetailsContent extends ConsumerWidget {
         fallbackPath: '/traveler',
       ),
       body: tripState.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => error is OfflineCacheMiss
             ? _MessageState(
                 title: "You're offline",
                 message: error.toString(),
-                onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
+                onRetry: () =>
+                    context.read<CacheChanges>().changed('public_trip_detail'),
               )
             : _MessageState(
                 title: 'Trip details unavailable',
                 message: 'Please check your connection and try again.',
-                onRetry: () => ref.invalidate(tripDetailsProvider(tripId)),
+                onRetry: () =>
+                    context.read<CacheChanges>().changed('public_trip_detail'),
               ),
         data: (trip) {
           if (trip == null) {
@@ -237,7 +243,7 @@ class _TripDetailsContent extends ConsumerWidget {
                         ),
                       )
                     else if (reservations.isLoading &&
-                        reservations.valueOrNull == null)
+                        reservations.value == null)
                       const Center(child: CircularProgressIndicator())
                     else if (reservations.hasError)
                       Column(
@@ -247,7 +253,7 @@ class _TripDetailsContent extends ConsumerWidget {
                           ),
                           TextButton(
                             onPressed: () =>
-                                ref.invalidate(myReservationsProvider),
+                                context.read<ReservationsCubit>().refresh(),
                             child: const LocalizedText(
                               'Retry reservation check',
                             ),

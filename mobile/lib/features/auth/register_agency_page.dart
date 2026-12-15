@@ -1,24 +1,23 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/network/api_client.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
+import '../../app/dependencies.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 import '../profile/traveler_contact_fields.dart';
+import '../shared_cubits.dart';
+import 'auth_cubit.dart';
 import 'auth_layout.dart';
 
-class RegisterAgencyPage extends ConsumerStatefulWidget {
+class RegisterAgencyPage extends StatefulWidget {
   const RegisterAgencyPage({super.key});
 
   @override
-  ConsumerState<RegisterAgencyPage> createState() => _RegisterAgencyPageState();
+  State<RegisterAgencyPage> createState() => _RegisterAgencyPageState();
 }
 
-class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
+class _RegisterAgencyPageState extends State<RegisterAgencyPage> {
   final _formKey = GlobalKey<FormState>();
   final _errorKey = GlobalKey();
   final _agencyName = TextEditingController();
@@ -31,9 +30,8 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   final _description = TextEditingController();
   final _website = TextEditingController();
   String? _wilaya;
-  bool _submitting = false;
+  late final _auth = AuthCubit(context.read<AppServices>().auth);
   bool _showPassword = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -50,67 +48,40 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
     ]) {
       controller.dispose();
     }
+    _auth.close();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_submitting || !_formKey.currentState!.validate()) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerAgency(
-            email: _email.text.trim(),
-            password: _password.text,
-            agencyName: _agencyName.text.trim(),
-            contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
-            wilayaCode: _wilaya,
-            city: _city.text.trim(),
-            address: _address.text.trim(),
-            description: _description.text.trim(),
-            website: _website.text.trim(),
-          );
-      if (!mounted) return;
-      ref.invalidate(notificationsProvider);
-    } on ApiException catch (error) {
-      final details = error.details;
-      final fields = details is List
-          ? details
-                .whereType<Map>()
-                .map((item) {
-                  final loc = item['location'];
-                  final name = loc is List && loc.isNotEmpty
-                      ? loc.last.toString().replaceAll('_', ' ')
-                      : 'Field';
-                  return '$name: ${item['message']}';
-                })
-                .join('\n')
-          : '';
-      if (mounted) {
-        setState(() => _error = fields.isEmpty ? error.message : fields);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Registration could not be completed.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-        if (_error != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final target = _errorKey.currentContext;
-            if (target != null) Scrollable.ensureVisible(target);
-          });
-        }
-      }
-    }
+    if (_auth.state.isSubmitting || !_formKey.currentState!.validate()) return;
+    await _auth.registerAgency(
+      email: _email.text.trim(),
+      password: _password.text,
+      agencyName: _agencyName.text.trim(),
+      contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
+      wilayaCode: _wilaya,
+      city: _city.text.trim(),
+      address: _address.text.trim(),
+      description: _description.text.trim(),
+      website: _website.text.trim(),
+    );
   }
 
   @override
-  Widget build(BuildContext context) => AuthLayout(
+  Widget build(BuildContext context) => BlocConsumer<AuthCubit, AuthState>(
+    listener: (context, state) {
+      if (state.status == AuthStatus.failed) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final target = _errorKey.currentContext;
+          if (target != null) Scrollable.ensureVisible(target);
+        });
+      }
+    },
+    bloc: _auth,
+    builder: (context, state) => _form(context, state),
+  );
+
+  Widget _form(BuildContext context, AuthState state) => AuthLayout(
     eyebrow: 'BUILD YOUR NEXT EXPEDITION',
     title: 'Create an agency account',
     subtitle:
@@ -120,8 +91,8 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_error != null) ...[
-            _ErrorText(key: _errorKey, message: _error!),
+          if (state.errorMessage != null) ...[
+            _ErrorText(key: _errorKey, message: state.errorMessage!),
             const SizedBox(height: 16),
           ],
           TextFormField(
@@ -221,8 +192,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             ),
             items: [
               for (final w
-                  in ref.watch(residenceWilayasProvider).valueOrNull ??
-                      const [])
+                  in context.watch<WilayasCubit>().current.value ?? const [])
                 DropdownMenuItem<String>(value: w.code, child: Text(w.label)),
             ],
             onChanged: (v) => setState(() => _wilaya = v),
@@ -248,8 +218,8 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           ],
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: _submitting ? null : _submit,
-            child: _submitting
+            onPressed: state.isSubmitting ? null : _submit,
+            child: state.isSubmitting
                 ? const SizedBox.square(
                     dimension: 20,
                     child: CircularProgressIndicator(

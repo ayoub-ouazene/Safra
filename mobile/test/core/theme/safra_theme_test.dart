@@ -2,17 +2,18 @@ import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/storage/token_storage.dart';
-import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/core/widgets/safra_logo.dart';
 import 'package:mobile/core/widgets/safra_page_header.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
+
+import '../../support/test_services.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,19 +48,19 @@ void main() {
 
   testWidgets('renders the English Safra welcome foundation', (tester) async {
     final tokens = TokenStorage(const FlutterSecureStorage());
-    final gate = SessionGate(
+    final gate = SessionCubit(
       tokens,
       AuthRepository(Dio(), tokens),
       checkOnStart: false,
     )..setStateForTest(SessionState.guest);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sessionGateProvider.overrideWithValue(gate)],
+      testTree(
+        services: TestServices(sessionGate: gate),
         child: const SafraApp(),
       ),
     );
     await tester.pumpAndSettle();
-    addTearDown(gate.dispose);
+    addTearDown(gate.close);
 
     expect(
       find.text('Discover and share your next expedition'),

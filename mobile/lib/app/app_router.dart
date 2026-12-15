@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
-
-import '../l10n/localized_text.dart';
-
 import 'package:go_router/go_router.dart';
 
+import '../core/theme/safra_colors.dart';
 import '../features/agency/presentation/agency_pages.dart';
+import '../features/announcements/trip_announcements_page.dart';
 import '../features/auth/account_type_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/filters/filter_page.dart';
-import '../features/announcements/trip_announcements_page.dart';
+import '../features/profile/profile_page.dart';
 import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
-import '../features/profile/profile_page.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
-import 'session_gate.dart';
-import '../core/theme/safra_colors.dart';
+import '../l10n/localized_text.dart';
+import 'session_cubit.dart';
 
 CustomTransitionPage<void> _pageTransition({
   required Widget child,
@@ -76,10 +74,10 @@ String _loginRedirect(GoRouterState state) {
   return Uri(path: '/login', queryParameters: {'from': from}).toString();
 }
 
-GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
+GoRouter buildAppRouter(SessionCubit gate, {String initialLocation = '/'}) {
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: gate,
+    refreshListenable: gate.refresh,
     redirect: (context, state) {
       final path = state.uri.path;
       final agencyRoute = _isAgencyRoute(path);
@@ -89,8 +87,8 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
           path == '/register' ||
           path.startsWith('/register/');
 
-      if (gate.state == SessionState.checking ||
-          gate.state == SessionState.unavailable) {
+      if (gate.status == SessionState.checking ||
+          gate.status == SessionState.unavailable) {
         return path == '/session'
             ? null
             : Uri(
@@ -107,9 +105,9 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
             !origin.hasScheme &&
             !origin.hasAuthority &&
             origin.path == '/login';
-        if (gate.state == SessionState.agency ||
-            gate.state == SessionState.traveler) {
-          final home = gate.state == SessionState.agency
+        if (gate.status == SessionState.agency ||
+            gate.status == SessionState.traveler) {
+          final home = gate.status == SessionState.agency
               ? '/agency'
               : '/traveler';
           return login
@@ -120,7 +118,7 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
         return '/';
       }
 
-      if (gate.state == SessionState.agency) {
+      if (gate.status == SessionState.agency) {
         if (travelerRoute) return '/';
         if (path == '/' || publicAuthRoute) {
           return _roleDestination(state.uri, '/agency');
@@ -128,7 +126,7 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
         return null;
       }
 
-      if (gate.state == SessionState.traveler) {
+      if (gate.status == SessionState.traveler) {
         if (agencyRoute) return '/?blocked=agency';
         if (path == '/' || publicAuthRoute) {
           if (state.uri.queryParameters['blocked'] == 'agency') return null;
@@ -145,10 +143,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       GoRoute(
         path: '/session',
         builder: (context, state) => ListenableBuilder(
-          listenable: gate,
+          listenable: gate.refresh,
           builder: (context, _) => Scaffold(
             body: Center(
-              child: gate.state == SessionState.unavailable
+              child: gate.status == SessionState.unavailable
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

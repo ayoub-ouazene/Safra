@@ -1,49 +1,39 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/storage/offline_cache_service.dart';
-import '../../core/widgets/offline_banner.dart';
-
-import 'package:flutter/material.dart';
-
-import '../../core/widgets/feedback/async_state_widgets.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../data/models/profile_models.dart';
-import '../../core/widgets/traveler_bottom_bar.dart';
-
-import 'package:go_router/go_router.dart';
-
-import 'traveler_contact_fields.dart';
-import '../../core/widgets/profile_logout_button.dart';
-import '../../core/widgets/language_setting_tile.dart';
-import '../../core/widgets/push_setting_tile.dart';
-import '../../l10n/localized_text.dart';
-import '../../l10n/translation_lookup.dart';
-
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
+import '../../core/widgets/language_setting_tile.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/widgets/profile_logout_button.dart';
+import '../../core/widgets/push_setting_tile.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/profile_providers.dart';
+import '../../core/widgets/traveler_bottom_bar.dart';
+import '../../data/models/profile_models.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
+import '../shared_cubits.dart';
+import 'traveler_contact_fields.dart';
 
-final localNotificationPreferenceProvider = StateProvider<bool>((ref) => true);
-
-class ProfilePage extends ConsumerWidget {
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final identity = ref.watch(identityProvider);
-    final profile = ref.watch(travelerProfileProvider);
+  Widget build(BuildContext context) {
+    final identity = context.watch<IdentityCubit>().current;
+    final profile = context.watch<TravelerProfileCubit>().current;
     final loading =
-        (identity.isLoading && identity.valueOrNull == null) ||
-        (profile.isLoading && profile.valueOrNull == null);
+        (identity.isLoading && identity.value == null) ||
+        (profile.isLoading && profile.value == null);
     final failed = identity.hasError || profile.hasError;
-    final person = profile.valueOrNull;
-    final wilayas = ref.watch(residenceWilayasProvider).valueOrNull;
+    final person = profile.value;
+    final wilayas = context.watch<WilayasCubit>().current.value;
     return Scaffold(
       appBar: const SafraPageAppBar(title: _Copy.title, showBack: false),
       body: SafeArea(
@@ -63,15 +53,13 @@ class ProfilePage extends ConsumerWidget {
                       ),
                     ),
                   )
-                else if (failed ||
-                    person == null ||
-                    identity.valueOrNull == null)
+                else if (failed || person == null || identity.value == null)
                   identity.error is OfflineCacheMiss ||
                           profile.error is OfflineCacheMiss
                       ? SafraOfflineEmptyCard(
                           onRetry: () {
-                            ref.invalidate(identityProvider);
-                            ref.invalidate(travelerProfileProvider);
+                            context.read<IdentityCubit>().refresh();
+                            context.read<TravelerProfileCubit>().refresh();
                           },
                         )
                       : Column(
@@ -80,8 +68,8 @@ class ProfilePage extends ConsumerWidget {
                             const LocalizedText(_Copy.loadError),
                             TextButton(
                               onPressed: () {
-                                ref.invalidate(identityProvider);
-                                ref.invalidate(travelerProfileProvider);
+                                context.read<IdentityCubit>().refresh();
+                                context.read<TravelerProfileCubit>().refresh();
                               },
                               child: const LocalizedText(_Copy.retry),
                             ),
@@ -194,15 +182,14 @@ class ProfilePage extends ConsumerWidget {
   }
 }
 
-class TravelerEditProfilePage extends ConsumerStatefulWidget {
+class TravelerEditProfilePage extends StatefulWidget {
   const TravelerEditProfilePage({super.key});
 
   @override
-  ConsumerState<TravelerEditProfilePage> createState() =>
-      _TravelerEditProfileState();
+  State<TravelerEditProfilePage> createState() => _TravelerEditProfileState();
 }
 
-class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
+class _TravelerEditProfileState extends State<TravelerEditProfilePage> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _city = TextEditingController();
@@ -241,17 +228,14 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      await ref
-          .read(profileRepositoryProvider)
-          .updateTravelerProfile(
-            fullName: _name.text.trim(),
-            homeCity: _city.text.trim(),
-            phone: normalizedAlgerianPhone(_phone.text),
-            dateOfBirth: _birthDate == null ? null : calendarDate(_birthDate!),
-            homeWilayaCode: _wilaya,
-          );
+      await context.read<TravelerProfileCubit>().save(
+        fullName: _name.text.trim(),
+        homeCity: _city.text.trim(),
+        phone: normalizedAlgerianPhone(_phone.text),
+        dateOfBirth: _birthDate == null ? null : calendarDate(_birthDate!),
+        homeWilayaCode: _wilaya,
+      );
       if (!mounted) return;
-      ref.invalidate(travelerProfileProvider);
       _returnToProfile();
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Profile updated'));
@@ -308,78 +292,74 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                ref
-                    .watch(travelerProfileProvider)
-                    .when(
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (error, _) => SafraErrorCard(
-                        message: error is OfflineCacheMiss
-                            ? OfflineCacheMiss.message
-                            : _Copy.loadError,
-                        onRetry: () => ref.invalidate(travelerProfileProvider),
-                      ),
-                      data: (person) {
-                        _prefill(person);
-                        return Form(
-                          key: _form,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              TextFormField(
-                                controller: _name,
-                                enabled: !_saving,
-                                maxLength: 160,
-                                textCapitalization: TextCapitalization.words,
-                                decoration: InputDecoration(
-                                  labelText: translateUi(
-                                    context,
-                                    _Copy.fullName,
-                                  ),
-                                ),
-                                validator: (value) =>
-                                    value == null || !hasNameLetter(value)
-                                    ? translateUi(context, _Copy.nameRequired)
-                                    : null,
-                              ),
-                              const SizedBox(height: 12),
-                              TravelerContactFields(
-                                phone: _phone,
-                                birthDate: _birthDate,
-                                wilaya: _wilaya,
-                                enabled: !_saving,
-                                requiredFields: false,
-                                requirePhone: person.phone != null,
-                                onDate: (d) => setState(() => _birthDate = d),
-                                onWilaya: (w) => setState(() => _wilaya = w),
-                              ),
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                controller: _city,
-                                enabled: !_saving,
-                                maxLength: 120,
-                                textCapitalization: TextCapitalization.words,
-                                decoration: InputDecoration(
-                                  labelText: translateUi(context, _Copy.city),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: _saving ? null : _returnToProfile,
-                                child: const LocalizedText(_Copy.cancel),
-                              ),
-                              const SizedBox(height: 8),
-                              FilledButton(
-                                onPressed: _saving ? null : _save,
-                                child: LocalizedText(
-                                  _saving ? _Copy.saving : _Copy.save,
-                                ),
-                              ),
-                            ],
+                context.watch<TravelerProfileCubit>().current.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => SafraErrorCard(
+                    message: error is OfflineCacheMiss
+                        ? OfflineCacheMiss.message
+                        : _Copy.loadError,
+                    onRetry: () =>
+                        context.read<TravelerProfileCubit>().refresh(),
+                  ),
+                  data: (person) {
+                    _prefill(person);
+                    return Form(
+                      key: _form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: _name,
+                            enabled: !_saving,
+                            maxLength: 160,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: InputDecoration(
+                              labelText: translateUi(context, _Copy.fullName),
+                            ),
+                            validator: (value) =>
+                                value == null || !hasNameLetter(value)
+                                ? translateUi(context, _Copy.nameRequired)
+                                : null,
                           ),
-                        );
-                      },
-                    ),
+                          const SizedBox(height: 12),
+                          TravelerContactFields(
+                            phone: _phone,
+                            birthDate: _birthDate,
+                            wilaya: _wilaya,
+                            enabled: !_saving,
+                            requiredFields: false,
+                            requirePhone: person.phone != null,
+                            onDate: (d) => setState(() => _birthDate = d),
+                            onWilaya: (w) => setState(() => _wilaya = w),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _city,
+                            enabled: !_saving,
+                            maxLength: 120,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: InputDecoration(
+                              labelText: translateUi(context, _Copy.city),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: _saving ? null : _returnToProfile,
+                            child: const LocalizedText(_Copy.cancel),
+                          ),
+                          const SizedBox(height: 8),
+                          FilledButton(
+                            onPressed: _saving ? null : _save,
+                            child: LocalizedText(
+                              _saving ? _Copy.saving : _Copy.save,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),

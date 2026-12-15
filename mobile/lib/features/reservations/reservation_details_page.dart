@@ -1,47 +1,50 @@
-import '../../l10n/localized_text.dart';
-import '../../l10n/formatters.dart';
-import '../../l10n/ui_translation.dart';
-import '../../l10n/translation_lookup.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../app/dependencies.dart';
+import '../../app/startup_splash.dart';
 import '../../core/network/api_client.dart';
-
-import '../../core/widgets/feedback/async_state_widgets.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../core/theme/safra_spacing.dart';
+import '../../core/state/load_cubit.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
+import '../../core/widgets/last_synced_label.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/reservation_models.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/reservation_detail_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/trip_providers.dart';
-import '../../providers/offline_cache_providers.dart';
-import '../../core/network/connectivity_service.dart';
-import '../../core/storage/offline_cache_service.dart';
-import '../../core/widgets/offline_banner.dart';
-import '../../core/widgets/last_synced_label.dart';
-import '../../app/startup_splash.dart';
+import '../../data/models/trip_models.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/ui_translation.dart';
 import '../announcements/trip_announcements_page.dart';
-import 'withdraw_reservation_dialog.dart';
+import '../shared_cubits.dart';
 import 'edit_reservation_page.dart';
+import 'withdraw_reservation_dialog.dart';
 
-class ReservationDetailsPage extends ConsumerWidget {
+class ReservationDetailsPage extends StatelessWidget {
   const ReservationDetailsPage({super.key, required this.reservationId});
   final String reservationId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(reservationDetailsProvider(reservationId));
-    if (state.valueOrNull != null || !state.isLoading) {
+  Widget build(BuildContext context) {
+    return LoadView<ReservationDetails?>(
+      key: ValueKey(reservationId),
+      collection: 'traveler_reservation_detail',
+      fetch: () =>
+          context.read<AppServices>().reservationDetails(reservationId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<ReservationDetails?> state) {
+    if (state.value != null || !state.isLoading) {
       markStartupContentReady(
-        ref,
         context,
         routePath: '/traveler/reservations/$reservationId',
       );
@@ -52,23 +55,21 @@ class ReservationDetailsPage extends ConsumerWidget {
         fallbackPath: '/traveler',
       ),
       body: SafeArea(
-        child: state.isLoading && state.valueOrNull == null
+        child: state.isLoading && state.value == null
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: () async {
-                  await ref.read(offlineCacheProvider).invalidateCollections([
-                    'traveler_reservations',
-                    'traveler_reservation_detail',
-                    'public_trip_detail',
-                  ], discardSaved: false);
+                  await context
+                      .read<OfflineCacheService>()
+                      .invalidateCollections([
+                        'traveler_reservations',
+                        'traveler_reservation_detail',
+                        'public_trip_detail',
+                      ], discardSaved: false);
                   if (!context.mounted) return;
-                  final details = reservationDetailsProvider(reservationId);
-                  ref.invalidate(details);
-                  try {
-                    await ref.read(details.future);
-                  } catch (_) {
-                    // The watched provider displays the failure and retry action.
-                  }
+                  await context
+                      .read<LoadCubit<ReservationDetails?>>()
+                      .ensureLoaded();
                 },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -80,15 +81,13 @@ class ReservationDetailsPage extends ConsumerWidget {
                   ),
                   children: [
                     state.when(
-                      skipLoadingOnRefresh: true,
-                      skipLoadingOnReload: true,
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
                       error: (error, _) => error is OfflineCacheMiss
                           ? SafraOfflineEmptyCard(
-                              onRetry: () => ref.invalidate(
-                                reservationDetailsProvider(reservationId),
-                              ),
+                              onRetry: () => context
+                                  .read<CacheChanges>()
+                                  .changed('traveler_reservation_detail'),
                             )
                           : Column(
                               children: [
@@ -96,9 +95,9 @@ class ReservationDetailsPage extends ConsumerWidget {
                                   'Unable to load reservations. Check your connection and retry.',
                                 ),
                                 TextButton(
-                                  onPressed: () => ref.invalidate(
-                                    reservationDetailsProvider(reservationId),
-                                  ),
+                                  onPressed: () => context
+                                      .read<CacheChanges>()
+                                      .changed('traveler_reservation_detail'),
                                   child: const LocalizedText('Retry'),
                                 ),
                               ],
@@ -115,14 +114,25 @@ class ReservationDetailsPage extends ConsumerWidget {
   }
 }
 
-class _ReservationContent extends ConsumerWidget {
+class _ReservationContent extends StatelessWidget {
   const _ReservationContent({required this.details});
   final ReservationDetails details;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(connectionStatusProvider);
-    final tripState = ref.watch(tripDetailsProvider(details.trip.id));
-    final trip = tripState.valueOrNull;
+  Widget build(BuildContext context) {
+    return LoadView<Trip?>(
+      key: ValueKey(details.trip.id),
+      collection: 'public_trip_detail',
+      accountScoped: false,
+      fetch: () => context.read<AppServices>().tripDetails(details.trip.id),
+      builder: (context, state) => ListenableBuilder(
+        listenable: context.read<AppServices>().connection,
+        builder: (context, _) => _content(context, state),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<Trip?> tripState) {
+    final trip = tripState.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -464,7 +474,7 @@ class _ReservationContent extends ConsumerWidget {
           OutlinedButton.icon(
             icon: const Icon(Icons.edit_outlined),
             onPressed:
-                !ref.read(connectivityServiceProvider).canUseBackend ||
+                !context.read<AppServices>().connection.canUseBackend ||
                     details.participants.length != details.seatCount
                 ? null
                 : () => Navigator.of(context).push(
@@ -492,12 +502,8 @@ class _ReservationContent extends ConsumerWidget {
               );
               if (!consent || !context.mounted) return;
               try {
-                await ref
-                    .read(reservationsRepositoryProvider)
-                    .withdraw(details.id);
+                await context.read<ReservationsCubit>().withdraw(details.id);
                 if (!context.mounted) return;
-                ref.invalidate(reservationDetailsProvider(details.id));
-                ref.invalidate(myReservationsProvider);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SafraFeedback.success('Reservation status updated'),
                 );

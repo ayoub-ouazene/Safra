@@ -1,38 +1,36 @@
-import '../../l10n/localized_text.dart';
-import '../../l10n/notification_copy.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/dependencies.dart';
+import '../../app/startup_splash.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/feedback/async_state_widgets.dart';
+import '../../core/widgets/last_synced_label.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
-import '../../core/widgets/offline_banner.dart';
-import '../../core/storage/offline_cache_service.dart';
-import '../../core/network/connectivity_service.dart';
 import '../../data/models/notification_models.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
-import '../../providers/offline_cache_providers.dart';
-import '../../core/widgets/last_synced_label.dart';
-import '../../app/startup_splash.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/notification_copy.dart';
 import '../announcements/trip_announcements_page.dart';
 import '../reservations/reservation_details_page.dart';
+import '../shared_cubits.dart';
 
-class NotificationsPage extends ConsumerStatefulWidget {
+class NotificationsPage extends StatefulWidget {
   const NotificationsPage({this.bottomNavigationBar, this.onOpen, super.key});
   final Widget? bottomNavigationBar;
   final ValueChanged<AppNotification>? onOpen;
 
   @override
-  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+  State<NotificationsPage> createState() => _NotificationsPageState();
 }
 
-class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+class _NotificationsPageState extends State<NotificationsPage> {
   bool _busy = false;
 
   void _showError() {
@@ -43,7 +41,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 
   Future<void> _markAll() async {
-    if (!ref.read(connectivityServiceProvider).canUseBackend) {
+    if (!context.read<AppServices>().connection.canUseBackend) {
       ScaffoldMessenger.of(context).showSnackBar(
         SafraFeedback.info(
           'Connect to the internet to mark notifications as read.',
@@ -53,9 +51,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     }
     setState(() => _busy = true);
     try {
-      await ref.read(notificationsRepositoryProvider).markAllRead();
-      if (!mounted) return;
-      ref.invalidate(notificationsProvider);
+      await context.read<NotificationsCubit>().markAllRead();
     } catch (_) {
       _showError();
     } finally {
@@ -66,10 +62,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Future<void> _open(AppNotification item) async {
     setState(() => _busy = true);
     try {
-      if (!item.isRead && ref.read(connectivityServiceProvider).canUseBackend) {
-        await ref.read(notificationsRepositoryProvider).markRead(item.id);
-        if (!mounted) return;
-        ref.invalidate(notificationsProvider);
+      if (!item.isRead &&
+          context.read<AppServices>().connection.canUseBackend) {
+        await context.read<NotificationsCubit>().markRead(item.id);
       }
     } catch (_) {
       _showError();
@@ -109,10 +104,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final inbox = ref.watch(notificationsProvider);
+    final inbox = context.watch<NotificationsCubit>().current;
     if (widget.bottomNavigationBar != null &&
-        (inbox.valueOrNull != null || !inbox.isLoading)) {
-      markStartupContentReady(ref, context, routePath: '/agency/alerts');
+        (inbox.value != null || !inbox.isLoading)) {
+      markStartupContentReady(context, routePath: '/agency/alerts');
     }
     return Scaffold(
       appBar: SafraPageAppBar(
@@ -127,16 +122,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             constraints: const BoxConstraints(maxWidth: 720),
             child: RefreshIndicator(
               onRefresh: () async {
-                await ref.read(offlineCacheProvider).invalidateCollections([
-                  'notifications',
-                ], discardSaved: false);
-                if (!mounted) return;
-                try {
-                  ref.invalidate(notificationsProvider);
-                  await ref.read(notificationsProvider.future);
-                } catch (_) {
-                  /* Shown by the provider. */
-                }
+                await context.read<OfflineCacheService>().invalidateCollections(
+                  ['notifications'],
+                  discardSaved: false,
+                );
+                if (!context.mounted) return;
+                await context.read<NotificationsCubit>().ensureLoaded();
               },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -146,8 +137,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                     scope: CacheScopeKey('notifications', 'all'),
                   ),
                   inbox.when(
-                    skipLoadingOnRefresh: true,
-                    skipLoadingOnReload: true,
                     loading: () => SizedBox(
                       height: (MediaQuery.sizeOf(context).height * .55).clamp(
                         240.0,
@@ -158,15 +147,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                     error: (error, _) => error is OfflineCacheMiss
                         ? SafraOfflineEmptyCard(
                             onRetry: () =>
-                                ref.invalidate(notificationsProvider),
+                                context.read<NotificationsCubit>().refresh(),
                           )
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const LocalizedText(_Copy.error),
                               TextButton(
-                                onPressed: () =>
-                                    ref.invalidate(notificationsProvider),
+                                onPressed: () => context
+                                    .read<NotificationsCubit>()
+                                    .refresh(),
                                 child: const LocalizedText('Retry'),
                               ),
                             ],
@@ -178,19 +168,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                               Align(
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: ListenableBuilder(
-                                  listenable: ref.read(
-                                    connectivityServiceProvider,
-                                  ),
+                                  listenable: context
+                                      .read<AppServices>()
+                                      .connection,
                                   builder: (context, _) => TextButton(
                                     onPressed:
                                         _busy ||
                                             !items.any(
                                               (item) => !item.isRead,
                                             ) ||
-                                            !ref
-                                                .read(
-                                                  connectivityServiceProvider,
-                                                )
+                                            !context
+                                                .read<AppServices>()
+                                                .connection
                                                 .canUseBackend
                                         ? null
                                         : _markAll,

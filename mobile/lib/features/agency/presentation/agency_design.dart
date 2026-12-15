@@ -1,14 +1,14 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../l10n/localized_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_bottom_bar.dart';
 import '../../../core/widgets/safra_page_header.dart';
-import '../../../providers/notification_providers.dart';
+import '../../../l10n/localized_text.dart';
 import '../../../l10n/translation_lookup.dart';
+import '../../shared_cubits.dart';
 
 abstract final class AgencyDesign {
   static const pagePadding = EdgeInsets.fromLTRB(20, 16, 20, 24);
@@ -70,13 +70,13 @@ class AgencyTopBar extends SafraPageAppBar {
   }) : super(fallbackPath: '/agency');
 }
 
-class AgencyBottomBar extends ConsumerWidget {
+class AgencyBottomBar extends StatelessWidget {
   const AgencyBottomBar({required this.currentIndex, super.key});
 
   final int currentIndex;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     const destinations = [
       (Icons.home_outlined, Icons.home, 'Home', '/agency'),
       (Icons.map_outlined, Icons.map, 'Trips', '/agency/trips'),
@@ -91,7 +91,7 @@ class AgencyBottomBar extends ConsumerWidget {
     return SafraBottomBar(
       selectedIndex: currentIndex,
       onDestinationSelected: (index) {
-        if (index == 2) ref.invalidate(notificationsProvider);
+        if (index == 2) context.read<NotificationsCubit>().refresh();
         context.go(destinations[index].$4);
       },
       destinations: [

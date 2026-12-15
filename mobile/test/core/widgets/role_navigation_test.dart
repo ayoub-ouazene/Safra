@@ -1,10 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:mobile/core/widgets/safra_bottom_bar.dart';
 import 'package:mobile/core/widgets/traveler_bottom_bar.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
+
+import '../../support/test_services.dart';
 
 void main() {
   testWidgets(
@@ -47,7 +49,7 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+        testTree(child: MaterialApp.router(routerConfig: router)),
       );
       await tester.pumpAndSettle();
       Rect bounds() => tester.getRect(find.byType(NavigationBar));

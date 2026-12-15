@@ -1,28 +1,36 @@
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/widgets/feedback/async_state_widgets.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../app/dependencies.dart';
+import '../../core/state/load_cubit.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
+import '../../core/theme/safra_theme.dart';
 import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/feedback/async_state_widgets.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
-import '../../core/theme/safra_colors.dart';
-import '../../core/theme/safra_theme.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/reservation_detail_providers.dart';
-import '../../providers/reservation_providers.dart';
+import '../../data/models/reservation_models.dart';
+import '../../l10n/localized_text.dart';
+import '../shared_cubits.dart';
 import 'withdraw_reservation_dialog.dart';
 
-class WaitingListPage extends ConsumerWidget {
+class WaitingListPage extends StatelessWidget {
   const WaitingListPage({super.key, required this.reservationId});
   final String reservationId;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(reservationDetailsProvider(reservationId));
+  Widget build(BuildContext context) {
+    return LoadView<ReservationDetails?>(
+      key: ValueKey(reservationId),
+      collection: 'traveler_reservation_detail',
+      fetch: () =>
+          context.read<AppServices>().reservationDetails(reservationId),
+      builder: _content,
+    );
+  }
+
+  Widget _content(BuildContext context, LoadState<ReservationDetails?> state) {
     return Scaffold(
       appBar: const SafraPageAppBar(title: 'Waiting List'),
       body: SafeArea(
@@ -38,8 +46,9 @@ class WaitingListPage extends ConsumerWidget {
                 child: const Center(child: CircularProgressIndicator()),
               ),
               error: (_, _) => TextButton(
-                onPressed: () =>
-                    ref.invalidate(reservationDetailsProvider(reservationId)),
+                onPressed: () => context.read<CacheChanges>().changed(
+                  'traveler_reservation_detail',
+                ),
                 child: const LocalizedText('Unable to load reservation. Retry'),
               ),
               data: (reservation) {
@@ -79,14 +88,10 @@ class WaitingListPage extends ConsumerWidget {
                           );
                           if (!leave || !context.mounted) return;
                           try {
-                            await ref
-                                .read(reservationsRepositoryProvider)
-                                .withdraw(reservationId);
-                            if (!context.mounted) return;
-                            ref.invalidate(
-                              reservationDetailsProvider(reservationId),
+                            await context.read<ReservationsCubit>().withdraw(
+                              reservationId,
                             );
-                            ref.invalidate(myReservationsProvider);
+                            if (!context.mounted) return;
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SafraFeedback.info('You left the waiting list'),

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:mobile/app/app.dart';
-import 'package:mobile/features/agency/agency_provider.dart';
+import 'package:mobile/app/dependencies.dart';
 
 import '../../support/session_backend.dart';
-import '../../support/offline_test_overrides.dart';
+import '../../support/test_services.dart';
 
 void main() {
   testWidgets('Profile tab reads the owner, retries, cancels and saves edits', (
@@ -63,15 +63,13 @@ void main() {
         'safra.refresh_token': 'refresh',
       },
     );
-    final container = ProviderContainer(
-      overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
-    );
+    final container = TestServices(apiClient: backend.client);
     addTearDown(() {
       container.dispose();
       backend.client.close();
     });
     await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: const SafraApp()),
+      SafraDependencies(services: container, child: const SafraApp()),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profile'));
@@ -89,7 +87,7 @@ void main() {
     }
     expect(find.byTooltip('Sign out'), findsNothing);
     offline = true;
-    container.invalidate(agencyProfileProvider);
+    container.changes.changed('agency_profile');
     await tester.pumpAndSettle();
     expect(find.text('Atlas'), findsOneWidget);
     offline = false;
@@ -97,12 +95,7 @@ void main() {
       await tester.tap(find.text('Edit profile'));
       await tester.pumpAndSettle();
       expect(
-        container
-            .read(appRouterProvider)
-            .routerDelegate
-            .currentConfiguration
-            .uri
-            .path,
+        container.router.routerDelegate.currentConfiguration.uri.path,
         '/agency/profile/edit',
       );
     }
@@ -139,12 +132,7 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(
-      container
-          .read(appRouterProvider)
-          .routerDelegate
-          .currentConfiguration
-          .uri
-          .path,
+      container.router.routerDelegate.currentConfiguration.uri.path,
       '/agency/profile',
     );
     expect(find.byType(TextFormField), findsNothing);

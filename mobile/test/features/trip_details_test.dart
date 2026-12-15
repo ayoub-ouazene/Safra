@@ -1,24 +1,20 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/material.dart';
-import 'package:mobile/data/models/trip_models.dart';
-import 'package:mobile/data/models/reservation_models.dart';
-import 'package:mobile/features/trip_details/trip_details_page.dart';
-import 'package:mobile/core/widgets/safra_page_header.dart';
-import 'package:mobile/providers/trip_providers.dart';
-import 'package:mobile/providers/reservation_providers.dart';
-import 'package:mobile/providers/reservation_detail_providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:mobile/providers/api_providers.dart';
-import 'package:mobile/app/app.dart';
-import 'package:mobile/app/startup_splash.dart';
-import 'package:mobile/app/session_gate.dart';
-import 'package:mobile/core/storage/token_storage.dart';
-import 'package:mobile/data/repositories/auth_repository.dart';
-import 'package:mobile/core/network/api_client.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-import '../support/offline_test_overrides.dart';
+import 'package:mobile/app/app.dart';
+import 'package:mobile/app/session_cubit.dart';
+import 'package:mobile/app/startup_splash.dart';
+import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/core/widgets/safra_page_header.dart';
+import 'package:mobile/data/models/reservation_models.dart';
+import 'package:mobile/data/models/trip_models.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/features/trip_details/trip_details_page.dart';
+
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('reservation failure offers retry and recovers without sign-in', (
@@ -47,17 +43,19 @@ void main() {
     });
     var failRequest = true;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
-          myReservationsProvider.overrideWith((ref) async {
+      testTree(
+        services: TestServices(
+          loadTripDetails: (id) async {
+            expect(id, 'trip-id');
+            return trip;
+          },
+          loadReservations: () async {
             if (failRequest) {
               throw const ApiException('Temporarily unavailable', 503);
             }
             return [];
-          }),
-        ],
+          },
+        ),
         child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
       ),
     );
@@ -120,13 +118,18 @@ void main() {
         'submitted_at': '2026-11-01T08:00:00Z',
       });
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
-            myReservationsProvider.overrideWith((ref) async => [booking]),
-            reservationDetailsProvider('reservation-id')
-                .overrideWith((ref) async => null),
-          ],
+        testTree(
+          services: TestServices(
+            loadTripDetails: (id) async {
+              expect(id, 'trip-id');
+              return trip;
+            },
+            loadReservations: () async => [booking],
+            loadReservationDetails: (id) async {
+              expect(id, 'reservation-id');
+              return null;
+            },
+          ),
           child: const MaterialApp(home: TripDetailsPage(tripId: 'trip-id')),
         ),
       );
@@ -176,18 +179,14 @@ void main() {
         ),
       ),
     );
-    final gate = SessionGate(
+    final gate = SessionCubit(
       const TokenStorage(FlutterSecureStorage()),
       AuthRepository(Dio(), const TokenStorage(FlutterSecureStorage())),
       checkOnStart: false,
     )..setStateForTest(SessionState.traveler);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          dioProvider.overrideWithValue(dio),
-          sessionGateProvider.overrideWithValue(gate),
-          ...offlineTestOverrides(),
-        ],
+      testTree(
+        services: TestServices(dio: dio, sessionGate: gate),
         child: const SafraApp(),
       ),
     );

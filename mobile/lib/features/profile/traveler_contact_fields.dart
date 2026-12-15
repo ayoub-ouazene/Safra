@@ -1,12 +1,10 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 import '../agency/agency_catalogs.dart';
-
-final residenceWilayasProvider = FutureProvider((ref) => loadWilayas());
+import '../shared_cubits.dart';
 
 bool hasNameLetter(String value) =>
     RegExp(r'\p{L}', unicode: true).hasMatch(value);
@@ -30,7 +28,7 @@ String displayAlgerianPhone(String? value) {
 
 String calendarDate(DateTime date) => date.toIso8601String().split('T').first;
 
-class TravelerContactFields extends ConsumerWidget {
+class TravelerContactFields extends StatelessWidget {
   const TravelerContactFields({
     super.key,
     required this.phone,
@@ -52,8 +50,8 @@ class TravelerContactFields extends ConsumerWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final catalog = ref.watch(residenceWilayasProvider);
+  Widget build(BuildContext context) {
+    final catalog = context.watch<WilayasCubit>().current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -115,14 +113,13 @@ class TravelerContactFields extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          initialValue: catalog.asData == null ? null : wilaya,
+          initialValue: !catalog.hasValue ? null : wilaya,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: translateUi(context, 'Wilaya of residence'),
           ),
           items: [
-            for (final w
-                in catalog.valueOrNull ?? const <AgencyCatalogOption>[])
+            for (final w in catalog.value ?? const <AgencyCatalogOption>[])
               DropdownMenuItem(
                 value: w.code,
                 child: LocalizedText(
@@ -138,7 +135,7 @@ class TravelerContactFields extends ConsumerWidget {
         if (catalog.isLoading) const LinearProgressIndicator(),
         if (catalog.hasError)
           TextButton(
-            onPressed: () => ref.invalidate(residenceWilayasProvider),
+            onPressed: () => context.read<WilayasCubit>().refresh(),
             child: const LocalizedText('Retry loading wilayas'),
           ),
       ],

@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/app/locale_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:mobile/app/locale_cubit.dart';
 import 'package:mobile/core/widgets/language_setting_tile.dart';
-import 'package:mobile/core/widgets/safra_page_header.dart';
 import 'package:mobile/core/widgets/safra_logo.dart';
+import 'package:mobile/core/widgets/safra_page_header.dart';
 import 'package:mobile/features/auth/account_type_page.dart';
 import 'package:mobile/features/reservations/withdraw_reservation_dialog.dart';
-import 'package:mobile/l10n/localized_text.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/localized_text.dart';
 import 'package:mobile/l10n/notification_copy.dart';
 import 'package:mobile/l10n/ui_translation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/test_services.dart';
 
 void main() {
   test('Arabic catalog uses the Safra name and trip terminology', () {
@@ -31,11 +34,11 @@ void main() {
     SharedPreferences.setMockInitialValues({languagePreferenceKey: 'fr'});
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-        child: Consumer(
-          builder: (context, ref, _) => MaterialApp(
-            locale: ref.watch(localeControllerProvider),
+      testTree(
+        services: TestServices(preferences: preferences),
+        child: BlocBuilder<LocaleCubit, Locale?>(
+          builder: (context, locale) => MaterialApp(
+            locale: locale,
             supportedLocales: supportedAppLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,
@@ -124,9 +127,9 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({languagePreferenceKey: 'ar'});
       final preferences = await SharedPreferences.getInstance();
-      expect(LocaleController(preferences).state?.languageCode, 'ar');
+      expect(LocaleCubit(preferences).state?.languageCode, 'ar');
       await preferences.setString(languagePreferenceKey, 'xx');
-      expect(LocaleController(preferences).state, isNull);
+      expect(LocaleCubit(preferences).state, isNull);
     },
   );
 
@@ -139,11 +142,11 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-        child: Consumer(
-          builder: (context, ref, _) => MaterialApp(
-            locale: ref.watch(localeControllerProvider),
+      testTree(
+        services: TestServices(preferences: preferences),
+        child: BlocBuilder<LocaleCubit, Locale?>(
+          builder: (context, locale) => MaterialApp(
+            locale: locale,
             supportedLocales: supportedAppLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,

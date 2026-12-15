@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/offline_cache_service.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
 import 'package:mobile/features/reservations/my_reservations_page.dart';
-import 'package:mobile/providers/reservation_providers.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 
-import '../support/offline_test_overrides.dart';
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('offline and backend outage banners describe saved information', (
@@ -59,20 +58,20 @@ void main() {
     );
     expect(find.text('أنت غير متصل بالإنترنت'), findsNWidgets(2));
     expect(find.text('عرض المعلومات المحفوظة سابقًا.'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.byType(SafraOfflineBanner))), TextDirection.rtl);
+    expect(
+      Directionality.of(tester.element(find.byType(SafraOfflineBanner))),
+      TextDirection.rtl,
+    );
   });
 
   testWidgets('an uncached reservation list has an offline empty state', (
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          myReservationsProvider.overrideWith(
-            (ref) async => throw const OfflineCacheMiss(),
-          ),
-        ],
+      testTree(
+        services: TestServices(
+          loadReservations: () async => throw const OfflineCacheMiss(),
+        ),
         child: const MaterialApp(home: MyReservationsPage()),
       ),
     );

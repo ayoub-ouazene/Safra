@@ -1,32 +1,32 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/session_cubit.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/account_type_page.dart';
 import 'package:mobile/features/auth/register_agency_page.dart';
-import 'package:mobile/data/repositories/auth_repository.dart';
 
 import '../support/session_backend.dart';
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('public account creation exposes traveler and agency paths', (
     tester,
   ) async {
     final backend = SessionBackend((_) => (401, null));
-    final gate = SessionGate(
+    final gate = SessionCubit(
       backend.client,
       AuthRepository(backend.client),
       checkOnStart: false,
     )..setStateForTest(SessionState.guest);
     addTearDown(() {
-      gate.dispose();
+      gate.close();
       backend.client.close();
     });
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sessionGateProvider.overrideWithValue(gate)],
+      testTree(
+        services: TestServices(sessionGate: gate),
         child: const SafraApp(),
       ),
     );

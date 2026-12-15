@@ -1,75 +1,52 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/network/api_client.dart';
-import '../../core/theme/safra_typography.dart';
+import '../../app/dependencies.dart';
 import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_typography.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
+import 'auth_cubit.dart';
 import 'auth_layout.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/profile_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/notification_providers.dart';
 
-class LoginPage extends ConsumerStatefulWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
-  ConsumerState<LoginPage> createState() => _LoginPageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends ConsumerState<LoginPage> {
+class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _submitting = false;
+  late final _auth = AuthCubit(context.read<AppServices>().auth);
   bool _showPassword = false;
-  String? _error;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _auth.close();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .login(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
-      if (!mounted) return;
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(notificationsProvider);
-    } on ApiException catch (error) {
-      if (!mounted) return;
-      setState(() => _error = error.message);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Unable to sign in. Please try again.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-      }
-    }
+    if (_auth.state.isSubmitting || !_formKey.currentState!.validate()) return;
+    await _auth.signIn(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
   }
 
   @override
-  Widget build(BuildContext context) => AuthLayout(
+  Widget build(BuildContext context) => BlocBuilder<AuthCubit, AuthState>(
+    bloc: _auth,
+    builder: (context, state) => _form(context, state),
+  );
+
+  Widget _form(BuildContext context, AuthState state) => AuthLayout(
     eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
     title: 'Welcome back',
     subtitle: 'Sign in to discover expeditions or manage the ones you publish.',
@@ -78,8 +55,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_error != null) ...[
-            _ErrorBanner(message: _error!),
+          if (state.errorMessage != null) ...[
+            _ErrorBanner(message: state.errorMessage!),
             const SizedBox(height: 16),
           ],
           TextFormField(
@@ -127,8 +104,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: _submitting ? null : _submit,
-            child: _submitting
+            onPressed: state.isSubmitting ? null : _submit,
+            child: state.isSubmitting
                 ? const SizedBox.square(
                     dimension: 20,
                     child: CircularProgressIndicator(

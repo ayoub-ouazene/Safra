@@ -3,27 +3,23 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
-import 'package:mobile/app/startup_splash.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/api_client.dart';
-import 'package:mobile/core/network/api_client_provider.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/local_cache_database.dart';
 import 'package:mobile/core/storage/offline_cache_service.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
-import 'package:mobile/providers/offline_cache_providers.dart';
 
-class _Gate extends SessionGate {
+import '../support/test_services.dart';
+
+class _Gate extends SessionCubit {
   _Gate(ApiClient client)
     : super(client, AuthRepository(client), checkOnStart: false);
-  @override
-  SessionState get state => SessionState.traveler;
-  @override
-  String get userId => 'traveler';
+
   @override
   Future<void> check({bool keepCurrentState = false}) async {}
 }
@@ -58,7 +54,8 @@ void main() {
         checkBackend: () async => reachable,
       );
       final client = ApiClient();
-      final gate = _Gate(client);
+      final gate = _Gate(client)
+        ..setStateForTest(SessionState.traveler, 'traveler');
       final db = LocalCacheDatabase(NativeDatabase.memory());
       final cache = _Cache(db, connection);
       final router = GoRouter(
@@ -71,22 +68,21 @@ void main() {
       );
       addTearDown(() async {
         router.dispose();
-        gate.dispose();
+        gate.close();
         client.close();
         cache.dispose();
         connection.dispose();
         await db.close();
       });
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            connectivityServiceProvider.overrideWithValue(connection),
-            apiClientProvider.overrideWithValue(client),
-            sessionGateProvider.overrideWithValue(gate),
-            offlineCacheProvider.overrideWithValue(cache),
-            appRouterProvider.overrideWithValue(router),
-            startupContentReadyProvider.overrideWith((ref) => true),
-          ],
+        testTree(
+          services: TestServices(
+            connectivityService: connection,
+            apiClient: client,
+            sessionGate: gate,
+            offlineCache: cache,
+            appRouter: router,
+          ),
           child: const SafraApp(),
         ),
       );

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/features/agency/agency_models.dart';
-import 'package:mobile/features/agency/agency_provider.dart';
-import 'package:mobile/features/agency/presentation/agency_pages.dart';
-import 'package:mobile/features/profile/traveler_contact_fields.dart';
-import 'package:mobile/features/auth/register_traveler_page.dart';
+
+import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/features/agency/agency_catalogs.dart';
+import 'package:mobile/features/agency/agency_models.dart';
+import 'package:mobile/features/agency/presentation/agency_pages.dart';
+import 'package:mobile/features/auth/register_traveler_page.dart';
+import 'package:mobile/features/profile/traveler_contact_fields.dart';
 
 import '../support/session_backend.dart';
+import '../support/test_services.dart';
 
 void main() {
   test(
@@ -30,14 +31,12 @@ void main() {
     'traveler registration needs both names, birth date, residence and matching passwords',
     (tester) async {
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            residenceWilayasProvider.overrideWith(
-              (ref) async => [
-                const AgencyCatalogOption(code: '16', label: 'Algiers'),
-              ],
-            ),
-          ],
+        testTree(
+          services: TestServices(
+            loadWilayas: () async => [
+              const AgencyCatalogOption(code: '16', label: 'Algiers'),
+            ],
+          ),
           child: const MaterialApp(home: RegisterTravelerPage()),
         ),
       );
@@ -78,15 +77,13 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 1400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            apiClientProvider.overrideWithValue(backend.client),
-            residenceWilayasProvider.overrideWith(
-              (ref) async => [
-                const AgencyCatalogOption(code: '16', label: 'Algiers'),
-              ],
-            ),
-          ],
+        testTree(
+          services: TestServices(
+            auth: AuthRepository(backend.client),
+            loadWilayas: () async => [
+              const AgencyCatalogOption(code: '16', label: 'Algiers'),
+            ],
+          ),
           child: const MaterialApp(home: RegisterTravelerPage()),
         ),
       );
@@ -143,10 +140,11 @@ void main() {
       tester.view.padding = const FakeViewPadding(bottom: 32, top: 28);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            agencyFormProvider('trip').overrideWith(
-              (ref) async => const AgencyForm(
+        testTree(
+          services: TestServices(
+            loadAgencyForm: (id) async {
+              expect(id, 'trip');
+              return const AgencyForm(
                 tripId: 'trip',
                 versionNumber: 1,
                 title: 'Traveler questions',
@@ -154,15 +152,19 @@ void main() {
                 versionStatus: 'draft',
                 isCurrent: false,
                 fields: [],
-              ),
-            ),
-          ],
+              );
+            },
+          ),
           child: const MaterialApp(home: AgencyFormBuilderPage(tripId: 'trip')),
         ),
       );
       await tester.pumpAndSettle();
       final add = find.text('Add question field');
-      await tester.scrollUntilVisible(add, 120, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        add,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(add);
       await tester.pumpAndSettle();
       for (final keyboard in [0.0, 280.0]) {

@@ -1,14 +1,13 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/localized_text.dart';
-import '../../l10n/ui_translation.dart';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/models/registration_models.dart';
-import '../../providers/api_providers.dart';
+import '../../data/repositories/files_repository.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
+import '../../l10n/ui_translation.dart';
 import '../companions/participant_draft.dart';
 import '../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
@@ -94,7 +93,7 @@ List<Map<String, dynamic>> answerPayload(
       },
 ];
 
-class DynamicAnswers extends ConsumerStatefulWidget {
+class DynamicAnswers extends StatefulWidget {
   const DynamicAnswers({
     super.key,
     required this.tripId,
@@ -105,10 +104,10 @@ class DynamicAnswers extends ConsumerStatefulWidget {
   final List<RegistrationFormField> fields;
   final ParticipantDraft draft;
   @override
-  ConsumerState<DynamicAnswers> createState() => _DynamicAnswersState();
+  State<DynamicAnswers> createState() => _DynamicAnswersState();
 }
 
-class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
+class _DynamicAnswersState extends State<DynamicAnswers> {
   final Map<String, List<String>> names = {};
   bool uploading = false;
   String? error;
@@ -156,8 +155,8 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
         }
         final bytes = await file.readAsBytes();
         if (!mounted) return;
-        final result = await ref
-            .read(filesRepositoryProvider)
+        final result = await context
+            .read<FilesRepository>()
             .uploadReservationFile(
               filename: file.name,
               mimeType: mime,

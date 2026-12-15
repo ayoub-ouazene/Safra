@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../providers/notification_providers.dart';
-
+import '../../features/shared_cubits.dart';
 import '../theme/safra_colors.dart';
 import '../theme/safra_shapes.dart';
 import '../theme/safra_typography.dart';
@@ -51,19 +50,16 @@ class SafraBottomBar extends StatelessWidget {
   }
 }
 
-class NotificationTabIcon extends ConsumerWidget {
+class NotificationTabIcon extends StatelessWidget {
   const NotificationTabIcon(this.icon, {super.key});
   final IconData icon;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final unread =
-        ref
-            .watch(notificationsProvider)
-            .valueOrNull
-            ?.where((item) => !item.isRead)
-            .length ??
-        0;
+  Widget build(BuildContext context) {
+    context.read<NotificationsCubit>().ensureLoaded();
+    final unread = context.select<NotificationsCubit, int>(
+      (inbox) => inbox.state.value?.where((item) => !item.isRead).length ?? 0,
+    );
     return Badge.count(
       count: unread,
       isLabelVisible: unread > 0,

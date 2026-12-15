@@ -4,11 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/data/repositories/notifications_repository.dart';
 import 'package:mobile/features/notifications/push_controller.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/session_backend.dart';
 
@@ -106,7 +107,7 @@ void main() {
       });
       final preferences = await SharedPreferences.getInstance();
       final backend = SessionBackend((_) => (200, {}));
-      final gate = SessionGate(
+      final gate = SessionCubit(
         backend.client,
         AuthRepository(backend.client),
         checkOnStart: false,
@@ -122,7 +123,7 @@ void main() {
       );
       addTearDown(() {
         controller.dispose();
-        gate.dispose();
+        gate.close();
         backend.client.close();
         debugDefaultTargetPlatformOverride = null;
       });
@@ -148,7 +149,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'safra.push.user': true});
     final preferences = await SharedPreferences.getInstance();
     final backend = SessionBackend((_) => (200, {}));
-    final gate = SessionGate(
+    final gate = SessionCubit(
       backend.client,
       AuthRepository(backend.client),
       checkOnStart: false,
@@ -164,7 +165,7 @@ void main() {
     );
     addTearDown(() {
       controller.dispose();
-      gate.dispose();
+      gate.close();
       backend.client.close();
       debugDefaultTargetPlatformOverride = null;
     });

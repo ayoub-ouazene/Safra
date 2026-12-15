@@ -1,23 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../providers/offline_cache_providers.dart';
-import '../network/connectivity_service.dart';
-import '../theme/safra_typography.dart';
+import '../../app/dependencies.dart';
 import '../../l10n/l10n.dart';
+import '../network/connectivity_service.dart';
+import '../state/load_cubit.dart';
+import '../storage/cache_changes.dart';
+import '../theme/safra_typography.dart';
 
-class LastSyncedLabel extends ConsumerWidget {
+class LastSyncedLabel extends StatelessWidget {
   const LastSyncedLabel({required this.scope, super.key});
   final CacheScopeKey scope;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final connection = ref.watch(connectionStatusProvider);
+  Widget build(BuildContext context) {
+    final service = context.read<AppServices>().connection;
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) => _label(context, service.status),
+    );
+  }
+
+  Widget _label(BuildContext context, SafraConnection connection) {
     if (connection != SafraConnection.offline &&
         connection != SafraConnection.backendUnavailable) {
       return const SizedBox.shrink();
     }
-    final timestamp = ref.watch(lastSyncedProvider(scope)).valueOrNull;
+    return LoadView<DateTime?>(
+      key: ValueKey(scope),
+      collection: CacheChanges.timestamps,
+      accountScoped: !scope.isPublic,
+      fetch: () => context.read<AppServices>().lastSynced(scope),
+      builder: (context, state) => _time(context, state.value),
+    );
+  }
+
+  Widget _time(BuildContext context, DateTime? timestamp) {
     if (timestamp == null) return const SizedBox.shrink();
     final local = timestamp.toLocal();
     final now = DateTime.now();

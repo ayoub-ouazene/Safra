@@ -2,31 +2,28 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/features/reservations/my_reservations_page.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mobile/providers/reservation_providers.dart';
-import 'package:mobile/data/models/reservation_models.dart';
-import 'package:mobile/core/network/api_client.dart';
-import 'package:mobile/providers/offline_cache_providers.dart';
 
-import '../support/offline_test_overrides.dart';
+import 'package:mobile/app/dependencies.dart';
+import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/data/models/reservation_models.dart';
+import 'package:mobile/features/reservations/my_reservations_page.dart';
+
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('load errors do not claim zero reservations or a guest session', (
     tester,
   ) async {
     var statusCode = 503;
-    final container = ProviderContainer(
-      overrides: [
-        myReservationsProvider.overrideWith((ref) async {
-          throw ApiException('Failed', statusCode);
-        }),
-      ],
+    final container = TestServices(
+      loadReservations: () async {
+        throw ApiException('Failed', statusCode);
+      },
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
+      SafraDependencies(
+        services: container,
         child: const MaterialApp(home: MyReservationsPage()),
       ),
     );
@@ -35,7 +32,7 @@ void main() {
     expect(find.textContaining('Unable to load reservations'), findsOneWidget);
     expect(find.text('Sign in to see your reservations.'), findsNothing);
     statusCode = 401;
-    container.invalidate(myReservationsProvider);
+    container.changes.changed('traveler_reservations');
     await tester.pumpAndSettle();
     expect(find.textContaining('All (0)'), findsNothing);
     expect(find.text('Sign in to see your reservations.'), findsOneWidget);
@@ -55,18 +52,16 @@ void main() {
     });
     final pending = Completer<List<ReservationListItem>>();
     var calls = 0;
-    final container = ProviderContainer(
-      overrides: [
-        myReservationsProvider.overrideWith((ref) {
-          calls++;
-          return calls == 1 ? Future.value([saved]) : pending.future;
-        }),
-      ],
+    final container = TestServices(
+      loadReservations: () {
+        calls++;
+        return calls == 1 ? Future.value([saved]) : pending.future;
+      },
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
+      SafraDependencies(
+        services: container,
         child: const MaterialApp(home: MyReservationsPage()),
       ),
     );
@@ -74,7 +69,7 @@ void main() {
     expect(find.textContaining('All (1)'), findsOneWidget);
     expect(find.text('Test trip'), findsOneWidget);
     expect(find.text('S-1'), findsNothing);
-    container.invalidate(myReservationsProvider);
+    container.changes.changed('traveler_reservations');
     await tester.pump();
     expect(find.textContaining('All (1)'), findsOneWidget);
     expect(find.text('Test trip'), findsOneWidget);
@@ -90,21 +85,21 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          myReservationsProvider.overrideWith((ref) {
-            ref.watch(cacheCollectionRevisionProvider('traveler_reservations'));
+      testTree(
+        services: TestServices(
+          loadReservations: () {
             calls++;
             return Future.value(<ReservationListItem>[]);
-          }),
-        ],
+          },
+        ),
         child: const MaterialApp(home: MyReservationsPage()),
       ),
     );
     await tester.pumpAndSettle();
     expect(calls, 1);
-    await tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
+    await tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
     await tester.pumpAndSettle();
     expect(calls, 2);
     expect(find.textContaining('All (0)'), findsOneWidget);
@@ -113,12 +108,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          myReservationsProvider.overrideWith(
-            (ref) async => <ReservationListItem>[],
-          ),
-        ],
+      testTree(
+        services: TestServices(
+          loadReservations: () async => <ReservationListItem>[],
+        ),
         child: const MaterialApp(home: MyReservationsPage()),
       ),
     );

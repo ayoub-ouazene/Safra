@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../providers/reservation_providers.dart';
-import '../../providers/notification_providers.dart';
-import '../../providers/profile_providers.dart';
 import '../../app/startup_splash.dart';
-
+import '../../core/state/load_cubit.dart';
 import '../../core/widgets/traveler_bottom_bar.dart';
 import '../explore/explore_page.dart';
 import '../notifications/notifications_page.dart';
 import '../profile/profile_page.dart';
 import '../reservations/my_reservations_page.dart';
+import '../shared_cubits.dart';
 
-class TravelerShell extends ConsumerStatefulWidget {
+class TravelerShell extends StatefulWidget {
   const TravelerShell({
     super.key,
     this.initialIndex = 0,
@@ -23,10 +21,10 @@ class TravelerShell extends ConsumerStatefulWidget {
   final Map<String, String> exploreFilters;
 
   @override
-  ConsumerState<TravelerShell> createState() => _TravelerShellState();
+  State<TravelerShell> createState() => _TravelerShellState();
 }
 
-class _TravelerShellState extends ConsumerState<TravelerShell> {
+class _TravelerShellState extends State<TravelerShell> {
   late int _selectedIndex = widget.initialIndex;
 
   @override
@@ -35,28 +33,28 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
     if (widget.initialIndex != oldWidget.initialIndex ||
         widget.exploreFilters['tab'] != oldWidget.exploreFilters['tab']) {
       _selectedIndex = widget.initialIndex;
-      if (_selectedIndex == 1) ref.invalidate(myReservationsProvider);
-      if (_selectedIndex == 2) ref.invalidate(notificationsProvider);
+      if (_selectedIndex == 1) context.read<ReservationsCubit>().refresh();
+      if (_selectedIndex == 2) context.read<NotificationsCubit>().refresh();
       if (_selectedIndex == 3) {
-        ref.invalidate(identityProvider);
-        ref.invalidate(travelerProfileProvider);
+        context.read<IdentityCubit>().refresh();
+        context.read<TravelerProfileCubit>().refresh();
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    bool resolved(AsyncValue<dynamic> value) =>
-        value.valueOrNull != null || !value.isLoading;
+    bool resolved(LoadState<dynamic> value) =>
+        value.value != null || !value.isLoading;
     final selectedTabReady = switch (_selectedIndex) {
-      1 => resolved(ref.watch(myReservationsProvider)),
-      2 => resolved(ref.watch(notificationsProvider)),
+      1 => resolved(context.watch<ReservationsCubit>().current),
+      2 => resolved(context.watch<NotificationsCubit>().current),
       3 =>
-        resolved(ref.watch(identityProvider)) &&
-            resolved(ref.watch(travelerProfileProvider)),
+        resolved(context.watch<IdentityCubit>().current) &&
+            resolved(context.watch<TravelerProfileCubit>().current),
       _ => false,
     };
-    if (selectedTabReady) markStartupContentReady(ref, context);
+    if (selectedTabReady) markStartupContentReady(context);
     return Scaffold(
       body: switch (_selectedIndex) {
         1 => const MyReservationsPage(),
@@ -67,11 +65,11 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
       bottomNavigationBar: TravelerBottomBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
-          if (index == 1) ref.invalidate(myReservationsProvider);
-          if (index == 2) ref.invalidate(notificationsProvider);
+          if (index == 1) context.read<ReservationsCubit>().refresh();
+          if (index == 2) context.read<NotificationsCubit>().refresh();
           if (index == 3) {
-            ref.invalidate(identityProvider);
-            ref.invalidate(travelerProfileProvider);
+            context.read<IdentityCubit>().refresh();
+            context.read<TravelerProfileCubit>().refresh();
           }
           setState(() => _selectedIndex = index);
         },

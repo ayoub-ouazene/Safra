@@ -2,32 +2,35 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../core/theme/safra_colors.dart';
 import '../l10n/l10n.dart';
 
-/// Becomes true when the initial destination can show content or an error.
-final startupContentReadyProvider = StateProvider<bool>((ref) => false);
-final startupRouteReadyProvider = StateProvider<String?>((ref) => null);
+typedef StartupState = ({bool contentReady, String? route});
 
-void markStartupContentReady(
-  WidgetRef ref,
-  BuildContext context, {
-  String? routePath,
-}) {
-  if (routePath == null && ref.read(startupContentReadyProvider)) return;
-  if (routePath != null && ref.read(startupRouteReadyProvider) == routePath) {
+class StartupCubit extends Cubit<StartupState> {
+  StartupCubit() : super((contentReady: false, route: null));
+
+  void ready([String? route]) {
+    if (!isClosed) {
+      emit((
+        contentReady: state.contentReady || route == null,
+        route: route ?? state.route,
+      ));
+    }
+  }
+}
+
+void markStartupContentReady(BuildContext context, {String? routePath}) {
+  final startup = context.read<StartupCubit>();
+  if (routePath == null
+      ? startup.state.contentReady
+      : startup.state.route == routePath) {
     return;
   }
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (context.mounted) {
-      if (routePath == null) {
-        ref.read(startupContentReadyProvider.notifier).state = true;
-      } else {
-        ref.read(startupRouteReadyProvider.notifier).state = routePath;
-      }
-    }
+    if (context.mounted) startup.ready(routePath);
   });
 }
 

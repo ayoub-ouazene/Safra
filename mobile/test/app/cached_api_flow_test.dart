@@ -1,19 +1,16 @@
-import 'package:drift/native.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/app/session_gate.dart';
-import 'package:mobile/core/network/api_client_provider.dart';
+
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/local_cache_database.dart';
-import 'package:mobile/providers/api_providers.dart';
-import 'package:mobile/providers/notification_providers.dart';
-import 'package:mobile/providers/offline_cache_providers.dart';
-import 'package:mobile/providers/reservation_providers.dart';
 import 'package:mobile/data/repositories/notifications_repository.dart';
 import 'package:mobile/data/repositories/reservations_repository.dart';
+import 'package:mobile/features/shared_cubits.dart';
 
 import '../support/session_backend.dart';
+import '../support/test_services.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -74,12 +71,10 @@ void main() {
           checkInterfaces: () async => interfaces,
           checkBackend: () async => false,
         );
-        final container = ProviderContainer(
-          overrides: [
-            apiClientProvider.overrideWithValue(backend.client),
-            localCacheDatabaseProvider.overrideWithValue(database),
-            connectivityServiceProvider.overrideWithValue(connection),
-          ],
+        final container = TestServices(
+          apiClient: backend.client,
+          localCacheDatabase: database,
+          connectivityService: connection,
         );
         addTearDown(() async {
           container.dispose();
@@ -87,64 +82,59 @@ void main() {
           backend.client.close();
           await database.close();
         });
-        await container.read(sessionGateProvider).check();
-        expect(
-          container.read(sessionGateProvider).state,
-          SessionState.traveler,
-        );
+        await container.session.check();
+        expect(container.session.status, SessionState.traveler);
         // A failed background health probe must not block working endpoints.
         await connection.check();
         expect(connection.status, SafraConnection.backendUnavailable);
-        final reservations = container.listen(
-          myReservationsProvider,
-          (_, _) {},
+        final reservations = ReservationsCubit(
+          container.reservationsRepository,
+          container.myReservations,
+          container.changes,
+        );
+        final notifications = NotificationsCubit(
+          container.notificationsRepository,
+          container.notifications,
+          container.changes,
         );
         addTearDown(reservations.close);
-        expect(
-          await container.read(myReservationsProvider.future),
-          hasLength(reservationData.length),
-        );
-        final notifications = container.listen(
-          notificationsProvider,
-          (_, _) {},
-        );
         addTearDown(notifications.close);
+        await reservations.ensureLoaded();
+        await notifications.ensureLoaded();
+        expect(reservations.state.value, hasLength(reservationData.length));
+        expect(notifications.state.value, hasLength(notificationData.length));
+        final reservationState = reservations.state;
+        final notificationState = notifications.state;
+        final reservationRepository = container.reservationsRepository;
+        final notificationRepository = container.notificationsRepository;
+        container.changes.saved();
+        container.changes.changed('agency_trips');
+        await Future.wait([
+          reservations.ensureLoaded(),
+          notifications.ensureLoaded(),
+        ]);
         expect(
-          await container.read(notificationsProvider.future),
-          hasLength(notificationData.length),
-        );
-        await container.pump();
-        final reservationRepository = container.read(reservationsRepositoryProvider);
-        final notificationRepository = container.read(notificationsRepositoryProvider);
-        container.read(cacheRevisionProvider.notifier).state++;
-        container.read(cacheCollectionRevisionProvider('agency_trips').notifier).state++;
-        await container.pump();
-        expect(
-          identical(container.read(reservationsRepositoryProvider), reservationRepository),
+          identical(container.reservationsRepository, reservationRepository),
           isTrue,
         );
         expect(
-          identical(container.read(notificationsRepositoryProvider), notificationRepository),
+          identical(container.notificationsRepository, notificationRepository),
           isTrue,
         );
-        container
-            .read(cacheCollectionRevisionProvider('traveler_reservations').notifier)
-            .state++;
-        await container.pump();
+        expect(identical(reservations.state, reservationState), isTrue);
+        container.changes.changed('traveler_reservations');
+        await Future.wait([
+          reservations.ensureLoaded(),
+          notifications.ensureLoaded(),
+        ]);
+        expect(identical(reservations.state, reservationState), isFalse);
         expect(
-          identical(container.read(reservationsRepositoryProvider), reservationRepository),
-          isFalse,
-        );
-        expect(
-          identical(container.read(notificationsRepositoryProvider), notificationRepository),
+          identical(container.notificationsRepository, notificationRepository),
           isTrue,
         );
+        expect(reservations.state.value, hasLength(reservationData.length));
         expect(
-          await container.read(myReservationsProvider.future),
-          hasLength(reservationData.length),
-        );
-        expect(
-          await container.read(reservationsRepositoryProvider).listMine(),
+          await container.reservationsRepository.listMine(),
           hasLength(reservationData.length),
         );
         // The same decoding must work without a cache, too.
@@ -156,17 +146,18 @@ void main() {
           await NotificationsRepository(backend.client.dio).list(),
           hasLength(notificationData.length),
         );
+        expect(identical(notifications.state, notificationState), isTrue);
         interfaces = [ConnectivityResult.none];
         await connection.check();
         final count = backend.requests.length;
-        container.invalidate(myReservationsProvider);
-        container.invalidate(notificationsProvider);
-        final savedReservations = await container.read(
-          myReservationsProvider.future,
-        );
-        final savedNotifications = await container.read(
-          notificationsProvider.future,
-        );
+        container.changes.changed('traveler_reservations');
+        container.changes.changed('notifications');
+        await Future.wait([
+          reservations.ensureLoaded(),
+          notifications.ensureLoaded(),
+        ]);
+        final savedReservations = reservations.state.value!;
+        final savedNotifications = notifications.state.value!;
         expect(savedReservations, hasLength(reservationData.length));
         expect(savedNotifications, hasLength(notificationData.length));
         if (populated) {
@@ -174,10 +165,7 @@ void main() {
           expect(savedNotifications.single.id, 'notification');
         }
         expect(backend.requests, hasLength(count));
-        expect(
-          container.read(sessionGateProvider).state,
-          SessionState.traveler,
-        );
+        expect(container.session.status, SessionState.traveler);
       },
     );
   }

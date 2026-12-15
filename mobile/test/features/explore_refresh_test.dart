@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:mobile/app/dependencies.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/data/repositories/trips_repository.dart';
 import 'package:mobile/features/explore/explore_page.dart';
-import 'package:mobile/providers/api_providers.dart';
-import 'package:mobile/providers/offline_cache_providers.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
-import '../support/offline_test_overrides.dart';
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('a failed background refresh keeps already displayed trips', (
@@ -78,11 +78,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          tripsRepositoryProvider.overrideWithValue(TripsRepository(dio)),
-        ],
+      testTree(
+        services: TestServices(tripsRepository: TripsRepository(dio)),
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -92,14 +89,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Sahara escape'), findsOneWidget);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(ExplorePage)),
-    );
-    container.read(cacheRevisionProvider.notifier).state++;
-    container.read(cacheCollectionRevisionProvider('notifications').notifier).state++;
+    final container = tester
+        .element(find.byType(ExplorePage))
+        .read<AppServices>();
+    container.changes.saved();
+    container.changes.changed('notifications');
     await tester.pump(const Duration(milliseconds: 50));
     expect(calls, 1);
-    container.read(cacheCollectionRevisionProvider('public_trips').notifier).state++;
+    container.changes.changed('public_trips');
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(calls, 2);

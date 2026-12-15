@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/data/models/trip_models.dart';
-import 'package:mobile/data/models/registration_models.dart';
-import 'package:mobile/features/booking_form/registration_form_page.dart';
-import 'package:mobile/features/booking_form/dynamic_answers.dart';
+
 import 'package:mobile/data/models/profile_models.dart';
-import 'package:mobile/providers/form_providers.dart';
-import 'package:mobile/providers/profile_providers.dart';
+import 'package:mobile/data/models/registration_models.dart';
+import 'package:mobile/data/models/trip_models.dart';
+import 'package:mobile/features/booking_form/dynamic_answers.dart';
+import 'package:mobile/features/booking_form/registration_form_page.dart';
+
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('published form blocks missing required participant answer', (
@@ -86,25 +86,23 @@ void main() {
       ],
     });
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          publicRegistrationFormProvider('trip-id')
-              .overrideWith((ref) async => form),
-          identityProvider.overrideWith(
-            (ref) async => const Identity(
-              userId: 'traveler',
-              accountType: 'traveler',
-              accountStatus: 'active',
-              email: 'traveler@example.com',
-            ),
+      testTree(
+        services: TestServices(
+          loadPublicRegistrationForm: (id) async {
+            expect(id, 'trip-id');
+            return form;
+          },
+          loadIdentity: () async => const Identity(
+            userId: 'traveler',
+            accountType: 'traveler',
+            accountStatus: 'active',
+            email: 'traveler@example.com',
           ),
-          travelerProfileProvider.overrideWith(
-            (ref) async => const TravelerProfile(
-              fullName: 'Test Traveler',
-              phone: '+213555123456',
-            ),
+          loadTravelerProfile: () async => const TravelerProfile(
+            fullName: 'Test Traveler',
+            phone: '+213555123456',
           ),
-        ],
+        ),
         child: MaterialApp(
           home: RegistrationFormPage(tripId: trip.id, trip: trip),
         ),
@@ -122,8 +120,13 @@ void main() {
     );
     await tester.tap(find.text('Register as me'));
     await tester.pump();
-    final answers = tester.widgetList<TextFormField>(find.byType(TextFormField));
-    expect(answers.any((field) => field.initialValue == 'traveler@example.com'), isTrue);
+    final answers = tester.widgetList<TextFormField>(
+      find.byType(TextFormField),
+    );
+    expect(
+      answers.any((field) => field.initialValue == 'traveler@example.com'),
+      isTrue,
+    );
     expect(answers.any((field) => field.initialValue == '0555123456'), isTrue);
     expect(
       tester

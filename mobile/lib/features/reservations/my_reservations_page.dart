@@ -1,42 +1,41 @@
-import '../../l10n/localized_text.dart';
-import '../../l10n/formatters.dart';
-import '../../l10n/translation_lookup.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/network/api_client.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/feedback/async_state_widgets.dart';
+import '../../core/widgets/last_synced_label.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
-import '../../core/widgets/last_synced_label.dart';
-import '../../core/widgets/offline_banner.dart';
-import '../../core/storage/offline_cache_service.dart';
-import '../../core/network/api_client.dart';
-import '../../providers/offline_cache_providers.dart';
 import '../../data/models/reservation_models.dart';
-import '../../providers/reservation_providers.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
+import '../shared_cubits.dart';
 import 'reservation_details_page.dart';
 
-class MyReservationsPage extends ConsumerStatefulWidget {
+class MyReservationsPage extends StatefulWidget {
   const MyReservationsPage({super.key});
   @override
-  ConsumerState<MyReservationsPage> createState() => _MyReservationsState();
+  State<MyReservationsPage> createState() => _MyReservationsState();
 }
 
-class _MyReservationsState extends ConsumerState<MyReservationsPage> {
+class _MyReservationsState extends State<MyReservationsPage> {
   String? status;
   @override
   Widget build(BuildContext context) {
-    final reservations = ref.watch(myReservationsProvider);
+    final reservations = context.watch<ReservationsCubit>().current;
     final sessionExpired =
         reservations.error is ApiException &&
         (reservations.error as ApiException).statusCode == 401;
-    final items = sessionExpired ? null : reservations.valueOrNull;
+    final items = sessionExpired ? null : reservations.value;
     final filtered = items == null
         ? const <ReservationListItem>[]
         : status == null
@@ -47,16 +46,11 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(offlineCacheProvider).invalidateCollections([
+            await context.read<OfflineCacheService>().invalidateCollections([
               'traveler_reservations',
             ], discardSaved: false);
-            if (!mounted) return;
-            try {
-              ref.invalidate(myReservationsProvider);
-              await ref.read(myReservationsProvider.future);
-            } catch (_) {
-              /* Shown by the provider. */
-            }
+            if (!context.mounted) return;
+            await context.read<ReservationsCubit>().ensureLoaded();
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -116,7 +110,8 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
               else if (items == null && reservations.hasError)
                 reservations.error is OfflineCacheMiss
                     ? SafraOfflineEmptyCard(
-                        onRetry: () => ref.invalidate(myReservationsProvider),
+                        onRetry: () =>
+                            context.read<ReservationsCubit>().refresh(),
                       )
                     : SafraErrorCard(
                         message: sessionExpired
@@ -124,7 +119,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             : 'Unable to load reservations. Check your connection and retry.',
                         onRetry: sessionExpired
                             ? () => context.push('/login')
-                            : () => ref.invalidate(myReservationsProvider),
+                            : () => context.read<ReservationsCubit>().refresh(),
                       )
               else if (reservations.hasError && items != null)
                 const LocalizedText(

@@ -1,43 +1,33 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import '../core/theme/safra_theme.dart';
 import '../core/network/connectivity_service.dart';
+import '../core/storage/cache_changes.dart';
 import '../core/storage/offline_cache_service.dart';
+import '../core/theme/safra_theme.dart';
 import '../core/widgets/offline_banner.dart';
-import '../providers/offline_cache_providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
-import '../features/notifications/push_controller.dart';
-import 'app_router.dart';
-import 'locale_controller.dart';
-import 'session_gate.dart';
+import 'dependencies.dart';
+import 'locale_cubit.dart';
+import 'session_cubit.dart';
 import 'startup_splash.dart';
 
-export 'session_gate.dart' show sessionGateProvider;
-
-final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter(ref.watch(sessionGateProvider));
-  ref.onDispose(router.dispose);
-  return router;
-});
-
-class SafraApp extends ConsumerStatefulWidget {
+class SafraApp extends StatefulWidget {
   const SafraApp({super.key});
 
   @override
-  ConsumerState<SafraApp> createState() => _SafraAppState();
+  State<SafraApp> createState() => _SafraAppState();
 }
 
-class _SafraAppState extends ConsumerState<SafraApp> {
+class _SafraAppState extends State<SafraApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   ConnectivityService? _connection;
   OfflineCacheService? _cache;
-  SessionGate? _gate;
+  SessionCubit? _gate;
   int _seenRefreshRequests = 0;
   String? _lastUser;
   bool _syncRunning = false;
@@ -48,13 +38,12 @@ class _SafraAppState extends ConsumerState<SafraApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _connection = ref.read(connectivityServiceProvider);
-      _cache = ref.read(offlineCacheProvider);
-      _gate = ref.read(sessionGateProvider);
+      _connection = context.read<AppServices>().connection;
+      _cache = context.read<OfflineCacheService>();
+      _gate = context.read<SessionCubit>();
       _seenRefreshRequests = _connection!.refreshRequests;
       _lastUser = _gate!.userId;
       _connection!.addListener(_connectionChanged);
-      _gate!.addListener(_sessionChanged);
     });
   }
 
@@ -77,15 +66,15 @@ class _SafraAppState extends ConsumerState<SafraApp> {
         await _gate!.check(keepCurrentState: true);
         if (!mounted) return;
         final authenticated =
-            _gate!.state == SessionState.traveler ||
-            _gate!.state == SessionState.agency;
+            _gate!.status == SessionState.traveler ||
+            _gate!.status == SessionState.agency;
         if (authenticated) await _cache!.synchronizeObserved();
         if (!mounted) return;
         if (authenticated) {
-          await ref.read(pushControllerProvider).synchronizeAfterReconnect();
+          await context.read<AppServices>().push.synchronizeAfterReconnect();
         }
         if (!mounted) return;
-        ref.read(cacheRevisionProvider.notifier).state++;
+        context.read<CacheChanges>().saved();
       }
     } catch (_) {
       // Keep saved information available if revalidation or push setup fails.
@@ -94,14 +83,13 @@ class _SafraAppState extends ConsumerState<SafraApp> {
     }
   }
 
-  void _sessionChanged() {
-    final gate = _gate!;
+  void _sessionChanged(BuildContext context, SessionSnapshot gate) {
     if (gate.userId != null) {
       if (_lastUser != null && _lastUser != gate.userId) {
         unawaited(_clearPreviousAccount(_lastUser!));
       }
       _lastUser = gate.userId;
-    } else if (gate.state == SessionState.guest && _lastUser != null) {
+    } else if (gate.status == SessionState.guest && _lastUser != null) {
       final previous = _lastUser!;
       _lastUser = null;
       unawaited(_clearPreviousAccount(previous));
@@ -114,94 +102,96 @@ class _SafraAppState extends ConsumerState<SafraApp> {
     } catch (_) {
       // Account-scoped keys still prevent another user from reading this cache.
     }
-    if (mounted) ref.read(cacheRevisionProvider.notifier).state++;
+    if (mounted) context.read<CacheChanges>().saved();
   }
 
   @override
   void dispose() {
     _connection?.removeListener(_connectionChanged);
-    _gate?.removeListener(_sessionChanged);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final connection = ref.watch(connectivityServiceProvider);
-    final gate = ref.watch(sessionGateProvider);
-    final contentReady = ref.watch(startupContentReadyProvider);
-    final routeReady = ref.watch(startupRouteReadyProvider);
-    final router = ref.watch(appRouterProvider);
-    ref.read(pushControllerProvider).attachRouter(router);
-    return MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.uiSafra,
-      theme: buildSafraTheme(),
-      locale: ref.watch(localeControllerProvider),
-      supportedLocales: supportedAppLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      routerConfig: router,
-      scaffoldMessengerKey: _messengerKey,
-      builder: (context, child) => ListenableBuilder(
-        listenable: Listenable.merge([
-          connection,
-          gate,
-          router.routeInformationProvider,
-        ]),
-        builder: (context, _) {
-          final visible =
-              connection.status == SafraConnection.offline ||
-              connection.status == SafraConnection.backendUnavailable;
-          final path = router.routeInformationProvider.value.uri.path;
-          final landing = path == '/traveler' || path == '/agency';
-          final notificationDestination =
-              path == '/traveler/trip-details' ||
-              RegExp(r'^/traveler/reservations/[^/]+$').hasMatch(path) ||
-              RegExp(r'^/traveler/trips/[^/]+/announcements/[^/]+$')
-                  .hasMatch(path) ||
-              RegExp(r'^/agency/reservations/[^/]+$').hasMatch(path) ||
-              RegExp(r'^/agency/trips/[^/]+$').hasMatch(path) ||
-              path == '/agency/alerts';
-          final ready = switch (gate.state) {
-            SessionState.checking => false,
-            SessionState.guest || SessionState.unavailable => true,
-            _ =>
-              landing
-                  ? contentReady
-                  : notificationDestination
-                  ? routeReady == path
-                  : true,
-          };
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Column(
-                children: [
-                  if (visible) SafraOfflineBanner(status: connection.status),
-                  Expanded(
-                    child: MediaQuery.removePadding(
-                      context: context,
-                      removeTop: visible,
-                      child: child ?? const SizedBox.shrink(),
+    final connection = context.read<AppServices>().connection;
+    final gate = context.read<SessionCubit>();
+    final contentReady = context.watch<StartupCubit>().state.contentReady;
+    final routeReady = context.watch<StartupCubit>().state.route;
+    final router = context.read<AppServices>().router;
+    context.read<AppServices>().push.attachRouter(router);
+    return BlocListener<SessionCubit, SessionSnapshot>(
+      listener: _sessionChanged,
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.uiSafra,
+        theme: buildSafraTheme(),
+        locale: context.watch<LocaleCubit>().state,
+        supportedLocales: supportedAppLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        routerConfig: router,
+        scaffoldMessengerKey: _messengerKey,
+        builder: (context, child) => ListenableBuilder(
+          listenable: Listenable.merge([
+            connection,
+            gate.refresh,
+            router.routeInformationProvider,
+          ]),
+          builder: (context, _) {
+            final visible =
+                connection.status == SafraConnection.offline ||
+                connection.status == SafraConnection.backendUnavailable;
+            final path = router.routeInformationProvider.value.uri.path;
+            final landing = path == '/traveler' || path == '/agency';
+            final notificationDestination =
+                path == '/traveler/trip-details' ||
+                RegExp(r'^/traveler/reservations/[^/]+$').hasMatch(path) ||
+                RegExp(r'^/traveler/trips/[^/]+/announcements/[^/]+$')
+                    .hasMatch(path) ||
+                RegExp(r'^/agency/reservations/[^/]+$').hasMatch(path) ||
+                RegExp(r'^/agency/trips/[^/]+$').hasMatch(path) ||
+                path == '/agency/alerts';
+            final ready = switch (gate.status) {
+              SessionState.checking => false,
+              SessionState.guest || SessionState.unavailable => true,
+              _ =>
+                landing
+                    ? contentReady
+                    : notificationDestination
+                    ? routeReady == path
+                    : true,
+            };
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Column(
+                  children: [
+                    if (visible) SafraOfflineBanner(status: connection.status),
+                    Expanded(
+                      child: MediaQuery.removePadding(
+                        context: context,
+                        removeTop: visible,
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              if (!_splashComplete)
-                StartupSplash(
-                  ready: ready,
-                  onComplete: () {
-                    if (mounted) setState(() => _splashComplete = true);
-                  },
+                  ],
                 ),
-            ],
-          );
-        },
+                if (!_splashComplete)
+                  StartupSplash(
+                    ready: ready,
+                    onComplete: () {
+                      if (mounted) setState(() => _splashComplete = true);
+                    },
+                  ),
+              ],
+            );
+          },
+        ),
+        debugShowCheckedModeBanner: false,
       ),
-      debugShowCheckedModeBanner: false,
     );
   }
 }

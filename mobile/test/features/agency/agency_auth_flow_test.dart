@@ -1,19 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/dependencies.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/widgets/safra_bottom_bar.dart';
 import 'package:mobile/core/widgets/safra_logo.dart';
 import 'package:mobile/core/widgets/safra_page_header.dart';
-import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
+import 'package:mobile/features/shared_cubits.dart';
 
 import '../../support/session_backend.dart';
-import '../../support/offline_test_overrides.dart';
+import '../../support/test_services.dart';
 
 void main() {
   for (final signup in [true, false]) {
@@ -55,21 +56,16 @@ void main() {
           _ => (404, {}),
         };
       });
-      final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
-      );
+      final container = TestServices(apiClient: backend.client);
       addTearDown(() {
         container.dispose();
         backend.client.close();
       });
       await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const SafraApp(),
-        ),
+        SafraDependencies(services: container, child: const SafraApp()),
       );
       await tester.pumpAndSettle();
-      final router = container.read(appRouterProvider);
+      final router = container.router;
       router.go(signup ? '/register/agency' : '/login?from=%2Fagency%2Ftrips');
       await tester.pumpAndSettle();
       final fields = find.byType(TextFormField);
@@ -106,7 +102,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       expect(backend.requests.map((r) => r.path), [path, '/auth/session']);
-      expect(container.read(sessionGateProvider).userId, isNull);
+      expect(container.session.userId, isNull);
       expect(find.byType(AgencyDashboardPage), findsNothing);
       expect(find.byType(AgencyTripsPage), findsNothing);
       verified.complete((
@@ -143,7 +139,7 @@ void main() {
         backend.requests.where((r) => r.path == '/agency/trips'),
         hasLength(1),
       );
-      expect(container.read(sessionGateProvider).userId, 'owner');
+      expect(container.session.userId, 'owner');
       expect(
         find.descendant(
           of: find.byType(SafraPageHeader),
@@ -188,10 +184,8 @@ void main() {
           _ => (404, {}),
         },
       );
-      final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
-      );
-      final gate = container.read(sessionGateProvider);
+      final container = TestServices(apiClient: backend.client);
+      final gate = container.session;
       addTearDown(() {
         container.dispose();
         backend.client.close();
@@ -199,10 +193,10 @@ void main() {
       Future<void> establish() async {
         final verified = Completer<void>();
         void onChange() {
-          if (gate.state == SessionState.agency) verified.complete();
+          if (gate.status == SessionState.agency) verified.complete();
         }
 
-        gate.addListener(onChange);
+        gate.refresh.addListener(onChange);
         try {
           await backend.client.saveSession(
             accessToken: owner,
@@ -210,19 +204,22 @@ void main() {
           );
           await verified.future;
         } finally {
-          gate.removeListener(onChange);
+          gate.refresh.removeListener(onChange);
         }
       }
 
-      await establish();
-      expect(
-        (await container.read(agencyProfileProvider.future)).name,
-        'first',
+      final profile = AgencyProfileCubit(
+        container.agencyProfile,
+        container.changes,
       );
+      addTearDown(profile.close);
+      await establish();
+      await profile.ensureLoaded();
+      expect(profile.state.value!.name, 'first');
       await backend.client.logout();
-      expect(gate.state, SessionState.guest);
+      expect(gate.status, SessionState.guest);
       expect(
-        () => container.read(agencyRepositoryProvider),
+        () => container.agencyRepository,
         throwsA(
           isA<ApiException>().having(
             (error) => error.statusCode,
@@ -231,12 +228,11 @@ void main() {
           ),
         ),
       );
+      expect(profile.state.hasValue, isFalse);
       owner = 'second';
       await establish();
-      expect(
-        (await container.read(agencyProfileProvider.future)).name,
-        'second',
-      );
+      await profile.ensureLoaded();
+      expect(profile.state.value!.name, 'second');
       expect(
         backend.requests
             .where((r) => r.path == '/agency/me')

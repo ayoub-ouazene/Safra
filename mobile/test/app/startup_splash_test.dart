@@ -1,20 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/app/startup_splash.dart';
 import 'package:mobile/core/network/api_client.dart';
-import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/data/models/trip_models.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/features/trip_details/trip_details_page.dart';
-import 'package:mobile/providers/reservation_providers.dart';
-import 'package:mobile/providers/trip_providers.dart';
 
-import '../support/offline_test_overrides.dart';
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('assembled mark remains until the destination is ready', (
@@ -56,7 +54,7 @@ void main() {
 
   testWidgets('a cold trip link waits for its first result', (tester) async {
     final client = ApiClient();
-    final gate = SessionGate(
+    final gate = SessionCubit(
       client,
       AuthRepository(client),
       checkOnStart: false,
@@ -73,19 +71,21 @@ void main() {
     final trip = Completer<Trip?>();
     addTearDown(() {
       router.dispose();
-      gate.dispose();
+      gate.close();
       client.close();
     });
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          sessionGateProvider.overrideWithValue(gate),
-          appRouterProvider.overrideWithValue(router),
-          tripDetailsProvider('trip-id').overrideWith((ref) => trip.future),
-          myReservationsProvider.overrideWith((ref) async => []),
-        ],
+      testTree(
+        services: TestServices(
+          sessionGate: gate,
+          appRouter: router,
+          loadTripDetails: (id) {
+            expect(id, 'trip-id');
+            return trip.future;
+          },
+          loadReservations: () async => [],
+        ),
         child: const SafraApp(),
       ),
     );

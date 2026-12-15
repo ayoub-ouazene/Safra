@@ -1,22 +1,22 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile/app/session_gate.dart';
-import 'package:mobile/core/network/api_client_provider.dart';
+
+import 'package:mobile/app/dependencies.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/widgets/profile_logout_button.dart';
 import 'package:mobile/core/widgets/push_setting_tile.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/data/repositories/notifications_repository.dart';
 import 'package:mobile/features/notifications/push_controller.dart';
-import 'package:mobile/providers/api_providers.dart';
 
 import '../support/session_backend.dart';
+import '../support/test_services.dart';
 
 class _PendingPushController extends PushController {
-  _PendingPushController(SessionGate gate)
+  _PendingPushController(SessionCubit gate)
     : super(
         gate,
         NotificationsRepository(Dio()),
@@ -54,7 +54,7 @@ void main() {
         'safra.refresh_token': 'refresh',
       },
     );
-    final gate = SessionGate(
+    final gate = SessionCubit(
       backend.client,
       AuthRepository(backend.client),
       checkOnStart: false,
@@ -62,20 +62,16 @@ void main() {
     final connection = ConnectivityService(
       initialStatus: SafraConnection.online,
     );
-    final container = ProviderContainer(
-      overrides: [
-        apiClientProvider.overrideWithValue(backend.client),
-        sessionGateProvider.overrideWithValue(gate),
-        connectivityServiceProvider.overrideWithValue(connection),
-        notificationsRepositoryProvider.overrideWithValue(
-          NotificationsRepository(Dio()),
-        ),
-      ],
+    final container = TestServices(
+      apiClient: backend.client,
+      sessionGate: gate,
+      connectivityService: connection,
+      notificationsRepository: NotificationsRepository(Dio()),
     );
     final router = GoRouter(
-      refreshListenable: gate,
+      refreshListenable: gate.refresh,
       redirect: (_, state) =>
-          gate.state == SessionState.guest && state.matchedLocation != '/login'
+          gate.status == SessionState.guest && state.matchedLocation != '/login'
           ? '/login'
           : null,
       routes: [
@@ -93,14 +89,14 @@ void main() {
     addTearDown(() {
       router.dispose();
       container.dispose();
-      gate.dispose();
+      gate.close();
       connection.dispose();
       backend.client.close();
     });
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
+      SafraDependencies(
+        services: container,
         child: MaterialApp.router(routerConfig: router),
       ),
     );
@@ -118,20 +114,20 @@ void main() {
     tester,
   ) async {
     final backend = SessionBackend((_) => (200, {}));
-    final gate = SessionGate(
+    final gate = SessionCubit(
       backend.client,
       AuthRepository(backend.client),
       checkOnStart: false,
     );
     final push = _PendingPushController(gate);
     addTearDown(() {
-      gate.dispose();
+      gate.close();
       backend.client.close();
     });
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [pushControllerProvider.overrideWith((ref) => push)],
+      testTree(
+        services: TestServices(pushController: push),
         child: const MaterialApp(home: Scaffold(body: PushSettingTile())),
       ),
     );

@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../app/dependencies.dart';
 import '../../features/notifications/push_controller.dart';
 import '../../l10n/localized_text.dart';
 import 'feedback/async_state_widgets.dart';
 
-class PushSettingTile extends ConsumerWidget {
+class PushSettingTile extends StatelessWidget {
   const PushSettingTile({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.watch(pushControllerProvider);
+  Widget build(BuildContext context) {
+    final controller = context.read<AppServices>().push;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => _tile(context, controller),
+    );
+  }
+
+  Widget _tile(BuildContext context, PushController controller) {
     final subtitle = controller.permissionBlocked
         ? 'Notifications are blocked. Enable them in your device settings.'
         : controller.registrationPending

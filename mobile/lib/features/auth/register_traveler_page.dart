@@ -1,30 +1,23 @@
-import '../../l10n/translation_lookup.dart';
-import '../../l10n/l10n.dart';
-import '../../l10n/localized_text.dart';
-
 import 'package:flutter/material.dart';
-
-import '../../core/network/api_client.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'auth_layout.dart';
+import '../../app/dependencies.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/localized_text.dart';
+import '../../l10n/translation_lookup.dart';
 import '../profile/traveler_contact_fields.dart';
-import '../../providers/api_providers.dart';
-import '../../providers/profile_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/notification_providers.dart';
+import 'auth_cubit.dart';
+import 'auth_layout.dart';
 
-class RegisterTravelerPage extends ConsumerStatefulWidget {
+class RegisterTravelerPage extends StatefulWidget {
   const RegisterTravelerPage({super.key});
 
   @override
-  ConsumerState<RegisterTravelerPage> createState() =>
-      _RegisterTravelerPageState();
+  State<RegisterTravelerPage> createState() => _RegisterTravelerPageState();
 }
 
-class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
+class _RegisterTravelerPageState extends State<RegisterTravelerPage> {
   final _formKey = GlobalKey<FormState>();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
@@ -34,9 +27,8 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   String? _wilaya;
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _submitting = false;
+  late final _auth = AuthCubit(context.read<AppServices>().auth);
   bool _showPassword = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -46,47 +38,30 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
     _confirmation.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _auth.close();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerTraveler(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            firstName: _firstName.text.trim(),
-            lastName: _lastName.text.trim(),
-            phone: normalizedAlgerianPhone(_phone.text)!,
-            dateOfBirth: calendarDate(_birthDate!),
-            wilaya: _wilaya!,
-          );
-      if (!mounted) return;
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(notificationsProvider);
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Registration could not be completed.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-      }
-    }
+    if (_auth.state.isSubmitting || !_formKey.currentState!.validate()) return;
+    await _auth.registerTraveler(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+      firstName: _firstName.text.trim(),
+      lastName: _lastName.text.trim(),
+      phone: normalizedAlgerianPhone(_phone.text)!,
+      dateOfBirth: calendarDate(_birthDate!),
+      wilaya: _wilaya!,
+    );
   }
 
   @override
-  Widget build(BuildContext context) => AuthLayout(
+  Widget build(BuildContext context) => BlocBuilder<AuthCubit, AuthState>(
+    bloc: _auth,
+    builder: (context, state) => _form(context, state),
+  );
+
+  Widget _form(BuildContext context, AuthState state) => AuthLayout(
     eyebrow: 'DISCOVER ALGERIA TOGETHER',
     title: 'Join the journey',
     subtitle: 'Create your traveler account to discover trips and keep every request in one place.',
@@ -95,9 +70,9 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_error != null) ...[
+          if (state.errorMessage != null) ...[
             LocalizedText(
-              _error!,
+              state.errorMessage!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             const SizedBox(height: 16),
@@ -206,8 +181,8 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: _submitting ? null : _submit,
-            child: _submitting
+            onPressed: state.isSubmitting ? null : _submit,
+            child: state.isSubmitting
                 ? const SizedBox.square(
                     dimension: 20,
                     child: CircularProgressIndicator(

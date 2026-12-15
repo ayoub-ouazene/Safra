@@ -1,31 +1,33 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 
+import '../support/test_services.dart';
+
 void main() {
-  late SessionGate gate;
+  late SessionCubit gate;
   setUp(() {
     final tokens = TokenStorage(const FlutterSecureStorage());
-    gate = SessionGate(
+    gate = SessionCubit(
       tokens,
       AuthRepository(Dio(), tokens),
       checkOnStart: false,
     )..setStateForTest(SessionState.guest);
   });
-  tearDown(() => gate.dispose());
+  tearDown(() => gate.close());
 
   testWidgets('guest reaches sign-in and sees inline validation', (
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sessionGateProvider.overrideWithValue(gate)],
+      testTree(
+        services: TestServices(sessionGate: gate),
         child: const SafraApp(),
       ),
     );
@@ -44,8 +46,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sessionGateProvider.overrideWithValue(gate)],
+      testTree(
+        services: TestServices(sessionGate: gate),
         child: const SafraApp(),
       ),
     );

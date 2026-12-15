@@ -1,38 +1,47 @@
-import '../../l10n/localized_text.dart';
-import '../../app/startup_splash.dart';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../app/dependencies.dart';
+import '../../app/startup_splash.dart';
+import '../../core/state/load_cubit.dart';
+import '../../core/storage/cache_changes.dart';
+import '../../core/storage/offline_cache_service.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_typography.dart';
-import '../../core/widgets/safra_page_header.dart';
-import '../../providers/announcement_providers.dart';
-import '../../providers/offline_cache_providers.dart';
-import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/last_synced_label.dart';
-import '../../core/storage/offline_cache_service.dart';
+import '../../core/widgets/offline_banner.dart';
+import '../../core/widgets/safra_page_header.dart';
+import '../../data/models/announcement_models.dart';
+import '../../l10n/localized_text.dart';
 
-class TripAnnouncementsPage extends ConsumerWidget {
+class TripAnnouncementsPage extends StatelessWidget {
   const TripAnnouncementsPage({super.key, this.tripId, this.announcementId});
 
   final String? tripId;
   final String? announcementId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final id = tripId?.trim();
-    final updates = id == null || id.isEmpty
-        ? null
-        : ref.watch(tripAnnouncementsProvider(id));
+    if (id == null || id.isEmpty) return _content(context, id, null);
+    return LoadView<List<TripAnnouncement>>(
+      key: ValueKey(id),
+      collection: 'traveler_announcements',
+      fetch: () => context.read<AppServices>().tripAnnouncements(id),
+      builder: (context, state) => _content(context, id, state),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    String? id,
+    LoadState<List<TripAnnouncement>>? updates,
+  ) {
     if (id != null &&
         announcementId != null &&
-        (updates == null ||
-            updates.valueOrNull != null ||
-            !updates.isLoading)) {
+        (updates == null || updates.value != null || !updates.isLoading)) {
       markStartupContentReady(
-        ref,
         context,
         routePath: '/traveler/trips/$id/announcements/$announcementId',
       );
@@ -46,16 +55,15 @@ class TripAnnouncementsPage extends ConsumerWidget {
             child: RefreshIndicator(
               onRefresh: () async {
                 if (updates != null) {
-                  await ref.read(offlineCacheProvider).invalidateCollections([
-                    'traveler_announcements',
-                  ], discardSaved: false);
+                  await context
+                      .read<OfflineCacheService>()
+                      .invalidateCollections([
+                        'traveler_announcements',
+                      ], discardSaved: false);
                   if (!context.mounted) return;
-                  ref.invalidate(tripAnnouncementsProvider(id!));
-                  try {
-                    await ref.read(tripAnnouncementsProvider(id).future);
-                  } catch (_) {
-                    /* Shown by the provider. */
-                  }
+                  await context
+                      .read<LoadCubit<List<TripAnnouncement>>>()
+                      .ensureLoaded();
                 }
               },
               child: ListView(
@@ -76,8 +84,6 @@ class TripAnnouncementsPage extends ConsumerWidget {
                     const LocalizedText(_Copy.selectTrip)
                   else
                     updates.when(
-                      skipLoadingOnRefresh: true,
-                      skipLoadingOnReload: true,
                       data: (items) => items.isEmpty
                           ? const LocalizedText(_Copy.empty)
                           : Column(
@@ -145,18 +151,18 @@ class TripAnnouncementsPage extends ConsumerWidget {
                       ),
                       error: (error, _) => error is OfflineCacheMiss
                           ? SafraOfflineEmptyCard(
-                              onRetry: () => ref.invalidate(
-                                tripAnnouncementsProvider(id!),
-                              ),
+                              onRetry: () => context
+                                  .read<CacheChanges>()
+                                  .changed('traveler_announcements'),
                             )
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const LocalizedText(_Copy.error),
                                 TextButton(
-                                  onPressed: () => ref.invalidate(
-                                    tripAnnouncementsProvider(id!),
-                                  ),
+                                  onPressed: () => context
+                                      .read<CacheChanges>()
+                                      .changed('traveler_announcements'),
                                   child: const LocalizedText(_Copy.retry),
                                 ),
                               ],

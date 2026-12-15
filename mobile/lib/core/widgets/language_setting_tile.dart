@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../app/locale_controller.dart';
+import '../../app/locale_cubit.dart';
 import '../../l10n/l10n.dart';
 
-class LanguageSettingTile extends ConsumerWidget {
+class LanguageSettingTile extends StatelessWidget {
   const LanguageSettingTile({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final selected =
-        ref.watch(localeControllerProvider)?.languageCode ?? 'device';
+        context.watch<LocaleCubit>().state?.languageCode ?? 'device';
     final l10n = context.l10n;
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -30,7 +30,7 @@ class LanguageSettingTile extends ConsumerWidget {
         ],
         onChanged: (code) {
           if (code != null) {
-            final controller = ref.read(localeControllerProvider.notifier);
+            final controller = context.read<LocaleCubit>();
             if (code == 'device') {
               controller.useDeviceLanguage();
             } else {

@@ -1,15 +1,14 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:mobile/app/app.dart';
-import 'package:mobile/app/session_gate.dart';
+import 'package:mobile/app/session_cubit.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
-import 'package:mobile/providers/api_providers.dart';
 
-import '../support/offline_test_overrides.dart';
+import '../support/test_services.dart';
 
 void main() {
   testWidgets('filter page is reachable and uses the approved categories', (
@@ -37,18 +36,14 @@ void main() {
         },
       ),
     );
-    final gate = SessionGate(
+    final gate = SessionCubit(
       const TokenStorage(FlutterSecureStorage()),
       AuthRepository(Dio(), const TokenStorage(FlutterSecureStorage())),
       checkOnStart: false,
     )..setStateForTest(SessionState.traveler);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          dioProvider.overrideWithValue(dio),
-          sessionGateProvider.overrideWithValue(gate),
-          ...offlineTestOverrides(),
-        ],
+      testTree(
+        services: TestServices(dio: dio, sessionGate: gate),
         child: const SafraApp(),
       ),
     );
