@@ -1147,11 +1147,11 @@ abstract class AppLocalizations {
   /// **'Enter an answer'**
   String get uiEnterAnAnswer;
 
-  /// No description provided for @uiEnterValidCapacityAndPriceValues.
+  /// No description provided for @uiEnterValidCapacity.
   ///
   /// In en, this message translates to:
-  /// **'Enter valid capacity and price values.'**
-  String get uiEnterValidCapacityAndPriceValues;
+  /// **'Enter a valid capacity.'**
+  String get uiEnterValidCapacity;
 
   /// No description provided for @uiEnterYourAgencyName.
   ///
@@ -1944,6 +1944,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price (DZD)'**
   String get uiPriceDzd;
+
+  /// No description provided for @tripPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price.'**
+  String get tripPriceRequired;
+
+  /// No description provided for @tripPriceFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price like 1500.50, with up to two decimal places.'**
+  String get tripPriceFormat;
+
+  /// No description provided for @tripPriceNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'The price must be zero or more.'**
+  String get tripPriceNegative;
+
+  /// No description provided for @tripPriceTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The price must be at most 9,999,999,999.99 DZD.'**
+  String get tripPriceTooLarge;
 
   /// No description provided for @uiPricePerPerson.
   ///

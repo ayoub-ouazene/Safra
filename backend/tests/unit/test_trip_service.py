@@ -94,6 +94,28 @@ def test_agency_can_create_same_day_trip(client):
     assert created.json()["starts_at"] == created.json()["ends_at"]
 
 
+def test_agency_trip_price_round_trips_and_rejects_invalid_prices(client):
+    agency = agency_token(client)
+    created = create_trip(client, agency, price_per_person_dzd="1500.50")
+    assert created.status_code == 201, created.text
+    assert created.json()["price_per_person_dzd"] == "1500.50"
+    path = f"/api/v1/agency/trips/{created.json()['id']}"
+
+    for value in ("0.00", "9999999999.99", "1500.50"):
+        updated = client.patch(path, headers=agency, json={"price_per_person_dzd": value})
+        assert updated.status_code == 200, updated.text
+        assert updated.json()["price_per_person_dzd"] == value
+
+    for value in (None, "1500,50", "1500.501", "-0.01", "10000000000.00", "NaN", "Infinity"):
+        assert create_trip(client, agency, price_per_person_dzd=value).status_code == 422
+        invalid_update = client.patch(path, headers=agency, json={"price_per_person_dzd": value})
+        assert invalid_update.status_code == 422, invalid_update.text
+
+    updated = client.patch(path, headers=agency, json={"title": "Updated desert trek"})
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["price_per_person_dzd"] == "1500.50"
+
+
 def test_company_signup_and_login_open_the_same_private_portal(client):
     email = "company@example.com"
     registered = agency_token(client, email)

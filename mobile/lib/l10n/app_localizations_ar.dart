@@ -557,8 +557,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiEnterAnAnswer => 'أدخل إجابة';
 
   @override
-  String get uiEnterValidCapacityAndPriceValues =>
-      'أدخل قيم السعة والسعر الصحيحة.';
+  String get uiEnterValidCapacity => 'أدخل سعة صحيحة.';
 
   @override
   String get uiEnterYourAgencyName => 'أدخل اسم وكالتك';
@@ -977,6 +976,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uiPriceDzd => 'السعر (دج)';
+
+  @override
+  String get tripPriceRequired => 'أدخل السعر.';
+
+  @override
+  String get tripPriceFormat =>
+      'أدخل سعرًا مثل ١٥٠٠٫٥٠، بمنزلتين عشريتين على الأكثر.';
+
+  @override
+  String get tripPriceNegative => 'يجب ألا يقل السعر عن صفر.';
+
+  @override
+  String get tripPriceTooLarge => 'يجب ألا يتجاوز السعر ٩٬٩٩٩٬٩٩٩٬٩٩٩٫٩٩ دج.';
 
   @override
   String get uiPricePerPerson => 'السعر للشخص الواحد';

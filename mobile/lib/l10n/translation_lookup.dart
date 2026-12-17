@@ -205,8 +205,6 @@ String translateUi(BuildContext context, String source) {
       l10n.uiEnterAValidInternationalPhoneNumber,
     'Enter a valid number.' => l10n.uiEnterAValidNumber,
     'Enter an answer' => l10n.uiEnterAnAnswer,
-    'Enter valid capacity and price values.' =>
-      l10n.uiEnterValidCapacityAndPriceValues,
     'Enter your agency name' => l10n.uiEnterYourAgencyName,
     'Enter your full name.' => l10n.uiEnterYourFullName,
     'Enter your password' => l10n.uiEnterYourPassword,

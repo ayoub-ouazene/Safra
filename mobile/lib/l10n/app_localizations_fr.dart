@@ -565,8 +565,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiEnterAnAnswer => 'Entrez une réponse';
 
   @override
-  String get uiEnterValidCapacityAndPriceValues =>
-      'Saisissez des valeurs de capacité et de prix valides.';
+  String get uiEnterValidCapacity => 'Saisissez une capacité valide.';
 
   @override
   String get uiEnterYourAgencyName => 'Entrez le nom de votre agence';
@@ -993,6 +992,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get uiPriceDzd => 'Prix (DZD)';
+
+  @override
+  String get tripPriceRequired => 'Saisissez un prix.';
+
+  @override
+  String get tripPriceFormat =>
+      'Saisissez un prix comme 1500,50, avec deux décimales au maximum.';
+
+  @override
+  String get tripPriceNegative => 'Le prix doit être positif ou nul.';
+
+  @override
+  String get tripPriceTooLarge =>
+      'Le prix ne doit pas dépasser 9 999 999 999,99 DZD.';
 
   @override
   String get uiPricePerPerson => 'Prix par personne';
