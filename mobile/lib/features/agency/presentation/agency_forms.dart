@@ -1,6 +1,7 @@
 import '../../../l10n/translation_lookup.dart';
 import '../../../l10n/ui_translation.dart';
 import '../../../l10n/localized_text.dart';
+import '../../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 
@@ -9,6 +10,7 @@ import '../../../core/widgets/feedback/async_state_widgets.dart';
 import '../../../core/theme/safra_spacing.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
+import '../agency_trip_price.dart';
 
 // Domestic expeditions use the Algeria calendar regardless of the device zone.
 const _algeriaOffset = Duration(hours: 1);
@@ -105,6 +107,7 @@ class AgencyTripEditorForm extends StatefulWidget {
 
 class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   final _formKey = GlobalKey<FormState>();
+  final _priceFieldKey = GlobalKey();
   late final TextEditingController _title;
   late final TextEditingController _description;
   late final TextEditingController _departureCity;
@@ -112,6 +115,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   late final TextEditingController _destinationCity;
   late final TextEditingController _destinationLocation;
   late final TextEditingController _price;
+  String? _initialPriceText;
+  TripPriceError? _priceError;
   late final TextEditingController _capacity;
   late final TextEditingController _schedule;
   late final TextEditingController _requirements;
@@ -140,7 +145,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     _destinationLocation = TextEditingController(
       text: trip?.destinationLocation,
     );
-    _price = TextEditingController(text: trip?.price);
+    _initialPriceText = trip?.price;
+    _price = TextEditingController(text: _initialPriceText);
     _capacity = TextEditingController(text: trip?.capacity.toString());
     _schedule = TextEditingController(text: trip?.scheduleDescription);
     _requirements = TextEditingController(text: trip?.requirementsDescription);
@@ -159,6 +165,19 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     _allowCompanions = trip?.allowCompanions ?? false;
     _maxParticipants = trip?.maxParticipantsPerReservation ?? 1;
     _loadCatalogs();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final original = widget.trip?.price;
+    if (original != null && _price.text == _initialPriceText) {
+      final localized = Localizations.localeOf(context).languageCode == 'fr'
+          ? original.replaceFirst('.', ',')
+          : original;
+      if (_price.text != localized) _price.text = localized;
+      _initialPriceText = localized;
+    }
   }
 
   Future<void> _loadCatalogs() async {
@@ -194,12 +213,14 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     super.dispose();
   }
 
+  // Keep the form fields mounted when the save button is in view.
   @override
-  Widget build(BuildContext context) {
-    return Form(
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(20),
+    child: Form(
       key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           LocalizedText(
             widget.trip == null ? 'Create a new trip' : 'Edit trip',
@@ -243,15 +264,9 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           ),
           const SizedBox(height: SafraSpacing.lg),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _field(
-                  _price,
-                  'Price (DZD)',
-                  requiredField: true,
-                  keyboardType: TextInputType.number,
-                ),
-              ),
+              Expanded(child: _priceField(context)),
               const SizedBox(width: SafraSpacing.sm),
               Expanded(
                 child: _field(
@@ -346,8 +361,28 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+
+  Widget _priceField(BuildContext context) => TextFormField(
+    key: _priceFieldKey,
+    controller: _price,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(
+      labelText: context.l10n.uiPriceDzd,
+      errorMaxLines: 4,
+      errorText: switch (_priceError) {
+        TripPriceError.required => context.l10n.tripPriceRequired,
+        TripPriceError.format => context.l10n.tripPriceFormat,
+        TripPriceError.negative => context.l10n.tripPriceNegative,
+        TripPriceError.tooLarge => context.l10n.tripPriceTooLarge,
+        null => null,
+      },
+    ),
+    onChanged: (_) {
+      if (_priceError != null) setState(() => _priceError = null);
+    },
+  );
 
   Widget _locationSection(
     String label,
@@ -477,8 +512,27 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   }
 
   Future<void> _submit() async {
-    setState(() => _submitted = true);
+    final (amount: price, :error) = parseTripPrice(
+      _price.text,
+      Localizations.localeOf(context).languageCode,
+    );
+    setState(() {
+      _submitted = true;
+      _priceError = error;
+    });
     final valid = _formKey.currentState!.validate();
+    if (price == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final field = _priceFieldKey.currentContext;
+        if (field != null) {
+          Scrollable.ensureVisible(
+            field,
+            duration: const Duration(milliseconds: 250),
+          );
+        }
+      });
+      return;
+    }
     final startsAt = _startsAt;
     final endsAt = _endsAt;
     if (!valid || startsAt == null || endsAt == null || _dateError != null) {
@@ -496,11 +550,10 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       return;
     }
     final capacity = int.tryParse(_capacity.text);
-    final price = double.tryParse(_price.text.replaceAll(',', ''));
-    if (capacity == null || capacity < 1 || price == null || price < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SafraFeedback.warning('Enter valid capacity and price values.'),
-      );
+    if (capacity == null || capacity < 1) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SafraFeedback.warning(context.l10n.uiEnterValidCapacity));
       return;
     }
     setState(() => _submitting = true);
@@ -518,7 +571,7 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           destinationLocation: _destinationLocation.text,
           startsAt: startsAt,
           endsAt: endsAt,
-          price: price.toStringAsFixed(2),
+          price: price,
           capacity: capacity,
           allowCompanions: _allowCompanions,
           maxParticipants: _maxParticipants,
