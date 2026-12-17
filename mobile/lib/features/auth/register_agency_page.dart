@@ -10,9 +10,11 @@ import '../../providers/api_providers.dart';
 import '../../providers/notification_providers.dart';
 import '../profile/traveler_contact_fields.dart';
 import 'auth_layout.dart';
+import 'google_auth_service.dart';
 
 class RegisterAgencyPage extends ConsumerStatefulWidget {
-  const RegisterAgencyPage({super.key});
+  const RegisterAgencyPage({super.key, this.google});
+  final GoogleSelection? google;
 
   @override
   ConsumerState<RegisterAgencyPage> createState() => _RegisterAgencyPageState();
@@ -33,7 +35,19 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   String? _wilaya;
   bool _submitting = false;
   bool _showPassword = false;
+  bool get _googleMode => widget.google != null;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_googleMode) _prefillGoogle();
+  }
+
+  void _prefillGoogle() {
+    final email = widget.google?.email;
+    if (email != null) _email.text = email;
+  }
 
   @override
   void dispose() {
@@ -60,19 +74,36 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       _error = null;
     });
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerAgency(
-            email: _email.text.trim(),
-            password: _password.text,
-            agencyName: _agencyName.text.trim(),
-            contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
-            wilayaCode: _wilaya,
-            city: _city.text.trim(),
-            address: _address.text.trim(),
-            description: _description.text.trim(),
-            website: _website.text.trim(),
-          );
+      if (_googleMode) {
+        await ref
+            .read(authRepositoryProvider)
+            .googleRegisterAgency(
+              idToken: await ref
+                  .read(googleAuthProvider)
+                  .idToken(widget.google!),
+              agencyName: _agencyName.text.trim(),
+              contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
+              wilayaCode: _wilaya,
+              city: _city.text.trim(),
+              address: _address.text.trim(),
+              description: _description.text.trim(),
+              website: _website.text.trim(),
+            );
+      } else {
+        await ref
+            .read(authRepositoryProvider)
+            .registerAgency(
+              email: _email.text.trim(),
+              password: _password.text,
+              agencyName: _agencyName.text.trim(),
+              contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
+              wilayaCode: _wilaya,
+              city: _city.text.trim(),
+              address: _address.text.trim(),
+              description: _description.text.trim(),
+              website: _website.text.trim(),
+            );
+      }
       if (!mounted) return;
       ref.invalidate(notificationsProvider);
     } on ApiException catch (error) {
@@ -155,6 +186,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _email,
+            readOnly: _googleMode,
             maxLength: 254,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -170,43 +202,46 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
                 : null,
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            controller: _password,
-            obscureText: !_showPassword,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Create password'),
-              helperText: translateUi(context, 'At least 6 characters'),
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                tooltip: translateUi(
-                  context,
-                  _showPassword ? 'Hide password' : 'Show password',
-                ),
-                onPressed: () => setState(() => _showPassword = !_showPassword),
-                icon: Icon(
-                  _showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+          if (!_googleMode) ...[
+            TextFormField(
+              controller: _password,
+              obscureText: !_showPassword,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Create password'),
+                helperText: translateUi(context, 'At least 6 characters'),
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  tooltip: translateUi(
+                    context,
+                    _showPassword ? 'Hide password' : 'Show password',
+                  ),
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                 ),
               ),
+              validator: (value) =>
+                  value == null || (value.length < 6 || value.length > 128)
+                  ? translateUi(context, 'Use 6 to 128 characters')
+                  : null,
             ),
-            validator: (value) =>
-                value == null || (value.length < 6 || value.length > 128)
-                ? translateUi(context, 'Use 6 to 128 characters')
-                : null,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _confirmation,
-            obscureText: !_showPassword,
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Confirm password'),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _confirmation,
+              obscureText: !_showPassword,
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Confirm password'),
+              ),
+              validator: (value) => value != _password.text
+                  ? translateUi(context, 'Passwords must match')
+                  : null,
             ),
-            validator: (value) => value != _password.text
-                ? translateUi(context, 'Passwords must match')
-                : null,
-          ),
+          ],
           const SizedBox(height: 24),
           LocalizedText(
             'Agency profile (optional)',
@@ -262,9 +297,13 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
         ],
       ),
     ),
-    footer: TextButton(
-      onPressed: () => context.go('/login'),
-      child: const LocalizedText('Already have an account? Sign in'),
+    footer: Column(
+      children: [
+        TextButton(
+          onPressed: () => context.go('/auth-method?mode=signin'),
+          child: const LocalizedText('Already have an account? Sign in'),
+        ),
+      ],
     ),
   );
 }

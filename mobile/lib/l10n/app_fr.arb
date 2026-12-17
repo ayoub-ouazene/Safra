@@ -1003,5 +1003,20 @@
   "@integrationLastSynced": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
   "integrationToday": "aujourd'hui",
   "integrationSavedTripCount": "{count} voyages enregistrés",
-  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}}
+  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}},
+  "uiContinueWithGoogle": "Continuer avec Google",
+  "uiContinueWithEmail": "Continuer avec une adresse e-mail",
+  "uiChooseHowToContinue": "Choisissez comment continuer.",
+  "uiGoogleSignInCouldNotBeCompleted": "La connexion avec Google a échoué.",
+  "uiSignInWithYourSafraPasswordToLinkGoogle": "Connectez-vous avec votre mot de passe Safra pour associer Google.",
+  "uiGoogleSignInExpired": "La connexion avec Google a expiré. Réessayez.",
+  "uiVerifiedGoogleRequired": "Un compte Google vérifié est nécessaire.",
+  "uiGoogleUnavailable": "La connexion avec Google est temporairement indisponible.",
+  "uiGoogleAccountMismatch": "Ce compte Google ne correspond pas à votre compte Safra.",
+  "uiGoogleEmailMismatch": "Utilisez le compte Google avec la même adresse e-mail.",
+  "uiGoogleLinkConflict": "Ce compte Google est associé à un autre compte Safra.",
+  "uiGoogleLinkFailed": "L'association du compte Google a échoué.",
+  "uiGoogleLinkUnavailable": "Cette adresse e-mail appartient déjà à un compte Safra sans mot de passe. Contactez l'assistance pour le récupérer.",
+  "uiGoogleAlreadyRegistered": "Ce compte Google est déjà inscrit.",
+  "uiChooseGoogleAgain": "Sélectionnez à nouveau votre compte Google."
 }

@@ -2250,4 +2250,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String integrationSavedTripCount(int count) {
     return '$count رحلات محفوظة';
   }
+
+  @override
+  String get uiContinueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get uiContinueWithEmail => 'المتابعة بالبريد الإلكتروني';
+
+  @override
+  String get uiChooseHowToContinue => 'اختر طريقة المتابعة.';
+
+  @override
+  String get uiGoogleSignInCouldNotBeCompleted =>
+      'تعذّر تسجيل الدخول باستخدام Google.';
+
+  @override
+  String get uiSignInWithYourSafraPasswordToLinkGoogle =>
+      'سجّل الدخول بكلمة مرور سفرة لربط حساب Google.';
+
+  @override
+  String get uiGoogleSignInExpired =>
+      'انتهت صلاحية تسجيل الدخول باستخدام Google. حاول مجددًا.';
+
+  @override
+  String get uiVerifiedGoogleRequired => 'يلزم استخدام حساب Google موثّق.';
+
+  @override
+  String get uiGoogleUnavailable =>
+      'تسجيل الدخول باستخدام Google غير متاح مؤقتًا.';
+
+  @override
+  String get uiGoogleAccountMismatch => 'حساب Google لا يطابق حسابك في سفرة.';
+
+  @override
+  String get uiGoogleEmailMismatch =>
+      'استخدم حساب Google الذي يحمل عنوان البريد الإلكتروني نفسه.';
+
+  @override
+  String get uiGoogleLinkConflict => 'حساب Google هذا مرتبط بحساب آخر في سفرة.';
+
+  @override
+  String get uiGoogleLinkFailed => 'تعذّر ربط حساب Google.';
+
+  @override
+  String get uiGoogleLinkUnavailable =>
+      'هذا البريد الإلكتروني مرتبط بحساب في سفرة بلا كلمة مرور. تواصل مع الدعم لاستعادة الحساب.';
+
+  @override
+  String get uiGoogleAlreadyRegistered => 'حساب Google هذا مسجّل بالفعل.';
+
+  @override
+  String get uiChooseGoogleAgain => 'اختر حساب Google مجددًا.';
 }

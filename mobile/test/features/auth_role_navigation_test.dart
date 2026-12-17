@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/app.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/features/auth/account_type_page.dart';
+import 'package:mobile/features/auth/auth_method_page.dart';
 import 'package:mobile/features/auth/register_agency_page.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 
@@ -33,6 +34,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Create an account'));
     await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AuthMethodPage), findsOneWidget);
+    await tester.tap(find.text('Continue with email'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountTypePage), findsOneWidget);

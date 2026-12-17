@@ -13,9 +13,11 @@ import '../../providers/api_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
+import 'google_auth_service.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.google});
+  final GoogleSelection? google;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -27,7 +29,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _passwordController = TextEditingController();
   bool _submitting = false;
   bool _showPassword = false;
+  bool get _linkGoogleAfterPassword => widget.google != null;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_linkGoogleAfterPassword) {
+      _emailController.text = widget.google!.email;
+    }
+  }
 
   @override
   void dispose() {
@@ -37,7 +48,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -48,6 +59,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           .login(
             email: _emailController.text.trim(),
             password: _passwordController.text,
+            googleIdToken: _linkGoogleAfterPassword
+                ? await ref.read(googleAuthProvider).idToken(widget.google!)
+                : null,
           );
       if (!mounted) return;
       ref.invalidate(identityProvider);
@@ -59,7 +73,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Unable to sign in. Please try again.');
+        setState(
+          () => _error = _linkGoogleAfterPassword
+              ? 'Choose your Google account again.'
+              : 'Unable to sign in. Please try again.',
+        );
       }
     } finally {
       if (mounted) {
@@ -72,7 +90,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) => AuthLayout(
     eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
     title: 'Welcome back',
-    subtitle: 'Sign in to discover expeditions or manage the ones you publish.',
+    subtitle: _linkGoogleAfterPassword
+        ? 'Sign in with your Safra password to link Google.'
+        : 'Sign in to discover expeditions or manage the ones you publish.',
     form: Form(
       key: _formKey,
       child: Column(
@@ -84,6 +104,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ],
           TextFormField(
             controller: _emailController,
+            readOnly: _linkGoogleAfterPassword,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
@@ -144,7 +165,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     footer: Column(
       children: [
         TextButton(
-          onPressed: () => context.go('/register'),
+          onPressed: () => context.go('/auth-method?mode=register'),
           child: const LocalizedText('New to Safra? Create an account'),
         ),
         TextButton(

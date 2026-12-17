@@ -16,7 +16,9 @@ import 'package:mobile/providers/offline_cache_providers.dart';
 void main() {
   Widget testApp(Widget app) {
     final cache = LocalCacheDatabase(NativeDatabase.memory());
-    final connection = ConnectivityService(initialStatus: SafraConnection.online);
+    final connection = ConnectivityService(
+      initialStatus: SafraConnection.online,
+    );
     addTearDown(cache.close);
     addTearDown(connection.dispose);
     final dio = Dio()
@@ -77,7 +79,11 @@ void main() {
     ]) {
       router.go(path);
       await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/login');
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters['from'],
+        path,
+      );
+      expect(router.routeInformationProvider.value.uri.path, '/auth-method');
     }
   });
 
@@ -92,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     session.signedOut();
     await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/login');
+    expect(router.routeInformationProvider.value.uri.path, '/auth-method');
   });
 
   testWidgets(

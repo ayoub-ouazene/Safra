@@ -3,18 +3,30 @@ import '../../l10n/localized_text.dart';
 import '../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
+import 'google_auth_service.dart';
 
 class AccountTypePage extends StatelessWidget {
-  const AccountTypePage({super.key});
+  const AccountTypePage({super.key, this.google});
+  final GoogleSelection? google;
 
   @override
   Widget build(BuildContext context) {
+    void choose(String role) {
+      final from = GoRouterState.of(context).uri.queryParameters['from'];
+      final target = Uri(
+        path: '/register/$role',
+        queryParameters: from == null ? null : {'from': from},
+      );
+      context.push(target.toString(), extra: google);
+    }
+
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -29,7 +41,8 @@ class AccountTypePage extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: translateUi(context, 'Back'),
-                  onPressed: () => context.go('/'),
+                  onPressed: () =>
+                      context.canPop() ? context.pop() : context.go('/'),
                   icon: const Icon(Icons.arrow_back),
                 ),
                 const Spacer(),
@@ -50,24 +63,33 @@ class AccountTypePage extends StatelessWidget {
               style: SafraTypography.body,
               textAlign: TextAlign.center,
             ),
+            if (google != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                google!.email,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.ltr,
+                style: SafraTypography.secondary,
+              ),
+            ],
             const SizedBox(height: 28),
             _AccountTypeCard(
               icon: Icons.explore_outlined,
               title: 'Traveler',
               description: 'Discover expeditions, book trips, manage reservations, and receive updates.',
-              onTap: () => context.push('/register/traveler'),
+              onTap: () => choose('traveler'),
             ),
             const SizedBox(height: 16),
             _AccountTypeCard(
               icon: Icons.business_outlined,
               title: 'Travel agency',
               description: 'Create and publish expeditions, review reservations, and manage travelers.',
-              onTap: () => context.push('/register/agency'),
+              onTap: () => choose('agency'),
             ),
             const SizedBox(height: 24),
             Center(
               child: TextButton(
-                onPressed: () => context.go('/login'),
+                onPressed: () => context.go('/auth-method?mode=signin'),
                 child: const LocalizedText('Already have an account? Sign in'),
               ),
             ),

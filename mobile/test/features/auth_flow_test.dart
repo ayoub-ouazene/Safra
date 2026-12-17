@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,6 +8,7 @@ import 'package:mobile/app/app.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/features/auth/google_auth_button.dart';
 
 void main() {
   late SessionGate gate;
@@ -19,6 +21,29 @@ void main() {
     )..setStateForTest(SessionState.guest);
   });
   tearDown(() => gate.dispose());
+
+  testWidgets('Android method page offers branded Google and email choices', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sessionGateProvider.overrideWithValue(gate)],
+        child: const SafraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GoogleAuthButton), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with email'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/branding/google_g.png')),
+      findsOneWidget,
+    );
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets('guest reaches sign-in and sees inline validation', (
     tester,
@@ -34,6 +59,9 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Continue with email'), findsOneWidget);
+    await tester.tap(find.text('Continue with email'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
     await tester.pump();
     expect(find.text('Enter a valid email address'), findsOneWidget);
@@ -54,6 +82,8 @@ void main() {
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
     expect(find.text('Create your Safra account'), findsOneWidget);
+    await tester.tap(find.text('Continue with email'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Traveler'));
     await tester.pumpAndSettle();
     expect(find.text('Join the journey'), findsOneWidget);

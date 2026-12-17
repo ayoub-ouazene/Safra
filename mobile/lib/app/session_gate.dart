@@ -63,6 +63,8 @@ class SessionGate extends ChangeNotifier {
   int _checkId = 0;
   SessionState _state = SessionState.checking;
   String? _userId;
+  String? _googleUid;
+  String? get googleUid => _googleUid;
 
   SessionState get state => _state;
   String? get userId => _userId;
@@ -92,10 +94,10 @@ class SessionGate extends ChangeNotifier {
         if (id != _checkId) return;
         switch (session.accountType) {
           case 'agency_owner':
-            _setState(SessionState.agency, session.userId);
+            _setState(SessionState.agency, session.userId, session.googleUid);
             return;
           case 'traveler':
-            _setState(SessionState.traveler, session.userId);
+            _setState(SessionState.traveler, session.userId, session.googleUid);
             return;
         }
       }
@@ -147,8 +149,9 @@ class SessionGate extends ChangeNotifier {
     _setState(SessionState.guest);
   }
 
-  void _setState(SessionState state, [String? userId]) {
-    if (_state == state && _userId == userId) return;
+  void _setState(SessionState state, [String? userId, String? googleUid]) {
+    if (_state == state && _userId == userId && _googleUid == googleUid) return;
+    _googleUid = googleUid;
     _state = state;
     _userId = userId;
     notifyListeners();

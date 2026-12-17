@@ -1003,5 +1003,20 @@
   "@integrationLastSynced": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
   "integrationToday": "today",
   "integrationSavedTripCount": "{count} saved trips",
-  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}}
+  "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}},
+  "uiContinueWithGoogle": "Continue with Google",
+  "uiContinueWithEmail": "Continue with email",
+  "uiChooseHowToContinue": "Choose how you want to continue.",
+  "uiGoogleSignInCouldNotBeCompleted": "Google sign-in could not be completed.",
+  "uiSignInWithYourSafraPasswordToLinkGoogle": "Sign in with your Safra password to link Google.",
+  "uiGoogleSignInExpired": "Google sign-in expired. Please try again.",
+  "uiVerifiedGoogleRequired": "A verified Google account is required.",
+  "uiGoogleUnavailable": "Google sign-in is temporarily unavailable.",
+  "uiGoogleAccountMismatch": "Google account does not match this Safra account.",
+  "uiGoogleEmailMismatch": "Use the Google account with the same email address.",
+  "uiGoogleLinkConflict": "This Google account is linked to another Safra account.",
+  "uiGoogleLinkFailed": "Google linking could not be completed.",
+  "uiGoogleLinkUnavailable": "This email already belongs to a Safra account without a password. Contact support to recover it.",
+  "uiGoogleAlreadyRegistered": "This Google account is already registered.",
+  "uiChooseGoogleAgain": "Choose your Google account again."
 }

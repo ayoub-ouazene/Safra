@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3954,6 +3957,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} saved trips'**
   String integrationSavedTripCount(int count);
+
+  /// No description provided for @uiContinueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get uiContinueWithGoogle;
+
+  /// No description provided for @uiContinueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get uiContinueWithEmail;
+
+  /// No description provided for @uiChooseHowToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to continue.'**
+  String get uiChooseHowToContinue;
+
+  /// No description provided for @uiGoogleSignInCouldNotBeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in could not be completed.'**
+  String get uiGoogleSignInCouldNotBeCompleted;
+
+  /// No description provided for @uiSignInWithYourSafraPasswordToLinkGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Safra password to link Google.'**
+  String get uiSignInWithYourSafraPasswordToLinkGoogle;
+
+  /// No description provided for @uiGoogleSignInExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in expired. Please try again.'**
+  String get uiGoogleSignInExpired;
+
+  /// No description provided for @uiVerifiedGoogleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A verified Google account is required.'**
+  String get uiVerifiedGoogleRequired;
+
+  /// No description provided for @uiGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is temporarily unavailable.'**
+  String get uiGoogleUnavailable;
+
+  /// No description provided for @uiGoogleAccountMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account does not match this Safra account.'**
+  String get uiGoogleAccountMismatch;
+
+  /// No description provided for @uiGoogleEmailMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Google account with the same email address.'**
+  String get uiGoogleEmailMismatch;
+
+  /// No description provided for @uiGoogleLinkConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account is linked to another Safra account.'**
+  String get uiGoogleLinkConflict;
+
+  /// No description provided for @uiGoogleLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google linking could not be completed.'**
+  String get uiGoogleLinkFailed;
+
+  /// No description provided for @uiGoogleLinkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already belongs to a Safra account without a password. Contact support to recover it.'**
+  String get uiGoogleLinkUnavailable;
+
+  /// No description provided for @uiGoogleAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account is already registered.'**
+  String get uiGoogleAlreadyRegistered;
+
+  /// No description provided for @uiChooseGoogleAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your Google account again.'**
+  String get uiChooseGoogleAgain;
 }
 
 class _AppLocalizationsDelegate
