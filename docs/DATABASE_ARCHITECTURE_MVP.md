@@ -63,6 +63,19 @@ The primary booker and companions are represented in `reservation_participants`.
 
 PostgreSQL `notifications` rows are authoritative and must be persisted even if push delivery fails. An asynchronous worker will retry FCM delivery, clean invalid tokens, and never roll back in-app rows on push failure. The current backend implements the authoritative inbox and device-token registration/revocation; FCM credentials and worker delivery remain deferred until push configuration is explicitly reintroduced. Announcement read authorization checks for a confirmed reservation for the associated trip; use the existing notification fields only, with no schema columns added for worker state.
 
+### F. Post-MVP email verification
+
+Revision `20261217_0007` adds two standalone tables beyond the MVP SQL snapshot.
+
+| Table | Purpose | Relationships and constraints |
+|---|---|---|
+| `email_otp_challenges` | Stores the normalized recipient, purpose, optional trusted context, HMAC digest, expiry, resend time, attempts, delivery state, consumption, and supersession. | A partial unique index permits one current row per verification scope. The lineage index locates prior codes for the same verification window. The expiry index supports retention. |
+| `email_otp_rate_buckets` | Stores request and failed-verification counts with UTC window boundaries. | The scope key and window end form the primary key. A window-end index supports retention. |
+
+Both tables are independent of user and profile records. A trusted registration or account ID, when present, binds the challenge to that context without creating a dependency on an account schema change. See the [SAFRA-2 Phase 2 report](SAFRA-2-phase-2-otp-service-report.md) for the lifecycle and maintenance strategy.
+
+Revision `20261218_0008` adds `pending_registrations` and an expiry index. It stores the normalized email, account type, validated role data, password hash, continuation digest, locale, and lifecycle timestamps. The matching OTP challenge binds the server-generated registration ID and email. Completion creates the user, role profile, and session and sets the original `users.email_verified_at` column in the same transaction that consumes the challenge. Completion and cancellation clear the pending role data and password hash. [SAFRA-2 Phase 3A report](SAFRA-2-phase-3A-registration-report.md)
+
 ## 3. Relationship overview
 
 ```mermaid

@@ -6,6 +6,9 @@
 *.key
 service-account*.json
 /backend/secrets/
+key.properties
+*.jks
+*.keystore
 
 # Flutter/Dart
 .dart_tool/
@@ -53,6 +56,11 @@ SAFRA_IMPLEMENTATION_PLAN.md
 # Design reference folders
 /docs/design/agency/
 /docs/design/traveler/
+
+/docs/PROJECT_STUDY.md
+/docs/TECHNOLOGY_PROCESSES.md
+
+
 
 
 .github

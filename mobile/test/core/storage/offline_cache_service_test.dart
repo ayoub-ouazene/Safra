@@ -279,7 +279,7 @@ void main() {
       pending.complete({'name': 'Old user'});
       await request;
       final previous = await db.readScope(
-        environment: 'https://safra-woad.vercel.app/api/v1',
+        environment: ApiConfig.baseUrl,
         accountId: 'a',
         role: 'traveler',
         collection: 'profile',
@@ -330,7 +330,7 @@ void main() {
     await pendingRead;
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final cache = await db.readScope(
-      environment: 'https://safra-woad.vercel.app/api/v1',
+      environment: ApiConfig.baseUrl,
       accountId: 'a',
       role: 'traveler',
       collection: 'reservations',
@@ -373,7 +373,7 @@ void main() {
     expect(cached['status'], 'valid');
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final persisted = await db.readScope(
-      environment: 'https://safra-woad.vercel.app/api/v1',
+      environment: ApiConfig.baseUrl,
       accountId: 'a',
       role: 'traveler',
       collection: 'profile',

@@ -16,6 +16,7 @@ import '../../core/widgets/traveler_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
 
 import 'traveler_contact_fields.dart';
+import 'profile_avatar.dart';
 import '../../core/widgets/profile_logout_button.dart';
 import '../../core/widgets/language_setting_tile.dart';
 import '../../core/widgets/push_setting_tile.dart';
@@ -93,9 +94,8 @@ class ProfilePage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const CircleAvatar(
-                          backgroundColor: SafraColors.sage,
-                          child: Icon(
+                        const ProfileAvatar(
+                          fallback: Icon(
                             Icons.person_outline,
                             color: SafraColors.primary,
                           ),

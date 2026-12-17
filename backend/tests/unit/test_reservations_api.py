@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 from sqlalchemy.types import JSON, Text, TypeDecorator
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, Notification, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
@@ -83,6 +84,7 @@ def client(monkeypatch):
     monkeypatch.setenv("CLOUDINARY_UPLOAD_FOLDER", "safra")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -97,7 +99,7 @@ def client(monkeypatch):
 
 
 def agency_token(client, email=None):
-    response = client.post("/api/v1/auth/register/agency", json={
+    response = register_verified(client, "agency", json={
         "email": email or f"agency-{uuid4().hex[:8]}@example.com",
         "password": "A-strong-test-password-123!",
         "agency_name": "Agency",
@@ -120,8 +122,8 @@ def create_trip(client, headers, **changes):
 
 
 def traveler_token(client, email=None):
-    response = client.post(
-        "/api/v1/auth/register/traveler",
+    response = register_verified(
+        client, "traveler",
         json={
             "email": email or f"traveler-{uuid4().hex[:8]}@example.com",
             "password": "A-strong-test-password-123!",

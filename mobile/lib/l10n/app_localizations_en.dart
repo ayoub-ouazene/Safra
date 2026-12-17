@@ -2392,4 +2392,189 @@ class AppLocalizationsEn extends AppLocalizations {
   String integrationSavedTripCount(int count) {
     return '$count saved trips';
   }
+
+  @override
+  String get registrationVerifyTitle => 'Verify your email';
+
+  @override
+  String get registrationVerifySubtitle =>
+      'Enter the six-digit code to finish creating your Safra account.';
+
+  @override
+  String get registrationOtpLabel => 'Six-digit verification code';
+
+  @override
+  String get registrationVerifyAction => 'Verify email';
+
+  @override
+  String get registrationVerifying => 'Verifying…';
+
+  @override
+  String get registrationSending => 'Requesting a code…';
+
+  @override
+  String get registrationChecking => 'Checking your registration…';
+
+  @override
+  String get registrationResend => 'Resend code';
+
+  @override
+  String get registrationSend => 'Send code';
+
+  @override
+  String registrationCountdown(int seconds) {
+    return 'Resend in $seconds s';
+  }
+
+  @override
+  String get registrationChangeEmail => 'Change email';
+
+  @override
+  String get registrationRestart => 'Start a new registration';
+
+  @override
+  String get registrationRefresh => 'Check registration status';
+
+  @override
+  String get registrationAccepted =>
+      'Check your inbox and spam folder for the code.';
+
+  @override
+  String get registrationPending =>
+      'Your email request is still being processed. Check its status or request another code when available.';
+
+  @override
+  String get registrationDeliveryFailed =>
+      'We couldn’t send the code. Request a new one when available.';
+
+  @override
+  String get registrationDeliveryUncertain =>
+      'Email delivery is unconfirmed. Use the code if it arrives or request another when available.';
+
+  @override
+  String get registrationChallengeMissing =>
+      'Request a code to continue this registration.';
+
+  @override
+  String get registrationOffline =>
+      'Connect to the internet to verify or request a code.';
+
+  @override
+  String get registrationUnavailable =>
+      'Registration is temporarily unavailable. Try again.';
+
+  @override
+  String get registrationStorageIssue =>
+      'Keep this screen open. Safra couldn’t save your progress on this device.';
+
+  @override
+  String get registrationInvalidCode =>
+      'This code is incorrect or no longer valid. Check your latest email.';
+
+  @override
+  String get registrationNotFound =>
+      'This registration is unavailable. Start a new registration.';
+
+  @override
+  String get registrationChallengeChanged =>
+      'The verification code changed. Check your latest email.';
+
+  @override
+  String get registrationExpired =>
+      'This registration has expired. Start again to request a new code.';
+
+  @override
+  String get registrationCancelled => 'This registration was cancelled.';
+
+  @override
+  String get registrationCompleted =>
+      'Your account is ready. Sign in to continue.';
+
+  @override
+  String get registrationVerified => 'Email verified';
+
+  @override
+  String get registrationDuplicate =>
+      'An account already uses these contact details. Sign in or check the information you entered.';
+
+  @override
+  String get registrationInvalidEmail =>
+      'Enter a valid email address to continue.';
+
+  @override
+  String get registrationInvalidFields =>
+      'Check your registration details and try again.';
+
+  @override
+  String get registrationRateLimited =>
+      'Too many requests. Wait and try again.';
+
+  @override
+  String get registrationCooldown => 'Wait for the countdown before resending.';
+
+  @override
+  String get registrationExhausted =>
+      'No verification attempts remain. Start a new registration.';
+
+  @override
+  String get registrationSignIn => 'Sign in';
+
+  @override
+  String get uiContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get uiContinueWithEmail => 'Continue with email';
+
+  @override
+  String get uiChooseHowToContinue => 'Choose how you want to continue.';
+
+  @override
+  String get uiGoogleSignInCouldNotBeCompleted =>
+      'Google sign-in could not be completed.';
+
+  @override
+  String get uiSignInWithYourSafraPasswordToLinkGoogle =>
+      'Sign in with your Safra password to link Google.';
+
+  @override
+  String get uiGoogleSignInExpired =>
+      'Google sign-in expired. Please try again.';
+
+  @override
+  String get uiVerifiedGoogleRequired =>
+      'A verified Google account is required.';
+
+  @override
+  String get uiGoogleUnavailable =>
+      'Google sign-in is temporarily unavailable.';
+
+  @override
+  String get uiGoogleAccountMismatch =>
+      'Google account does not match this Safra account.';
+
+  @override
+  String get uiGoogleEmailMismatch =>
+      'Use the Google account with the same email address.';
+
+  @override
+  String get uiGoogleLinkConflict =>
+      'This Google account is linked to another Safra account.';
+
+  @override
+  String get uiGoogleLinkFailed => 'Google linking could not be completed.';
+
+  @override
+  String get uiGoogleLinkUnavailable =>
+      'This email already belongs to a Safra account without a password. Contact support to recover it.';
+
+  @override
+  String get uiGoogleAlreadyRegistered =>
+      'This Google account is already registered.';
+
+  @override
+  String get uiChooseGoogleAgain => 'Choose your Google account again.';
+
+  @override
+  String get googleMailboxVerificationRequired =>
+      'Verify this email with a Safra code first. Then sign in with Google and enter your Safra password to link it.';
 }

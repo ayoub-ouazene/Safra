@@ -4,20 +4,25 @@ import '../../l10n/localized_text.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../core/network/api_client.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'auth_layout.dart';
-import '../profile/traveler_contact_fields.dart';
-import '../../providers/api_providers.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../providers/notification_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
-import '../../providers/notification_providers.dart';
+import 'auth_layout.dart';
+import 'pending_registration_controller.dart';
+import 'registration_copy.dart';
+import '../../data/models/email_registration_models.dart';
+import '../profile/traveler_contact_fields.dart';
+import '../../providers/api_providers.dart';
+import 'google_auth_service.dart';
+import '../../core/network/api_client.dart';
 
 class RegisterTravelerPage extends ConsumerStatefulWidget {
-  const RegisterTravelerPage({super.key});
+  const RegisterTravelerPage({super.key, this.google});
+  final GoogleSelection? google;
 
   @override
   ConsumerState<RegisterTravelerPage> createState() =>
@@ -36,10 +41,36 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   final _passwordController = TextEditingController();
   bool _submitting = false;
   bool _showPassword = false;
-  String? _error;
+  RegistrationIssue? _error;
+  final _owner = Object();
+  PendingRegistrationController? _registration;
+  bool get _googleMode => widget.google != null;
+  ApiException? _googleError;
+  AuthAttempt? _googleAttempt;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_googleMode) _prefillGoogle();
+  }
+
+  void _prefillGoogle() {
+    final email = widget.google?.email;
+    if (email != null) _emailController.text = email;
+    final name = widget.google?.displayName?.trim().split(RegExp(r'\s+'));
+    if (name != null && name.isNotEmpty) {
+      if (_firstName.text.isEmpty) _firstName.text = name.first;
+      if (name.length > 1 && _lastName.text.isEmpty) {
+        _lastName.text = name.skip(1).join(' ');
+      }
+    }
+  }
 
   @override
   void dispose() {
+    _registration?.releaseStart(_owner);
+    _googleAttempt?.cancel();
+    if (_googleAttempt != null) widget.google?.flow?.close();
     _firstName.dispose();
     _lastName.dispose();
     _phone.dispose();
@@ -50,33 +81,84 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() {
       _submitting = true;
       _error = null;
+      _googleError = null;
     });
+    if (_googleMode) {
+      await _submitGoogle(widget.google!);
+      return;
+    }
+    final registration = ref.read(pendingRegistrationProvider.notifier);
+    _registration = registration;
+    final auth = ref.read(authRepositoryProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final opened = await registration.start(
+      owner: _owner,
+      role: RegistrationRole.traveler,
+      email: _emailController.text.trim(),
+      submit: () => auth.registerTraveler(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        firstName: _firstName.text.trim(),
+        lastName: _lastName.text.trim(),
+        phone: normalizedAlgerianPhone(_phone.text)!,
+        dateOfBirth: calendarDate(_birthDate!),
+        wilaya: _wilaya!,
+        locale: locale,
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _error = opened ? null : ref.read(pendingRegistrationProvider).issue;
+    });
+    if (opened) {
+      _passwordController.clear();
+      _confirmation.clear();
+      context.push('/register/verify');
+    }
+  }
+
+  Future<void> _submitGoogle(GoogleSelection selection) async {
+    final route = ModalRoute.of(context);
+    final auth = ref.read(authRepositoryProvider);
+    final google = ref.read(googleAuthProvider);
+    final flow = selection.flow;
+    final attempt = _googleAttempt = auth.beginAttempt(
+      isCurrent: () =>
+          mounted && route?.isCurrent == true && (flow?.isCurrent ?? true),
+      onCommitted: flow?.keepSession,
+    );
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerTraveler(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            firstName: _firstName.text.trim(),
-            lastName: _lastName.text.trim(),
-            phone: normalizedAlgerianPhone(_phone.text)!,
-            dateOfBirth: calendarDate(_birthDate!),
-            wilaya: _wilaya!,
-          );
-      if (!mounted) return;
+      final token = await google.idToken(selection);
+      if (!attempt.isCurrent) return;
+      final result = await auth.googleRegisterTraveler(
+        idToken: token,
+        attempt: attempt,
+        firstName: _firstName.text.trim(),
+        lastName: _lastName.text.trim(),
+        phone: normalizedAlgerianPhone(_phone.text)!,
+        dateOfBirth: calendarDate(_birthDate!),
+        wilaya: _wilaya!,
+      );
+      if (!mounted || result == null) return;
       ref.invalidate(identityProvider);
       ref.invalidate(travelerProfileProvider);
       ref.invalidate(myReservationsProvider);
       ref.invalidate(notificationsProvider);
     } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (attempt.isCurrent) setState(() => _googleError = error);
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Registration could not be completed.');
+      if (attempt.isCurrent) {
+        setState(
+          () => _googleError = const ApiException(
+            'Choose your Google account again.',
+            null,
+          ),
+        );
       }
     } finally {
       if (mounted) {
@@ -95,9 +177,11 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_error != null) ...[
-            LocalizedText(
-              _error!,
+          if (_error != null || _googleError != null) ...[
+            Text(
+              _googleError == null
+                  ? registrationIssueText(context, _error!)
+                  : googleRegistrationErrorText(context, _googleError!),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             const SizedBox(height: 16),
@@ -136,6 +220,8 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
           ],
           TextFormField(
             controller: _emailController,
+            readOnly: _googleMode,
+            textDirection: TextDirection.ltr,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
@@ -160,50 +246,54 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             onWilaya: (code) => setState(() => _wilaya = code),
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            controller: _passwordController,
-            obscureText: !_showPassword,
-            autofillHints: const [AutofillHints.newPassword],
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Create password'),
-              helperText: translateUi(context, 'At least 6 characters'),
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                tooltip: translateUi(
-                  context,
-                  _showPassword ? 'Hide password' : 'Show password',
-                ),
-                onPressed: () => setState(() => _showPassword = !_showPassword),
-                icon: Icon(
-                  _showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+          if (!_googleMode) ...[
+            TextFormField(
+              controller: _passwordController,
+              obscureText: !_showPassword,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Create password'),
+                helperText: translateUi(context, 'At least 6 characters'),
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  tooltip: translateUi(
+                    context,
+                    _showPassword ? 'Hide password' : 'Show password',
+                  ),
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                 ),
               ),
+              validator: (value) {
+                if (value == null || value.runes.length < 6) {
+                  return translateUi(context, 'Use at least 6 characters');
+                }
+                if (value.runes.length > 128) {
+                  return translateUi(context, 'Use at most 128 characters');
+                }
+                return null;
+              },
             ),
-            validator: (value) {
-              if (value == null || value.runes.length < 6) {
-                return translateUi(context, 'Use at least 6 characters');
-              }
-              if (value.runes.length > 128) {
-                return translateUi(context, 'Use at most 128 characters');
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _confirmation,
-            obscureText: !_showPassword,
-            autofillHints: const [AutofillHints.newPassword],
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Confirm password'),
-              prefixIcon: Icon(Icons.lock_outline),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _confirmation,
+              obscureText: !_showPassword,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Confirm password'),
+                prefixIcon: Icon(Icons.lock_outline),
+              ),
+              validator: (v) =>
+                  v != _passwordController.text || (v ?? '').isEmpty
+                  ? translateUi(context, 'Passwords must match')
+                  : null,
             ),
-            validator: (v) => v != _passwordController.text || (v ?? '').isEmpty
-                ? translateUi(context, 'Passwords must match')
-                : null,
-          ),
+          ],
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: _submitting ? null : _submit,
@@ -223,11 +313,13 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
     footer: Column(
       children: [
         TextButton(
-          onPressed: () => context.go('/login'),
+          onPressed: () => context.go('/auth-method?mode=signin'),
           child: const LocalizedText('Already have an account? Sign in'),
         ),
         TextButton(
-          onPressed: () => context.go('/register'),
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go('/register', extra: widget.google),
           child: const LocalizedText('Choose a different account type'),
         ),
       ],

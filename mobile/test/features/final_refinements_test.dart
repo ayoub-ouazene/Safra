@@ -7,8 +7,12 @@ import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/profile/traveler_contact_fields.dart';
 import 'package:mobile/features/auth/register_traveler_page.dart';
 import 'package:mobile/features/agency/agency_catalogs.dart';
+import 'package:mobile/app/app.dart';
+import 'package:mobile/features/auth/verify_email_page.dart';
 
 import '../support/session_backend.dart';
+import '../support/registration_responses.dart';
+import '../support/offline_test_overrides.dart';
 
 void main() {
   test(
@@ -58,18 +62,29 @@ void main() {
   );
 
   testWidgets(
-    'traveler signup submits the selected contact details and opens a session',
+    'traveler signup preserves contact details and authenticates after the OTP',
     (tester) async {
       final backend = SessionBackend(
-        (request) => (
-          201,
-          {
-            'access_token': 'fixture-access',
-            'refresh_token': 'fixture-refresh',
-            'account_type': 'traveler',
-            'expires_in': 600,
-          },
-        ),
+        (request) => switch (request.path) {
+          '/auth/register/traveler' => (
+            202,
+            registrationResponse(started: true),
+          ),
+          '/auth/registrations/registration/verify' => (
+            201,
+            registrationAuth('traveler'),
+          ),
+          '/auth/session' => (
+            200,
+            {
+              'user_id': 'traveler',
+              'account_type': 'traveler',
+              'account_status': 'active',
+            },
+          ),
+          '/trips' => (200, {'items': []}),
+          _ => (404, {}),
+        },
       );
       addTearDown(backend.client.close);
       final sessions = <bool>[];
@@ -77,26 +92,34 @@ void main() {
       addTearDown(listener.cancel);
       await tester.binding.setSurfaceSize(const Size(420, 1400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      final container = ProviderContainer(
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+          residenceWilayasProvider.overrideWith(
+            (ref) async => [
+              const AgencyCatalogOption(code: '16', label: 'Algiers'),
+            ],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            apiClientProvider.overrideWithValue(backend.client),
-            residenceWilayasProvider.overrideWith(
-              (ref) async => [
-                const AgencyCatalogOption(code: '16', label: 'Algiers'),
-              ],
-            ),
-          ],
-          child: const MaterialApp(home: RegisterTravelerPage()),
+        UncontrolledProviderScope(
+          container: container,
+          child: const SafraApp(),
         ),
       );
+      await tester.pumpAndSettle();
+      final router = container.read(appRouterProvider);
+      router.go('/register/traveler');
       await tester.pumpAndSettle();
       final fields = find.byType(TextFormField);
       const password = 'fixture-only-password';
       final values = [
         'Ania',
         'Amari',
-        'ania@example.test',
+        'ania@example.com',
         '0555 12 34 56',
         password,
         password,
@@ -124,13 +147,24 @@ void main() {
       expect(request.data, {
         'first_name': 'Ania',
         'last_name': 'Amari',
-        'email': 'ania@example.test',
+        'email': 'ania@example.com',
         'phone_e164': '+213555123456',
         'date_of_birth': calendarDate(selected),
         'home_wilaya_code': '16',
         'password': password,
       });
+      expect(sessions, isEmpty);
+      expect(find.byType(VerifyEmailPage), findsOneWidget);
+      final otp = find.byKey(const ValueKey('registration-otp'));
+      await tester.ensureVisible(otp);
+      await tester.enterText(otp, '012345');
+      await tester.pump();
+      final verify = find.widgetWithText(ElevatedButton, 'Verify email');
+      await tester.ensureVisible(verify);
+      await tester.tap(verify);
+      await tester.pumpAndSettle();
       expect(sessions, [true]);
+      expect(router.routerDelegate.currentConfiguration.uri.path, '/traveler');
     },
   );
 
@@ -162,7 +196,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final add = find.text('Add question field');
-      await tester.scrollUntilVisible(add, 120, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        add,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(add);
       await tester.pumpAndSettle();
       for (final keyboard in [0.0, 280.0]) {

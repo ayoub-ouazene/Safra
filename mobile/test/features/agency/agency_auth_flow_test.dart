@@ -14,6 +14,7 @@ import 'package:mobile/features/agency/presentation/agency_pages.dart';
 
 import '../../support/session_backend.dart';
 import '../../support/offline_test_overrides.dart';
+import '../../support/registration_responses.dart';
 
 void main() {
   for (final signup in [true, false]) {
@@ -28,16 +29,19 @@ void main() {
           if (signup) {
             expect(request.data['city'], 'Oran');
             expect(request.data.containsKey('description'), isFalse);
+            return (
+              202,
+              registrationResponse(role: 'agency_owner', started: true),
+            );
           }
-          return (
-            signup ? 201 : 200,
-            {
-              'access_token': 'issued',
-              'refresh_token': 'refresh',
-              'account_type': 'agency_owner',
-              'expires_in': 600,
-            },
+          return (200, registrationAuth('agency_owner'));
+        }
+        if (request.path == '/auth/registrations/registration/verify') {
+          expect(
+            request.headers['Authorization'],
+            'Bearer fixture-continuation',
           );
+          return (201, registrationAuth('agency_owner'));
         }
         expect(request.headers['Authorization'], 'Bearer issued');
         return switch (request.path) {
@@ -56,7 +60,10 @@ void main() {
         };
       });
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+        ],
       );
       addTearDown(() {
         container.dispose();
@@ -105,7 +112,25 @@ void main() {
       await tester.tap(submit);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
-      expect(backend.requests.map((r) => r.path), [path, '/auth/session']);
+      if (signup) {
+        await tester.pumpAndSettle();
+        expect(backend.requests.map((r) => r.path), [path]);
+        expect(container.read(sessionGateProvider).state, SessionState.guest);
+        final otp = find.byKey(const ValueKey('registration-otp'));
+        await tester.ensureVisible(otp);
+        await tester.enterText(otp, '012345');
+        await tester.pump();
+        final verify = find.widgetWithText(ElevatedButton, 'Verify email');
+        await tester.ensureVisible(verify);
+        await tester.tap(verify);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+      }
+      expect(backend.requests.map((r) => r.path), [
+        path,
+        if (signup) '/auth/registrations/registration/verify',
+        '/auth/session',
+      ]);
       expect(container.read(sessionGateProvider).userId, isNull);
       expect(find.byType(AgencyDashboardPage), findsNothing);
       expect(find.byType(AgencyTripsPage), findsNothing);
@@ -189,7 +214,10 @@ void main() {
         },
       );
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+        ],
       );
       final gate = container.read(sessionGateProvider);
       addTearDown(() {

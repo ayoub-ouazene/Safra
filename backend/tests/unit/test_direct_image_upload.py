@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 from test_trip_service import StringList
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
@@ -63,12 +64,13 @@ def make_client(monkeypatch):
     monkeypatch.setenv("CLOUDINARY_UPLOAD_FOLDER", "safra")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     return engine, factory
 
 
 def register_agency(client: TestClient) -> dict[str, str]:
-    response = client.post(
-        "/api/v1/auth/register/agency",
+    response = register_verified(
+        client, "agency",
         json={
             "email": f"image-{uuid4().hex[:8]}@example.com",
             "password": "A-strong-test-password-123!",

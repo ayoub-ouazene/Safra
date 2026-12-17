@@ -1,5 +1,6 @@
 import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,14 +9,19 @@ import 'package:go_router/go_router.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/theme/safra_colors.dart';
+import '../../data/repositories/auth_repository.dart';
 import 'auth_layout.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
+import 'google_auth_service.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.google, this.registrationComplete = false});
+
+  final GoogleSelection? google;
+  final bool registrationComplete;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -27,39 +33,71 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _passwordController = TextEditingController();
   bool _submitting = false;
   bool _showPassword = false;
+  bool get _linkGoogleAfterPassword => widget.google != null;
   String? _error;
+  AuthAttempt? _attempt;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_linkGoogleAfterPassword) {
+      _emailController.text = widget.google!.email;
+    }
+  }
 
   @override
   void dispose() {
+    _attempt?.cancel();
+    widget.google?.flow?.close();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() {
       _submitting = true;
       _error = null;
     });
+    final route = ModalRoute.of(context);
+    final auth = ref.read(authRepositoryProvider);
+    final google = ref.read(googleAuthProvider);
+    final selection = widget.google;
+    final flow = selection?.flow;
+    final attempt = _attempt = auth.beginAttempt(
+      isCurrent: () =>
+          mounted && route?.isCurrent == true && (flow?.isCurrent ?? true),
+      onCommitted: flow?.keepSession,
+    );
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .login(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
-      if (!mounted) return;
+      final token = selection == null ? null : await google.idToken(selection);
+      if (!attempt.isCurrent) return;
+      final result = await auth.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        googleIdToken: token,
+        attempt: attempt,
+      );
+      if (!mounted || result == null) return;
       ref.invalidate(identityProvider);
       ref.invalidate(travelerProfileProvider);
       ref.invalidate(myReservationsProvider);
       ref.invalidate(notificationsProvider);
     } on ApiException catch (error) {
-      if (!mounted) return;
-      setState(() => _error = error.message);
+      if (!attempt.isCurrent) return;
+      setState(
+        () => _error = error.code == 'GOOGLE_MAILBOX_VERIFICATION_REQUIRED'
+            ? context.l10n.googleMailboxVerificationRequired
+            : error.message,
+      );
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Unable to sign in. Please try again.');
+        setState(
+          () => _error = _linkGoogleAfterPassword
+              ? 'Choose your Google account again.'
+              : 'Unable to sign in. Please try again.',
+        );
       }
     } finally {
       if (mounted) {
@@ -72,18 +110,32 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) => AuthLayout(
     eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
     title: 'Welcome back',
-    subtitle: 'Sign in to discover expeditions or manage the ones you publish.',
+    subtitle: _linkGoogleAfterPassword
+        ? 'Sign in with your Safra password to link Google.'
+        : 'Sign in to discover expeditions or manage the ones you publish.',
     form: Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.registrationComplete) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.l10n.registrationCompleted,
+                style: SafraTypography.body,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (_error != null) ...[
             _ErrorBanner(message: _error!),
             const SizedBox(height: 16),
           ],
           TextFormField(
             controller: _emailController,
+            readOnly: _linkGoogleAfterPassword,
+            textDirection: TextDirection.ltr,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
@@ -144,7 +196,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     footer: Column(
       children: [
         TextButton(
-          onPressed: () => context.go('/register'),
+          onPressed: () => context.go('/auth-method?mode=register'),
           child: const LocalizedText('New to Safra? Create an account'),
         ),
         TextButton(

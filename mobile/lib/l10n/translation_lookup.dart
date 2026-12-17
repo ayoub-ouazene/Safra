@@ -8,6 +8,7 @@ String translateUi(BuildContext context, String source) {
   if (l10n == null) return source;
   return switch (source) {
     'Language' => l10n.language,
+    'Device language' => l10n.useDeviceLanguage,
     'English' => l10n.english,
     'Français' => l10n.french,
     'العربية' => l10n.arabic,
@@ -313,6 +314,8 @@ String translateUi(BuildContext context, String source) {
     'Not included' => l10n.uiNotIncluded,
     'Not provided' => l10n.uiNotProvided,
     'Notification preference' => l10n.uiNotificationPreference,
+    'Copy Firebase test token' => l10n.pushCopyTestToken,
+    'Firebase test token copied.' => l10n.pushTestTokenCopied,
     'Push notifications' => l10n.pushNotifications,
     'Receive reservation and trip updates on this device.' =>
       l10n.pushNotificationsDescription,
@@ -686,6 +689,28 @@ String translateUi(BuildContext context, String source) {
     'Setting up notifications. Safra will retry automatically.' =>
       l10n.integrationPushRegistrationPending,
     'today' => l10n.integrationToday,
+    'Continue with Google' => l10n.uiContinueWithGoogle,
+    'Continue with email' => l10n.uiContinueWithEmail,
+    'Choose how you want to continue.' => l10n.uiChooseHowToContinue,
+    'Google sign-in could not be completed.' =>
+      l10n.uiGoogleSignInCouldNotBeCompleted,
+    'Sign in with your Safra password to link Google.' =>
+      l10n.uiSignInWithYourSafraPasswordToLinkGoogle,
+    'Google sign-in expired. Please try again.' => l10n.uiGoogleSignInExpired,
+    'A verified Google account is required.' => l10n.uiVerifiedGoogleRequired,
+    'Google sign-in is temporarily unavailable.' => l10n.uiGoogleUnavailable,
+    'Google account does not match this Safra account.' =>
+      l10n.uiGoogleAccountMismatch,
+    'Use the Google account with the same email address.' =>
+      l10n.uiGoogleEmailMismatch,
+    'This Google account is linked to another Safra account.' =>
+      l10n.uiGoogleLinkConflict,
+    'Google linking could not be completed.' => l10n.uiGoogleLinkFailed,
+    'This email already belongs to a Safra account without a password. Contact support to recover it.' =>
+      l10n.uiGoogleLinkUnavailable,
+    'This Google account is already registered.' =>
+      l10n.uiGoogleAlreadyRegistered,
+    'Choose your Google account again.' => l10n.uiChooseGoogleAgain,
     _ => source,
   };
 }

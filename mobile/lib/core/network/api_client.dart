@@ -93,6 +93,7 @@ class ApiClient {
   final _sessionChanges = StreamController<bool>.broadcast(sync: true);
   Stream<bool> get sessionChanges => _sessionChanges.stream;
   int _generation = 0;
+  int get sessionGeneration => _generation;
   Future<void> _tokenOperation = Future.value();
 
   // A logout queued during rotation must revoke the newly issued refresh token.
@@ -122,10 +123,16 @@ class ApiClient {
   Future<Response<dynamic>> post(
     String path, {
     Object? data,
+    Map<String, dynamic>? queryParameters,
     Options? options,
   }) => _request(
     path,
-    (options) => _dio.post(path, data: data, options: options),
+    (options) => _dio.post(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    ),
     options: options,
   );
 
@@ -146,6 +153,12 @@ class ApiClient {
   }) => _request(
     path,
     (options) => _dio.put(path, data: data, options: options),
+    options: options,
+  );
+
+  Future<Response<dynamic>> delete(String path, {Options? options}) => _request(
+    path,
+    (options) => _dio.delete(path, options: options),
     options: options,
   );
 
@@ -325,6 +338,43 @@ class ApiClient {
     );
     if (generation == _generation) _sessionChanges.add(true);
   }
+
+  /// A sign-in response can arrive after Back, logout, or a newer attempt.
+  Future<bool> saveGuardedSession({
+    required String accessToken,
+    required String refreshToken,
+    required int expectedGeneration,
+    required bool Function() isCurrent,
+    required void Function() onCommitted,
+  }) => _withTokens(() async {
+    bool valid() => expectedGeneration == _generation && isCurrent();
+    if (!valid()) return false;
+    final existingAccess = await _tokenStorage.readAccessToken();
+    final existingRefresh = await _tokenStorage.readRefreshToken();
+    if (!valid() ||
+        existingAccess?.isNotEmpty == true ||
+        existingRefresh?.isNotEmpty == true) {
+      return false;
+    }
+    try {
+      await _tokenStorage.saveTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
+    } catch (_) {
+      await _tokenStorage.clear();
+      rethrow;
+    }
+    if (!valid()) {
+      // Nothing else can write tokens while this operation owns the queue.
+      await _tokenStorage.clear();
+      return false;
+    }
+    ++_generation;
+    onCommitted();
+    _sessionChanges.add(true);
+    return true;
+  });
 
   Future<void> clearSession() {
     ++_generation;

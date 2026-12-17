@@ -123,7 +123,7 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             ? 'Sign in to see your reservations.'
                             : 'Unable to load reservations. Check your connection and retry.',
                         onRetry: sessionExpired
-                            ? () => context.push('/login')
+                            ? () => context.push('/auth-method?mode=signin')
                             : () => ref.invalidate(myReservationsProvider),
                       )
               else if (reservations.hasError && items != null)

@@ -2420,4 +2420,182 @@ class AppLocalizationsAr extends AppLocalizations {
   String integrationSavedTripCount(int count) {
     return '$count رحلات محفوظة';
   }
+
+  @override
+  String get registrationVerifyTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String get registrationVerifySubtitle =>
+      'أدخل الرمز المكوّن من ستة أرقام لإكمال إنشاء حسابك على سفرة.';
+
+  @override
+  String get registrationOtpLabel => 'رمز التحقّق المكوّن من ستة أرقام';
+
+  @override
+  String get registrationVerifyAction => 'تحقّق من البريد الإلكتروني';
+
+  @override
+  String get registrationVerifying => 'جارٍ التحقّق…';
+
+  @override
+  String get registrationSending => 'جارٍ طلب الرمز…';
+
+  @override
+  String get registrationChecking => 'جارٍ التحقّق من تسجيلك…';
+
+  @override
+  String get registrationResend => 'إعادة إرسال الرمز';
+
+  @override
+  String get registrationSend => 'إرسال الرمز';
+
+  @override
+  String registrationCountdown(int seconds) {
+    return 'إعادة الإرسال خلال $seconds ث';
+  }
+
+  @override
+  String get registrationChangeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get registrationRestart => 'بدء تسجيل جديد';
+
+  @override
+  String get registrationRefresh => 'التحقّق من حالة التسجيل';
+
+  @override
+  String get registrationAccepted =>
+      'ابحث عن الرمز في صندوق الوارد ومجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get registrationPending =>
+      'طلب إرسال الرسالة قيد المعالجة. تحقّق من حالته أو اطلب رمزًا جديدًا عند إتاحة ذلك.';
+
+  @override
+  String get registrationDeliveryFailed =>
+      'تعذّر إرسال الرمز. اطلب رمزًا جديدًا عند إتاحة ذلك.';
+
+  @override
+  String get registrationDeliveryUncertain =>
+      'لم يُؤكَّد إرسال الرسالة. استخدم الرمز إن وصل أو اطلب رمزًا جديدًا عند إتاحة ذلك.';
+
+  @override
+  String get registrationChallengeMissing => 'اطلب رمزًا لمتابعة هذا التسجيل.';
+
+  @override
+  String get registrationOffline => 'اتصل بالإنترنت للتحقّق أو لطلب رمز.';
+
+  @override
+  String get registrationUnavailable => 'التسجيل غير متاح مؤقتًا. حاول مجددًا.';
+
+  @override
+  String get registrationStorageIssue =>
+      'أبقِ هذه الشاشة مفتوحة. تعذّر على سفرة حفظ تقدّمك على هذا الجهاز.';
+
+  @override
+  String get registrationInvalidCode =>
+      'هذا الرمز غير صحيح أو لم يعد صالحًا. راجع أحدث رسالة.';
+
+  @override
+  String get registrationNotFound =>
+      'هذا التسجيل غير متاح. ابدأ تسجيلًا جديدًا.';
+
+  @override
+  String get registrationChallengeChanged =>
+      'تغيّر رمز التحقّق. راجع أحدث رسالة.';
+
+  @override
+  String get registrationExpired =>
+      'انتهت صلاحية هذا التسجيل. ابدأ من جديد لطلب رمز آخر.';
+
+  @override
+  String get registrationCancelled => 'أُلغي هذا التسجيل.';
+
+  @override
+  String get registrationCompleted => 'حسابك جاهز. سجّل الدخول للمتابعة.';
+
+  @override
+  String get registrationVerified => 'تم التحقّق من بريدك الإلكتروني';
+
+  @override
+  String get registrationDuplicate =>
+      'يوجد حساب يستخدم بيانات الاتصال هذه. سجّل الدخول أو تحقّق من المعلومات التي أدخلتها.';
+
+  @override
+  String get registrationInvalidEmail =>
+      'أدخل عنوان بريد إلكتروني صالحًا للمتابعة.';
+
+  @override
+  String get registrationInvalidFields =>
+      'تحقّق من بيانات التسجيل وحاول مجددًا.';
+
+  @override
+  String get registrationRateLimited =>
+      'عدد الطلبات كبير جدًا. انتظر ثم حاول مجددًا.';
+
+  @override
+  String get registrationCooldown =>
+      'انتظر انتهاء العد التنازلي قبل إعادة الإرسال.';
+
+  @override
+  String get registrationExhausted =>
+      'نفدت محاولات التحقّق. ابدأ تسجيلًا جديدًا.';
+
+  @override
+  String get registrationSignIn => 'تسجيل الدخول';
+
+  @override
+  String get uiContinueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get uiContinueWithEmail => 'المتابعة بالبريد الإلكتروني';
+
+  @override
+  String get uiChooseHowToContinue => 'اختر طريقة المتابعة.';
+
+  @override
+  String get uiGoogleSignInCouldNotBeCompleted =>
+      'تعذّر تسجيل الدخول باستخدام Google.';
+
+  @override
+  String get uiSignInWithYourSafraPasswordToLinkGoogle =>
+      'سجّل الدخول بكلمة مرور سفرة لربط حساب Google.';
+
+  @override
+  String get uiGoogleSignInExpired =>
+      'انتهت صلاحية تسجيل الدخول باستخدام Google. حاول مجددًا.';
+
+  @override
+  String get uiVerifiedGoogleRequired => 'يلزم استخدام حساب Google موثّق.';
+
+  @override
+  String get uiGoogleUnavailable =>
+      'تسجيل الدخول باستخدام Google غير متاح مؤقتًا.';
+
+  @override
+  String get uiGoogleAccountMismatch => 'حساب Google لا يطابق حسابك في سفرة.';
+
+  @override
+  String get uiGoogleEmailMismatch =>
+      'استخدم حساب Google الذي يحمل عنوان البريد الإلكتروني نفسه.';
+
+  @override
+  String get uiGoogleLinkConflict => 'حساب Google هذا مرتبط بحساب آخر في سفرة.';
+
+  @override
+  String get uiGoogleLinkFailed => 'تعذّر ربط حساب Google.';
+
+  @override
+  String get uiGoogleLinkUnavailable =>
+      'هذا البريد الإلكتروني مرتبط بحساب في سفرة بلا كلمة مرور. تواصل مع الدعم لاستعادة الحساب.';
+
+  @override
+  String get uiGoogleAlreadyRegistered => 'حساب Google هذا مسجّل بالفعل.';
+
+  @override
+  String get uiChooseGoogleAgain => 'اختر حساب Google مجددًا.';
+
+  @override
+  String get googleMailboxVerificationRequired =>
+      '???? ????? ?? ??? ?????? ?????????? ???????? ??? ????. ?? ???? ?????? ???????? Google ????? ???? ???? ???? ?????.';
 }

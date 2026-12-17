@@ -1,7 +1,8 @@
-﻿from uuid import uuid4
+from uuid import uuid4
 
 import pytest
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.main import app
@@ -24,6 +25,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -32,8 +34,8 @@ def client(monkeypatch):
 
 
 def register_traveler(client) -> dict[str, str]:
-    response = client.post(
-        "/api/v1/auth/register/traveler",
+    response = register_verified(
+        client, "traveler",
         json={
             "email": "traveler@example.com",
             "password": "A-strong-test-password-123!",
@@ -69,7 +71,7 @@ def test_me_and_traveler_profile_read_update_and_ownership(client) -> None:
 
 
 def test_profile_rejects_wrong_role_invalid_wilaya_and_empty_patch(client) -> None:
-    agency = client.post("/api/v1/auth/register/agency", json={
+    agency = register_verified(client, "agency", json={
         "email": "agency@example.com", "password": "A-strong-test-password-123!",
         "agency_name": "Agency", "contact_phone_e164": "+213555123456",
     }).json()
@@ -85,7 +87,7 @@ def test_profile_rejects_wrong_role_invalid_wilaya_and_empty_patch(client) -> No
 
 
 def test_agency_profile_owner_can_read_but_traveler_cannot(client) -> None:
-    agency = client.post("/api/v1/auth/register/agency", json={
+    agency = register_verified(client, "agency", json={
         "email": "agency@example.com", "password": "A-strong-test-password-123!",
         "agency_name": "Agency", "contact_phone_e164": "+213555123456",
     }).json()

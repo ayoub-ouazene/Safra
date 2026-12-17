@@ -10,6 +10,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, User
 from app.db.models_files import FileAsset
@@ -35,6 +36,7 @@ def postgres_client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", os.environ.get("SECRET_KEY", "test-only-secret-should-not-be-used"))
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client, factory
     app.dependency_overrides.clear()
@@ -43,7 +45,7 @@ def postgres_client(monkeypatch):
 
 
 def register_agency(client, email: str) -> tuple[dict[str, str], str]:
-    response = client.post("/api/v1/auth/register/agency", json={
+    response = register_verified(client, "agency", json={
         "email": email,
         "password": "A-strong-test-password-123!",
         "agency_name": "Safra Test Agency",
@@ -78,7 +80,7 @@ def trip_request_payload(**overrides):
 def test_neon_same_day_trip_is_accepted(postgres_client):
     client, _ = postgres_client
     suffix = uuid4().hex[:12]
-    agency_headers, _ = register_agency(client, f"same-day-{suffix}@example.test")
+    agency_headers, _ = register_agency(client, f"same-day-{suffix}@example.com")
     starts_at = datetime.now(timezone.utc) + timedelta(days=50)
     created = client.post(
         "/api/v1/agency/trips",
@@ -96,8 +98,8 @@ def test_neon_same_day_trip_is_accepted(postgres_client):
 def test_neon_trip_draft_lifecycle_and_public_visibility(postgres_client):
     client, factory = postgres_client
     suffix = uuid4().hex[:12]
-    agency_headers, _ = register_agency(client, f"trip-{suffix}@example.test")
-    other_headers, _ = register_agency(client, f"other-{suffix}@example.test")
+    agency_headers, _ = register_agency(client, f"trip-{suffix}@example.com")
+    other_headers, _ = register_agency(client, f"other-{suffix}@example.com")
 
     created = client.post("/api/v1/agency/trips", headers=agency_headers, json=trip_request_payload())
     assert created.status_code == 201, created.text
@@ -115,7 +117,7 @@ def test_neon_trip_draft_lifecycle_and_public_visibility(postgres_client):
     assert changed.json()["title"] == "Revised title"
 
     with factory() as session:
-        agency = session.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == session.scalar(select(User.id).where(User.email == f"trip-{suffix}@example.test"))))
+        agency = session.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == session.scalar(select(User.id).where(User.email == f"trip-{suffix}@example.com"))))
         file_asset = FileAsset(
             id=uuid4(),
             uploaded_by_user_id=agency.owner_user_id,
@@ -168,7 +170,7 @@ def test_neon_trip_draft_lifecycle_and_public_visibility(postgres_client):
 @pytest.mark.skipif(os.getenv("SAFRA_LOCAL_FORM_TEST") != "1", reason="Requires a disposable PostgreSQL database")
 def test_parallel_form_edits_and_submission(postgres_client):
     client, factory = postgres_client
-    agency, _ = register_agency(client, f"form-race-{uuid4()}@example.test")
+    agency, _ = register_agency(client, f"form-race-{uuid4()}@example.com")
     trip = client.post(
         "/api/v1/agency/trips", headers=agency, json=trip_request_payload()
     ).json()["id"]
@@ -203,10 +205,10 @@ def test_parallel_form_edits_and_submission(postgres_client):
         fixture_trip.published_at = datetime.now(UTC)
         session.commit()
 
-    traveler = client.post(
-        "/api/v1/auth/register/traveler",
+    traveler = register_verified(
+        client, "traveler",
         json={
-            "email": f"form-traveler-{uuid4()}@example.test",
+            "email": f"form-traveler-{uuid4()}@example.com",
             "password": "A-strong-test-password-123!",
             "first_name": "Test",
             "last_name": "Traveler",

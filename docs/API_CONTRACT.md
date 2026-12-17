@@ -16,14 +16,18 @@ Base path: `/api/v1`. All protected routes require bearer access token. JSON is 
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/auth/register/traveler` | Create traveler account/profile; validates email structure but does not verify ownership in MVP |
-| POST | `/auth/register/agency` | Create agency-owner account/profile; agency starts unverified; validates email structure but does not verify ownership in MVP |
+| POST | `/auth/register/traveler` | Start a pending Traveler email registration and return `202` |
+| POST | `/auth/register/agency` | Start a pending Agency email registration and return `202` |
+| GET | `/auth/registrations/{registration_id}` | Recover current registration and challenge status |
+| POST | `/auth/registrations/{registration_id}/resend` | Request a replacement email code |
+| POST | `/auth/registrations/{registration_id}/verify` | Verify the code, create the account and profile, and return the login token pair with `201` |
+| DELETE | `/auth/registrations/{registration_id}` | Cancel a pending registration with `204` |
 | POST | `/auth/login` | Authenticate with email and password |
 | POST | `/auth/refresh` | Rotate refresh token/session |
 | POST | `/auth/logout` | Revoke current session |
-Password reset and email ownership verification are post-MVP; no password-reset or verification endpoints are exposed in the MVP. Email addresses must be structurally valid but are not verified in the MVP. Do not invent OAuth endpoints.
+The registration continuation routes require the returned continuation token as `Authorization: Bearer …`. Its permissions are limited to the specified registration. Phase 3A covers email ownership for new email/password accounts. An Agency profile starts professionally unverified even after its account email is verified. [Registration request and response examples](SAFRA-2-phase-3A-registration-report.md#api-contract)
 
-Traveler signup requires `first_name`, `last_name`, `email`, `phone_e164`, `date_of_birth`, `home_wilaya_code` and `password`. It returns the same token pair and account type as login. Both name parts form the stored display name (160 characters combined). Phone numbers normalize to Algerian E.164. The birth date is a calendar date in `YYYY-MM-DD` format through today in Algeria. The wilaya is a two-character catalog code. Passwords have 12 to 128 characters. The mobile client checks confirmation locally. Duplicate email or phone returns 409.
+Traveler signup requires `first_name`, `last_name`, `email`, `phone_e164`, `date_of_birth`, `home_wilaya_code` and `password`. Both name parts form the stored display name (160 characters combined). Phone numbers normalize to Algerian E.164. The birth date is a calendar date in `YYYY-MM-DD` format through today in Algeria. The wilaya is a two-character catalog code. The existing backend accepts passwords of 6 to 128 characters. The mobile client checks confirmation locally. Existing email or Traveler phone conflicts return `409`.
 
 ## Traveler profile
 

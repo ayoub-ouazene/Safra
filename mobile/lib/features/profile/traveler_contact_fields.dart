@@ -61,6 +61,7 @@ class TravelerContactFields extends ConsumerWidget {
           controller: phone,
           enabled: enabled,
           keyboardType: TextInputType.phone,
+          textDirection: TextDirection.ltr,
           autofillHints: const [AutofillHints.telephoneNumber],
           decoration: InputDecoration(
             labelText: translateUi(context, 'Phone number'),

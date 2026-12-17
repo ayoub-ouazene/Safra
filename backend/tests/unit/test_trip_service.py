@@ -9,8 +9,9 @@ from sqlalchemy.pool import StaticPool
 from sqlalchemy.types import TypeDecorator, Text
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
-from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
+from app.db.models import AgencyProfile, AuthIdentity, Base, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
 from app.db.models_reservations import Reservation, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
@@ -36,7 +37,7 @@ def client(monkeypatch):
         column.type = StringList()
         column.server_default = None
     Base.metadata.create_all(engine, tables=[
-        User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
+        User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__, AuthIdentity.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripFormVersion.__table__, Reservation.__table__,
     ])
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -48,6 +49,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     app.state.test_session_factory = factory
     with TestClient(app) as test_client:
         yield test_client
@@ -60,7 +62,7 @@ def client(monkeypatch):
 
 
 def agency_token(client, email="agency@example.com"):
-    response = client.post("/api/v1/auth/register/agency", json={
+    response = register_verified(client, "agency", json={
         "email": email, "password": "A-strong-test-password-123!", "agency_name": "Agency",
         "contact_phone_e164": "+213555123456",
     })
@@ -199,8 +201,8 @@ def test_trip_draft_enforces_ownership_and_role(client):
     trip = create_trip(client, first_agency).json()
     forbidden = client.patch(f"/api/v1/agency/trips/{trip['id']}", headers=second_agency, json={"title": "Nope"})
     assert forbidden.status_code == 404
-    traveler = client.post(
-        "/api/v1/auth/register/traveler",
+    traveler = register_verified(
+        client, "traveler",
         json={
             "email": "traveler@example.com",
             "password": "A-strong-test-password-123!",

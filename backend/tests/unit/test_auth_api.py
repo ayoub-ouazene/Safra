@@ -5,15 +5,18 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
-from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
+from app.db.models import AgencyProfile, AuthIdentity, Base, TravelerProfile, User, UserSession
+from app.modules.auth import service
+from app.modules.auth.google_identity import GoogleIdentity
 from app.main import app
 
 
 @pytest.fixture
 def client(monkeypatch):
     engine = create_engine("sqlite+pysqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine, tables=[User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__])
+    Base.metadata.create_all(engine, tables=[User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__, AuthIdentity.__table__])
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
     def override_get_db():
@@ -23,6 +26,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -44,7 +48,7 @@ def traveler_payload():
 
 
 def test_traveler_register_login_refresh_and_logout(client, traveler_payload) -> None:
-    registered = client.post("/api/v1/auth/register/traveler", json=traveler_payload)
+    registered = register_verified(client, "traveler", json=traveler_payload)
     assert registered.status_code == 201
     tokens = registered.json()
     assert tokens["account_type"] == "traveler"
@@ -70,7 +74,7 @@ def test_traveler_register_login_refresh_and_logout(client, traveler_payload) ->
 
 
 def test_agency_registration_defaults_unverified(client) -> None:
-    response = client.post("/api/v1/auth/register/agency", json={
+    response = register_verified(client, "agency", json={
         "email": "agency@example.com", "password": "A-strong-test-password-123!",
         "agency_name": "Safra Agency", "contact_phone_e164": "+213555123456",
     })
@@ -79,12 +83,57 @@ def test_agency_registration_defaults_unverified(client) -> None:
     assert session.json()["account_type"] == "agency_owner"
 
 
+def test_google_registration_then_sign_in_uses_existing_safra_session(client, monkeypatch):
+    monkeypatch.setattr(service, "verify_google_token", lambda _: GoogleIdentity("firebase-uid", "google@gmail.com"))
+    pending = client.post("/api/v1/auth/google", json={"id_token": "verified-token-placeholder"})
+    assert pending.status_code == 409
+    assert pending.json()["error"]["code"] == "GOOGLE_REGISTRATION_REQUIRED"
+
+    registered = client.post("/api/v1/auth/google/register/traveler", json={
+        "id_token": "verified-token-placeholder", "first_name": "Google", "last_name": "Traveler",
+        "phone_e164": "0555123456", "date_of_birth": "1998-03-12", "home_wilaya_code": "16",
+    })
+    assert registered.status_code == 201
+    assert registered.json()["account_type"] == "traveler"
+    logged_in = client.post("/api/v1/auth/google", json={"id_token": "verified-token-placeholder"})
+    assert logged_in.status_code == 200
+    session = client.get("/api/v1/auth/session", headers={"Authorization": f"Bearer {logged_in.json()['access_token']}"})
+    assert session.status_code == 200
+    assert session.json()["google_uid"] == "firebase-uid"
+
+
+def test_google_agency_registration_session_and_account_isolation(client, monkeypatch):
+    identity = GoogleIdentity("owner-uid", "owner@gmail.com")
+    monkeypatch.setattr(service, "verify_google_token", lambda _: identity)
+    token = {"id_token": "verified-token-placeholder"}
+    created = client.post("/api/v1/auth/google/register/agency", json={
+        **token, "agency_name": "Atlas", "contact_phone_e164": "0555123456",
+    })
+    assert created.status_code == 201
+    login = client.post("/api/v1/auth/google", json=token)
+    assert login.status_code == 200
+    assert login.json()["account_type"] == "agency_owner"
+    refresh = client.post("/api/v1/auth/refresh", json={"refresh_token": login.json()["refresh_token"]})
+    assert refresh.status_code == 200
+    headers = {"Authorization": f"Bearer {refresh.json()['access_token']}"}
+    assert client.get("/api/v1/auth/session", headers=headers).json()["google_uid"] == identity.uid
+    assert client.get("/api/v1/agency/me", headers=headers).json()["agency_name"] == "Atlas"
+    assert client.get("/api/v1/me/traveler-profile", headers=headers).status_code == 403
+    identity = GoogleIdentity("another-uid", "owner@gmail.com")
+    conflict = client.post("/api/v1/auth/google", json=token)
+    assert conflict.status_code == 409
+    assert conflict.json()["error"]["code"] == "GOOGLE_LINK_CONFLICT"
+    logout = client.post("/api/v1/auth/logout", json={"refresh_token": refresh.json()["refresh_token"]})
+    assert logout.status_code == 204
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": refresh.json()["refresh_token"]}).status_code == 401
+
+
 def test_six_character_password_and_local_agency_phone(client, traveler_payload) -> None:
-    traveler = client.post("/api/v1/auth/register/traveler", json={
+    traveler = register_verified(client, "traveler", json={
         **traveler_payload, "password": "secret",
     })
     assert traveler.status_code == 201, traveler.text
-    agency = client.post("/api/v1/auth/register/agency", json={
+    agency = register_verified(client, "agency", json={
         "email": "local-agency@example.com",
         "password": "secret",
         "agency_name": "Local Agency",
@@ -101,7 +150,7 @@ def test_auth_rejects_invalid_email_duplicate_and_weak_password(client, traveler
     weak = client.post("/api/v1/auth/register/traveler", json={**traveler_payload, "password": "short"})
     assert weak.status_code == 422
 
-    assert client.post("/api/v1/auth/register/traveler", json=traveler_payload).status_code == 201
+    assert register_verified(client, "traveler", json=traveler_payload).status_code == 201
     duplicate = client.post("/api/v1/auth/register/traveler", json=traveler_payload)
     assert duplicate.status_code == 409
     assert duplicate.json()["error"]["code"] == "ACCOUNT_ALREADY_EXISTS"
@@ -150,7 +199,7 @@ def test_traveler_registration_validates_demographics(
 
 def test_registered_profile_survives_login_and_patch(client, traveler_payload):
     assert (
-        client.post("/api/v1/auth/register/traveler", json=traveler_payload).status_code
+        register_verified(client, "traveler", json=traveler_payload).status_code
         == 201
     )
 
@@ -211,7 +260,7 @@ def test_agency_registration_populates_editable_profile(client):
             ).status_code
             == 422
         )
-    created = client.post("/api/v1/auth/register/agency", json=body)
+    created = register_verified(client, "agency", json=body)
     assert created.status_code == 201
     headers = {"Authorization": f"Bearer {created.json()['access_token']}"}
     profile = client.get("/api/v1/agency/me", headers=headers).json()

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy import Text
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, User
 from app.db.models_files import FileAsset
@@ -36,6 +37,7 @@ def neon_client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", os.environ.get("SECRET_KEY", "integration-test-secret"))
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     original_allowed_mime_types = TripFormField.__table__.c.allowed_mime_types.type
     TripFormField.__table__.c.allowed_mime_types.type = ARRAY(Text())
     with TestClient(app) as client:
@@ -49,15 +51,15 @@ def neon_client(monkeypatch):
 def test_neon_mvp_reservation_announcement_notification_workflow(neon_client):
     client, factory = neon_client
     suffix = uuid4().hex[:12]
-    agency_email = f"agency-{suffix}@example.test"
-    traveler_email = f"traveler-{suffix}@example.test"
-    other_email = f"other-{suffix}@example.test"
+    agency_email = f"agency-{suffix}@example.com"
+    traveler_email = f"traveler-{suffix}@example.com"
+    other_email = f"other-{suffix}@example.com"
     trip_id = None
     user_ids: list[str] = []
 
     try:
-        phone_suffix = f"{uuid4().int % 1000000:06d}"
-        agency_response = client.post("/api/v1/auth/register/agency", json={
+        phone_suffix = f"{uuid4().int % 10000000:07d}"
+        agency_response = register_verified(client, "agency", json={
             "email": agency_email,
             "password": "A-strong-test-password-123!",
             "agency_name": "Neon Integration Agency",
@@ -67,14 +69,14 @@ def test_neon_mvp_reservation_announcement_notification_workflow(neon_client):
         agency_token = agency_response.json()["access_token"]
         agency_headers = {"Authorization": f"Bearer {agency_token}"}
 
-        traveler_response = client.post(
-            "/api/v1/auth/register/traveler",
+        traveler_response = register_verified(
+            client, "traveler",
             json={
                 "email": traveler_email,
                 "password": "A-strong-test-password-123!",
                 "first_name": "Neon Integration",
                 "last_name": "Traveler",
-                "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+                "phone_e164": f"+21355{uuid4().int % 10000000:07d}",
                 "date_of_birth": "1998-03-12",
                 "home_wilaya_code": "16",
             },
@@ -82,14 +84,14 @@ def test_neon_mvp_reservation_announcement_notification_workflow(neon_client):
         assert traveler_response.status_code == 201, traveler_response.text
         traveler_headers = {"Authorization": f"Bearer {traveler_response.json()['access_token']}"}
 
-        other_response = client.post(
-            "/api/v1/auth/register/traveler",
+        other_response = register_verified(
+            client, "traveler",
             json={
                 "email": other_email,
                 "password": "A-strong-test-password-123!",
                 "first_name": "Other",
                 "last_name": "Traveler",
-                "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
+                "phone_e164": f"+21355{uuid4().int % 10000000:07d}",
                 "date_of_birth": "1998-03-12",
                 "home_wilaya_code": "16",
             },

@@ -1,0 +1,6 @@
+# Copy this file to key.properties and fill in the values locally.
+# Keep key.properties and the keystore out of Git.
+storeFile=C:/Users/YourName/safra-release.jks
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=safra

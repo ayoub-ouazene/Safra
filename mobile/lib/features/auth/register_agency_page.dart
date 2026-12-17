@@ -5,14 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/network/api_client.dart';
+import '../../data/models/email_registration_models.dart';
 import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
 import '../profile/traveler_contact_fields.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../providers/notification_providers.dart';
 import 'auth_layout.dart';
+import 'pending_registration_controller.dart';
+import 'registration_copy.dart';
+import 'google_auth_service.dart';
+import '../../core/network/api_client.dart';
 
 class RegisterAgencyPage extends ConsumerStatefulWidget {
-  const RegisterAgencyPage({super.key});
+  const RegisterAgencyPage({super.key, this.google});
+  final GoogleSelection? google;
 
   @override
   ConsumerState<RegisterAgencyPage> createState() => _RegisterAgencyPageState();
@@ -33,10 +39,29 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   String? _wilaya;
   bool _submitting = false;
   bool _showPassword = false;
-  String? _error;
+  RegistrationIssue? _error;
+  final _owner = Object();
+  PendingRegistrationController? _registration;
+  bool get _googleMode => widget.google != null;
+  ApiException? _googleError;
+  AuthAttempt? _googleAttempt;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_googleMode) _prefillGoogle();
+  }
+
+  void _prefillGoogle() {
+    final email = widget.google?.email;
+    if (email != null) _email.text = email;
+  }
 
   @override
   void dispose() {
+    _registration?.releaseStart(_owner);
+    _googleAttempt?.cancel();
+    if (_googleAttempt != null) widget.google?.flow?.close();
     _agencyName.dispose();
     _phone.dispose();
     _email.dispose();
@@ -58,55 +83,97 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
     setState(() {
       _submitting = true;
       _error = null;
+      _googleError = null;
     });
+    if (_googleMode) {
+      await _submitGoogle(widget.google!);
+      return;
+    }
+    final registration = ref.read(pendingRegistrationProvider.notifier);
+    _registration = registration;
+    final auth = ref.read(authRepositoryProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final opened = await registration.start(
+      owner: _owner,
+      role: RegistrationRole.agency,
+      email: _email.text.trim(),
+      submit: () => auth.registerAgency(
+        email: _email.text.trim(),
+        password: _password.text,
+        agencyName: _agencyName.text.trim(),
+        contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
+        wilayaCode: _wilaya,
+        city: _city.text.trim(),
+        address: _address.text.trim(),
+        description: _description.text.trim(),
+        website: _website.text.trim(),
+        locale: locale,
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _error = opened ? null : ref.read(pendingRegistrationProvider).issue;
+    });
+    if (opened) {
+      _password.clear();
+      _confirmation.clear();
+      context.push('/register/verify');
+    } else if (_error != null) {
+      _scrollToError();
+    }
+  }
+
+  Future<void> _submitGoogle(GoogleSelection selection) async {
+    final route = ModalRoute.of(context);
+    final auth = ref.read(authRepositoryProvider);
+    final google = ref.read(googleAuthProvider);
+    final flow = selection.flow;
+    final attempt = _googleAttempt = auth.beginAttempt(
+      isCurrent: () =>
+          mounted && route?.isCurrent == true && (flow?.isCurrent ?? true),
+      onCommitted: flow?.keepSession,
+    );
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerAgency(
-            email: _email.text.trim(),
-            password: _password.text,
-            agencyName: _agencyName.text.trim(),
-            contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
-            wilayaCode: _wilaya,
-            city: _city.text.trim(),
-            address: _address.text.trim(),
-            description: _description.text.trim(),
-            website: _website.text.trim(),
-          );
-      if (!mounted) return;
+      final token = await google.idToken(selection);
+      if (!attempt.isCurrent) return;
+      final result = await auth.googleRegisterAgency(
+        idToken: token,
+        attempt: attempt,
+        agencyName: _agencyName.text.trim(),
+        contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
+        wilayaCode: _wilaya,
+        city: _city.text.trim(),
+        address: _address.text.trim(),
+        description: _description.text.trim(),
+        website: _website.text.trim(),
+      );
+      if (!mounted || result == null) return;
       ref.invalidate(notificationsProvider);
     } on ApiException catch (error) {
-      final details = error.details;
-      final fields = details is List
-          ? details
-                .whereType<Map>()
-                .map((item) {
-                  final loc = item['location'];
-                  final name = loc is List && loc.isNotEmpty
-                      ? loc.last.toString().replaceAll('_', ' ')
-                      : 'Field';
-                  return '$name: ${item['message']}';
-                })
-                .join('\n')
-          : '';
-      if (mounted) {
-        setState(() => _error = fields.isEmpty ? error.message : fields);
-      }
+      if (attempt.isCurrent) setState(() => _googleError = error);
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Registration could not be completed.');
+      if (attempt.isCurrent) {
+        setState(
+          () => _googleError = const ApiException(
+            'Choose your Google account again.',
+            null,
+          ),
+        );
       }
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
-        if (_error != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final target = _errorKey.currentContext;
-            if (target != null) Scrollable.ensureVisible(target);
-          });
-        }
+        if (_googleError != null) _scrollToError();
       }
     }
+  }
+
+  void _scrollToError() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _errorKey.currentContext;
+      if (target != null) Scrollable.ensureVisible(target);
+    });
   }
 
   @override
@@ -120,8 +187,13 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_error != null) ...[
-            _ErrorText(key: _errorKey, message: _error!),
+          if (_error != null || _googleError != null) ...[
+            _ErrorText(
+              key: _errorKey,
+              message: _googleError == null
+                  ? registrationIssueText(context, _error!)
+                  : googleRegistrationErrorText(context, _googleError!),
+            ),
             const SizedBox(height: 16),
           ],
           TextFormField(
@@ -141,6 +213,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           TextFormField(
             controller: _phone,
             keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: translateUi(context, 'Contact phone'),
@@ -155,6 +228,8 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _email,
+            readOnly: _googleMode,
+            textDirection: TextDirection.ltr,
             maxLength: 254,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -170,43 +245,46 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
                 : null,
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            controller: _password,
-            obscureText: !_showPassword,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Create password'),
-              helperText: translateUi(context, 'At least 6 characters'),
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                tooltip: translateUi(
-                  context,
-                  _showPassword ? 'Hide password' : 'Show password',
-                ),
-                onPressed: () => setState(() => _showPassword = !_showPassword),
-                icon: Icon(
-                  _showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+          if (!_googleMode) ...[
+            TextFormField(
+              controller: _password,
+              obscureText: !_showPassword,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Create password'),
+                helperText: translateUi(context, 'At least 6 characters'),
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  tooltip: translateUi(
+                    context,
+                    _showPassword ? 'Hide password' : 'Show password',
+                  ),
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                 ),
               ),
+              validator: (value) =>
+                  value == null || (value.length < 6 || value.length > 128)
+                  ? translateUi(context, 'Use 6 to 128 characters')
+                  : null,
             ),
-            validator: (value) =>
-                value == null || (value.length < 6 || value.length > 128)
-                ? translateUi(context, 'Use 6 to 128 characters')
-                : null,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _confirmation,
-            obscureText: !_showPassword,
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Confirm password'),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _confirmation,
+              obscureText: !_showPassword,
+              decoration: InputDecoration(
+                labelText: translateUi(context, 'Confirm password'),
+              ),
+              validator: (value) => value != _password.text
+                  ? translateUi(context, 'Passwords must match')
+                  : null,
             ),
-            validator: (value) => value != _password.text
-                ? translateUi(context, 'Passwords must match')
-                : null,
-          ),
+          ],
           const SizedBox(height: 24),
           LocalizedText(
             'Agency profile (optional)',
@@ -262,9 +340,13 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
         ],
       ),
     ),
-    footer: TextButton(
-      onPressed: () => context.go('/login'),
-      child: const LocalizedText('Already have an account? Sign in'),
+    footer: Column(
+      children: [
+        TextButton(
+          onPressed: () => context.go('/auth-method?mode=signin'),
+          child: const LocalizedText('Already have an account? Sign in'),
+        ),
+      ],
     ),
   );
 }

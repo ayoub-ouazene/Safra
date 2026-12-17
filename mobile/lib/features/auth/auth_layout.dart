@@ -2,6 +2,7 @@ import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -12,18 +13,22 @@ import '../../core/widgets/safra_logo.dart';
 class AuthLayout extends StatelessWidget {
   const AuthLayout({
     super.key,
-    required this.eyebrow,
+    this.eyebrow,
     required this.title,
     required this.subtitle,
     required this.form,
     this.footer,
+    this.headingIcon,
+    this.onBack,
   });
 
-  final String eyebrow;
+  final String? eyebrow;
   final String title;
   final String subtitle;
   final Widget form;
   final Widget? footer;
+  final IconData? headingIcon;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -50,7 +55,15 @@ class AuthLayout extends StatelessWidget {
                     children: [
                       IconButton(
                         tooltip: translateUi(context, 'Back'),
-                        onPressed: () => Navigator.of(context).maybePop(),
+                        onPressed:
+                            onBack ??
+                            () {
+                              if (Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop();
+                              } else {
+                                GoRouter.maybeOf(context)?.go('/');
+                              }
+                            },
                         icon: const Icon(Icons.arrow_back),
                       ),
                       const Spacer(),
@@ -60,35 +73,49 @@ class AuthLayout extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: SafraColors.softGold,
-                      borderRadius: SafraShapes.cardRadius,
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 25,
-                          backgroundColor: SafraColors.softGold,
-                          child: Icon(
-                            Icons.explore_outlined,
-                            color: SafraColors.noticeText,
+                  if (eyebrow != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: SafraColors.softGold,
+                        borderRadius: SafraShapes.cardRadius,
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            radius: 25,
+                            backgroundColor: SafraColors.softGold,
+                            child: Icon(
+                              Icons.explore_outlined,
+                              color: SafraColors.noticeText,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: LocalizedText(
-                            eyebrow,
-                            style: SafraTypography.cardTitle,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: LocalizedText(
+                              eyebrow!,
+                              style: SafraTypography.cardTitle,
+                            ),
                           ),
+                        ],
+                      ),
+                    )
+                  else if (headingIcon != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: CircleAvatar(
+                        radius: 28,
+                        backgroundColor: SafraColors.softGold,
+                        child: Icon(
+                          headingIcon,
+                          color: SafraColors.noticeText,
+                          size: 28,
                         ),
-                      ],
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 20),
                   LocalizedText(title, style: SafraTypography.pageTitle),
                   const SizedBox(height: 8),
