@@ -76,12 +76,18 @@ def lock_rate_buckets(
     *,
     issuance: bool,
 ) -> list[EmailOtpRateBucket]:
+    return lock_buckets(
+        db, _bucket_specs(policy, target, trusted_ip, now, issuance=issuance), now
+    )
+
+
+def lock_buckets(
+    db: Session, specs: Iterable[tuple[bytes, datetime, int]], now: datetime
+) -> list[EmailOtpRateBucket]:
     insert = pg_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
     buckets = []
     # Every operation takes bucket locks in the same order across all challenge scopes.
-    for key, window_end, limit in sorted(
-        _bucket_specs(policy, target, trusted_ip, now, issuance=issuance)
-    ):
+    for key, window_end, limit in sorted(specs):
         statement = (
             insert(EmailOtpRateBucket)
             .values(key=key, window_ends_at=window_end, hits=0)

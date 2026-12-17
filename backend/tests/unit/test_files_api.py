@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 from sqlalchemy.types import Text, TypeDecorator
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
@@ -55,6 +56,7 @@ def client(monkeypatch):
     monkeypatch.setenv("CLOUDINARY_UPLOAD_FOLDER", "safra")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -83,7 +85,7 @@ def register(client, account_type: str) -> dict[str, str]:
                 "phone_e164": f"+2135{uuid4().int % 100000000:08d}",
             }
         )
-    response = client.post(f"/api/v1/auth/register/{path}", json=payload)
+    response = register_verified(client, path, json=payload)
     assert response.status_code == 201, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 

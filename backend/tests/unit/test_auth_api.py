@@ -5,6 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.main import app
@@ -23,6 +24,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -44,7 +46,7 @@ def traveler_payload():
 
 
 def test_traveler_register_login_refresh_and_logout(client, traveler_payload) -> None:
-    registered = client.post("/api/v1/auth/register/traveler", json=traveler_payload)
+    registered = register_verified(client, "traveler", json=traveler_payload)
     assert registered.status_code == 201
     tokens = registered.json()
     assert tokens["account_type"] == "traveler"
@@ -70,7 +72,7 @@ def test_traveler_register_login_refresh_and_logout(client, traveler_payload) ->
 
 
 def test_agency_registration_defaults_unverified(client) -> None:
-    response = client.post("/api/v1/auth/register/agency", json={
+    response = register_verified(client, "agency", json={
         "email": "agency@example.com", "password": "A-strong-test-password-123!",
         "agency_name": "Safra Agency", "contact_phone_e164": "+213555123456",
     })
@@ -80,11 +82,11 @@ def test_agency_registration_defaults_unverified(client) -> None:
 
 
 def test_six_character_password_and_local_agency_phone(client, traveler_payload) -> None:
-    traveler = client.post("/api/v1/auth/register/traveler", json={
+    traveler = register_verified(client, "traveler", json={
         **traveler_payload, "password": "secret",
     })
     assert traveler.status_code == 201, traveler.text
-    agency = client.post("/api/v1/auth/register/agency", json={
+    agency = register_verified(client, "agency", json={
         "email": "local-agency@example.com",
         "password": "secret",
         "agency_name": "Local Agency",
@@ -101,7 +103,7 @@ def test_auth_rejects_invalid_email_duplicate_and_weak_password(client, traveler
     weak = client.post("/api/v1/auth/register/traveler", json={**traveler_payload, "password": "short"})
     assert weak.status_code == 422
 
-    assert client.post("/api/v1/auth/register/traveler", json=traveler_payload).status_code == 201
+    assert register_verified(client, "traveler", json=traveler_payload).status_code == 201
     duplicate = client.post("/api/v1/auth/register/traveler", json=traveler_payload)
     assert duplicate.status_code == 409
     assert duplicate.json()["error"]["code"] == "ACCOUNT_ALREADY_EXISTS"
@@ -150,7 +152,7 @@ def test_traveler_registration_validates_demographics(
 
 def test_registered_profile_survives_login_and_patch(client, traveler_payload):
     assert (
-        client.post("/api/v1/auth/register/traveler", json=traveler_payload).status_code
+        register_verified(client, "traveler", json=traveler_payload).status_code
         == 201
     )
 
@@ -211,7 +213,7 @@ def test_agency_registration_populates_editable_profile(client):
             ).status_code
             == 422
         )
-    created = client.post("/api/v1/auth/register/agency", json=body)
+    created = register_verified(client, "agency", json=body)
     assert created.status_code == 201
     headers = {"Authorization": f"Bearer {created.json()['access_token']}"}
     profile = client.get("/api/v1/agency/me", headers=headers).json()

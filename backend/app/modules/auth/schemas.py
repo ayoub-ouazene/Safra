@@ -1,7 +1,14 @@
 import re
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
 
-from app.modules.profiles.schemas import AgencyLocationDetails, AgencyName, AgencyPhone, ContactEmail
-
+from app.modules.profiles.schemas import (
+    AgencyLocationDetails,
+    AgencyName,
+    AgencyPhone,
+    ContactEmail,
+)
 from app.modules.profiles.validation import (
     AlgerianPhone,
     BirthDate,
@@ -11,9 +18,7 @@ from app.modules.profiles.validation import (
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
-class TravelerRegistration(BaseModel):
-    email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=6, max_length=128)
+class TravelerRegistrationDetails(BaseModel):
     first_name: ProfileName
     last_name: ProfileName
     phone_e164: AlgerianPhone
@@ -30,6 +35,11 @@ class TravelerRegistration(BaseModel):
             raise ValueError("Combined name must be at most 160 characters")
         return self
 
+
+class TravelerRegistration(TravelerRegistrationDetails):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=6, max_length=128, repr=False)
+
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: str) -> str:
@@ -39,11 +49,47 @@ class TravelerRegistration(BaseModel):
         return normalized
 
 
-class AgencyRegistration(AgencyLocationDetails):
-    email: ContactEmail
-    password: str = Field(min_length=6, max_length=128)
+class AgencyRegistrationDetails(AgencyLocationDetails):
     agency_name: AgencyName
     contact_phone_e164: AgencyPhone
+
+
+class AgencyRegistration(AgencyRegistrationDetails):
+    email: ContactEmail
+    password: str = Field(min_length=6, max_length=128, repr=False)
+
+
+class RegistrationChallenge(BaseModel):
+    challenge_id: UUID
+    expires_at: datetime
+    resend_after: datetime
+    delivery_status: Literal["pending", "accepted", "failed", "uncertain"]
+
+
+class RegistrationStatus(BaseModel):
+    registration_id: UUID
+    account_type: Literal["traveler", "agency_owner"]
+    state: Literal["pending", "completed", "cancelled", "expired"]
+    expires_at: datetime
+    challenge: RegistrationChallenge | None = None
+    resend_available: bool = False
+
+
+class RegistrationStarted(RegistrationStatus):
+    continuation_token: str = Field(repr=False)
+
+
+class RegistrationVerification(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    challenge_id: UUID
+    code: str = Field(max_length=64, repr=False)
+
+
+class RegistrationResend(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    challenge_id: UUID | None = None
 
 
 class LoginRequest(BaseModel):
@@ -54,7 +100,11 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: str) -> str:
         normalized = value.strip().lower()
-        if "@" not in normalized or normalized.startswith("@") or normalized.endswith("@"):
+        if (
+            "@" not in normalized
+            or normalized.startswith("@")
+            or normalized.endswith("@")
+        ):
             raise ValueError("Enter a valid email address")
         return normalized
 

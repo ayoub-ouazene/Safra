@@ -1,9 +1,12 @@
-﻿import pytest
+from datetime import UTC, datetime
+
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.errors import AppError
+from app.core.security import hash_password
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.modules.auth import service
 from app.modules.auth.schemas import AgencyRegistration, TravelerRegistration
@@ -20,7 +23,7 @@ def db_session():
 
 
 def test_register_traveler_creates_account_profile_and_session(db_session) -> None:
-    result = service.register_traveler(
+    result = create_verified_account(
         db_session,
         TravelerRegistration(
             email="Traveler@Example.com",
@@ -41,7 +44,7 @@ def test_register_traveler_creates_account_profile_and_session(db_session) -> No
 
 
 def test_register_agency_defaults_unverified(db_session) -> None:
-    result = service.register_agency(
+    result = create_verified_account(
         db_session,
         AgencyRegistration(
             email="owner@example.com", password="A-strong-test-password-123!", agency_name="Agency",
@@ -63,15 +66,23 @@ def test_duplicate_email_is_rejected_before_writing(db_session) -> None:
         date_of_birth="1998-03-12",
         home_wilaya_code="16",
     )
-    service.register_traveler(db_session, payload)
+    create_verified_account(db_session, payload)
     with pytest.raises(AppError) as error:
-        service.register_traveler(db_session, payload)
+        create_verified_account(db_session, payload)
     assert error.value.code == "ACCOUNT_ALREADY_EXISTS"
     assert db_session.query(User).count() == 1
 
 
+def create_verified_account(db, payload):
+    result = service.create_verified_email_account(
+        db, email=payload.email, password_hash=hash_password(payload.password),
+        details=payload, verified_at=datetime.now(UTC),
+    )
+    db.commit()
+    return result
+
+
 def test_legacy_traveler_can_login_and_complete_missing_fields(db_session):
-    from app.core.security import hash_password
     from app.modules.profiles.schemas import TravelerProfileUpdate
     from app.modules.profiles.service import update_traveler_profile
 
@@ -85,6 +96,7 @@ def test_legacy_traveler_can_login_and_complete_missing_fields(db_session):
     db_session.add(user)
     db_session.commit()
     assert service.login(db_session, user.email, password)["account_type"] == "traveler"
+    assert user.email_verified_at is None
     profile = update_traveler_profile(
         db_session,
         user,

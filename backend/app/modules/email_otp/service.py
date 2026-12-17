@@ -128,9 +128,14 @@ class EmailOtpService:
         raise error
 
     async def issue(
-        self, target: OtpTarget, *, locale: str = "en", trusted_ip: str | None = None
+        self,
+        target: OtpTarget,
+        *,
+        locale: str = "en",
+        trusted_ip: str | None = None,
+        expires_by: datetime | None = None,
     ) -> OtpReceipt:
-        return await self._submit(target, locale, trusted_ip)
+        return await self._submit(target, locale, trusted_ip, expires_by=expires_by)
 
     async def resend(
         self,
@@ -144,16 +149,10 @@ class EmailOtpService:
             target, locale, trusted_ip, _parse_challenge_id(challenge_id)
         )
 
-    async def _submit(
-        self,
-        target: OtpTarget,
-        locale: str,
-        trusted_ip: str | None,
-        previous_id: UUID | None = None,
-    ) -> OtpReceipt:
-        target = normalize_target(target)
-        if not isinstance(locale, str):
-            raise EmailOtpError(OtpErrorCode.INVALID_REQUEST)
+    def validate_submission_configuration(self) -> None:
+        self._submission_policy()
+
+    def _submission_policy(self) -> OtpPolicy:
         policy = OtpPolicy.from_settings(self._settings)
         try:
             self._mailer.validate_configuration()
@@ -163,11 +162,25 @@ class EmailOtpService:
             configuration_error = False
         if configuration_error:
             raise EmailOtpError(OtpErrorCode.CONFIGURATION)
+        return policy
 
+    async def _submit(
+        self,
+        target: OtpTarget,
+        locale: str,
+        trusted_ip: str | None,
+        previous_id: UUID | None = None,
+        *,
+        expires_by: datetime | None = None,
+    ) -> OtpReceipt:
+        target = normalize_target(target)
+        if not isinstance(locale, str):
+            raise EmailOtpError(OtpErrorCode.INVALID_REQUEST)
+        policy = self._submission_policy()
         ip = normalize_ip(trusted_ip)
         receipt, code = await run_in_threadpool(
             self._transaction,
-            lambda db: self._prepare(db, target, policy, ip, previous_id),
+            lambda db: self._prepare(db, target, policy, ip, previous_id, expires_by),
         )
         minutes_left = max(
             1, ceil((receipt.expires_at - self._clock()).total_seconds() / 60)
@@ -185,6 +198,7 @@ class EmailOtpService:
         policy: OtpPolicy,
         trusted_ip: str | None,
         previous_id: UUID | None,
+        expires_by: datetime | None,
     ) -> tuple[OtpReceipt, str]:
         key = scope_key(target)
         _lock_scope(db, key)
@@ -209,6 +223,10 @@ class EmailOtpService:
             if replacement is not None
             else now + timedelta(minutes=policy.expiry_minutes)
         )
+        if expires_by is not None:
+            expires_at = min(expires_at, expires_by)
+        if now >= expires_at:
+            raise EmailOtpError(OtpErrorCode.EXPIRED)
         resend_after = now + timedelta(seconds=policy.resend_seconds)
         if current is not None:
             current.superseded_at = now

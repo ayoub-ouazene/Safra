@@ -74,6 +74,8 @@ Revision `20261217_0007` adds two standalone tables beyond the MVP SQL snapshot.
 
 Both tables are independent of user and profile records. A trusted registration or account ID, when present, binds the challenge to that context without creating a dependency on an account schema change. See the [SAFRA-2 Phase 2 report](SAFRA-2-phase-2-otp-service-report.md) for the lifecycle and maintenance strategy.
 
+Revision `20261218_0008` adds `pending_registrations` and an expiry index. It stores the normalized email, account type, validated role data, password hash, continuation digest, locale, and lifecycle timestamps. The matching OTP challenge binds the server-generated registration ID and email. Completion creates the user, role profile, and session and sets the original `users.email_verified_at` column in the same transaction that consumes the challenge. Completion and cancellation clear the pending role data and password hash. [SAFRA-2 Phase 3A report](SAFRA-2-phase-3A-registration-report.md)
+
 ## 3. Relationship overview
 
 ```mermaid

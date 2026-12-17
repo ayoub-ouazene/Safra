@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 from sqlalchemy.types import TypeDecorator, Text, JSON
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
@@ -58,6 +59,7 @@ def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-that-is-long-enough-for-unit-tests-123456")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client, factory
     app.dependency_overrides.clear()
@@ -69,7 +71,7 @@ def client(monkeypatch):
 
 
 def register_agency(client):
-    response = client.post("/api/v1/auth/register/agency", json={
+    response = register_verified(client, "agency", json={
         "email": f"form-{uuid4().hex[:8]}@example.com", "password": "A-strong-test-password-123!",
         "agency_name": "Form Agency", "contact_phone_e164": "+213555123456",
     })

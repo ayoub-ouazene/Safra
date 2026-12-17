@@ -10,6 +10,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
+from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.main import app
 
@@ -32,6 +33,7 @@ def live_client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", os.environ.get("SECRET_KEY", "integration-test-secret"))
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    install_registration(app, factory)
     with TestClient(app) as client:
         yield client, factory
     app.dependency_overrides.clear()
@@ -42,12 +44,12 @@ def live_client(monkeypatch):
 def test_real_cloudinary_upload_neon_metadata_and_authorized_access(live_client):
     client, factory = live_client
     suffix = uuid4().hex[:12]
-    email = f"cloudinary-{suffix}@example.test"
+    email = f"cloudinary-{suffix}@example.com"
     public_id = None
     file_id = None
     try:
-        registered = client.post(
-            "/api/v1/auth/register/traveler",
+        registered = register_verified(
+            client, "traveler",
             json={
                 "email": email,
                 "password": "A-strong-test-password-123!",
