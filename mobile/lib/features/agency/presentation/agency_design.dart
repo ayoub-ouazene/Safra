@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../l10n/localized_text.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -71,9 +73,14 @@ class AgencyTopBar extends SafraPageAppBar {
 }
 
 class AgencyBottomBar extends ConsumerWidget {
-  const AgencyBottomBar({required this.currentIndex, super.key});
+  const AgencyBottomBar({
+    required this.currentIndex,
+    this.canNavigate,
+    super.key,
+  });
 
   final int currentIndex;
+  final Future<bool> Function()? canNavigate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,7 +97,9 @@ class AgencyBottomBar extends ConsumerWidget {
     ];
     return SafraBottomBar(
       selectedIndex: currentIndex,
-      onDestinationSelected: (index) {
+      onDestinationSelected: (index) async {
+        if (canNavigate != null && !await canNavigate!()) return;
+        if (!context.mounted) return;
         if (index == 2) ref.invalidate(notificationsProvider);
         context.go(destinations[index].$4);
       },
@@ -366,8 +375,10 @@ class AgencyActionRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left
+                  : Icons.chevron_right,
               size: 20,
               color: AgencyDesign.muted,
             ),

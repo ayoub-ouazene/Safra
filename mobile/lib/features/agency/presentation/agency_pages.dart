@@ -1,6 +1,5 @@
 import '../../../l10n/translation_lookup.dart';
 import '../../../l10n/ui_translation.dart';
-import '../../../l10n/formatters.dart';
 import '../../../l10n/localized_text.dart';
 
 import 'dart:typed_data';
@@ -37,9 +36,14 @@ import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
+import 'agency_editor_exit.dart';
+import 'agency_expedition_preview.dart';
 import 'agency_forms.dart';
 import 'agency_widgets.dart';
 import 'attachment_opener.dart';
+
+export 'agency_expedition_page.dart' show AgencyTripManagementPage;
+export 'agency_expedition_preview.dart' show AgencyExpeditionPreviewPage;
 
 class AgencyDashboardPage extends ConsumerWidget {
   const AgencyDashboardPage({super.key});
@@ -323,231 +327,161 @@ class AgencyTripEditorPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (tripId != null) {
-      final trip = ref.watch(agencyTripProvider(tripId!));
-      return Scaffold(
-        appBar: const AgencyTopBar(title: 'Edit trip'),
-        bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
-        body: trip.when(
-          skipLoadingOnRefresh: true,
-          skipLoadingOnReload: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Padding(
-            padding: const EdgeInsets.all(SafraSpacing.screen),
-            child: SafraErrorCard(message: _message(error)),
-          ),
-          data: (value) => _TripEditorBody(trip: value),
+    final id = tripId;
+    if (id == null) return const _TripEditorBody();
+
+    final loaded = ref.watch(agencyTripProvider(id));
+    return loaded.when(
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
+      loading: () => const Scaffold(
+        appBar: AgencyTopBar(title: 'Trip Logistics & Inclusions'),
+        bottomNavigationBar: AgencyBottomBar(currentIndex: 1),
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => Scaffold(
+        appBar: AgencyTopBar(
+          title: 'Trip Logistics & Inclusions',
+          onBack: () => leaveAgencyTripChild(context, '/agency/trips/$id'),
         ),
-      );
-    }
-    return Scaffold(
-      appBar: const AgencyTopBar(title: 'New Expedition (1/3)'),
-      bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
-      body: const _TripEditorBody(),
+        bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
+        body: Padding(
+          padding: const EdgeInsets.all(SafraSpacing.screen),
+          child: SafraErrorCard(
+            message: _message(error),
+            onRetry: () => ref.invalidate(agencyTripsProvider),
+          ),
+        ),
+      ),
+      data: (trip) => trip.status == 'draft'
+          ? _TripEditorBody(key: ValueKey(trip.id), trip: trip)
+          : Scaffold(
+              appBar: AgencyTopBar(
+                title: 'Trip Logistics & Inclusions',
+                onBack: () =>
+                    leaveAgencyTripChild(context, '/agency/trips/$id'),
+              ),
+              bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
+              body: AgencyExpeditionListing(
+                trip: trip,
+                showLogistics: true,
+                coverAction: trip.status == 'published'
+                    ? _ExpeditionCoverAction(tripId: id)
+                    : null,
+              ),
+            ),
     );
   }
 }
 
-class _TripEditorBody extends ConsumerWidget {
-  const _TripEditorBody({this.trip});
-
-  final AgencyTrip? trip;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AgencyTripEditorForm(
-      trip: trip,
-      onSubmit: (data) async {
-        final repository = ref.read(agencyRepositoryProvider);
-        try {
-          final saved = trip == null
-              ? await repository.createTrip(data.toJson())
-              : await repository.updateTrip(trip!.id, data.toJson());
-          if (!context.mounted) return;
-          ref.invalidate(agencyTripsProvider);
-          context.go('/agency/trips/${saved.id}');
-        } on ApiException catch (error) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SafraFeedback.error(error.message));
-          }
-        }
-      },
-    );
-  }
-}
-
-class AgencyTripManagementPage extends ConsumerWidget {
-  const AgencyTripManagementPage({required this.tripId, super.key});
+class _ExpeditionCoverAction extends StatelessWidget {
+  const _ExpeditionCoverAction({required this.tripId});
 
   final String tripId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trip = ref.watch(agencyTripProvider(tripId));
-    if (trip.valueOrNull != null || !trip.isLoading) {
-      markStartupContentReady(ref, context, routePath: '/agency/trips/$tripId');
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: () => context.push('/agency/trips/$tripId/media'),
+    icon: const Icon(Icons.image_outlined),
+    label: Text(context.l10n.expeditionManageCover),
+  );
+}
+
+class _TripEditorBody extends ConsumerStatefulWidget {
+  const _TripEditorBody({this.trip, super.key});
+
+  final AgencyTrip? trip;
+
+  @override
+  ConsumerState<_TripEditorBody> createState() => _TripEditorBodyState();
+}
+
+class _TripEditorBodyState extends ConsumerState<_TripEditorBody> {
+  final _editor = GlobalKey<AgencyTripEditorFormState>();
+  bool _dirty = false;
+  bool _saving = false;
+  bool _confirmingExit = false;
+  String? _savedId;
+
+  String get _returnPath {
+    final id = widget.trip?.id;
+    return id == null ? '/agency/trips' : '/agency/trips/$id';
+  }
+
+  Future<bool> _canLeave() async {
+    if (_saving || _confirmingExit) return false;
+    if (!_dirty) return true;
+    _confirmingExit = true;
+    try {
+      return await confirmAgencyEditorExit(
+        context,
+        save: () => _editor.currentState!.save(),
+      );
+    } finally {
+      _confirmingExit = false;
     }
-    return Scaffold(
-      appBar: const AgencyTopBar(title: 'Manage Expedition'),
-      bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
-      body: trip.when(
-        skipLoadingOnRefresh: true,
-        skipLoadingOnReload: true,
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(SafraSpacing.screen),
-          child: SafraErrorCard(
-            message: _message(error),
-            onRetry: () => ref.invalidate(agencyTripProvider(tripId)),
-          ),
-        ),
-        data: (value) => ListView(
-          padding: const EdgeInsets.all(SafraSpacing.screen),
-          children: [
-            _ManagementSummary(trip: value),
-            const SizedBox(height: SafraSpacing.section),
-            AgencySectionHeading(title: 'Trip management'),
-            const SizedBox(height: SafraSpacing.sm),
-            AgencyCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Column(
-                children: [
-                  AgencyActionRow(
-                    icon: Icons.fact_check_outlined,
-                    title: 'Review participant requests',
-                    subtitle: 'Review requests and make decisions',
-                    onTap: () => context.push('/agency/trips/$tripId/requests'),
-                  ),
-                  AgencyActionRow(
-                    icon: Icons.dynamic_form_outlined,
-                    title: 'Registration Form Builder',
-                    subtitle: 'Configure traveler questions',
-                    onTap: () => context.push('/agency/trips/$tripId/form'),
-                  ),
-                  AgencyActionRow(
-                    icon: Icons.campaign_outlined,
-                    title: 'Broadcast Trip Announcement',
-                    subtitle: 'Send an update to confirmed travelers',
-                    onTap: () =>
-                        context.push('/agency/trips/$tripId/announcements'),
-                  ),
-                  AgencyActionRow(
-                    icon: Icons.edit_outlined,
-                    title: 'Edit Trip Logistics & Inclusions',
-                    subtitle: 'Update trip details',
-                    onTap: () => context.push('/agency/trips/$tripId/edit'),
-                  ),
-                  AgencyActionRow(
-                    icon: Icons.people_outline,
-                    title: 'Participants roster',
-                    subtitle: 'View confirmed travelers',
-                    onTap: () =>
-                        context.push('/agency/trips/$tripId/participants'),
-                  ),
-                  AgencyActionRow(
-                    icon: Icons.hourglass_bottom,
-                    title: 'Waiting List',
-                    subtitle: 'View the FIFO waiting queue',
-                    onTap: () =>
-                        context.push('/agency/trips/$tripId/waiting-list'),
-                  ),
-                  AgencyActionRow(
-                    icon: Icons.remove_red_eye_outlined,
-                    title: 'Preview public listing',
-                    subtitle: 'See what travelers will see',
-                    onTap: () => context.push('/agency/trips/$tripId/media'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: SafraSpacing.lg),
-            if (value.status == 'draft')
-              FilledButton.icon(
-                onPressed: () => _publish(context, ref, value),
-                icon: const Icon(Icons.publish),
-                label: const LocalizedText('Publish trip'),
-              )
-            else if (value.status == 'published')
-              OutlinedButton.icon(
-                style: safraOutlineButtonStyle(foreground: SafraColors.error),
-                onPressed: () => _cancel(context, ref, value),
-                icon: const Icon(Icons.cancel_outlined),
-                label: const LocalizedText('Cancel trip'),
-              ),
-          ],
-        ),
+  }
+
+  Future<void> _back() async {
+    if (await _canLeave() && mounted) {
+      leaveAgencyTripChild(context, _returnPath);
+    }
+  }
+
+  Future<void> _persist(AgencyTripFormData data) async {
+    setState(() => _saving = true);
+    try {
+      final repository = ref.read(agencyRepositoryProvider);
+      final trip = widget.trip;
+      final saved = trip == null
+          ? await repository.createTrip(data.toJson())
+          : await repository.updateTrip(trip.id, data.toJson());
+      if (!mounted) return;
+      _savedId = saved.id;
+      ref.invalidate(agencyTripsProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SafraFeedback.success(context.l10n.expeditionDraftSaved));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _afterSave() {
+    final path = '/agency/trips/$_savedId';
+    if (widget.trip == null) {
+      context.go(path);
+    } else {
+      leaveAgencyTripChild(context, path);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_dirty && !_saving,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _back();
+    },
+    child: Scaffold(
+      appBar: AgencyTopBar(
+        title: widget.trip == null
+            ? 'New Expedition'
+            : 'Trip Logistics & Inclusions',
+        onBack: _back,
       ),
-    );
-  }
-
-  Future<void> _publish(
-    BuildContext context,
-    WidgetRef ref,
-    AgencyTrip trip,
-  ) async {
-    try {
-      final published = await ref
-          .read(agencyRepositoryProvider)
-          .publishTrip(trip.id);
-      if (!context.mounted) return;
-      ref.invalidate(agencyTripProvider(trip.id));
-      ref.invalidate(agencyTripsProvider);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.success('Trip published'));
-      context.go('/agency/trips/${published.id}');
-    } on ApiException catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SafraFeedback.error(error.message));
-      }
-    }
-  }
-
-  Future<void> _cancel(
-    BuildContext context,
-    WidgetRef ref,
-    AgencyTrip trip,
-  ) async {
-    final confirmed =
-        await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const LocalizedText('Cancel trip?'),
-            content: const LocalizedText(
-              'Confirmed travelers will be notified.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const LocalizedText('Keep trip'),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: SafraColors.error,
-                ),
-                onPressed: () => Navigator.pop(context, true),
-                child: const LocalizedText('Cancel trip'),
-              ),
-            ],
-          ),
-        ) ??
-        false;
-    if (!confirmed) return;
-    try {
-      await ref.read(agencyRepositoryProvider).cancelTrip(trip.id);
-      if (!context.mounted) return;
-      ref.invalidate(agencyTripProvider(trip.id));
-      ref.invalidate(agencyTripsProvider);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.status('Trip cancelled', 'cancelled'));
-    } on ApiException catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SafraFeedback.error(error.message));
-      }
-    }
-  }
+      bottomNavigationBar: AgencyBottomBar(
+        currentIndex: 1,
+        canNavigate: _canLeave,
+      ),
+      body: AgencyTripEditorForm(
+        key: _editor,
+        trip: widget.trip,
+        onDirtyChanged: (dirty) => setState(() => _dirty = dirty),
+        onSubmit: _persist,
+        onSaved: _afterSave,
+      ),
+    ),
+  );
 }
 
 final _profileWilayasProvider = FutureProvider((ref) => loadWilayas());
@@ -1693,6 +1627,24 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   String? _revision;
   bool _saving = false;
   bool _dirty = false;
+  bool _confirmingExit = false;
+
+  Future<bool> _canLeave() async {
+    if (_saving || _confirmingExit) return false;
+    if (!_dirty) return true;
+    _confirmingExit = true;
+    try {
+      return await confirmAgencyEditorExit(context, save: () => _save());
+    } finally {
+      _confirmingExit = false;
+    }
+  }
+
+  Future<void> _back() async {
+    if (await _canLeave() && mounted) {
+      leaveAgencyTripChild(context, '/agency/trips/${widget.tripId}');
+    }
+  }
 
   void _change(VoidCallback edit) {
     setState(() {
@@ -1723,9 +1675,10 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
       _instructions.text = savedForm.instructions ?? '';
       _fields.addAll(savedForm.fields.map(AgencyFormFieldDraft.fromModel));
     }
-    return Scaffold(
+    final page = Scaffold(
       appBar: AgencyTopBar(
         title: 'Form Builder',
+        onBack: _back,
         actions: [
           TextButton(
             onPressed: _fields.isEmpty
@@ -1742,7 +1695,10 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
           ),
         ],
       ),
-      bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
+      bottomNavigationBar: AgencyBottomBar(
+        currentIndex: 1,
+        canNavigate: _canLeave,
+      ),
       body: loaded.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Padding(
@@ -1843,6 +1799,13 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
         },
       ),
     );
+    return PopScope(
+      canPop: !_dirty && !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: page,
+    );
   }
 
   void _addField() => _change(
@@ -1863,6 +1826,8 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      isDismissible: false,
+      enableDrag: false,
       builder: (sheet) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
         child: SafeArea(top: false, child: _FormFieldEditorSheet(field: field)),
@@ -1873,12 +1838,14 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
     }
   }
 
-  Future<void> _save({bool publish = false}) async {
+  Future<bool> _save({bool publish = false}) async {
+    if (_saving) return false;
     if (_fields.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.warning('Add at least one question.'));
-      return;
+      return false;
     }
+    FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     try {
       final repo = ref.read(agencyRepositoryProvider);
@@ -1908,18 +1875,20 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
         );
         _revision = current.revision;
       }
-      if (!mounted) return;
+      if (!mounted) return false;
       ref.invalidate(agencyFormProvider(widget.tripId));
       ScaffoldMessenger.of(context).showSnackBar(
         SafraFeedback.success(
           publish ? 'Registration form published' : 'Registration form saved',
         ),
       );
+      return true;
     } on ApiException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SafraFeedback.error(error.message));
       }
+      return false;
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -2110,9 +2079,14 @@ class _AgencyAnnouncementPageState
 }
 
 class AgencyMediaPage extends ConsumerStatefulWidget {
-  const AgencyMediaPage({required this.tripId, super.key});
+  const AgencyMediaPage({
+    required this.tripId,
+    this.returnToPreparation = false,
+    super.key,
+  });
 
   final String tripId;
+  final bool returnToPreparation;
 
   @override
   ConsumerState<AgencyMediaPage> createState() => _AgencyMediaPageState();
@@ -2124,12 +2098,41 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
   String? _filename;
   String? _mime;
   Uint8List? _bytes;
+  bool _confirmingExit = false;
+
+  Future<void> _back() async {
+    if (_busy || _confirmingExit) return;
+    if (_bytes != null) {
+      _confirmingExit = true;
+      final leave = await confirmAgencyEditorExit(
+        context,
+        save: () =>
+            _upload(ref.read(agencyCoverProvider(widget.tripId)).valueOrNull),
+      );
+      _confirmingExit = false;
+      if (!leave) return;
+    }
+    if (mounted) _leave();
+  }
+
+  void _leave() {
+    final tripPath = '/agency/trips/${widget.tripId}';
+    leaveAgencyTripChild(
+      context,
+      widget.returnToPreparation ? tripPath : '$tripPath/edit',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final cover = ref.watch(agencyCoverProvider(widget.tripId));
-    return Scaffold(
-      appBar: AppBar(title: const LocalizedText('Trip media')),
+    final page = Scaffold(
+      appBar: AppBar(
+        leading: BackButton(onPressed: _back),
+        title: widget.returnToPreparation
+            ? Text(context.l10n.expeditionCoverImageTitle)
+            : const LocalizedText('Trip media'),
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -2197,7 +2200,15 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
                     child: const LocalizedText('Remove selection'),
                   ),
                   FilledButton(
-                    onPressed: _busy ? null : () => _upload(saved),
+                    onPressed: _busy
+                        ? null
+                        : () async {
+                            if (await _upload(saved) &&
+                                mounted &&
+                                widget.returnToPreparation) {
+                              _leave();
+                            }
+                          },
                     child: LocalizedText(
                       _progress != null
                           ? 'Uploading...'
@@ -2212,6 +2223,13 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
           ],
         ),
       ),
+    );
+    return PopScope(
+      canPop: !_busy && _bytes == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: page,
     );
   }
 
@@ -2261,8 +2279,8 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
     }
   }
 
-  Future<void> _upload(AgencyTripCover? saved) async {
-    if (_busy || _bytes == null) return;
+  Future<bool> _upload(AgencyTripCover? saved) async {
+    if (_busy || _bytes == null) return false;
     setState(() {
       _busy = true;
       _progress = 0;
@@ -2283,18 +2301,20 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
               }
             },
           );
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(_clearSelection);
       ref.invalidate(agencyCoverProvider(widget.tripId));
       ref.invalidate(tripDetailsProvider(widget.tripId));
       ref.invalidate(exploreTripsProvider);
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Cover image uploaded'));
+      return true;
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ref.invalidate(agencyCoverProvider(widget.tripId));
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.error(_message(error)));
+      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -2456,61 +2476,6 @@ class _DashboardTrips extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _ManagementSummary extends StatelessWidget {
-  const _ManagementSummary({required this.trip});
-
-  final AgencyTrip trip;
-
-  @override
-  Widget build(BuildContext context) {
-    final totalDays = trip.endsAt.difference(trip.startsAt).inDays;
-    final durationLabel = totalDays <= 1 ? '1 day' : '$totalDays days';
-    return AgencyCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: LocalizedText(
-                  trip.title,
-                  translate: false,
-                  style: SafraTypography.cardTitle,
-                ),
-              ),
-              AgencyStatusBadge(status: trip.status),
-            ],
-          ),
-          const SizedBox(height: 8),
-          LocalizedText(
-            '${localizedShortDate(context, trip.startsAt)} – ${localizedShortDate(context, trip.endsAt)} · ${translateVisibleUi(context, durationLabel)}',
-            style: SafraTypography.secondary,
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Icon(
-                Icons.people_outline,
-                size: 17,
-                color: AgencyDesign.muted,
-              ),
-              const SizedBox(width: 6),
-              LocalizedText(
-                '0/${trip.capacity} confirmed',
-                style: SafraTypography.secondary,
-              ),
-              const Spacer(),
-              LocalizedText('Occupancy: 0%', style: SafraTypography.secondary),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _RecentReservations extends StatelessWidget {
@@ -2833,18 +2798,26 @@ class _FormFieldEditorSheet extends StatefulWidget {
 class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
   late final TextEditingController _label;
   late final TextEditingController _choices;
+  late final String _initialChoices;
   late String _fieldType;
   late String _answerScope;
   late bool _required;
+  bool _confirmingExit = false;
+
+  bool get _dirty =>
+      _label.text != widget.field.label ||
+      _choices.text != _initialChoices ||
+      _fieldType != widget.field.fieldType ||
+      _answerScope != widget.field.answerScope ||
+      _required != widget.field.required;
 
   @override
   void initState() {
     super.initState();
     _label = TextEditingController(text: widget.field.label);
     final options = widget.field.options;
-    _choices = TextEditingController(
-      text: options is List ? options.join('\n') : '',
-    );
+    _initialChoices = options is List ? options.join('\n') : '';
+    _choices = TextEditingController(text: _initialChoices);
     _fieldType = widget.field.fieldType;
     _answerScope = widget.field.answerScope;
     _required = widget.field.required;
@@ -2859,7 +2832,7 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    final editor = SingleChildScrollView(
       padding: const EdgeInsets.symmetric(
         horizontal: SafraSpacing.screen,
         vertical: SafraSpacing.section,
@@ -2869,6 +2842,7 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
         children: [
           TextField(
             controller: _label,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: translateUi(context, 'Question label'),
             ),
@@ -2928,6 +2902,7 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
               (widget.field.options as List).every((v) => v is String))
             TextField(
               controller: _choices,
+              onChanged: (_) => setState(() {}),
               maxLines: 3,
               decoration: const InputDecoration(
                 labelText: 'Choices (one per line)',
@@ -2941,36 +2916,58 @@ class _FormFieldEditorSheetState extends State<_FormFieldEditorSheet> {
           ),
           const SizedBox(height: SafraSpacing.md),
           FilledButton(
-            onPressed: () => Navigator.pop(
-              context,
-              AgencyFormFieldDraft(
-                fieldKey: widget.field.fieldKey,
-                label: _label.text.trim().isEmpty
-                    ? widget.field.label
-                    : _label.text.trim(),
-                fieldType: _fieldType,
-                answerScope: _answerScope,
-                required: _required,
-                source: widget.field.source,
-                options:
-                    (_fieldType == 'single_choice' ||
-                            _fieldType == 'multiple_choice') &&
-                        widget.field.options is List &&
-                        (widget.field.options as List).every((v) => v is String)
-                    ? _choices.text
-                          .split('\n')
-                          .map((v) => v.trim())
-                          .where((v) => v.isNotEmpty)
-                          .toList()
-                    : widget.field.options,
-              ),
-            ),
+            onPressed: () => Navigator.pop(context, _editedField()),
             child: const LocalizedText('Save question'),
           ),
+          TextButton(onPressed: _close, child: const LocalizedText('Cancel')),
         ],
       ),
     );
+    return PopScope<AgencyFormFieldDraft>(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: editor,
+    );
   }
+
+  Future<void> _close() async {
+    if (_confirmingExit) return;
+    AgencyFormFieldDraft? result;
+    if (_dirty) {
+      _confirmingExit = true;
+      final leave = await confirmAgencyEditorExit(
+        context,
+        save: () async {
+          result = _editedField();
+          return true;
+        },
+      );
+      _confirmingExit = false;
+      if (!leave) return;
+    }
+    if (mounted) Navigator.pop(context, result);
+  }
+
+  AgencyFormFieldDraft _editedField() => AgencyFormFieldDraft(
+    fieldKey: widget.field.fieldKey,
+    label: _label.text.trim().isEmpty ? widget.field.label : _label.text.trim(),
+    fieldType: _fieldType,
+    answerScope: _answerScope,
+    required: _required,
+    source: widget.field.source,
+    options:
+        (_fieldType == 'single_choice' || _fieldType == 'multiple_choice') &&
+            widget.field.options is List &&
+            (widget.field.options as List).every((v) => v is String)
+        ? _choices.text
+              .split('\n')
+              .map((v) => v.trim())
+              .where((v) => v.isNotEmpty)
+              .toList()
+        : widget.field.options,
+  );
 }
 
 String _message(Object error) =>

@@ -10,6 +10,164 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get expeditionArchived => 'مؤرشفة';
+
+  @override
+  String get expeditionTitle => 'الرحلة';
+
+  @override
+  String get expeditionCheckInformation => 'تحقّق من معلومات الرحلة';
+
+  @override
+  String get expeditionOneServicePerLine => 'خدمة واحدة في كل سطر';
+
+  @override
+  String get expeditionPrepareTitle => 'تحضير الرحلة';
+
+  @override
+  String get expeditionNewTitle => 'رحلة جديدة';
+
+  @override
+  String get expeditionLogistics => 'لوجستيات الرحلة والخدمات المشمولة';
+
+  @override
+  String get expeditionPreparationProgress => 'تقدّم التحضير';
+
+  @override
+  String get expeditionPrepareOptions => 'حضّر رحلتك';
+
+  @override
+  String get expeditionTripInformation => 'معلومات الرحلة';
+
+  @override
+  String get expeditionCoverImage => 'صورة الغلاف';
+
+  @override
+  String get expeditionRegistrationForm => 'نموذج التسجيل';
+
+  @override
+  String get expeditionComplete => 'مكتمل';
+
+  @override
+  String get expeditionAddCover => 'ارفع صورة غلاف عامة';
+
+  @override
+  String get expeditionPublishForm => 'انشر نموذج التسجيل';
+
+  @override
+  String get expeditionReviewed => 'تمت المراجعة';
+
+  @override
+  String get expeditionOptional => 'مراجعة مستحسنة واختيارية';
+
+  @override
+  String get expeditionReadinessUnavailable =>
+      'تعذّر التحقق من متطلبات النشر. أعد المحاولة.';
+
+  @override
+  String get expeditionConnectToPublish => 'اتصل بالإنترنت لنشر الرحلة.';
+
+  @override
+  String get expeditionChecking => 'جارٍ التحقق…';
+
+  @override
+  String get expeditionStatusUnavailable => 'الحالة غير متاحة';
+
+  @override
+  String get expeditionPublishing => 'جارٍ النشر…';
+
+  @override
+  String get expeditionSaveAndExit => 'حفظ وخروج';
+
+  @override
+  String get expeditionParticipantManagement => 'إدارة المشاركين';
+
+  @override
+  String get expeditionManagement => 'إدارة الرحلة';
+
+  @override
+  String get expeditionUpdateLogistics => 'راجع تفاصيل الرحلة أو عدّلها';
+
+  @override
+  String get expeditionCoverImageTitle => 'صورة الغلاف';
+
+  @override
+  String get expeditionCoverImageDescription => 'ارفع صورة رحلتك أو غيّرها';
+
+  @override
+  String get expeditionViewLogistics => 'اعرض تفاصيل الرحلة المحفوظة';
+
+  @override
+  String get expeditionPublishFailed => 'تعذّر نشر الرحلة. أعد المحاولة.';
+
+  @override
+  String get expeditionRequirementsChanged =>
+      'تحقّق من صورة الغلاف ونموذج التسجيل المنشور ثم أعد المحاولة.';
+
+  @override
+  String get expeditionOccupancyUnavailable =>
+      'نسبة الإشغال غير متاحة. أعد المحاولة.';
+
+  @override
+  String expeditionRoute(String departure, String destination) {
+    return 'من $departure إلى $destination';
+  }
+
+  @override
+  String expeditionDateRange(String start, String end, String duration) {
+    return '$start – $end · $duration';
+  }
+
+  @override
+  String expeditionCapacity(int capacity) {
+    return 'السعة $capacity';
+  }
+
+  @override
+  String expeditionConfirmedSeats(int occupied, int capacity) {
+    return '$occupied مقاعد مؤكدة من أصل $capacity';
+  }
+
+  @override
+  String expeditionOccupancy(int percent) {
+    return 'الإشغال $percent٪';
+  }
+
+  @override
+  String get expeditionDraftPreview =>
+      'معاينة رحلة غير منشورة. لا يمكن للمسافرين الحجز بعد.';
+
+  @override
+  String get expeditionListingPreview => 'معاينة الإعلان العام للوكالة.';
+
+  @override
+  String get expeditionReadOnlyLogistics =>
+      'تفاصيل الرحلة للعرض فقط بعد مرحلة المسودة.';
+
+  @override
+  String get expeditionManageCover => 'إدارة صورة الغلاف';
+
+  @override
+  String get expeditionCoverUnavailable =>
+      'تعذّر تحميل صورة الغلاف. أعد المحاولة.';
+
+  @override
+  String get expeditionUnsavedChanges => 'تغييرات غير محفوظة';
+
+  @override
+  String get expeditionUnsavedChangesBody =>
+      'هل تريد حفظ التغييرات قبل المغادرة؟';
+
+  @override
+  String get expeditionContinueEditing => 'متابعة التعديل';
+
+  @override
+  String get expeditionDiscardChanges => 'تجاهل التغييرات';
+
+  @override
+  String get expeditionDraftSaved => 'حُفظت المسودة';
+
+  @override
   String get language => 'اللغة';
 
   @override

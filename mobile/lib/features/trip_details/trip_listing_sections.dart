@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/safra_colors.dart';
+import '../../core/theme/safra_shapes.dart';
+import '../../core/theme/safra_typography.dart';
+import '../../core/widgets/safra_status_badge.dart';
+import '../../core/widgets/safra_surface_card.dart';
+import '../../data/models/trip_models.dart';
+import '../../l10n/formatters.dart';
+import '../../l10n/localized_text.dart';
+
+/// Display-only listing content shared by the traveler page and agency preview.
+List<Widget> tripListingSections(
+  BuildContext context,
+  Trip trip, {
+  Widget? afterDescription,
+}) => [
+  SafraSurfaceCard(
+    padding: EdgeInsets.zero,
+    child: ClipRRect(
+      borderRadius: SafraShapes.cardRadius,
+      child: trip.media.where((item) => item.isCover).isNotEmpty
+          ? Image.network(
+              trip.media.firstWhere((item) => item.isCover).url,
+              height: 220,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const _TripImagePlaceholder(),
+            )
+          : const _TripImagePlaceholder(),
+    ),
+  ),
+  const SizedBox(height: 16),
+  LocalizedText(trip.title, translate: false, style: SafraTypography.pageTitle),
+  const SizedBox(height: 8),
+  LocalizedText(
+    trip.description,
+    translate: false,
+    style: SafraTypography.body,
+  ),
+  ?afterDescription,
+  const SizedBox(height: 16),
+  _InfoCard(
+    title: 'Route',
+    rows: [
+      (
+        'Departure',
+        '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
+      ),
+      (
+        'Destination',
+        '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
+      ),
+    ],
+  ),
+  const SizedBox(height: 12),
+  _InfoCard(
+    title: 'Dates, price & availability',
+    rows: [
+      ('Starts', localizedDateTime(context, trip.startsAt)),
+      ('Ends', localizedDateTime(context, trip.endsAt)),
+      ('Duration', '${trip.durationDays} days'),
+      ('Price', '${trip.pricePerPersonDzd} DZD / traveler'),
+      (
+        'Places',
+        trip.availableSeats == null
+            ? 'Unavailable'
+            : '${trip.availableSeats} of ${trip.capacity} available',
+      ),
+    ],
+  ),
+  const SizedBox(height: 12),
+  if (trip.agencyName != null)
+    _AgencyCard(
+      name: trip.agencyName!,
+      verificationStatus: trip.agencyVerificationStatus ?? 'unverified',
+    ),
+  const SizedBox(height: 12),
+  if (trip.includedServices.isNotEmpty)
+    _BulletCard(title: 'Included services', values: trip.includedServices),
+  if (trip.excludedServices.isNotEmpty) ...[
+    const SizedBox(height: 12),
+    _BulletCard(title: 'Not included', values: trip.excludedServices),
+  ],
+  if (trip.scheduleDescription?.isNotEmpty == true) ...[
+    const SizedBox(height: 12),
+    _TextCard(title: 'Schedule', text: trip.scheduleDescription!),
+  ],
+  if (trip.requirementsDescription?.isNotEmpty == true) ...[
+    const SizedBox(height: 12),
+    _TextCard(title: 'Requirements', text: trip.requirementsDescription!),
+  ],
+];
+
+List<Widget> tripBookingSummary(BuildContext context, Trip trip) => [
+  LocalizedText(
+    localizedDzd(context, trip.pricePerPersonDzd),
+    style: SafraTypography.sectionHeading.copyWith(color: SafraColors.primary),
+  ),
+  const SizedBox(height: 4),
+  LocalizedText(
+    trip.allowCompanions
+        ? 'Up to ${trip.maxParticipantsPerReservation} participants per request'
+        : 'Individual reservations only',
+    style: SafraTypography.secondary,
+  ),
+];
+
+class _TripImagePlaceholder extends StatelessWidget {
+  const _TripImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 220,
+    width: double.infinity,
+    color: SafraColors.background,
+    alignment: Alignment.center,
+    child: const Icon(
+      Icons.landscape_outlined,
+      size: 56,
+      color: SafraColors.terracotta,
+    ),
+  );
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.title, required this.rows});
+  final String title;
+  final List<(String, String)> rows;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LocalizedText(title, style: SafraTypography.cardTitle),
+        const SizedBox(height: 10),
+        ...rows.map(
+          (row) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 92,
+                  child: LocalizedText(row.$1, style: SafraTypography.caption),
+                ),
+                Expanded(
+                  child: LocalizedText(row.$2, style: SafraTypography.body),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _AgencyCard extends StatelessWidget {
+  const _AgencyCard({required this.name, required this.verificationStatus});
+  final String name;
+  final String verificationStatus;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Row(
+      children: [
+        const Icon(Icons.business_outlined, color: SafraColors.muted),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LocalizedText(
+                name,
+                translate: false,
+                style: SafraTypography.cardTitle,
+              ),
+              LocalizedText(
+                'Agency status: $verificationStatus',
+                style: SafraTypography.secondary,
+              ),
+            ],
+          ),
+        ),
+        SafraStatusBadge(
+          verificationStatus,
+          tone: SafraStatusTone.fromStatus(verificationStatus),
+        ),
+      ],
+    ),
+  );
+}
+
+class _BulletCard extends StatelessWidget {
+  const _BulletCard({required this.title, required this.values});
+  final String title;
+  final List<String> values;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LocalizedText(title, style: SafraTypography.cardTitle),
+        const SizedBox(height: 8),
+        ...values.map(
+          (value) => Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const LocalizedText('• '),
+                Expanded(
+                  child: LocalizedText(value, style: SafraTypography.body),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _TextCard extends StatelessWidget {
+  const _TextCard({required this.title, required this.text});
+  final String title;
+  final String text;
+  @override
+  Widget build(BuildContext context) => SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LocalizedText(title, style: SafraTypography.cardTitle),
+        const SizedBox(height: 8),
+        LocalizedText(text, style: SafraTypography.body),
+      ],
+    ),
+  );
+}

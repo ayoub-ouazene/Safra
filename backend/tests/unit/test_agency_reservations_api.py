@@ -2,11 +2,11 @@ from uuid import uuid4
 
 from test_reservations_api import (
     agency_token,
-    client,
     publish_trip_with_form,
     reservation_payload,
     traveler_token,
 )
+from test_reservations_api import client as client  # noqa: PLC0414 - re-export the pytest fixture
 
 
 def submit(client, trip_id, form, traveler):
@@ -84,6 +84,26 @@ def test_agency_cannot_decide_another_agencys_reservation(client):
         json={"decision": "reject", "reason": "Not our trip"},
     )
     assert denied.status_code == 404
+
+
+def test_cancelled_trip_preserves_reservations_and_rejects_new_decisions(client):
+    agency = agency_token(client)
+    trip_id, form = publish_trip_with_form(client, agency)
+    submitted = submit(client, trip_id, form, traveler_token(client))
+    cancelled = client.post(f"/api/v1/agency/trips/{trip_id}/cancel", headers=agency)
+    assert cancelled.status_code == 200, cancelled.text
+
+    reservation_id = submitted["id"]
+    decision = client.post(
+        f"/api/v1/agency/reservations/{reservation_id}/decision",
+        headers=agency,
+        json={"decision": "confirm"},
+    )
+    assert decision.status_code == 409
+    assert decision.json()["error"]["code"] == "TRIP_STATE_CONFLICT"
+    reservations = client.get(f"/api/v1/agency/trips/{trip_id}/reservations", headers=agency)
+    assert reservations.json()[0]["id"] == reservation_id
+    assert reservations.json()[0]["status"] == "pending_review"
 
 
 def test_confirmation_rechecks_capacity(client):

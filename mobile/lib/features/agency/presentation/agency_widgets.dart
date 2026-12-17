@@ -112,7 +112,12 @@ class AgencyTripCard extends StatelessWidget {
                     color: SafraColors.muted,
                   ),
                   const SizedBox(width: 4),
-                  LocalizedText(dateText, style: SafraTypography.secondary),
+                  Expanded(
+                    child: LocalizedText(
+                      dateText,
+                      style: SafraTypography.secondary,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: SafraSpacing.md),
@@ -124,23 +129,33 @@ class AgencyTripCard extends StatelessWidget {
                     color: SafraColors.muted,
                   ),
                   const SizedBox(width: SafraSpacing.xs),
-                  LocalizedText(
-                    '${trip.capacity} spots',
-                    style: SafraTypography.secondary.copyWith(
-                      color: SafraColors.ink,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: LocalizedText(
+                      '${trip.capacity} spots',
+                      style: SafraTypography.secondary.copyWith(
+                        color: SafraColors.ink,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  LocalizedText(
-                    '${trip.price} DZD / traveler',
-                    style: SafraTypography.secondary.copyWith(
-                      color: SafraColors.primary,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: SafraSpacing.sm),
+                  Expanded(
+                    child: LocalizedText(
+                      '${trip.price} DZD / traveler',
+                      textAlign: TextAlign.end,
+                      style: SafraTypography.secondary.copyWith(
+                        color: SafraColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(width: SafraSpacing.xs),
-                  const Icon(Icons.chevron_right, color: SafraColors.muted),
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left
+                        : Icons.chevron_right,
+                    color: SafraColors.muted,
+                  ),
                 ],
               ),
             ],
