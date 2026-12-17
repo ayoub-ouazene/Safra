@@ -10,6 +10,170 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get expeditionArchived => 'Archivée';
+
+  @override
+  String get expeditionTitle => 'Expédition';
+
+  @override
+  String get expeditionCheckInformation =>
+      'Vérifiez les informations de l’expédition';
+
+  @override
+  String get expeditionOneServicePerLine => 'Un service par ligne';
+
+  @override
+  String get expeditionPrepareTitle => 'Préparer l’expédition';
+
+  @override
+  String get expeditionNewTitle => 'Nouvelle expédition';
+
+  @override
+  String get expeditionLogistics => 'Logistique et prestations';
+
+  @override
+  String get expeditionPreparationProgress => 'État de préparation';
+
+  @override
+  String get expeditionPrepareOptions => 'Préparez votre expédition';
+
+  @override
+  String get expeditionTripInformation => 'Informations sur l’expédition';
+
+  @override
+  String get expeditionCoverImage => 'Photo de couverture';
+
+  @override
+  String get expeditionRegistrationForm => 'Formulaire d’inscription';
+
+  @override
+  String get expeditionComplete => 'Terminé';
+
+  @override
+  String get expeditionAddCover => 'Ajoutez une photo de couverture publique';
+
+  @override
+  String get expeditionPublishForm => 'Publiez un formulaire d’inscription';
+
+  @override
+  String get expeditionReviewed => 'Aperçu consulté';
+
+  @override
+  String get expeditionOptional => 'Consultation conseillée, facultative';
+
+  @override
+  String get expeditionReadinessUnavailable =>
+      'Impossible de vérifier les conditions de publication. Réessayez.';
+
+  @override
+  String get expeditionConnectToPublish =>
+      'Connectez-vous à Internet pour publier.';
+
+  @override
+  String get expeditionChecking => 'Vérification…';
+
+  @override
+  String get expeditionStatusUnavailable => 'État indisponible';
+
+  @override
+  String get expeditionPublishing => 'Publication…';
+
+  @override
+  String get expeditionSaveAndExit => 'Enregistrer et quitter';
+
+  @override
+  String get expeditionParticipantManagement => 'Gestion des participants';
+
+  @override
+  String get expeditionManagement => 'Gestion de l’expédition';
+
+  @override
+  String get expeditionUpdateLogistics =>
+      'Consultez ou modifiez les détails de l’expédition';
+
+  @override
+  String get expeditionCoverImageTitle => 'Photo de couverture';
+
+  @override
+  String get expeditionCoverImageDescription =>
+      'Ajoutez ou changez la photo de votre expédition';
+
+  @override
+  String get expeditionViewLogistics => 'Consultez les détails enregistrés';
+
+  @override
+  String get expeditionPublishFailed =>
+      'Impossible de publier l’expédition. Réessayez.';
+
+  @override
+  String get expeditionRequirementsChanged =>
+      'Vérifiez la photo de couverture et le formulaire publié, puis réessayez.';
+
+  @override
+  String get expeditionOccupancyUnavailable =>
+      'Occupation indisponible. Réessayez.';
+
+  @override
+  String expeditionRoute(String departure, String destination) {
+    return 'De $departure à $destination';
+  }
+
+  @override
+  String expeditionDateRange(String start, String end, String duration) {
+    return '$start – $end · $duration';
+  }
+
+  @override
+  String expeditionCapacity(int capacity) {
+    return 'Capacité $capacity';
+  }
+
+  @override
+  String expeditionConfirmedSeats(int occupied, int capacity) {
+    return '$occupied places confirmées sur $capacity';
+  }
+
+  @override
+  String expeditionOccupancy(int percent) {
+    return 'Occupation $percent %';
+  }
+
+  @override
+  String get expeditionDraftPreview =>
+      'Aperçu d’une expédition non publiée. Les voyageurs ne peuvent pas encore réserver.';
+
+  @override
+  String get expeditionListingPreview =>
+      'Aperçu de la fiche publique pour l’agence.';
+
+  @override
+  String get expeditionReadOnlyLogistics =>
+      'Les détails sont en lecture seule après l’étape du brouillon.';
+
+  @override
+  String get expeditionManageCover => 'Gérer la photo de couverture';
+
+  @override
+  String get expeditionCoverUnavailable =>
+      'Impossible de charger la photo de couverture. Réessayez.';
+
+  @override
+  String get expeditionUnsavedChanges => 'Modifications non enregistrées';
+
+  @override
+  String get expeditionUnsavedChangesBody =>
+      'Enregistrer vos modifications avant de quitter ?';
+
+  @override
+  String get expeditionContinueEditing => 'Continuer la modification';
+
+  @override
+  String get expeditionDiscardChanges => 'Ignorer les modifications';
+
+  @override
+  String get expeditionDraftSaved => 'Brouillon enregistré';
+
+  @override
   String get language => 'Langue';
 
   @override

@@ -1,15 +1,11 @@
 import '../../l10n/localized_text.dart';
-import '../../l10n/formatters.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/safra_colors.dart';
-import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
-import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/network/connectivity_service.dart';
@@ -20,6 +16,7 @@ import '../../core/widgets/last_synced_label.dart';
 import '../../app/startup_splash.dart';
 import '../reservations/reservation_details_page.dart';
 import '../booking_form/registration_form_page.dart';
+import 'trip_listing_sections.dart';
 
 class TripDetailsPage extends StatelessWidget {
   const TripDetailsPage({super.key, required this.tripId});
@@ -102,125 +99,28 @@ class _TripDetailsContent extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SafraSurfaceCard(
-                padding: EdgeInsets.zero,
-                child: ClipRRect(
-                  borderRadius: SafraShapes.cardRadius,
-                  child: trip.media.where((item) => item.isCover).isNotEmpty
-                      ? Image.network(
-                          trip.media.firstWhere((item) => item.isCover).url,
-                          height: 220,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              const _TripImagePlaceholder(),
-                        )
-                      : const _TripImagePlaceholder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              LocalizedText(
-                trip.title,
-                translate: false,
-                style: SafraTypography.pageTitle,
-              ),
-              const SizedBox(height: 8),
-              LocalizedText(
-                trip.description,
-                translate: false,
-                style: SafraTypography.body,
-              ),
-              ListenableBuilder(
-                listenable: connection,
-                builder: (context, _) => !connection.showingSavedData
-                    ? const SizedBox.shrink()
-                    : const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: LocalizedText(
-                          'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
-                          style: SafraTypography.caption,
+              ...tripListingSections(
+                context,
+                trip,
+                afterDescription: ListenableBuilder(
+                  listenable: connection,
+                  builder: (context, _) => !connection.showingSavedData
+                      ? const SizedBox.shrink()
+                      : const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: LocalizedText(
+                            'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
+                            style: SafraTypography.caption,
+                          ),
                         ),
-                      ),
+                ),
               ),
-              const SizedBox(height: 16),
-              _InfoCard(
-                title: 'Route',
-                rows: [
-                  (
-                    'Departure',
-                    '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
-                  ),
-                  (
-                    'Destination',
-                    '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _InfoCard(
-                title: 'Dates, price & availability',
-                rows: [
-                  ('Starts', localizedDateTime(context, trip.startsAt)),
-                  ('Ends', localizedDateTime(context, trip.endsAt)),
-                  ('Duration', '${trip.durationDays} days'),
-                  ('Price', '${trip.pricePerPersonDzd} DZD / traveler'),
-                  (
-                    'Places',
-                    trip.availableSeats == null
-                        ? 'Unavailable'
-                        : '${trip.availableSeats} of ${trip.capacity} available',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (trip.agencyName != null)
-                _AgencyCard(
-                  name: trip.agencyName!,
-                  verificationStatus:
-                      trip.agencyVerificationStatus ?? 'unverified',
-                ),
-              const SizedBox(height: 12),
-              if (trip.includedServices.isNotEmpty)
-                _BulletCard(
-                  title: 'Included services',
-                  values: trip.includedServices,
-                ),
-              if (trip.excludedServices.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _BulletCard(
-                  title: 'Not included',
-                  values: trip.excludedServices,
-                ),
-              ],
-              if (trip.scheduleDescription?.isNotEmpty == true) ...[
-                const SizedBox(height: 12),
-                _TextCard(title: 'Schedule', text: trip.scheduleDescription!),
-              ],
-              if (trip.requirementsDescription?.isNotEmpty == true) ...[
-                const SizedBox(height: 12),
-                _TextCard(
-                  title: 'Requirements',
-                  text: trip.requirementsDescription!,
-                ),
-              ],
               const SizedBox(height: 16),
               SafraSurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    LocalizedText(
-                      localizedDzd(context, trip.pricePerPersonDzd),
-                      style: SafraTypography.sectionHeading.copyWith(
-                        color: SafraColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    LocalizedText(
-                      trip.allowCompanions
-                          ? 'Up to ${trip.maxParticipantsPerReservation} participants per request'
-                          : 'Individual reservations only',
-                      style: SafraTypography.secondary,
-                    ),
+                    ...tripBookingSummary(context, trip),
                     const SizedBox(height: 12),
                     if (existing != null)
                       ElevatedButton.icon(
@@ -318,138 +218,6 @@ class _MessageState extends StatelessWidget {
           ],
         ],
       ),
-    ),
-  );
-}
-
-class _TripImagePlaceholder extends StatelessWidget {
-  const _TripImagePlaceholder();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 220,
-    width: double.infinity,
-    color: SafraColors.background,
-    alignment: Alignment.center,
-    child: const Icon(
-      Icons.landscape_outlined,
-      size: 56,
-      color: SafraColors.terracotta,
-    ),
-  );
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.title, required this.rows});
-  final String title;
-  final List<(String, String)> rows;
-  @override
-  Widget build(BuildContext context) => SafraSurfaceCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LocalizedText(title, style: SafraTypography.cardTitle),
-        const SizedBox(height: 10),
-        ...rows.map(
-          (row) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 92,
-                  child: LocalizedText(row.$1, style: SafraTypography.caption),
-                ),
-                Expanded(
-                  child: LocalizedText(row.$2, style: SafraTypography.body),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _AgencyCard extends StatelessWidget {
-  const _AgencyCard({required this.name, required this.verificationStatus});
-  final String name;
-  final String verificationStatus;
-  @override
-  Widget build(BuildContext context) => SafraSurfaceCard(
-    child: Row(
-      children: [
-        const Icon(Icons.business_outlined, color: SafraColors.muted),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              LocalizedText(
-                name,
-                translate: false,
-                style: SafraTypography.cardTitle,
-              ),
-              LocalizedText(
-                'Agency status: $verificationStatus',
-                style: SafraTypography.secondary,
-              ),
-            ],
-          ),
-        ),
-        SafraStatusBadge(
-          verificationStatus,
-          tone: SafraStatusTone.fromStatus(verificationStatus),
-        ),
-      ],
-    ),
-  );
-}
-
-class _BulletCard extends StatelessWidget {
-  const _BulletCard({required this.title, required this.values});
-  final String title;
-  final List<String> values;
-  @override
-  Widget build(BuildContext context) => SafraSurfaceCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LocalizedText(title, style: SafraTypography.cardTitle),
-        const SizedBox(height: 8),
-        ...values.map(
-          (value) => Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const LocalizedText('• '),
-                Expanded(
-                  child: LocalizedText(value, style: SafraTypography.body),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _TextCard extends StatelessWidget {
-  const _TextCard({required this.title, required this.text});
-  final String title;
-  final String text;
-  @override
-  Widget build(BuildContext context) => SafraSurfaceCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LocalizedText(title, style: SafraTypography.cardTitle),
-        const SizedBox(height: 8),
-        LocalizedText(text, style: SafraTypography.body),
-      ],
     ),
   );
 }

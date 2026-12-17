@@ -97,6 +97,288 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @expeditionArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get expeditionArchived;
+
+  /// No description provided for @expeditionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expedition'**
+  String get expeditionTitle;
+
+  /// No description provided for @expeditionCheckInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Check trip information'**
+  String get expeditionCheckInformation;
+
+  /// No description provided for @expeditionOneServicePerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'One service per line'**
+  String get expeditionOneServicePerLine;
+
+  /// No description provided for @expeditionPrepareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare Expedition'**
+  String get expeditionPrepareTitle;
+
+  /// No description provided for @expeditionNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Expedition'**
+  String get expeditionNewTitle;
+
+  /// No description provided for @expeditionLogistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Logistics & Inclusions'**
+  String get expeditionLogistics;
+
+  /// No description provided for @expeditionPreparationProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation progress'**
+  String get expeditionPreparationProgress;
+
+  /// No description provided for @expeditionPrepareOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare your expedition'**
+  String get expeditionPrepareOptions;
+
+  /// No description provided for @expeditionTripInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip information'**
+  String get expeditionTripInformation;
+
+  /// No description provided for @expeditionCoverImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get expeditionCoverImage;
+
+  /// No description provided for @expeditionRegistrationForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration form'**
+  String get expeditionRegistrationForm;
+
+  /// No description provided for @expeditionComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get expeditionComplete;
+
+  /// No description provided for @expeditionAddCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a public cover image'**
+  String get expeditionAddCover;
+
+  /// No description provided for @expeditionPublishForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish a registration form'**
+  String get expeditionPublishForm;
+
+  /// No description provided for @expeditionReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get expeditionReviewed;
+
+  /// No description provided for @expeditionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended, optional'**
+  String get expeditionOptional;
+
+  /// No description provided for @expeditionReadinessUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check publication requirements. Try again.'**
+  String get expeditionReadinessUnavailable;
+
+  /// No description provided for @expeditionConnectToPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to publish.'**
+  String get expeditionConnectToPublish;
+
+  /// No description provided for @expeditionChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get expeditionChecking;
+
+  /// No description provided for @expeditionStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unavailable'**
+  String get expeditionStatusUnavailable;
+
+  /// No description provided for @expeditionPublishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing…'**
+  String get expeditionPublishing;
+
+  /// No description provided for @expeditionSaveAndExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & exit'**
+  String get expeditionSaveAndExit;
+
+  /// No description provided for @expeditionParticipantManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant management'**
+  String get expeditionParticipantManagement;
+
+  /// No description provided for @expeditionManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Expedition management'**
+  String get expeditionManagement;
+
+  /// No description provided for @expeditionUpdateLogistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Review or modify expedition details'**
+  String get expeditionUpdateLogistics;
+
+  /// No description provided for @expeditionCoverImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover Image'**
+  String get expeditionCoverImageTitle;
+
+  /// No description provided for @expeditionCoverImageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload or change your expedition image'**
+  String get expeditionCoverImageDescription;
+
+  /// No description provided for @expeditionViewLogistics.
+  ///
+  /// In en, this message translates to:
+  /// **'View saved trip details'**
+  String get expeditionViewLogistics;
+
+  /// No description provided for @expeditionPublishFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not publish the expedition. Try again.'**
+  String get expeditionPublishFailed;
+
+  /// No description provided for @expeditionRequirementsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the cover image and published registration form, then try again.'**
+  String get expeditionRequirementsChanged;
+
+  /// No description provided for @expeditionOccupancyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupancy unavailable. Retry.'**
+  String get expeditionOccupancyUnavailable;
+
+  /// No description provided for @expeditionRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'{departure} to {destination}'**
+  String expeditionRoute(String departure, String destination);
+
+  /// No description provided for @expeditionDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end} · {duration}'**
+  String expeditionDateRange(String start, String end, String duration);
+
+  /// No description provided for @expeditionCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity {capacity}'**
+  String expeditionCapacity(int capacity);
+
+  /// No description provided for @expeditionConfirmedSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{occupied} of {capacity} seats confirmed'**
+  String expeditionConfirmedSeats(int occupied, int capacity);
+
+  /// No description provided for @expeditionOccupancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupancy {percent}%'**
+  String expeditionOccupancy(int percent);
+
+  /// No description provided for @expeditionDraftPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublished expedition preview. Travelers cannot reserve a place yet.'**
+  String get expeditionDraftPreview;
+
+  /// No description provided for @expeditionListingPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency preview of the public listing.'**
+  String get expeditionListingPreview;
+
+  /// No description provided for @expeditionReadOnlyLogistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details are read-only after the draft stage.'**
+  String get expeditionReadOnlyLogistics;
+
+  /// No description provided for @expeditionManageCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage cover image'**
+  String get expeditionManageCover;
+
+  /// No description provided for @expeditionCoverUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the cover image. Try again.'**
+  String get expeditionCoverUnavailable;
+
+  /// No description provided for @expeditionUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get expeditionUnsavedChanges;
+
+  /// No description provided for @expeditionUnsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes before leaving?'**
+  String get expeditionUnsavedChangesBody;
+
+  /// No description provided for @expeditionContinueEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue editing'**
+  String get expeditionContinueEditing;
+
+  /// No description provided for @expeditionDiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get expeditionDiscardChanges;
+
+  /// No description provided for @expeditionDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get expeditionDraftSaved;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

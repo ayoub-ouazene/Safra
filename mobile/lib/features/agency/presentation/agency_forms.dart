@@ -5,6 +5,7 @@ import '../../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
 
 import '../../../core/theme/safra_spacing.dart';
@@ -96,16 +97,24 @@ class AgencyTripFormData {
 }
 
 class AgencyTripEditorForm extends StatefulWidget {
-  const AgencyTripEditorForm({this.trip, required this.onSubmit, super.key});
+  const AgencyTripEditorForm({
+    this.trip,
+    required this.onSubmit,
+    this.onSaved,
+    this.onDirtyChanged,
+    super.key,
+  });
 
   final AgencyTrip? trip;
   final Future<void> Function(AgencyTripFormData data) onSubmit;
+  final VoidCallback? onSaved;
+  final ValueChanged<bool>? onDirtyChanged;
 
   @override
-  State<AgencyTripEditorForm> createState() => _AgencyTripEditorFormState();
+  AgencyTripEditorFormState createState() => AgencyTripEditorFormState();
 }
 
-class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
+class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   final _formKey = GlobalKey<FormState>();
   final _priceFieldKey = GlobalKey();
   late final TextEditingController _title;
@@ -120,6 +129,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   late final TextEditingController _capacity;
   late final TextEditingController _schedule;
   late final TextEditingController _requirements;
+  late final TextEditingController _included;
+  late final TextEditingController _excluded;
   String? _departureWilaya;
   String? _destinationWilaya;
   String? _category;
@@ -132,6 +143,13 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   bool _loadingCatalogs = true;
   bool _submitting = false;
   bool _submitted = false;
+  bool _dirty = false;
+
+  void _setDirty(bool value) {
+    if (_dirty == value) return;
+    _dirty = value;
+    widget.onDirtyChanged?.call(value);
+  }
 
   @override
   void initState() {
@@ -150,6 +168,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     _capacity = TextEditingController(text: trip?.capacity.toString());
     _schedule = TextEditingController(text: trip?.scheduleDescription);
     _requirements = TextEditingController(text: trip?.requirementsDescription);
+    _included = TextEditingController(text: trip?.includedServices.join('\n'));
+    _excluded = TextEditingController(text: trip?.excludedServices.join('\n'));
     _departureWilaya = trip?.departureWilayaCode;
     _destinationWilaya = trip?.destinationWilayaCode;
     _category = trip?.categoryCode;
@@ -207,6 +227,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       _capacity,
       _schedule,
       _requirements,
+      _included,
+      _excluded,
     ]) {
       controller.dispose();
     }
@@ -315,10 +337,15 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
               'Let a traveler register additional participants.',
             ),
             value: _allowCompanions,
-            onChanged: (value) => setState(() {
-              _allowCompanions = value;
-              if (!value) _maxParticipants = 1;
-            }),
+            onChanged: _submitting
+                ? null
+                : (value) {
+                    setState(() {
+                      _allowCompanions = value;
+                      if (!value) _maxParticipants = 1;
+                    });
+                    _setDirty(true);
+                  },
           ),
           if (_allowCompanions) ...[
             const SizedBox(height: SafraSpacing.sm),
@@ -338,17 +365,41 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
                     ),
                   )
                   .toList(),
-              onChanged: (value) =>
-                  setState(() => _maxParticipants = value ?? 1),
+              onChanged: _submitting
+                  ? null
+                  : (value) {
+                      setState(() => _maxParticipants = value ?? 1);
+                      _setDirty(true);
+                    },
             ),
           ],
           const SizedBox(height: SafraSpacing.lg),
           _field(_schedule, 'Schedule details', maxLines: 3),
           const SizedBox(height: SafraSpacing.lg),
           _field(_requirements, 'Requirements', maxLines: 3),
+          if (widget.trip != null) ...[
+            const SizedBox(height: SafraSpacing.lg),
+            _field(
+              _included,
+              'Included services',
+              maxLines: 3,
+              helperText: context.l10n.expeditionOneServicePerLine,
+            ),
+            const SizedBox(height: SafraSpacing.lg),
+            _field(
+              _excluded,
+              'Not included',
+              maxLines: 3,
+              helperText: context.l10n.expeditionOneServicePerLine,
+            ),
+          ],
           const SizedBox(height: SafraSpacing.section),
           FilledButton(
-            onPressed: _submitting ? null : _submit,
+            onPressed: _submitting
+                ? null
+                : () async {
+                    if (await save() && mounted) widget.onSaved?.call();
+                  },
             child: _submitting
                 ? const SizedBox(
                     height: 20,
@@ -367,6 +418,7 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   Widget _priceField(BuildContext context) => TextFormField(
     key: _priceFieldKey,
     controller: _price,
+    enabled: !_submitting,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     decoration: InputDecoration(
       labelText: context.l10n.uiPriceDzd,
@@ -380,6 +432,7 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       },
     ),
     onChanged: (_) {
+      _setDirty(true);
       if (_priceError != null) setState(() => _priceError = null);
     },
   );
@@ -409,6 +462,7 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     List<AgencyCatalogOption> options,
     ValueChanged<String?> onChanged,
   ) => DropdownButtonFormField<String>(
+    isExpanded: true,
     initialValue: options.any((option) => option.code == value) ? value : null,
     decoration: InputDecoration(labelText: translateUi(context, label)),
     validator: (selected) =>
@@ -423,7 +477,12 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           ),
         )
         .toList(),
-    onChanged: onChanged,
+    onChanged: _submitting
+        ? null
+        : (value) {
+            onChanged(value);
+            _setDirty(true);
+          },
   );
 
   Widget _field(
@@ -432,11 +491,17 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     bool requiredField = false,
     int maxLines = 1,
     TextInputType? keyboardType,
+    String? helperText,
   }) => TextFormField(
     controller: controller,
+    enabled: !_submitting,
+    onChanged: (_) => _setDirty(true),
     maxLines: maxLines,
     keyboardType: keyboardType,
-    decoration: InputDecoration(labelText: translateUi(context, label)),
+    decoration: InputDecoration(
+      labelText: translateUi(context, label),
+      helperText: helperText,
+    ),
     validator: requiredField
         ? (value) => value == null || value.trim().isEmpty
               ? translateVisibleUi(context, 'Enter $label')
@@ -467,41 +532,48 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     final date = instant == null ? null : _calendarDate(instant);
     final label = isStart ? 'Starts' : 'Ends';
     return OutlinedButton.icon(
-      onPressed: () async {
-        final today = _calendarDate(DateTime.now());
-        // Keep dates on existing drafts selectable even after their start.
-        final original = isStart ? widget.trip?.startsAt : widget.trip?.endsAt;
-        final originalDate = original == null ? today : _calendarDate(original);
-        var first = originalDate.isBefore(today) ? originalDate : today;
-        if (!isStart && _startsAt != null) {
-          final start = _calendarDate(_startsAt!);
-          if (start.isAfter(first) || widget.trip != null) first = start;
-        }
-        var initial = date ?? first;
-        if (initial.isBefore(first)) initial = first;
-        final limit = today.add(const Duration(days: 730));
-        final picked = await showDatePicker(
-          context: context,
-          firstDate: first,
-          lastDate: initial.isAfter(limit) ? initial : limit,
-          initialDate: initial,
-        );
-        if (!mounted || picked == null) return;
-        final day = DateTime.utc(picked.year, picked.month, picked.day);
-        if (day == date) return;
-        final midnight = day.subtract(_algeriaOffset);
-        setState(() {
-          if (isStart) {
-            _startsAt = midnight;
-          } else {
-            // A same-day end can coincide with a pre-existing timed departure.
-            final start = _startsAt;
-            _endsAt = start != null && _calendarDate(start) == day
-                ? start
-                : midnight;
-          }
-        });
-      },
+      onPressed: _submitting
+          ? null
+          : () async {
+              final today = _calendarDate(DateTime.now());
+              // Keep dates on existing drafts selectable even after their start.
+              final original = isStart
+                  ? widget.trip?.startsAt
+                  : widget.trip?.endsAt;
+              final originalDate = original == null
+                  ? today
+                  : _calendarDate(original);
+              var first = originalDate.isBefore(today) ? originalDate : today;
+              if (!isStart && _startsAt != null) {
+                final start = _calendarDate(_startsAt!);
+                if (start.isAfter(first) || widget.trip != null) first = start;
+              }
+              var initial = date ?? first;
+              if (initial.isBefore(first)) initial = first;
+              final limit = today.add(const Duration(days: 730));
+              final picked = await showDatePicker(
+                context: context,
+                firstDate: first,
+                lastDate: initial.isAfter(limit) ? initial : limit,
+                initialDate: initial,
+              );
+              if (!mounted || picked == null) return;
+              final day = DateTime.utc(picked.year, picked.month, picked.day);
+              if (day == date) return;
+              final midnight = day.subtract(_algeriaOffset);
+              setState(() {
+                if (isStart) {
+                  _startsAt = midnight;
+                } else {
+                  // A same-day end can coincide with a pre-existing timed departure.
+                  final start = _startsAt;
+                  _endsAt = start != null && _calendarDate(start) == day
+                      ? start
+                      : midnight;
+                }
+              });
+              _setDirty(true);
+            },
       icon: const Icon(Icons.calendar_today_outlined),
       label: LocalizedText(
         date == null
@@ -511,7 +583,8 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     );
   }
 
-  Future<void> _submit() async {
+  Future<bool> save() async {
+    if (_submitting) return false;
     final (amount: price, :error) = parseTripPrice(
       _price.text,
       Localizations.localeOf(context).languageCode,
@@ -531,12 +604,12 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           );
         }
       });
-      return;
+      return false;
     }
     final startsAt = _startsAt;
     final endsAt = _endsAt;
     if (!valid || startsAt == null || endsAt == null || _dateError != null) {
-      return;
+      return false;
     }
     final category = _category;
     final departureWilaya = _departureWilaya;
@@ -547,14 +620,14 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         SafraFeedback.warning('Select a category and both Wilayas.'),
       );
-      return;
+      return false;
     }
     final capacity = int.tryParse(_capacity.text);
     if (capacity == null || capacity < 1) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SafraFeedback.warning(context.l10n.uiEnterValidCapacity));
-      return;
+      return false;
     }
     setState(() => _submitting = true);
     try {
@@ -575,14 +648,37 @@ class _AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           capacity: capacity,
           allowCompanions: _allowCompanions,
           maxParticipants: _maxParticipants,
-          includedServices: widget.trip?.includedServices ?? const [],
-          excludedServices: widget.trip?.excludedServices ?? const [],
+          includedServices: _services(
+            _included.text,
+            widget.trip?.includedServices,
+          ),
+          excludedServices: _services(
+            _excluded.text,
+            widget.trip?.excludedServices,
+          ),
           scheduleDescription: _schedule.text,
           requirementsDescription: _requirements.text,
         ),
       );
+      if (!mounted) return false;
+      _setDirty(false);
+      return true;
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SafraFeedback.error(error.message));
+      }
+      return false;
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  List<String> _services(String input, List<String>? original) {
+    if (original != null && input == original.join('\n')) return original;
+    return [
+      for (final line in input.split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
   }
 }

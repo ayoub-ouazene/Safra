@@ -29,27 +29,39 @@ class RegistrationFormService:
 
     def get_agency_form(self, owner_user_id: UUID, trip_id: UUID) -> dict[str, object]:
         self._owned_trip(owner_user_id, trip_id)
-        version = self.db.scalar(
+        current = self._current_published_version(trip_id)
+        draft = self.db.scalar(
             select(TripFormVersion).where(
                 TripFormVersion.trip_id == trip_id,
                 TripFormVersion.version_status == "draft",
             ).order_by(TripFormVersion.version_number.desc())
         )
+        version = draft or current
         if version is None:
-            version = self.db.scalar(
-                select(TripFormVersion).where(
-                    TripFormVersion.trip_id == trip_id,
-                    TripFormVersion.is_current.is_(True),
-                )
-            )
-        if version is None:
-            return {"revision": "0", "id": None, "trip_id": trip_id, "version_number": 0, "title": "Registration form", "instructions": None, "version_status": "draft", "is_current": False, "published_at": None, "fields": []}
+            return {"revision": "0", "id": None, "trip_id": trip_id, "version_number": 0, "title": "Registration form", "instructions": None, "version_status": "draft", "is_current": False, "published_at": None, "fields": [], "has_published_version": False}
         fields = list(self.db.scalars(
             select(TripFormField).where(TripFormField.form_version_id == version.id).order_by(TripFormField.sort_order, TripFormField.id)
         ))
         return {"revision": self._revision(version), "id": version.id, "trip_id": trip_id, "version_number": version.version_number,
                 "title": version.title, "instructions": version.instructions, "version_status": version.version_status,
-                "is_current": version.is_current, "published_at": version.published_at, "fields": fields}
+                "is_current": version.is_current, "published_at": version.published_at, "fields": fields,
+                "has_published_version": current is not None}
+
+    def _current_published_version(self, trip_id: UUID) -> TripFormVersion | None:
+        return self.db.scalar(select(TripFormVersion).where(
+            TripFormVersion.trip_id == trip_id,
+            TripFormVersion.is_current.is_(True),
+            TripFormVersion.version_status == "published",
+        ))
+
+    def _require_editable_trip(self, owner_user_id: UUID, trip_id: UUID) -> None:
+        trip = self._owned_trip(owner_user_id, trip_id, lock=True)
+        if trip.status not in {"draft", "published"}:
+            raise AppError(
+                "TRIP_STATE_CONFLICT",
+                "Registration forms can only be changed for draft or published trips.",
+                status_code=409,
+            )
 
     @staticmethod
     def _revision(version: TripFormVersion) -> str:
@@ -69,7 +81,7 @@ class RegistrationFormService:
             )
 
     def save_draft(self, owner_user_id: UUID, trip_id: UUID, payload: FormDraftUpdate) -> dict[str, object]:
-        self._owned_trip(owner_user_id, trip_id, lock=True)
+        self._require_editable_trip(owner_user_id, trip_id)
         self._check_revision(owner_user_id, trip_id, payload.expected_revision)
         now = datetime.now(timezone.utc)
         version = self.db.scalar(
@@ -124,7 +136,7 @@ class RegistrationFormService:
         return result
 
     def publish_draft(self, owner_user_id: UUID, trip_id: UUID, expected_revision: str | None = None) -> dict[str, object]:
-        self._owned_trip(owner_user_id, trip_id, lock=True)
+        self._require_editable_trip(owner_user_id, trip_id)
         self._check_revision(owner_user_id, trip_id, expected_revision)
         version = self.db.scalar(
             select(TripFormVersion).where(
@@ -164,11 +176,7 @@ class RegistrationFormService:
         trip = self.db.scalar(select(Trip).where(Trip.id == trip_id, Trip.status == "published"))
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)
-        version = self.db.scalar(select(TripFormVersion).where(
-            TripFormVersion.trip_id == trip_id,
-            TripFormVersion.is_current.is_(True),
-            TripFormVersion.version_status == "published",
-        ))
+        version = self._current_published_version(trip_id)
         if version is None:
             raise AppError("FORM_NOT_FOUND", "Published registration form was not found.", status_code=404)
         fields = list(self.db.scalars(select(TripFormField).where(

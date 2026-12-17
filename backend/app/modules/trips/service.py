@@ -93,8 +93,7 @@ class TripService:
         return trip
 
     def publish(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
-        trip = self.get_owned_trip(owner_user_id, trip_id)
-        self.db.refresh(trip)
+        trip = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
 
         if trip.status != "draft":
             raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be published.", status_code=409)
@@ -124,7 +123,7 @@ class TripService:
         return trip
 
     def cancel_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
-        trip = self.get_owned_trip(owner_user_id, trip_id)
+        trip = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
         if trip.status in {"cancelled", "completed", "archived"}:
             raise AppError("TRIP_STATE_CONFLICT", "This trip cannot be cancelled from its current state.", status_code=409)
         now = datetime.now(timezone.utc)

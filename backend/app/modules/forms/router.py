@@ -6,13 +6,13 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import require_account_type
 from app.db.models import User
 from app.db.session import get_db
-from app.modules.forms.schemas import FormDraftUpdate, FormFieldResponse, FormResponse
+from app.modules.forms.schemas import AgencyFormResponse, FormDraftUpdate, FormResponse
 from app.modules.forms.service import RegistrationFormService
 
 router = APIRouter(tags=["registration-forms"])
 
 
-@router.get("/agency/trips/{trip_id}/registration-form", response_model=FormResponse)
+@router.get("/agency/trips/{trip_id}/registration-form", response_model=AgencyFormResponse)
 def get_agency_form(
     trip_id: UUID,
     user: User = Depends(require_account_type("agency_owner")),
@@ -21,7 +21,7 @@ def get_agency_form(
     return RegistrationFormService(db).get_agency_form(user.id, trip_id)
 
 
-@router.put("/agency/trips/{trip_id}/registration-form/draft", response_model=FormResponse)
+@router.put("/agency/trips/{trip_id}/registration-form/draft", response_model=AgencyFormResponse)
 def save_form_draft(
     trip_id: UUID,
     payload: FormDraftUpdate,
@@ -31,7 +31,7 @@ def save_form_draft(
     return RegistrationFormService(db).save_draft(user.id, trip_id, payload)
 
 
-@router.post("/agency/trips/{trip_id}/registration-form/publish", response_model=FormResponse)
+@router.post("/agency/trips/{trip_id}/registration-form/publish", response_model=AgencyFormResponse)
 def publish_form_draft(
     trip_id: UUID,
     expected_revision: str | None = None,

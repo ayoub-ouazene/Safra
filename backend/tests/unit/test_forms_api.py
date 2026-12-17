@@ -109,11 +109,13 @@ def test_agency_saves_versions_and_publishes_immutable_form(client):
     form_v1 = saved.json()
     assert form_v1["version_number"] == 1
     assert form_v1["fields"][1]["max_file_count"] == 2
+    assert form_v1["has_published_version"] is False
 
     published = test_client.post(f"/api/v1/agency/trips/{trip_id}/registration-form/publish", headers=agency_headers)
     assert published.status_code == 200, published.text
     assert published.json()["version_status"] == "published"
     assert published.json()["is_current"] is True
+    assert published.json()["has_published_version"] is True
 
     revised_payload = valid_form_payload()
     revised_payload["title"] = "Revised Registration"
@@ -121,6 +123,10 @@ def test_agency_saves_versions_and_publishes_immutable_form(client):
     assert revised.status_code == 200, revised.text
     assert revised.json()["version_number"] == 2
     assert revised.json()["version_status"] == "draft"
+    assert revised.json()["has_published_version"] is True
+    reopened = test_client.get(f"/api/v1/agency/trips/{trip_id}/registration-form", headers=agency_headers)
+    assert reopened.json()["id"] == revised.json()["id"]
+    assert reopened.json()["has_published_version"] is True
 
     with factory() as db:
         old = db.query(TripFormVersion).filter_by(trip_id=UUID(trip_id), version_number=1).one()
@@ -153,6 +159,24 @@ def test_public_form_requires_published_trip_and_current_form(client):
     trip_id = create_draft_trip(test_client, agency_headers)
     response = test_client.get(f"/api/v1/trips/{trip_id}/registration-form")
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("status", ["cancelled", "completed", "archived"])
+def test_terminal_trip_forms_are_read_only(client, status):
+    test_client, factory = client
+    agency = register_agency(test_client)
+    trip_id = create_draft_trip(test_client, agency)
+    path = f"/api/v1/agency/trips/{trip_id}/registration-form"
+    initial = test_client.get(path, headers=agency)
+    assert initial.json()["has_published_version"] is False
+    assert test_client.put(f"{path}/draft", headers=agency, json=valid_form_payload()).status_code == 200
+    with factory() as db:
+        db.get(Trip, UUID(trip_id)).status = status
+        db.commit()
+
+    assert test_client.get(path, headers=agency).status_code == 200
+    assert test_client.put(f"{path}/draft", headers=agency, json=valid_form_payload()).status_code == 409
+    assert test_client.post(f"{path}/publish", headers=agency).status_code == 409
 
 
 

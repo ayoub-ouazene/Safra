@@ -92,3 +92,7 @@ class FormResponse(BaseModel):
     fields: list[FormFieldResponse]
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AgencyFormResponse(FormResponse):
+    has_published_version: bool

@@ -181,6 +181,19 @@ def test_direct_image_upload_persists_metadata_and_returns_url(monkeypatch):
                     session.query(TripMedia).filter_by(trip_id=UUID(trip_id)).count()
                     == 1
                 )
+            cancelled = client.post(f"/api/v1/agency/trips/{trip_id}/cancel", headers=headers)
+            assert cancelled.status_code == 200, cancelled.text
+            with patch("app.modules.files.service.cloudinary.uploader.upload") as upload:
+                blocked = client.post(
+                    "/api/v1/files/upload-image",
+                    headers=headers,
+                    data={**form, "replace_cover_id": replaced.json()["file_id"]},
+                    files=image,
+                )
+                assert blocked.status_code == 409, blocked.text
+                assert blocked.json()["error"]["code"] == "TRIP_STATE_CONFLICT"
+                upload.assert_not_called()
+            assert client.get(cover, headers=headers).json()["file_id"] == replaced.json()["file_id"]
     finally:
         app.dependency_overrides.clear()
         get_settings.cache_clear()
