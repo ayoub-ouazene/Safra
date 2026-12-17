@@ -350,7 +350,7 @@ void main() {
     final listener = api.sessionChanges.listen(sessions.add);
     addTearDown(listener.cancel);
     var current = true;
-    final result = api.saveRegistrationSession(
+    final result = api.saveGuardedSession(
       accessToken: 'stale',
       refreshToken: 'stale-refresh',
       expectedGeneration: api.sessionGeneration,

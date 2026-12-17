@@ -29,6 +29,7 @@ import '../../../providers/trip_providers.dart';
 import '../../../providers/api_providers.dart';
 import '../../../app/startup_splash.dart';
 import '../../notifications/notifications_page.dart';
+import '../../profile/profile_avatar.dart';
 import '../../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
 import '../../../data/models/reservation_models.dart';
@@ -2648,11 +2649,9 @@ class _ProfileIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      CircleAvatar(
+      ProfileAvatar(
         radius: 30,
-        backgroundColor: SafraColors.sage,
-        foregroundColor: SafraColors.successText,
-        child: LocalizedText(
+        fallback: LocalizedText(
           profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase(),
           style: SafraTypography.sectionHeading,
         ),

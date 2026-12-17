@@ -2,6 +2,7 @@ import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
@@ -55,7 +56,14 @@ class AuthLayout extends StatelessWidget {
                       IconButton(
                         tooltip: translateUi(context, 'Back'),
                         onPressed:
-                            onBack ?? () => Navigator.of(context).maybePop(),
+                            onBack ??
+                            () {
+                              if (Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop();
+                              } else {
+                                GoRouter.maybeOf(context)?.go('/');
+                              }
+                            },
                         icon: const Icon(Icons.arrow_back),
                       ),
                       const Spacer(),

@@ -154,6 +154,88 @@ void main() {
     );
   });
 
+  for (final role in ['traveler', 'agency']) {
+    test(
+      'late Google $role registration cannot replace a newer login',
+      () async {
+        final sent = Completer<void>();
+        final response = Completer<TestReply>();
+        final discarded = Completer<void>();
+        final registrationPath = '/auth/google/register/$role';
+        final backend = SessionBackend((request) {
+          if (request.path == registrationPath) {
+            sent.complete();
+            return response.future;
+          }
+          if (request.path == '/auth/logout') {
+            expect(request.data, {'refresh_token': 'stale'});
+            discarded.complete();
+            return (204, null);
+          }
+          if (request.path == '/auth/session') {
+            return (
+              200,
+              {
+                'user_id': 'current-user',
+                'account_type': 'traveler',
+                'account_status': 'active',
+              },
+            );
+          }
+          return (
+            200,
+            {
+              'access_token': 'current',
+              'refresh_token': 'current-refresh',
+              'expires_in': 900,
+              'account_type': 'traveler',
+            },
+          );
+        });
+        addTearDown(backend.client.close);
+        final auth = AuthRepository(backend.client);
+        final attempt = auth.beginAttempt(isCurrent: () => true);
+        final signup = role == 'traveler'
+            ? auth.googleRegisterTraveler(
+                idToken: 'firebase-token',
+                attempt: attempt,
+                firstName: 'Test',
+                lastName: 'Traveler',
+                phone: '0555123456',
+                dateOfBirth: '1998-03-12',
+                wilaya: '16',
+              )
+            : auth.googleRegisterAgency(
+                idToken: 'firebase-token',
+                attempt: attempt,
+                agencyName: 'Test Agency',
+                contactPhoneE164: '0555123456',
+              );
+        await sent.future;
+        await auth.login(
+          email: 'traveler@example.com',
+          password: 'test-password',
+        );
+        response.complete((
+          201,
+          {
+            'access_token': 'stale-access',
+            'refresh_token': 'stale',
+            'expires_in': 900,
+            'account_type': role == 'traveler' ? role : 'agency_owner',
+          },
+        ));
+        expect(await signup, isNull);
+        await discarded.future;
+        await auth.session();
+        expect(
+          backend.requests.last.headers['Authorization'],
+          'Bearer current',
+        );
+      },
+    );
+  }
+
   test('failed login and external uploads never send a Safra bearer or trigger rotation', () async {
     final backend = SessionBackend(
       (r) => (r.path == '/auth/login' ? 401 : 200, {}),

@@ -2518,4 +2518,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationSignIn => 'Sign in';
+
+  @override
+  String get uiContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get uiContinueWithEmail => 'Continue with email';
+
+  @override
+  String get uiChooseHowToContinue => 'Choose how you want to continue.';
+
+  @override
+  String get uiGoogleSignInCouldNotBeCompleted =>
+      'Google sign-in could not be completed.';
+
+  @override
+  String get uiSignInWithYourSafraPasswordToLinkGoogle =>
+      'Sign in with your Safra password to link Google.';
+
+  @override
+  String get uiGoogleSignInExpired =>
+      'Google sign-in expired. Please try again.';
+
+  @override
+  String get uiVerifiedGoogleRequired =>
+      'A verified Google account is required.';
+
+  @override
+  String get uiGoogleUnavailable =>
+      'Google sign-in is temporarily unavailable.';
+
+  @override
+  String get uiGoogleAccountMismatch =>
+      'Google account does not match this Safra account.';
+
+  @override
+  String get uiGoogleEmailMismatch =>
+      'Use the Google account with the same email address.';
+
+  @override
+  String get uiGoogleLinkConflict =>
+      'This Google account is linked to another Safra account.';
+
+  @override
+  String get uiGoogleLinkFailed => 'Google linking could not be completed.';
+
+  @override
+  String get uiGoogleLinkUnavailable =>
+      'This email already belongs to a Safra account without a password. Contact support to recover it.';
+
+  @override
+  String get uiGoogleAlreadyRegistered =>
+      'This Google account is already registered.';
+
+  @override
+  String get uiChooseGoogleAgain => 'Choose your Google account again.';
+
+  @override
+  String get googleMailboxVerificationRequired =>
+      'Verify this email with a Safra code first. Then sign in with Google and enter your Safra password to link it.';
 }

@@ -8,6 +8,7 @@ import '../core/network/api_client_provider.dart';
 import '../core/security/token_storage.dart';
 import '../core/security/offline_session_store.dart';
 import '../data/repositories/auth_repository.dart';
+import '../features/auth/google_auth_service.dart';
 import '../providers/api_providers.dart'
     show authRepositoryProvider, tokenStorageProvider;
 
@@ -18,6 +19,7 @@ final sessionGateProvider = Provider<SessionGate>((ref) {
     ref.watch(apiClientProvider),
     ref.watch(authRepositoryProvider),
     tokenStorage: ref.watch(tokenStorageProvider),
+    google: ref.watch(googleAuthProvider),
   );
   ref.onDispose(gate.dispose);
   return gate;
@@ -32,6 +34,7 @@ class SessionGate extends ChangeNotifier {
     bool checkOnStart = true,
     TokenStorage? tokenStorage,
     OfflineSessionStore? offlineStore,
+    this.google,
   }) : _client = clientOrTokens is ApiClient
            ? clientOrTokens
            : ApiClient(tokenStorage: clientOrTokens as TokenStorage),
@@ -45,6 +48,7 @@ class SessionGate extends ChangeNotifier {
       if (signedIn) {
         unawaited(check());
       } else {
+        unawaited(google?.clear());
         ++_checkId;
         _expiryTimer?.cancel();
         unawaited(_offlineStore.clear().catchError((Object _) {}));
@@ -58,11 +62,14 @@ class SessionGate extends ChangeNotifier {
   final AuthRepository _auth;
   final TokenStorage _tokens;
   final OfflineSessionStore _offlineStore;
+  final GoogleAuthService? google;
   Timer? _expiryTimer;
   late final StreamSubscription<bool> _changes;
   int _checkId = 0;
   SessionState _state = SessionState.checking;
   String? _userId;
+  String? _googleUid;
+  String? get googleUid => _googleUid;
 
   SessionState get state => _state;
   String? get userId => _userId;
@@ -76,7 +83,10 @@ class SessionGate extends ChangeNotifier {
     if (!keepCurrentState) _setState(SessionState.checking);
     try {
       if (!await _client.hasStoredSession()) {
-        if (id == _checkId) _setState(SessionState.guest);
+        if (id == _checkId) {
+          unawaited(google?.clearIfIdle());
+          _setState(SessionState.guest);
+        }
         return;
       }
       if (id != _checkId) return;
@@ -92,10 +102,10 @@ class SessionGate extends ChangeNotifier {
         if (id != _checkId) return;
         switch (session.accountType) {
           case 'agency_owner':
-            _setState(SessionState.agency, session.userId);
+            _setState(SessionState.agency, session.userId, session.googleUid);
             return;
           case 'traveler':
-            _setState(SessionState.traveler, session.userId);
+            _setState(SessionState.traveler, session.userId, session.googleUid);
             return;
         }
       }
@@ -141,14 +151,16 @@ class SessionGate extends ChangeNotifier {
   }
 
   void signedOut() {
+    unawaited(google?.clear());
     ++_checkId;
     _expiryTimer?.cancel();
     unawaited(_offlineStore.clear().catchError((Object _) {}));
     _setState(SessionState.guest);
   }
 
-  void _setState(SessionState state, [String? userId]) {
-    if (_state == state && _userId == userId) return;
+  void _setState(SessionState state, [String? userId, String? googleUid]) {
+    if (_state == state && _userId == userId && _googleUid == googleUid) return;
+    _googleUid = googleUid;
     _state = state;
     _userId = userId;
     notifyListeners();

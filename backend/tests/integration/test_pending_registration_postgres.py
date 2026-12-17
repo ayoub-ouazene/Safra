@@ -6,11 +6,12 @@ from uuid import UUID, uuid4
 import pytest
 from app.core.config import get_settings
 from app.core.dependencies import get_db
-from app.db.models import AgencyProfile, User, UserSession
+from app.db.models import AgencyProfile, AuthIdentity, User, UserSession
 from app.db.models_email_otp import EmailOtpChallenge
 from app.db.models_registration import PendingRegistration
 from app.main import app
 from app.modules.auth import service as accounts
+from app.modules.auth.google_identity import GoogleIdentity
 from conftest import install_registration
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select
@@ -211,3 +212,67 @@ def test_postgres_email_uniqueness_race_rolls_back_otp(
             )
             == 0
         )
+
+
+@pytest.mark.parametrize("winner", ["google", "otp"])
+def test_concurrent_google_and_otp_signup_share_email_uniqueness(
+    postgres_registration, monkeypatch, winner
+):
+    client, sessions, mailbox = postgres_registration
+    email = f"mixed-{uuid4().hex}@gmail.com"
+    pending, code = _start(client, mailbox, email.upper())
+    monkeypatch.setattr(
+        accounts, "verify_google_token", lambda _: GoogleIdentity(email, email)
+    )
+    check_conflict = accounts.check_registration_conflict
+    loser_checked = Event()
+    winner_finished = Event()
+
+    def pause_loser(db, address, phone):
+        check_conflict(db, address, phone)
+        method = "google" if phone else "otp"
+        if method != winner:
+            loser_checked.set()
+            assert winner_finished.wait(timeout=15)
+
+    monkeypatch.setattr(accounts, "check_registration_conflict", pause_loser)
+
+    def google():
+        return client.post(
+            "/api/v1/auth/google/register/traveler",
+            json={
+                "id_token": "local-mocked-firebase-token",
+                "first_name": "Google",
+                "last_name": "Traveler",
+                "phone_e164": f"+21355{uuid4().int % 10000000:07d}",
+                "date_of_birth": "1998-03-12",
+                "home_wilaya_code": "16",
+            },
+        )
+
+    flows = {"google": google, "otp": lambda: _verify(client, pending, code)}
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        losing_request = executor.submit(
+            flows["otp" if winner == "google" else "google"]
+        )
+        try:
+            assert loser_checked.wait(timeout=15)
+            successful = flows[winner]()
+        finally:
+            winner_finished.set()
+        rejected = losing_request.result(timeout=15)
+    assert successful.status_code == 201
+    assert rejected.status_code == 409
+    assert rejected.json()["error"]["code"] == "ACCOUNT_ALREADY_EXISTS"
+    with sessions() as db:
+        user = db.scalars(select(User).where(func.lower(User.email) == email)).one()
+        assert user.email == email and user.email_verified_at is not None
+        assert len(user.sessions) == 1
+        identity = db.scalar(
+            select(AuthIdentity).where(AuthIdentity.user_id == user.id)
+        )
+        challenge = db.get(
+            EmailOtpChallenge, UUID(pending["challenge"]["challenge_id"])
+        )
+        assert (identity is not None) == (winner == "google")
+        assert (challenge.consumed_at is not None) == (winner == "otp")

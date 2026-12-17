@@ -92,9 +92,24 @@ class RegistrationResend(BaseModel):
     challenge_id: UUID | None = None
 
 
+class GoogleTokenRequest(BaseModel):
+    id_token: str = Field(min_length=20, max_length=8192, repr=False)
+
+
+class GoogleTravelerRegistration(GoogleTokenRequest, TravelerRegistrationDetails):
+    pass
+
+
+class GoogleAgencyRegistration(GoogleTokenRequest, AgencyRegistrationDetails):
+    pass
+
+
 class LoginRequest(BaseModel):
     email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=1, max_length=128, repr=False)
+    google_id_token: str | None = Field(
+        default=None, min_length=20, max_length=8192, repr=False
+    )
 
     @field_validator("email")
     @classmethod

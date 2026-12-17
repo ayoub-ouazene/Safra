@@ -58,12 +58,12 @@ class WelcomePage extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               ElevatedButton(
-                onPressed: () => context.go('/register'),
+                onPressed: () => context.push('/auth-method?mode=register'),
                 child: const LocalizedText('Create an account'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: () => context.push('/login'),
+                onPressed: () => context.push('/auth-method?mode=signin'),
                 child: const LocalizedText('Sign in'),
               ),
             ],

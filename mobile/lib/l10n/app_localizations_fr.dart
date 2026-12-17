@@ -2549,4 +2549,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get registrationSignIn => 'Se connecter';
+
+  @override
+  String get uiContinueWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get uiContinueWithEmail => 'Continuer avec une adresse e-mail';
+
+  @override
+  String get uiChooseHowToContinue => 'Choisissez comment continuer.';
+
+  @override
+  String get uiGoogleSignInCouldNotBeCompleted =>
+      'La connexion avec Google a échoué.';
+
+  @override
+  String get uiSignInWithYourSafraPasswordToLinkGoogle =>
+      'Connectez-vous avec votre mot de passe Safra pour associer Google.';
+
+  @override
+  String get uiGoogleSignInExpired =>
+      'La connexion avec Google a expiré. Réessayez.';
+
+  @override
+  String get uiVerifiedGoogleRequired =>
+      'Un compte Google vérifié est nécessaire.';
+
+  @override
+  String get uiGoogleUnavailable =>
+      'La connexion avec Google est temporairement indisponible.';
+
+  @override
+  String get uiGoogleAccountMismatch =>
+      'Ce compte Google ne correspond pas à votre compte Safra.';
+
+  @override
+  String get uiGoogleEmailMismatch =>
+      'Utilisez le compte Google avec la même adresse e-mail.';
+
+  @override
+  String get uiGoogleLinkConflict =>
+      'Ce compte Google est associé à un autre compte Safra.';
+
+  @override
+  String get uiGoogleLinkFailed => 'L\'association du compte Google a échoué.';
+
+  @override
+  String get uiGoogleLinkUnavailable =>
+      'Cette adresse e-mail appartient déjà à un compte Safra sans mot de passe. Contactez l\'assistance pour le récupérer.';
+
+  @override
+  String get uiGoogleAlreadyRegistered => 'Ce compte Google est déjà inscrit.';
+
+  @override
+  String get uiChooseGoogleAgain =>
+      'Sélectionnez à nouveau votre compte Google.';
+
+  @override
+  String get googleMailboxVerificationRequired =>
+      'V?rifiez d?abord cette adresse avec un code Safra. Connectez-vous ensuite avec Google et saisissez votre mot de passe Safra pour l?associer.';
 }

@@ -339,8 +339,8 @@ class ApiClient {
     if (generation == _generation) _sessionChanges.add(true);
   }
 
-  /// A registration response can arrive after Back, logout, or a newer login.
-  Future<bool> saveRegistrationSession({
+  /// A sign-in response can arrive after Back, logout, or a newer attempt.
+  Future<bool> saveGuardedSession({
     required String accessToken,
     required String refreshToken,
     required int expectedGeneration,

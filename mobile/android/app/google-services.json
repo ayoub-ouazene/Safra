@@ -12,7 +12,12 @@
           "package_name": "com.example.mobile"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "106228842566-ehlaji8npdaslibmdm8h8qk9pnmqgd9q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA73_R8JBPTcf3J4ZqSXfghoEKU8c9OM-g"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "106228842566-ehlaji8npdaslibmdm8h8qk9pnmqgd9q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "106228842566-n9phuauu1p2m1ccgnfec8ct3cnoqi38t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.mobile"
+              }
+            }
+          ]
         }
       }
     },
@@ -31,7 +48,36 @@
           "package_name": "com.safra.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "106228842566-50808g37jpjdup5slihn58ovan7n7m68.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.safra.app",
+            "certificate_hash": "a97706b9707ca43d874a2c1e39b08f98a1c1f3b6"
+          }
+        },
+        {
+          "client_id": "106228842566-ob22r50s8ug7uihkgaqjd0iqu0hntigh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.safra.app",
+            "certificate_hash": "036835299be1fa04385d3fb6e05d3dee00f85423"
+          }
+        },
+        {
+          "client_id": "106228842566-smsg1u01vq0s7006s2jbmmjdf3g9dmvi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.safra.app",
+            "certificate_hash": "69584c9ef39ba048a349e4dc2e5a72b0006906eb"
+          }
+        },
+        {
+          "client_id": "106228842566-ehlaji8npdaslibmdm8h8qk9pnmqgd9q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA73_R8JBPTcf3J4ZqSXfghoEKU8c9OM-g"
@@ -39,7 +85,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "106228842566-ehlaji8npdaslibmdm8h8qk9pnmqgd9q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "106228842566-n9phuauu1p2m1ccgnfec8ct3cnoqi38t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.mobile"
+              }
+            }
+          ]
         }
       }
     }

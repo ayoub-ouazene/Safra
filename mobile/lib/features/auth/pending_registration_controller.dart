@@ -535,7 +535,7 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
         _finish(RegistrationPhase.completed, signIn: true);
         return;
       }
-      final installed = await _auth.installRegistrationSession(
+      final installed = await _auth.installGuardedSession(
         auth,
         expectedGeneration: sessionGeneration,
         isCurrent: () => _current(attempt),
@@ -565,7 +565,7 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
 
   void _discard(AuthResponse auth) {
     if (auth.refreshToken.isEmpty) return;
-    unawaited(_auth.discardRegistrationSession(auth).catchError((Object _) {}));
+    unawaited(_auth.discardSession(auth).catchError((Object _) {}));
   }
 
   static RegistrationIssue _classify(Object error) => switch (error) {

@@ -1095,5 +1095,21 @@
   "registrationCooldown": "Wait for the countdown before resending.",
   "registrationExhausted": "No verification attempts remain. Start a new registration.",
   "registrationSignIn": "Sign in",
-  "@registrationCountdown": {"placeholders": {"seconds": {"type": "int"}}}
+  "@registrationCountdown": {"placeholders": {"seconds": {"type": "int"}}},
+  "uiContinueWithGoogle": "Continue with Google",
+  "uiContinueWithEmail": "Continue with email",
+  "uiChooseHowToContinue": "Choose how you want to continue.",
+  "uiGoogleSignInCouldNotBeCompleted": "Google sign-in could not be completed.",
+  "uiSignInWithYourSafraPasswordToLinkGoogle": "Sign in with your Safra password to link Google.",
+  "uiGoogleSignInExpired": "Google sign-in expired. Please try again.",
+  "uiVerifiedGoogleRequired": "A verified Google account is required.",
+  "uiGoogleUnavailable": "Google sign-in is temporarily unavailable.",
+  "uiGoogleAccountMismatch": "Google account does not match this Safra account.",
+  "uiGoogleEmailMismatch": "Use the Google account with the same email address.",
+  "uiGoogleLinkConflict": "This Google account is linked to another Safra account.",
+  "uiGoogleLinkFailed": "Google linking could not be completed.",
+  "uiGoogleLinkUnavailable": "This email already belongs to a Safra account without a password. Contact support to recover it.",
+  "uiGoogleAlreadyRegistered": "This Google account is already registered.",
+  "uiChooseGoogleAgain": "Choose your Google account again.",
+  "googleMailboxVerificationRequired": "Verify this email with a Safra code first. Then sign in with Google and enter your Safra password to link it."
 }

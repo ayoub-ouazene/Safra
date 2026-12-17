@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
 import '../features/auth/account_type_page.dart';
+import '../features/auth/auth_method_page.dart';
 import '../features/auth/login_page.dart';
+import '../features/auth/google_auth_service.dart';
 import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
 import '../features/auth/verify_email_page.dart';
@@ -75,7 +77,10 @@ String _roleDestination(Uri uri, String home) {
 
 String _loginRedirect(GoRouterState state) {
   final from = state.uri.toString();
-  return Uri(path: '/login', queryParameters: {'from': from}).toString();
+  return Uri(
+    path: '/auth-method',
+    queryParameters: {'mode': 'signin', 'from': from},
+  ).toString();
 }
 
 GoRouter buildAppRouter(
@@ -93,6 +98,7 @@ GoRouter buildAppRouter(
       final agencyRoute = _isAgencyRoute(path);
       final travelerRoute = _isTravelerRoute(path);
       final publicAuthRoute =
+          path == '/auth-method' ||
           path == '/login' ||
           path == '/register' ||
           path.startsWith('/register/');
@@ -114,7 +120,9 @@ GoRouter buildAppRouter(
             origin != null &&
             !origin.hasScheme &&
             !origin.hasAuthority &&
-            origin.path == '/login';
+            (origin.path == '/login' ||
+                origin.path == '/auth-method' ||
+                origin.path.startsWith('/register/'));
         if (gate.state == SessionState.agency ||
             gate.state == SessionState.traveler) {
           final home = gate.state == SessionState.agency
@@ -183,10 +191,21 @@ GoRouter buildAppRouter(
       ),
       GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
       GoRoute(
+        path: '/auth-method',
+        pageBuilder: (context, state) => _pageTransition(
+          key: state.pageKey,
+          child: AuthMethodPage(
+            isRegistration: state.uri.queryParameters['mode'] == 'register',
+            returnPath: state.uri.queryParameters['from'],
+          ),
+        ),
+      ),
+      GoRoute(
         path: '/login',
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
           child: LoginPage(
+            google: state.extra as GoogleSelection?,
             registrationComplete:
                 state.uri.queryParameters['registrationComplete'] == '1',
           ),
@@ -194,8 +213,10 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: '/register',
-        pageBuilder: (context, state) =>
-            _pageTransition(key: state.pageKey, child: const AccountTypePage()),
+        pageBuilder: (context, state) => _pageTransition(
+          key: state.pageKey,
+          child: AccountTypePage(google: state.extra as GoogleSelection?),
+        ),
       ),
       GoRoute(
         path: '/register/traveler',
@@ -205,7 +226,7 @@ GoRouter buildAppRouter(
         },
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
-          child: const RegisterTravelerPage(),
+          child: RegisterTravelerPage(google: state.extra as GoogleSelection?),
         ),
       ),
       GoRoute(
@@ -216,7 +237,7 @@ GoRouter buildAppRouter(
         },
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
-          child: const RegisterAgencyPage(),
+          child: RegisterAgencyPage(google: state.extra as GoogleSelection?),
         ),
       ),
       GoRoute(

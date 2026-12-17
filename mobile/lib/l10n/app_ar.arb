@@ -1119,6 +1119,21 @@
   "integrationToday": "اليوم",
   "integrationSavedTripCount": "{count} رحلات محفوظة",
   "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}},
+  "uiContinueWithGoogle": "المتابعة باستخدام Google",
+  "uiContinueWithEmail": "المتابعة بالبريد الإلكتروني",
+  "uiChooseHowToContinue": "اختر طريقة المتابعة.",
+  "uiGoogleSignInCouldNotBeCompleted": "تعذّر تسجيل الدخول باستخدام Google.",
+  "uiSignInWithYourSafraPasswordToLinkGoogle": "سجّل الدخول بكلمة مرور سفرة لربط حساب Google.",
+  "uiGoogleSignInExpired": "انتهت صلاحية تسجيل الدخول باستخدام Google. حاول مجددًا.",
+  "uiVerifiedGoogleRequired": "يلزم استخدام حساب Google موثّق.",
+  "uiGoogleUnavailable": "تسجيل الدخول باستخدام Google غير متاح مؤقتًا.",
+  "uiGoogleAccountMismatch": "حساب Google لا يطابق حسابك في سفرة.",
+  "uiGoogleEmailMismatch": "استخدم حساب Google الذي يحمل عنوان البريد الإلكتروني نفسه.",
+  "uiGoogleLinkConflict": "حساب Google هذا مرتبط بحساب آخر في سفرة.",
+  "uiGoogleLinkFailed": "تعذّر ربط حساب Google.",
+  "uiGoogleLinkUnavailable": "هذا البريد الإلكتروني مرتبط بحساب في سفرة بلا كلمة مرور. تواصل مع الدعم لاستعادة الحساب.",
+  "uiGoogleAlreadyRegistered": "حساب Google هذا مسجّل بالفعل.",
+  "uiChooseGoogleAgain": "اختر حساب Google مجددًا.",
   "@createAccountType": {
     "placeholders": {
       "type": {
@@ -1160,5 +1175,6 @@
   "registrationRateLimited": "عدد الطلبات كبير جدًا. انتظر ثم حاول مجددًا.",
   "registrationCooldown": "انتظر انتهاء العد التنازلي قبل إعادة الإرسال.",
   "registrationExhausted": "نفدت محاولات التحقّق. ابدأ تسجيلًا جديدًا.",
-  "registrationSignIn": "تسجيل الدخول"
+  "registrationSignIn": "تسجيل الدخول",
+  "googleMailboxVerificationRequired": "???? ????? ?? ??? ?????? ?????????? ???????? ??? ????. ?? ???? ?????? ???????? Google ????? ???? ???? ???? ?????."
 }
