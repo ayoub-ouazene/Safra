@@ -103,7 +103,7 @@ class TripUpdate(BaseModel):
     def validate_catalog_values(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one field to update")
-        for field in self.model_fields_set & {"starts_at", "ends_at", "duration_days"}:
+        for field in self.model_fields_set & {"starts_at", "ends_at", "duration_days", "price_per_person_dzd"}:
             if getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         for attr in ("departure_wilaya_code", "destination_wilaya_code"):

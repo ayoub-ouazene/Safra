@@ -281,13 +281,21 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       ),
       GoRoute(
         path: '/agency/trips/:tripId',
-        builder: (context, state) =>
-            AgencyTripManagementPage(tripId: state.pathParameters['tripId']!),
+        builder: (context, state) => AgencyTripManagementPage(
+          key: ValueKey(state.pathParameters['tripId']),
+          tripId: state.pathParameters['tripId']!,
+        ),
       ),
       GoRoute(
         path: '/agency/trips/:tripId/edit',
         builder: (context, state) =>
             AgencyTripEditorPage(tripId: state.pathParameters['tripId']!),
+      ),
+      GoRoute(
+        path: '/agency/trips/:tripId/preview',
+        builder: (context, state) => AgencyExpeditionPreviewPage(
+          tripId: state.pathParameters['tripId']!,
+        ),
       ),
       GoRoute(
         path: '/agency/trips/:tripId/requests',
@@ -332,8 +340,11 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       ),
       GoRoute(
         path: '/agency/trips/:tripId/media',
-        builder: (context, state) =>
-            AgencyMediaPage(tripId: state.pathParameters['tripId']!),
+        builder: (context, state) => AgencyMediaPage(
+          tripId: state.pathParameters['tripId']!,
+          returnToPreparation:
+              state.uri.queryParameters['from'] == 'preparation',
+        ),
       ),
       GoRoute(
         path: '/agency/alerts',

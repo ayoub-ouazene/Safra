@@ -522,6 +522,8 @@ class CloudinaryFileService:
         trip = self.db.scalar(query)
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
+        if trip.status not in {"draft", "published"}:
+            raise AppError("TRIP_STATE_CONFLICT", "Trip images can only be changed for draft or published trips.", status_code=409)
         return trip
 
     def _private_asset_authorized(self, user: User, asset: FileAsset) -> bool:

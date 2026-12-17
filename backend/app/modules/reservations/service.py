@@ -320,6 +320,8 @@ class ReservationService:
     def decide(self, owner_user_id: UUID, reservation_id: UUID, decision: str, reason: str | None) -> dict:
         reservation = self._agency_reservation(owner_user_id, reservation_id, lock=True)
         trip = self.db.scalar(select(Trip).where(Trip.id == reservation.trip_id).with_for_update())
+        if trip.status != "published":
+            raise AppError("TRIP_STATE_CONFLICT", "Reservation decisions require a published trip.", status_code=409)
         now = datetime.now(timezone.utc)
         if decision == "approve_cancellation":
             if reservation.status != "cancellation_requested":

@@ -10,6 +10,167 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get expeditionArchived => 'Archived';
+
+  @override
+  String get expeditionTitle => 'Expedition';
+
+  @override
+  String get expeditionCheckInformation => 'Check trip information';
+
+  @override
+  String get expeditionOneServicePerLine => 'One service per line';
+
+  @override
+  String get expeditionPrepareTitle => 'Prepare Expedition';
+
+  @override
+  String get expeditionNewTitle => 'New Expedition';
+
+  @override
+  String get expeditionLogistics => 'Trip Logistics & Inclusions';
+
+  @override
+  String get expeditionPreparationProgress => 'Preparation progress';
+
+  @override
+  String get expeditionPrepareOptions => 'Prepare your expedition';
+
+  @override
+  String get expeditionTripInformation => 'Trip information';
+
+  @override
+  String get expeditionCoverImage => 'Cover image';
+
+  @override
+  String get expeditionRegistrationForm => 'Registration form';
+
+  @override
+  String get expeditionComplete => 'Complete';
+
+  @override
+  String get expeditionAddCover => 'Upload a public cover image';
+
+  @override
+  String get expeditionPublishForm => 'Publish a registration form';
+
+  @override
+  String get expeditionReviewed => 'Reviewed';
+
+  @override
+  String get expeditionOptional => 'Recommended, optional';
+
+  @override
+  String get expeditionReadinessUnavailable =>
+      'Could not check publication requirements. Try again.';
+
+  @override
+  String get expeditionConnectToPublish =>
+      'Connect to the internet to publish.';
+
+  @override
+  String get expeditionChecking => 'Checking…';
+
+  @override
+  String get expeditionStatusUnavailable => 'Status unavailable';
+
+  @override
+  String get expeditionPublishing => 'Publishing…';
+
+  @override
+  String get expeditionSaveAndExit => 'Save & exit';
+
+  @override
+  String get expeditionParticipantManagement => 'Participant management';
+
+  @override
+  String get expeditionManagement => 'Expedition management';
+
+  @override
+  String get expeditionUpdateLogistics => 'Review or modify expedition details';
+
+  @override
+  String get expeditionCoverImageTitle => 'Cover Image';
+
+  @override
+  String get expeditionCoverImageDescription =>
+      'Upload or change your expedition image';
+
+  @override
+  String get expeditionViewLogistics => 'View saved trip details';
+
+  @override
+  String get expeditionPublishFailed =>
+      'Could not publish the expedition. Try again.';
+
+  @override
+  String get expeditionRequirementsChanged =>
+      'Check the cover image and published registration form, then try again.';
+
+  @override
+  String get expeditionOccupancyUnavailable => 'Occupancy unavailable. Retry.';
+
+  @override
+  String expeditionRoute(String departure, String destination) {
+    return '$departure to $destination';
+  }
+
+  @override
+  String expeditionDateRange(String start, String end, String duration) {
+    return '$start – $end · $duration';
+  }
+
+  @override
+  String expeditionCapacity(int capacity) {
+    return 'Capacity $capacity';
+  }
+
+  @override
+  String expeditionConfirmedSeats(int occupied, int capacity) {
+    return '$occupied of $capacity seats confirmed';
+  }
+
+  @override
+  String expeditionOccupancy(int percent) {
+    return 'Occupancy $percent%';
+  }
+
+  @override
+  String get expeditionDraftPreview =>
+      'Unpublished expedition preview. Travelers cannot reserve a place yet.';
+
+  @override
+  String get expeditionListingPreview =>
+      'Agency preview of the public listing.';
+
+  @override
+  String get expeditionReadOnlyLogistics =>
+      'Trip details are read-only after the draft stage.';
+
+  @override
+  String get expeditionManageCover => 'Manage cover image';
+
+  @override
+  String get expeditionCoverUnavailable =>
+      'Could not load the cover image. Try again.';
+
+  @override
+  String get expeditionUnsavedChanges => 'Unsaved changes';
+
+  @override
+  String get expeditionUnsavedChangesBody =>
+      'Save your changes before leaving?';
+
+  @override
+  String get expeditionContinueEditing => 'Continue editing';
+
+  @override
+  String get expeditionDiscardChanges => 'Discard changes';
+
+  @override
+  String get expeditionDraftSaved => 'Draft saved';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -561,8 +722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiEnterAnAnswer => 'Enter an answer';
 
   @override
-  String get uiEnterValidCapacityAndPriceValues =>
-      'Enter valid capacity and price values.';
+  String get uiEnterValidCapacity => 'Enter a valid capacity.';
 
   @override
   String get uiEnterYourAgencyName => 'Enter your agency name';
@@ -982,6 +1142,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiPriceDzd => 'Price (DZD)';
+
+  @override
+  String get tripPriceRequired => 'Enter a price.';
+
+  @override
+  String get tripPriceFormat =>
+      'Enter a price like 1500.50, with up to two decimal places.';
+
+  @override
+  String get tripPriceNegative => 'The price must be zero or more.';
+
+  @override
+  String get tripPriceTooLarge =>
+      'The price must be at most 9,999,999,999.99 DZD.';
 
   @override
   String get uiPricePerPerson => 'Price per person';

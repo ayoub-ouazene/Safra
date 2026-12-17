@@ -200,6 +200,15 @@ class AgencyReservation {
   final Map<String, String> questionLabels;
 }
 
+extension AgencyReservationOccupancy on Iterable<AgencyReservation> {
+  int get occupiedSeats => where(
+    (reservation) => const {
+      'confirmed',
+      'cancellation_requested',
+    }.contains(reservation.status),
+  ).fold(0, (total, reservation) => total + reservation.seatCount);
+}
+
 class AgencyParticipant {
   const AgencyParticipant({
     required this.id,
@@ -262,6 +271,7 @@ class AgencyForm {
     required this.fields,
     this.publishedAt,
     this.revision,
+    this.hasPublishedVersion,
   });
 
   factory AgencyForm.fromJson(Map<String, dynamic> json) => AgencyForm(
@@ -273,6 +283,7 @@ class AgencyForm {
     instructions: json['instructions'] as String?,
     versionStatus: json['version_status'] as String,
     isCurrent: json['is_current'] as bool,
+    hasPublishedVersion: json['has_published_version'] as bool?,
     publishedAt: json['published_at'] == null
         ? null
         : DateTime.parse(json['published_at'] as String),
@@ -289,6 +300,7 @@ class AgencyForm {
   final String? instructions;
   final String versionStatus;
   final bool isCurrent;
+  final bool? hasPublishedVersion;
   final DateTime? publishedAt;
   final List<AgencyFormField> fields;
 }
