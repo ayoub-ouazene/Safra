@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     environment: str = "production"
     api_v1_prefix: str = "/api/v1"
     database_url: str
+    migration_database_url: str | None = None
     secret_key: str
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""

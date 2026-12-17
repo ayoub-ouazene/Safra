@@ -46,9 +46,37 @@ class AgencyRegistration(AgencyLocationDetails):
     contact_phone_e164: AgencyPhone
 
 
+class GoogleTokenRequest(BaseModel):
+    id_token: str = Field(min_length=20, max_length=8192)
+
+
+class GoogleTravelerRegistration(GoogleTokenRequest):
+    first_name: ProfileName
+    last_name: ProfileName
+    phone_e164: AlgerianPhone
+    date_of_birth: BirthDate
+    home_wilaya_code: ResidenceWilaya
+
+    @property
+    def full_name(self) -> str:
+        return f"{self.first_name} {self.last_name}"
+
+    @model_validator(mode="after")
+    def check_display_name(self):
+        if len(self.full_name) > 160:
+            raise ValueError("Combined name must be at most 160 characters")
+        return self
+
+
+class GoogleAgencyRegistration(GoogleTokenRequest, AgencyLocationDetails):
+    agency_name: AgencyName
+    contact_phone_e164: AgencyPhone
+
+
 class LoginRequest(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=128)
+    google_id_token: str | None = Field(default=None, min_length=20, max_length=8192)
 
     @field_validator("email")
     @classmethod

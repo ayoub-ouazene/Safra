@@ -10,7 +10,7 @@ from sqlalchemy.types import TypeDecorator, Text
 
 from app.core.config import get_settings
 from app.core.dependencies import get_db
-from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
+from app.db.models import AgencyProfile, AuthIdentity, Base, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
 from app.db.models_reservations import Reservation, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
@@ -36,7 +36,7 @@ def client(monkeypatch):
         column.type = StringList()
         column.server_default = None
     Base.metadata.create_all(engine, tables=[
-        User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
+        User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__, AuthIdentity.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripFormVersion.__table__, Reservation.__table__,
     ])
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)

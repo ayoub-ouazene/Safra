@@ -4,15 +4,16 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.errors import AppError
-from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
+from app.db.models import AgencyProfile, AuthIdentity, Base, TravelerProfile, User, UserSession
 from app.modules.auth import service
-from app.modules.auth.schemas import AgencyRegistration, TravelerRegistration
+from app.modules.auth.google_identity import GoogleIdentity
+from app.modules.auth.schemas import AgencyRegistration, GoogleTravelerRegistration, TravelerRegistration
 
 
 @pytest.fixture
 def db_session():
     engine = create_engine("sqlite+pysqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine, tables=[User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__])
+    Base.metadata.create_all(engine, tables=[User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__, AuthIdentity.__table__])
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with factory() as session:
         yield session
@@ -96,3 +97,53 @@ def test_legacy_traveler_can_login_and_complete_missing_fields(db_session):
         profile.full_name == "Old Display Name"
         and profile.phone_e164 == "+213555123456"
     )
+
+
+def test_google_registration_uses_verified_email_and_has_no_password(db_session, monkeypatch):
+    monkeypatch.setattr(service, "verify_google_token", lambda _: GoogleIdentity("firebase-uid", "google@example.com"))
+    result = service.google_register_traveler(db_session, GoogleTravelerRegistration(
+        id_token="verified-token-placeholder", first_name="Google", last_name="Traveler",
+        phone_e164="0555123456", date_of_birth="1998-03-12", home_wilaya_code="16",
+    ))
+    user = db_session.query(User).one()
+    assert result["account_type"] == "traveler"
+    assert user.email == "google@example.com" and user.password_hash is None
+    assert db_session.query(AuthIdentity).one().subject == "firebase-uid"
+    assert service.google_login(db_session, "verified-token-placeholder")["account_type"] == "traveler"
+    with pytest.raises(AppError) as error:
+        service.login(db_session, "google@example.com", "anything")
+    assert error.value.code == "INVALID_CREDENTIALS"
+
+
+def test_existing_password_account_requires_password_before_google_link(db_session, monkeypatch):
+    service.register_traveler(db_session, TravelerRegistration(
+        email="used@example.com", password="password123", first_name="Test", last_name="Traveler",
+        phone_e164="0555123456", date_of_birth="1998-03-12", home_wilaya_code="16",
+    ))
+    monkeypatch.setattr(service, "verify_google_token", lambda _: GoogleIdentity("firebase-uid", "used@example.com"))
+    with pytest.raises(AppError) as error:
+        service.google_login(db_session, "verified-token-placeholder")
+    assert error.value.code == "GOOGLE_LINK_REQUIRED"
+    with pytest.raises(AppError) as error:
+        service.login(db_session, "used@example.com", "wrong", "verified-token-placeholder")
+    assert error.value.code == "INVALID_CREDENTIALS"
+    assert db_session.query(AuthIdentity).count() == 0
+    service.login(db_session, "used@example.com", "password123", "verified-token-placeholder")
+    assert db_session.query(AuthIdentity).count() == 1
+    assert service.google_login(db_session, "verified-token-placeholder")["account_type"] == "traveler"
+
+
+def test_google_login_without_existing_safra_account_requests_registration(db_session, monkeypatch):
+    monkeypatch.setattr(service, "verify_google_token", lambda _: GoogleIdentity("new-firebase-uid", "new@example.com"))
+    with pytest.raises(AppError) as error:
+        service.google_login(db_session, "verified-token-placeholder")
+    assert error.value.code == "GOOGLE_REGISTRATION_REQUIRED"
+
+
+def test_google_account_without_password_does_not_request_password_link(db_session, monkeypatch):
+    db_session.add(User(account_type="traveler", email="existing@example.com", password_hash=None))
+    db_session.commit()
+    monkeypatch.setattr(service, "verify_google_token", lambda _: GoogleIdentity("different-firebase-uid", "existing@example.com"))
+    with pytest.raises(AppError) as error:
+        service.google_login(db_session, "verified-token-placeholder")
+    assert error.value.code == "GOOGLE_LINK_UNAVAILABLE"
