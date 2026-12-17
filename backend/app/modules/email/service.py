@@ -55,7 +55,7 @@ class EmailAcceptance:
     message_id: str = field(repr=False)
 
 
-def _normalized_email(address: str) -> str | None:
+def normalize_email_address(address: str) -> str | None:
     if not isinstance(address, str) or not address.isprintable():
         return None
     try:
@@ -84,16 +84,13 @@ class BrevoEmailService:
         self._settings = settings
         self._transport = transport
 
-    async def send(
-        self,
-        *,
-        recipient_email: str,
-        content: EmailContent,
-        recipient_name: str | None = None,
-    ) -> EmailAcceptance:
+    def validate_configuration(self) -> None:
+        self._credentials()
+
+    def _credentials(self) -> tuple[str, str, str]:
         key = self._settings.brevo_api_key
         api_key = key.get_secret_value() if key is not None else ""
-        sender_email = _normalized_email(self._settings.brevo_sender_email)
+        sender_email = normalize_email_address(self._settings.brevo_sender_email)
         sender_name = self._settings.brevo_sender_name
         if (
             not api_key
@@ -105,8 +102,17 @@ class BrevoEmailService:
             or not sender_name.isprintable()
         ):
             raise EmailDeliveryError(EmailErrorCode.CONFIGURATION)
+        return api_key, sender_email, sender_name.strip()
 
-        address = _normalized_email(recipient_email)
+    async def send(
+        self,
+        *,
+        recipient_email: str,
+        content: EmailContent,
+        recipient_name: str | None = None,
+    ) -> EmailAcceptance:
+        api_key, sender_email, sender_name = self._credentials()
+        address = normalize_email_address(recipient_email)
         if address is None or (
             recipient_name is not None
             and (
@@ -135,7 +141,7 @@ class BrevoEmailService:
                         "content-type": "application/json",
                     },
                     json={
-                        "sender": {"email": sender_email, "name": sender_name.strip()},
+                        "sender": {"email": sender_email, "name": sender_name},
                         "to": [recipient],
                         "subject": content.subject,
                         "htmlContent": content.html_content,

@@ -20,6 +20,16 @@ class Settings(BaseSettings):
     brevo_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     brevo_sender_email: str = ""
     brevo_sender_name: str = ""
+    email_otp_secret: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    # Parse and validate these fields in the OTP service so a bad value cannot block app startup.
+    email_otp_expiry_minutes: int | str = 10
+    email_otp_resend_cooldown_seconds: int | str = 60
+    email_otp_max_attempts: int | str = 5
+    email_otp_issue_limit_per_hour: int | str = 5
+    email_otp_issue_ip_limit_per_hour: int | str = 20
+    email_otp_issue_global_limit_per_day: int | str = 300
+    email_otp_failure_limit_per_hour: int | str = 5
+    email_otp_failure_ip_limit_per_hour: int | str = 30
     access_token_expire_minutes: int = Field(default=15, ge=1, le=1440)
     refresh_token_expire_days: int = Field(default=30, ge=1, le=365)
     access_token_algorithm: str = "HS256"
