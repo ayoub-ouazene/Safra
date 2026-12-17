@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/network/api_client.dart';
+import '../../data/models/email_registration_models.dart';
 import '../../providers/api_providers.dart';
-import '../../providers/notification_providers.dart';
 import '../profile/traveler_contact_fields.dart';
 import 'auth_layout.dart';
+import 'pending_registration_controller.dart';
+import 'registration_copy.dart';
 
 class RegisterAgencyPage extends ConsumerStatefulWidget {
   const RegisterAgencyPage({super.key});
@@ -33,10 +34,13 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   String? _wilaya;
   bool _submitting = false;
   bool _showPassword = false;
-  String? _error;
+  RegistrationIssue? _error;
+  final _owner = Object();
+  PendingRegistrationController? _registration;
 
   @override
   void dispose() {
+    _registration?.releaseStart(_owner);
     _agencyName.dispose();
     _phone.dispose();
     _email.dispose();
@@ -59,53 +63,41 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       _submitting = true;
       _error = null;
     });
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerAgency(
-            email: _email.text.trim(),
-            password: _password.text,
-            agencyName: _agencyName.text.trim(),
-            contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
-            wilayaCode: _wilaya,
-            city: _city.text.trim(),
-            address: _address.text.trim(),
-            description: _description.text.trim(),
-            website: _website.text.trim(),
-          );
-      if (!mounted) return;
-      ref.invalidate(notificationsProvider);
-    } on ApiException catch (error) {
-      final details = error.details;
-      final fields = details is List
-          ? details
-                .whereType<Map>()
-                .map((item) {
-                  final loc = item['location'];
-                  final name = loc is List && loc.isNotEmpty
-                      ? loc.last.toString().replaceAll('_', ' ')
-                      : 'Field';
-                  return '$name: ${item['message']}';
-                })
-                .join('\n')
-          : '';
-      if (mounted) {
-        setState(() => _error = fields.isEmpty ? error.message : fields);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Registration could not be completed.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-        if (_error != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final target = _errorKey.currentContext;
-            if (target != null) Scrollable.ensureVisible(target);
-          });
-        }
-      }
+    final registration = ref.read(pendingRegistrationProvider.notifier);
+    _registration = registration;
+    final auth = ref.read(authRepositoryProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final opened = await registration.start(
+      owner: _owner,
+      role: RegistrationRole.agency,
+      email: _email.text.trim(),
+      submit: () => auth.registerAgency(
+        email: _email.text.trim(),
+        password: _password.text,
+        agencyName: _agencyName.text.trim(),
+        contactPhoneE164: normalizedAlgerianPhone(_phone.text)!,
+        wilayaCode: _wilaya,
+        city: _city.text.trim(),
+        address: _address.text.trim(),
+        description: _description.text.trim(),
+        website: _website.text.trim(),
+        locale: locale,
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _error = opened ? null : ref.read(pendingRegistrationProvider).issue;
+    });
+    if (opened) {
+      _password.clear();
+      _confirmation.clear();
+      context.push('/register/verify');
+    } else if (_error != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _errorKey.currentContext;
+        if (target != null) Scrollable.ensureVisible(target);
+      });
     }
   }
 
@@ -121,7 +113,10 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_error != null) ...[
-            _ErrorText(key: _errorKey, message: _error!),
+            _ErrorText(
+              key: _errorKey,
+              message: registrationIssueText(context, _error!),
+            ),
             const SizedBox(height: 16),
           ],
           TextFormField(

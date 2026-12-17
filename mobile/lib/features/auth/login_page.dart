@@ -1,5 +1,6 @@
 import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,9 @@ import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.registrationComplete = false});
+
+  final bool registrationComplete;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -78,6 +81,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.registrationComplete) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.l10n.registrationCompleted,
+                style: SafraTypography.body,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (_error != null) ...[
             _ErrorBanner(message: _error!),
             const SizedBox(height: 16),

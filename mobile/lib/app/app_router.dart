@@ -9,6 +9,8 @@ import '../features/auth/account_type_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
+import '../features/auth/verify_email_page.dart';
+import '../data/models/email_registration_models.dart';
 import '../features/filters/filter_page.dart';
 import '../features/announcements/trip_announcements_page.dart';
 import '../features/reservations/reservation_details_page.dart';
@@ -76,10 +78,16 @@ String _loginRedirect(GoRouterState state) {
   return Uri(path: '/login', queryParameters: {'from': from}).toString();
 }
 
-GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
+GoRouter buildAppRouter(
+  SessionGate gate, {
+  String initialLocation = '/',
+  ValueNotifier<bool>? resumeRegistration,
+  VoidCallback? onLeaveVerification,
+  void Function(RegistrationRole)? onLeaveRegistrationForm,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: gate,
+    refreshListenable: Listenable.merge([gate, resumeRegistration]),
     redirect: (context, state) {
       final path = state.uri.path;
       final agencyRoute = _isAgencyRoute(path);
@@ -117,6 +125,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
               : _safeReturnPath(from) ?? home;
         }
         if (login) return origin.toString();
+        if (resumeRegistration?.value == true ||
+            origin?.path == '/register/verify') {
+          return '/register/verify';
+        }
         return '/';
       }
 
@@ -139,6 +151,9 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
 
       if (agencyRoute) return '/';
       if (travelerRoute) return _loginRedirect(state);
+      if (path == '/' && resumeRegistration?.value == true) {
+        return '/register/verify';
+      }
       return null;
     },
     routes: [
@@ -169,8 +184,13 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
       GoRoute(
         path: '/login',
-        pageBuilder: (context, state) =>
-            _pageTransition(key: state.pageKey, child: const LoginPage()),
+        pageBuilder: (context, state) => _pageTransition(
+          key: state.pageKey,
+          child: LoginPage(
+            registrationComplete:
+                state.uri.queryParameters['registrationComplete'] == '1',
+          ),
+        ),
       ),
       GoRoute(
         path: '/register',
@@ -179,6 +199,10 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       ),
       GoRoute(
         path: '/register/traveler',
+        onExit: (_, _) {
+          onLeaveRegistrationForm?.call(RegistrationRole.traveler);
+          return true;
+        },
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
           child: const RegisterTravelerPage(),
@@ -186,10 +210,23 @@ GoRouter buildAppRouter(SessionGate gate, {String initialLocation = '/'}) {
       ),
       GoRoute(
         path: '/register/agency',
+        onExit: (_, _) {
+          onLeaveRegistrationForm?.call(RegistrationRole.agency);
+          return true;
+        },
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
           child: const RegisterAgencyPage(),
         ),
+      ),
+      GoRoute(
+        path: '/register/verify',
+        onExit: (_, _) {
+          onLeaveVerification?.call();
+          return true;
+        },
+        pageBuilder: (context, state) =>
+            _pageTransition(key: state.pageKey, child: const VerifyEmailPage()),
       ),
       GoRoute(
         path: '/traveler',

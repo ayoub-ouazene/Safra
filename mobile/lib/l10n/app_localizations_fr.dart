@@ -2422,4 +2422,131 @@ class AppLocalizationsFr extends AppLocalizations {
   String integrationSavedTripCount(int count) {
     return '$count voyages enregistrés';
   }
+
+  @override
+  String get registrationVerifyTitle => 'Vérifiez votre adresse e-mail';
+
+  @override
+  String get registrationVerifySubtitle =>
+      'Saisissez le code à six chiffres pour finaliser la création de votre compte Safra.';
+
+  @override
+  String get registrationOtpLabel => 'Code de vérification à six chiffres';
+
+  @override
+  String get registrationVerifyAction => 'Vérifier mon adresse';
+
+  @override
+  String get registrationVerifying => 'Vérification…';
+
+  @override
+  String get registrationSending => 'Demande de code…';
+
+  @override
+  String get registrationChecking => 'Vérification de votre inscription…';
+
+  @override
+  String get registrationResend => 'Renvoyer le code';
+
+  @override
+  String get registrationSend => 'Envoyer le code';
+
+  @override
+  String registrationCountdown(int seconds) {
+    return 'Renvoyer dans $seconds s';
+  }
+
+  @override
+  String get registrationChangeEmail => 'Modifier l’adresse e-mail';
+
+  @override
+  String get registrationRestart => 'Recommencer l’inscription';
+
+  @override
+  String get registrationRefresh => 'Vérifier l’état de l’inscription';
+
+  @override
+  String get registrationAccepted =>
+      'Cherchez le code dans votre boîte de réception et vos indésirables.';
+
+  @override
+  String get registrationPending =>
+      'Votre demande d’envoi est en cours. Vérifiez son état ou demandez un nouveau code dès que possible.';
+
+  @override
+  String get registrationDeliveryFailed =>
+      'Le code n’a pas pu être envoyé. Demandez-en un nouveau dès que possible.';
+
+  @override
+  String get registrationDeliveryUncertain =>
+      'L’envoi du message reste incertain. Utilisez le code s’il arrive ou demandez-en un nouveau dès que possible.';
+
+  @override
+  String get registrationChallengeMissing =>
+      'Demandez un code pour continuer cette inscription.';
+
+  @override
+  String get registrationOffline =>
+      'Connectez-vous à Internet pour vérifier ou demander un code.';
+
+  @override
+  String get registrationUnavailable =>
+      'L’inscription est temporairement indisponible. Réessayez.';
+
+  @override
+  String get registrationStorageIssue =>
+      'Gardez cet écran ouvert. Safra n’a pas pu enregistrer votre progression sur cet appareil.';
+
+  @override
+  String get registrationInvalidCode =>
+      'Ce code est incorrect ou a expiré. Consultez votre dernier e-mail.';
+
+  @override
+  String get registrationNotFound =>
+      'Cette inscription est indisponible. Recommencez l’inscription.';
+
+  @override
+  String get registrationChallengeChanged =>
+      'Le code de vérification a changé. Consultez votre dernier e-mail.';
+
+  @override
+  String get registrationExpired =>
+      'Cette inscription a expiré. Recommencez pour demander un nouveau code.';
+
+  @override
+  String get registrationCancelled => 'Cette inscription a été annulée.';
+
+  @override
+  String get registrationCompleted =>
+      'Votre compte est prêt. Connectez-vous pour continuer.';
+
+  @override
+  String get registrationVerified => 'Adresse e-mail vérifiée';
+
+  @override
+  String get registrationDuplicate =>
+      'Un compte utilise déjà ces coordonnées. Connectez-vous ou vérifiez les informations saisies.';
+
+  @override
+  String get registrationInvalidEmail =>
+      'Saisissez une adresse e-mail valide pour continuer.';
+
+  @override
+  String get registrationInvalidFields =>
+      'Vérifiez les informations d’inscription et réessayez.';
+
+  @override
+  String get registrationRateLimited =>
+      'Trop de demandes. Patientez avant de réessayer.';
+
+  @override
+  String get registrationCooldown =>
+      'Attendez la fin du compte à rebours avant de demander un autre code.';
+
+  @override
+  String get registrationExhausted =>
+      'Vous avez utilisé toutes vos tentatives. Recommencez l’inscription.';
+
+  @override
+  String get registrationSignIn => 'Se connecter';
 }

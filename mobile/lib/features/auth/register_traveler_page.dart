@@ -4,17 +4,15 @@ import '../../l10n/localized_text.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../core/network/api_client.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'auth_layout.dart';
+import 'pending_registration_controller.dart';
+import 'registration_copy.dart';
+import '../../data/models/email_registration_models.dart';
 import '../profile/traveler_contact_fields.dart';
 import '../../providers/api_providers.dart';
-import '../../providers/profile_providers.dart';
-import '../../providers/reservation_providers.dart';
-import '../../providers/notification_providers.dart';
 
 class RegisterTravelerPage extends ConsumerStatefulWidget {
   const RegisterTravelerPage({super.key});
@@ -36,10 +34,13 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   final _passwordController = TextEditingController();
   bool _submitting = false;
   bool _showPassword = false;
-  String? _error;
+  RegistrationIssue? _error;
+  final _owner = Object();
+  PendingRegistrationController? _registration;
 
   @override
   void dispose() {
+    _registration?.releaseStart(_owner);
     _firstName.dispose();
     _lastName.dispose();
     _phone.dispose();
@@ -50,38 +51,39 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() {
       _submitting = true;
       _error = null;
     });
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .registerTraveler(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            firstName: _firstName.text.trim(),
-            lastName: _lastName.text.trim(),
-            phone: normalizedAlgerianPhone(_phone.text)!,
-            dateOfBirth: calendarDate(_birthDate!),
-            wilaya: _wilaya!,
-          );
-      if (!mounted) return;
-      ref.invalidate(identityProvider);
-      ref.invalidate(travelerProfileProvider);
-      ref.invalidate(myReservationsProvider);
-      ref.invalidate(notificationsProvider);
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Registration could not be completed.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-      }
+    final registration = ref.read(pendingRegistrationProvider.notifier);
+    _registration = registration;
+    final auth = ref.read(authRepositoryProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final opened = await registration.start(
+      owner: _owner,
+      role: RegistrationRole.traveler,
+      email: _emailController.text.trim(),
+      submit: () => auth.registerTraveler(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        firstName: _firstName.text.trim(),
+        lastName: _lastName.text.trim(),
+        phone: normalizedAlgerianPhone(_phone.text)!,
+        dateOfBirth: calendarDate(_birthDate!),
+        wilaya: _wilaya!,
+        locale: locale,
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _error = opened ? null : ref.read(pendingRegistrationProvider).issue;
+    });
+    if (opened) {
+      _passwordController.clear();
+      _confirmation.clear();
+      context.push('/register/verify');
     }
   }
 
@@ -96,8 +98,8 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_error != null) ...[
-            LocalizedText(
-              _error!,
+            Text(
+              registrationIssueText(context, _error!),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             const SizedBox(height: 16),

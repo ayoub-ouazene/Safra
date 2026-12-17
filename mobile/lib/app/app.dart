@@ -13,6 +13,7 @@ import '../providers/offline_cache_providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
 import '../features/notifications/push_controller.dart';
+import '../features/auth/pending_registration_controller.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
@@ -21,8 +22,25 @@ import 'startup_splash.dart';
 export 'session_gate.dart' show sessionGateProvider;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter(ref.watch(sessionGateProvider));
-  ref.onDispose(router.dispose);
+  final pending = ref.read(pendingRegistrationProvider.notifier);
+  final resume = ValueNotifier(
+    ref.read(pendingRegistrationProvider).resumeRoute,
+  );
+  ref.listen(
+    pendingRegistrationProvider,
+    (_, next) => resume.value = next.resumeRoute,
+  );
+  final router = buildAppRouter(
+    ref.watch(sessionGateProvider),
+    resumeRegistration: resume,
+    onLeaveVerification: pending.leaveVerification,
+    onLeaveRegistrationForm: pending.leaveRegistrationForm,
+  );
+  unawaited(Future<void>.microtask(pending.restore));
+  ref.onDispose(() {
+    router.dispose();
+    resume.dispose();
+  });
   return router;
 });
 

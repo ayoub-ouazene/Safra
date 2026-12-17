@@ -29,6 +29,7 @@ class RecordingApiClient extends ApiClient {
   Future<Response<dynamic>> post(
     String path, {
     Object? data,
+    Map<String, dynamic>? queryParameters,
     Options? options,
   }) async {
     lastPath = path;

@@ -4260,6 +4260,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} saved trips'**
   String integrationSavedTripCount(int count);
+
+  /// No description provided for @registrationVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get registrationVerifyTitle;
+
+  /// No description provided for @registrationVerifySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the six-digit code to finish creating your Safra account.'**
+  String get registrationVerifySubtitle;
+
+  /// No description provided for @registrationOtpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit verification code'**
+  String get registrationOtpLabel;
+
+  /// No description provided for @registrationVerifyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get registrationVerifyAction;
+
+  /// No description provided for @registrationVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get registrationVerifying;
+
+  /// No description provided for @registrationSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting a code…'**
+  String get registrationSending;
+
+  /// No description provided for @registrationChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your registration…'**
+  String get registrationChecking;
+
+  /// No description provided for @registrationResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get registrationResend;
+
+  /// No description provided for @registrationSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get registrationSend;
+
+  /// No description provided for @registrationCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds} s'**
+  String registrationCountdown(int seconds);
+
+  /// No description provided for @registrationChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get registrationChangeEmail;
+
+  /// No description provided for @registrationRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new registration'**
+  String get registrationRestart;
+
+  /// No description provided for @registrationRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Check registration status'**
+  String get registrationRefresh;
+
+  /// No description provided for @registrationAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox and spam folder for the code.'**
+  String get registrationAccepted;
+
+  /// No description provided for @registrationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email request is still being processed. Check its status or request another code when available.'**
+  String get registrationPending;
+
+  /// No description provided for @registrationDeliveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t send the code. Request a new one when available.'**
+  String get registrationDeliveryFailed;
+
+  /// No description provided for @registrationDeliveryUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Email delivery is unconfirmed. Use the code if it arrives or request another when available.'**
+  String get registrationDeliveryUncertain;
+
+  /// No description provided for @registrationChallengeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a code to continue this registration.'**
+  String get registrationChallengeMissing;
+
+  /// No description provided for @registrationOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to verify or request a code.'**
+  String get registrationOffline;
+
+  /// No description provided for @registrationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration is temporarily unavailable. Try again.'**
+  String get registrationUnavailable;
+
+  /// No description provided for @registrationStorageIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this screen open. Safra couldn’t save your progress on this device.'**
+  String get registrationStorageIssue;
+
+  /// No description provided for @registrationInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is incorrect or no longer valid. Check your latest email.'**
+  String get registrationInvalidCode;
+
+  /// No description provided for @registrationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This registration is unavailable. Start a new registration.'**
+  String get registrationNotFound;
+
+  /// No description provided for @registrationChallengeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The verification code changed. Check your latest email.'**
+  String get registrationChallengeChanged;
+
+  /// No description provided for @registrationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This registration has expired. Start again to request a new code.'**
+  String get registrationExpired;
+
+  /// No description provided for @registrationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This registration was cancelled.'**
+  String get registrationCancelled;
+
+  /// No description provided for @registrationCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is ready. Sign in to continue.'**
+  String get registrationCompleted;
+
+  /// No description provided for @registrationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get registrationVerified;
+
+  /// No description provided for @registrationDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already uses these contact details. Sign in or check the information you entered.'**
+  String get registrationDuplicate;
+
+  /// No description provided for @registrationInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address to continue.'**
+  String get registrationInvalidEmail;
+
+  /// No description provided for @registrationInvalidFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your registration details and try again.'**
+  String get registrationInvalidFields;
+
+  /// No description provided for @registrationRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Wait and try again.'**
+  String get registrationRateLimited;
+
+  /// No description provided for @registrationCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the countdown before resending.'**
+  String get registrationCooldown;
+
+  /// No description provided for @registrationExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'No verification attempts remain. Start a new registration.'**
+  String get registrationExhausted;
+
+  /// No description provided for @registrationSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get registrationSignIn;
 }
 
 class _AppLocalizationsDelegate
