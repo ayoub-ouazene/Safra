@@ -23,11 +23,15 @@ Base path: `/api/v1`. All protected routes require bearer access token. JSON is 
 | POST | `/auth/registrations/{registration_id}/verify` | Verify the code, create the account and profile, and return the login token pair with `201` |
 | DELETE | `/auth/registrations/{registration_id}` | Cancel a pending registration with `204` |
 | POST | `/auth/login` | Authenticate with email and password |
+| POST | `/auth/password-reset/request` | Request an email with `email` and optional `locale`. Returns the same `202` confirmation for eligible and ineligible addresses. |
+| POST | `/auth/password-reset/confirm` | Submit `token` and `new_password`. Returns `204` and revokes the account’s previous sessions. |
 | POST | `/auth/refresh` | Rotate refresh token/session |
 | POST | `/auth/logout` | Revoke current session |
 The registration continuation routes require the returned continuation token as `Authorization: Bearer …`. Its permissions are limited to the specified registration. Phase 3A covers email ownership for new email/password accounts. An Agency profile starts professionally unverified even after its account email is verified. [Registration request and response examples](SAFRA-2-phase-3A-registration-report.md#api-contract)
 
 Traveler signup requires `first_name`, `last_name`, `email`, `phone_e164`, `date_of_birth`, `home_wilaya_code` and `password`. Both name parts form the stored display name (160 characters combined). Phone numbers normalize to Algerian E.164. The birth date is a calendar date in `YYYY-MM-DD` format through today in Algeria. The wilaya is a two-character catalog code. The existing backend accepts passwords of 6 to 128 characters. The mobile client checks confirmation locally. Existing email or Traveler phone conflicts return `409`.
+
+Password recovery is unauthenticated. Email links use the configured website origin and the `/reset-password#token=…` format. Safra passes the token in the confirmation JSON body. Expired, invalid, superseded and consumed tokens return `400 PASSWORD_RESET_TOKEN_INVALID`. [Recovery request and response examples](SAFRA-23-phase-1-password-recovery-report.md#api-contract)
 
 ## Traveler profile
 

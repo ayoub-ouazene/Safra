@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apkPath } from "./apk-path";
 
-const apk = "/downloads/safra.apk";
 const apkTypes = new Set([
   "application/vnd.android.package-archive",
   "application/octet-stream",
@@ -32,7 +32,7 @@ export default function ApkDownload() {
 
       try {
         // Check the static asset's headers without downloading the file.
-        const response = await fetch(apk, {
+        const response = await fetch(apkPath, {
           method: "HEAD",
           cache: "no-store",
           signal: controller.signal,
@@ -77,7 +77,7 @@ export default function ApkDownload() {
   return (
     <>
       {status === "ready" ? (
-        <a className="button button-primary apk-link" href={apk} download="safra.apk">{label}</a>
+        <a className="button button-primary apk-link" href={apkPath} download="safra.apk">{label}</a>
       ) : (
         <button className="button button-primary apk-link" type="button" disabled>{label}</button>
       )}

@@ -97,6 +97,156 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @recoveryForgotAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get recoveryForgotAction;
+
+  /// No description provided for @recoveryForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get recoveryForgotTitle;
+
+  /// No description provided for @recoveryForgotInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address you use for Safra.'**
+  String get recoveryForgotInstructions;
+
+  /// No description provided for @recoverySendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get recoverySendLink;
+
+  /// No description provided for @recoverySending.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting a reset link…'**
+  String get recoverySending;
+
+  /// No description provided for @recoveryLinkRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'If your account is eligible, we’ll send you a password reset email. Check your inbox and spam folder.'**
+  String get recoveryLinkRequested;
+
+  /// No description provided for @recoveryResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another link in {seconds} s'**
+  String recoveryResendIn(int seconds);
+
+  /// No description provided for @recoveryBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get recoveryBackToSignIn;
+
+  /// No description provided for @recoveryResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get recoveryResetTitle;
+
+  /// No description provided for @recoveryResetInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password for your Safra account.'**
+  String get recoveryResetInstructions;
+
+  /// No description provided for @recoveryNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get recoveryNewPassword;
+
+  /// No description provided for @recoveryConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get recoveryConfirmPassword;
+
+  /// No description provided for @recoveryShowConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password confirmation'**
+  String get recoveryShowConfirmation;
+
+  /// No description provided for @recoveryHideConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password confirmation'**
+  String get recoveryHideConfirmation;
+
+  /// No description provided for @recoveryResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get recoveryResetAction;
+
+  /// No description provided for @recoveryResetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting your password…'**
+  String get recoveryResetting;
+
+  /// No description provided for @recoveryInvalidLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This password reset link is invalid or has expired.'**
+  String get recoveryInvalidLink;
+
+  /// No description provided for @recoveryInvalidLinkInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a new link to continue.'**
+  String get recoveryInvalidLinkInstructions;
+
+  /// No description provided for @recoveryRequestNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a new link'**
+  String get recoveryRequestNewLink;
+
+  /// No description provided for @recoveryInvalidPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your new password and try again.'**
+  String get recoveryInvalidPassword;
+
+  /// No description provided for @recoveryInvalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the information you entered and try again.'**
+  String get recoveryInvalidInput;
+
+  /// No description provided for @recoveryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password recovery is temporarily unavailable. Try again later.'**
+  String get recoveryUnavailable;
+
+  /// No description provided for @recoveryNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get recoveryNetworkError;
+
+  /// No description provided for @recoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t complete your request. Try again.'**
+  String get recoveryFailed;
+
+  /// No description provided for @recoveryPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was reset. Sign in with your new password.'**
+  String get recoveryPasswordChanged;
+
   /// No description provided for @expeditionArchived.
   ///
   /// In en, this message translates to:

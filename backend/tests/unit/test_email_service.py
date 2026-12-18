@@ -191,7 +191,7 @@ def test_entire_request_has_a_deadline(settings, monkeypatch):
     async def stalled_request(request):
         await asyncio.Future()
 
-    monkeypatch.setattr(email_service, "_TOTAL_TIMEOUT_SECONDS", 0)
+    monkeypatch.setattr(email_service, "EMAIL_SEND_TIMEOUT_SECONDS", 0)
     service = BrevoEmailService(
         settings, transport=httpx.MockTransport(stalled_request)
     )

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
 import '../features/notifications/push_controller.dart';
 import '../features/auth/pending_registration_controller.dart';
+import '../features/auth/password_recovery_app_links.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
@@ -56,6 +58,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   ConnectivityService? _connection;
   OfflineCacheService? _cache;
   SessionGate? _gate;
+  PasswordRecoveryAppLinks? _recoveryAppLinks;
   int _seenRefreshRequests = 0;
   String? _lastUser;
   bool _syncRunning = false;
@@ -73,6 +76,12 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       _lastUser = _gate!.userId;
       _connection!.addListener(_connectionChanged);
       _gate!.addListener(_sessionChanged);
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        _recoveryAppLinks = PasswordRecoveryAppLinks(
+          ref.read(appRouterProvider),
+          _gate!,
+        )..start();
+      }
     });
   }
 
@@ -137,6 +146,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
 
   @override
   void dispose() {
+    _recoveryAppLinks?.dispose();
     _connection?.removeListener(_connectionChanged);
     _gate?.removeListener(_sessionChanged);
     super.dispose();

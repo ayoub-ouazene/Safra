@@ -125,6 +125,7 @@ class ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
+    CancelToken? cancelToken,
   }) => _request(
     path,
     (options) => _dio.post(
@@ -132,6 +133,7 @@ class ApiClient {
       data: data,
       queryParameters: queryParameters,
       options: options,
+      cancelToken: cancelToken,
     ),
     options: options,
   );
@@ -431,6 +433,19 @@ class ApiException implements Exception {
   final String? code;
   final Object? details;
   final String? requestId;
+
+  Map<String, String> get bodyFieldErrors {
+    final errors = details;
+    if (code != 'REQUEST_VALIDATION_FAILED' || errors is! List) return const {};
+    final fields = <String, String>{};
+    for (final error in errors.whereType<Map>()) {
+      if (error['location'] case ['body', final String field]) {
+        final type = error['type'];
+        if (type is String) fields[field] = type;
+      }
+    }
+    return fields;
+  }
 
   @override
   String toString() => message;

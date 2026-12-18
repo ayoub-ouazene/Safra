@@ -10,6 +10,96 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get recoveryForgotAction => 'Mot de passe oublié ?';
+
+  @override
+  String get recoveryForgotTitle => 'Vous avez oublié votre mot de passe ?';
+
+  @override
+  String get recoveryForgotInstructions =>
+      'Saisissez l’adresse e-mail que vous utilisez pour Safra.';
+
+  @override
+  String get recoverySendLink => 'Envoyer le lien de réinitialisation';
+
+  @override
+  String get recoverySending => 'Demande du lien de réinitialisation…';
+
+  @override
+  String get recoveryLinkRequested =>
+      'Si votre compte est éligible, nous vous enverrons un e-mail de réinitialisation. Consultez votre boîte de réception et vos courriers indésirables.';
+
+  @override
+  String recoveryResendIn(int seconds) {
+    return 'Renvoyer un lien dans $seconds s';
+  }
+
+  @override
+  String get recoveryBackToSignIn => 'Retour à la connexion';
+
+  @override
+  String get recoveryResetTitle => 'Réinitialisez votre mot de passe';
+
+  @override
+  String get recoveryResetInstructions =>
+      'Choisissez un nouveau mot de passe pour votre compte Safra.';
+
+  @override
+  String get recoveryNewPassword => 'Nouveau mot de passe';
+
+  @override
+  String get recoveryConfirmPassword => 'Confirmer le nouveau mot de passe';
+
+  @override
+  String get recoveryShowConfirmation =>
+      'Afficher la confirmation du mot de passe';
+
+  @override
+  String get recoveryHideConfirmation =>
+      'Masquer la confirmation du mot de passe';
+
+  @override
+  String get recoveryResetAction => 'Réinitialiser le mot de passe';
+
+  @override
+  String get recoveryResetting => 'Réinitialisation de votre mot de passe…';
+
+  @override
+  String get recoveryInvalidLink =>
+      'Ce lien de réinitialisation est invalide ou a expiré.';
+
+  @override
+  String get recoveryInvalidLinkInstructions =>
+      'Demandez un nouveau lien pour continuer.';
+
+  @override
+  String get recoveryRequestNewLink => 'Demander un nouveau lien';
+
+  @override
+  String get recoveryInvalidPassword =>
+      'Vérifiez votre nouveau mot de passe et réessayez.';
+
+  @override
+  String get recoveryInvalidInput =>
+      'Vérifiez les informations saisies et réessayez.';
+
+  @override
+  String get recoveryUnavailable =>
+      'La réinitialisation du mot de passe est temporairement indisponible. Réessayez plus tard.';
+
+  @override
+  String get recoveryNetworkError =>
+      'Vérifiez votre connexion Internet et réessayez.';
+
+  @override
+  String get recoveryFailed =>
+      'Nous n’avons pas pu traiter votre demande. Réessayez.';
+
+  @override
+  String get recoveryPasswordChanged =>
+      'Votre mot de passe a été réinitialisé. Connectez-vous avec votre nouveau mot de passe.';
+
+  @override
   String get expeditionArchived => 'Archivée';
 
   @override

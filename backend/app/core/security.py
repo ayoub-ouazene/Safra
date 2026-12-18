@@ -4,10 +4,9 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import jwt
+from app.core.config import get_settings
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
-
-from app.core.config import get_settings
 
 _password_hasher = PasswordHasher()
 
@@ -27,7 +26,7 @@ def hash_refresh_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def create_access_token(user_id: UUID) -> str:
+def create_access_token(user_id: UUID, password_session_version: UUID | None = None) -> str:
     settings = get_settings()
     now = datetime.now(UTC)
     payload = {
@@ -36,6 +35,8 @@ def create_access_token(user_id: UUID) -> str:
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
         "jti": secrets.token_urlsafe(16),
     }
+    if password_session_version is not None:
+        payload["pwd_ver"] = str(password_session_version)
     return jwt.encode(payload, settings.secret_key, algorithm=settings.access_token_algorithm)
 
 

@@ -10,6 +10,93 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get recoveryForgotAction => 'Forgot password?';
+
+  @override
+  String get recoveryForgotTitle => 'Forgot your password?';
+
+  @override
+  String get recoveryForgotInstructions =>
+      'Enter the email address you use for Safra.';
+
+  @override
+  String get recoverySendLink => 'Send reset link';
+
+  @override
+  String get recoverySending => 'Requesting a reset link…';
+
+  @override
+  String get recoveryLinkRequested =>
+      'If your account is eligible, we’ll send you a password reset email. Check your inbox and spam folder.';
+
+  @override
+  String recoveryResendIn(int seconds) {
+    return 'Send another link in $seconds s';
+  }
+
+  @override
+  String get recoveryBackToSignIn => 'Back to sign in';
+
+  @override
+  String get recoveryResetTitle => 'Reset your password';
+
+  @override
+  String get recoveryResetInstructions =>
+      'Choose a new password for your Safra account.';
+
+  @override
+  String get recoveryNewPassword => 'New password';
+
+  @override
+  String get recoveryConfirmPassword => 'Confirm new password';
+
+  @override
+  String get recoveryShowConfirmation => 'Show password confirmation';
+
+  @override
+  String get recoveryHideConfirmation => 'Hide password confirmation';
+
+  @override
+  String get recoveryResetAction => 'Reset password';
+
+  @override
+  String get recoveryResetting => 'Resetting your password…';
+
+  @override
+  String get recoveryInvalidLink =>
+      'This password reset link is invalid or has expired.';
+
+  @override
+  String get recoveryInvalidLinkInstructions =>
+      'Request a new link to continue.';
+
+  @override
+  String get recoveryRequestNewLink => 'Request a new link';
+
+  @override
+  String get recoveryInvalidPassword =>
+      'Check your new password and try again.';
+
+  @override
+  String get recoveryInvalidInput =>
+      'Check the information you entered and try again.';
+
+  @override
+  String get recoveryUnavailable =>
+      'Password recovery is temporarily unavailable. Try again later.';
+
+  @override
+  String get recoveryNetworkError =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get recoveryFailed => 'We couldn’t complete your request. Try again.';
+
+  @override
+  String get recoveryPasswordChanged =>
+      'Your password was reset. Sign in with your new password.';
+
+  @override
   String get expeditionArchived => 'Archived';
 
   @override
