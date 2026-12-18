@@ -2530,6 +2530,33 @@ class AppLocalizationsAr extends AppLocalizations {
       'تحقّق من بيانات التسجيل وحاول مجددًا.';
 
   @override
+  String get registrationConfirmRequired => 'أعد إدخال كلمة المرور';
+
+  @override
+  String get registrationBirthDateInvalid =>
+      'اختر تاريخ ميلاد صالحًا لا يتجاوز اليوم';
+
+  @override
+  String get registrationTravelerMinimumAge =>
+      'يجب أن يكون عمرك 18 عامًا على الأقل لإنشاء حساب.';
+
+  @override
+  String get registrationAgencyNameTooLong =>
+      'يجب ألا يتجاوز اسم الوكالة 180 حرفًا';
+
+  @override
+  String get registrationCityTooLong => 'يجب ألا يتجاوز اسم المدينة 120 حرفًا';
+
+  @override
+  String get registrationFieldInvalid => 'تحقّق من القيمة التي أدخلتها';
+
+  @override
+  String get registrationAccountInactive => 'هذا الحساب غير نشط.';
+
+  @override
+  String get registrationWilayaUnselected => 'لم تُحدّد ولاية';
+
+  @override
   String get registrationRateLimited =>
       'عدد الطلبات كبير جدًا. انتظر ثم حاول مجددًا.';
 

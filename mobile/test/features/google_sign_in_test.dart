@@ -224,6 +224,7 @@ void main() {
         final role = agency ? 'agency_owner' : 'traveler';
         final registrationPath =
             '/auth/google/register/${agency ? 'agency' : 'traveler'}';
+        var rejected = false;
         final backend = SessionBackend(
           (r) => switch (r.path) {
             '/auth/google' => (
@@ -232,6 +233,27 @@ void main() {
                 'error': {
                   'code': 'GOOGLE_REGISTRATION_REQUIRED',
                   'message': 'Register',
+                },
+              },
+            ),
+            _ when r.path == registrationPath && !rejected => (
+              422,
+              {
+                'error': {
+                  'code': 'REQUEST_VALIDATION_FAILED',
+                  'message': 'Raw backend message',
+                  'details': [
+                    {
+                      'location': [
+                        'body',
+                        agency ? 'contact_phone_e164' : 'date_of_birth',
+                      ],
+                      'type': agency
+                          ? 'value_error'
+                          : 'traveler_registration_minimum_age',
+                      'message': 'Raw validation error',
+                    },
+                  ],
                 },
               },
             ),
@@ -260,6 +282,19 @@ void main() {
         await tap(tester, 'Create an account');
         await tap(tester, 'Continue with Google');
         await tap(tester, agency ? 'Travel agency' : 'Traveler');
+        final submit = agency
+            ? 'Create agency account'
+            : 'Create traveler account';
+        final selectedEmail = find.widgetWithText(
+          TextField,
+          'test@example.com',
+        );
+        expect(tester.widget<TextField>(selectedEmail).readOnly, isTrue);
+        await tap(tester, submit);
+        expect(
+          backend.requests.where((r) => r.path == registrationPath),
+          isEmpty,
+        );
         if (agency) {
           await tester.enterText(
             find.widgetWithText(TextFormField, 'Agency name'),
@@ -274,27 +309,75 @@ void main() {
         await tester.enterText(phone, '0555123456');
         if (!agency) {
           await tap(tester, 'Choose date');
+          final picker = tester.widget<DatePickerDialog>(
+            find.byType(DatePickerDialog),
+          );
+          expect(picker.initialDate, picker.lastDate);
           await tap(tester, 'OK');
           await tap(tester, 'Wilaya of residence');
           await tap(tester, '16 - Algiers');
         }
-        await tap(
-          tester,
-          agency ? 'Create agency account' : 'Create traveler account',
+        await tap(tester, submit);
+        expect(
+          find.text(
+            agency
+                ? 'Enter a valid Algerian phone number'
+                : 'You must be at least 18 years old to create an account.',
+          ),
+          findsOneWidget,
         );
+        expect(find.text('Raw validation error'), findsNothing);
+        expect(tester.widget<TextField>(phone).controller!.text, '0555123456');
+        expect(
+          tester.widget<TextField>(selectedEmail).controller!.text,
+          'test@example.com',
+        );
+        expect(container.read(sessionGateProvider).state, SessionState.guest);
+        rejected = true;
+        if (agency) {
+          await tester.ensureVisible(phone);
+          await tester.enterText(phone, '00213 555 12 34 57');
+        } else {
+          final dateField = find.byWidgetPredicate(
+            (widget) =>
+                widget is InputDecorator &&
+                widget.decoration.labelText == 'Date of birth',
+          );
+          await tester.ensureVisible(dateField);
+          await tester.tap(dateField);
+          await tester.pumpAndSettle();
+          final dialog = find.byType(DatePickerDialog);
+          await tester.tap(find.byTooltip('Switch to input'));
+          await tester.pumpAndSettle();
+          await tester.enterText(
+            find.descendant(of: dialog, matching: find.byType(TextField)),
+            '03/12/1998',
+          );
+          await tap(tester, 'OK');
+          expect(
+            find.text(
+              'You must be at least 18 years old to create an account.',
+            ),
+            findsNothing,
+          );
+        }
+        await tap(tester, submit);
         expect(
           container.read(sessionGateProvider).state,
           agency ? SessionState.agency : SessionState.traveler,
         );
-        final request = backend.requests.singleWhere(
+        final requests = backend.requests.where(
           (r) => r.path == registrationPath,
         );
+        expect(requests, hasLength(2));
+        final request = requests.last;
         expect(
           request.data,
           containsPair('id_token', 'firebase-token-placeholder'),
         );
         expect(request.data, isNot(contains('password')));
         expect(request.data, isNot(contains('email')));
+        if (!agency) expect(request.data['date_of_birth'], '1998-03-12');
         expect(
           backend.requests.where((r) => r.path.startsWith('/auth/register')),
           isEmpty,

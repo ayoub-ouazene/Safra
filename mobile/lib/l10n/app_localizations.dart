@@ -4447,6 +4447,54 @@ abstract class AppLocalizations {
   /// **'Check your registration details and try again.'**
   String get registrationInvalidFields;
 
+  /// No description provided for @registrationConfirmRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password again'**
+  String get registrationConfirmRequired;
+
+  /// No description provided for @registrationBirthDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid date of birth that is today or earlier'**
+  String get registrationBirthDateInvalid;
+
+  /// No description provided for @registrationTravelerMinimumAge.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be at least 18 years old to create an account.'**
+  String get registrationTravelerMinimumAge;
+
+  /// No description provided for @registrationAgencyNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 180 characters for the agency name'**
+  String get registrationAgencyNameTooLong;
+
+  /// No description provided for @registrationCityTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 120 characters for the city'**
+  String get registrationCityTooLong;
+
+  /// No description provided for @registrationFieldInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the value you entered'**
+  String get registrationFieldInvalid;
+
+  /// No description provided for @registrationAccountInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not active.'**
+  String get registrationAccountInactive;
+
+  /// No description provided for @registrationWilayaUnselected.
+  ///
+  /// In en, this message translates to:
+  /// **'No wilaya selected'**
+  String get registrationWilayaUnselected;
+
   /// No description provided for @registrationRateLimited.
   ///
   /// In en, this message translates to:

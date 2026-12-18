@@ -1,7 +1,16 @@
-import re
-from datetime import datetime
-from typing import Literal
+from datetime import date, datetime
+from typing import Annotated, Literal
 from uuid import UUID
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+)
+from pydantic_core import PydanticCustomError
 
 from app.modules.profiles.schemas import (
     AgencyLocationDetails,
@@ -14,39 +23,57 @@ from app.modules.profiles.validation import (
     BirthDate,
     ProfileName,
     ResidenceWilaya,
+    algeria_today,
 )
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+def _validate_traveler_registration_age(birth_date: date) -> date:
+    today = algeria_today()
+    # Comparing calendar components puts February 29 after February 28
+    # even when the year of the eighteenth birthday is not a leap year.
+    if (birth_date.year, birth_date.month, birth_date.day) > (
+        today.year - 18,
+        today.month,
+        today.day,
+    ):
+        raise PydanticCustomError(
+            "traveler_registration_minimum_age",
+            "You must be at least 18 years old to create an account.",
+        )
+    return birth_date
+
+
+TravelerRegistrationBirthDate = Annotated[
+    BirthDate, AfterValidator(_validate_traveler_registration_age)
+]
 
 
 class TravelerRegistrationDetails(BaseModel):
     first_name: ProfileName
     last_name: ProfileName
     phone_e164: AlgerianPhone
-    date_of_birth: BirthDate
+    date_of_birth: TravelerRegistrationBirthDate
     home_wilaya_code: ResidenceWilaya
 
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
 
-    @model_validator(mode="after")
-    def check_display_name(self):
-        if len(self.full_name) > 160:
-            raise ValueError("Combined name must be at most 160 characters")
-        return self
+    @field_validator("last_name")
+    @classmethod
+    def check_display_name(cls, last_name: str, info: ValidationInfo) -> str:
+        first_name = info.data.get("first_name")
+        if first_name is not None and len(first_name) + 1 + len(last_name) > 160:
+            raise PydanticCustomError(
+                "registration_full_name_too_long",
+                "Combined name must be at most 160 characters",
+            )
+        return last_name
 
 
 class TravelerRegistration(TravelerRegistrationDetails):
-    email: str = Field(min_length=3, max_length=254)
+    email: ContactEmail
     password: str = Field(min_length=6, max_length=128, repr=False)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: str) -> str:
-        normalized = value.strip().lower()
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", normalized):
-            raise ValueError("Enter a valid email address")
-        return normalized
 
 
 class AgencyRegistrationDetails(AgencyLocationDetails):

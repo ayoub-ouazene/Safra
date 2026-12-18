@@ -14,6 +14,7 @@ import '../../providers/reservation_providers.dart';
 import 'auth_layout.dart';
 import 'pending_registration_controller.dart';
 import 'registration_copy.dart';
+import 'registration_validation.dart';
 import '../../data/models/email_registration_models.dart';
 import '../profile/traveler_contact_fields.dart';
 import '../../providers/api_providers.dart';
@@ -31,6 +32,7 @@ class RegisterTravelerPage extends ConsumerStatefulWidget {
 
 class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   final _formKey = GlobalKey<FormState>();
+  final _errorKey = GlobalKey();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
   final _phone = TextEditingController();
@@ -42,6 +44,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   bool _submitting = false;
   bool _showPassword = false;
   RegistrationIssue? _error;
+  final _fieldErrors = <RegistrationField, String>{};
   final _owner = Object();
   PendingRegistrationController? _registration;
   bool get _googleMode => widget.google != null;
@@ -81,11 +84,14 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   }
 
   Future<void> _submit() async {
-    if (_submitting || !_formKey.currentState!.validate()) return;
+    if (_submitting || !validateRegistrationForm(_formKey.currentState!)) {
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
       _googleError = null;
+      _fieldErrors.clear();
     });
     if (_googleMode) {
       await _submitGoogle(widget.google!);
@@ -111,14 +117,20 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
       ),
     );
     if (!mounted) return;
+    final failure = ref.read(pendingRegistrationProvider);
     setState(() {
       _submitting = false;
-      _error = opened ? null : ref.read(pendingRegistrationProvider).issue;
+      if (!opened) {
+        _error = failure.issue;
+        _fieldErrors.addAll(failure.fieldErrors);
+      }
     });
     if (opened) {
       _passwordController.clear();
       _confirmation.clear();
       context.push('/register/verify');
+    } else if (_error != null) {
+      scrollToRegistrationError(_errorKey);
     }
   }
 
@@ -150,20 +162,44 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
       ref.invalidate(myReservationsProvider);
       ref.invalidate(notificationsProvider);
     } on ApiException catch (error) {
-      if (attempt.isCurrent) setState(() => _googleError = error);
+      if (attempt.isCurrent) {
+        setState(() {
+          _googleError = error;
+          _fieldErrors.addAll(registrationFieldErrors(error));
+        });
+      }
     } catch (_) {
       if (attempt.isCurrent) {
         setState(
           () => _googleError = const ApiException(
             'Choose your Google account again.',
             null,
+            code: 'INVALID_GOOGLE_TOKEN',
           ),
         );
       }
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
+        if (_googleError != null) scrollToRegistrationError(_errorKey);
       }
+    }
+  }
+
+  String? _fieldError(RegistrationField field) {
+    final type = _fieldErrors[field];
+    return type == null ? null : field.errorText(context, type);
+  }
+
+  void _clearFieldError(RegistrationField field) {
+    if (_fieldErrors.containsKey(field)) {
+      setState(() {
+        _fieldErrors.remove(field);
+        if (_fieldErrors.isEmpty) {
+          _error = null;
+          _googleError = null;
+        }
+      });
     }
   }
 
@@ -174,11 +210,13 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
     subtitle: 'Create your traveler account to discover trips and keep every request in one place.',
     form: Form(
       key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_error != null || _googleError != null) ...[
             Text(
+              key: _errorKey,
               _googleError == null
                   ? registrationIssueText(context, _error!)
                   : googleRegistrationErrorText(context, _googleError!),
@@ -186,28 +224,52 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             ),
             const SizedBox(height: 16),
           ],
-          for (final (label, controller, hint) in [
-            ('First name', _firstName, AutofillHints.givenName),
-            ('Last name', _lastName, AutofillHints.familyName),
+          for (final (field, label, controller, hint) in [
+            (
+              RegistrationField.firstName,
+              'First name',
+              _firstName,
+              AutofillHints.givenName,
+            ),
+            (
+              RegistrationField.lastName,
+              'Last name',
+              _lastName,
+              AutofillHints.familyName,
+            ),
           ]) ...[
             TextFormField(
               controller: controller,
+              enabled: !_submitting,
+              onChanged: (_) {
+                _clearFieldError(field);
+                if (field == RegistrationField.firstName &&
+                    _fieldErrors[RegistrationField.lastName] ==
+                        'registration_full_name_too_long') {
+                  _clearFieldError(RegistrationField.lastName);
+                }
+              },
               textCapitalization: TextCapitalization.words,
               autofillHints: [hint],
               decoration: InputDecoration(
+                errorMaxLines: 3,
                 labelText: translateUi(context, label),
+                errorText: _fieldError(field),
                 prefixIcon: const Icon(Icons.person_outline),
               ),
               validator: (v) {
-                if (!hasNameLetter(v ?? '')) {
-                  return label == 'First name'
+                final value = (v ?? '').trim();
+                if (!hasNameLetter(value)) {
+                  return field == RegistrationField.firstName
                       ? context.l10n.enterFirstName
                       : context.l10n.enterLastName;
                 }
-                if ((_firstName.text.trim().runes.length +
-                        _lastName.text.trim().runes.length +
-                        1) >
-                    160) {
+                final length = field == RegistrationField.lastName
+                    ? _firstName.text.trim().runes.length +
+                          1 +
+                          value.runes.length
+                    : value.runes.length;
+                if (length > 160) {
                   return translateUi(
                     context,
                     'Use at most 160 characters for your full name',
@@ -220,21 +282,22 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
           ],
           TextFormField(
             controller: _emailController,
+            enabled: !_submitting,
+            onChanged: (_) => _clearFieldError(RegistrationField.email),
             readOnly: _googleMode,
             textDirection: TextDirection.ltr,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
+              errorMaxLines: 3,
               labelText: translateUi(context, 'Email address'),
+              errorText: _fieldError(RegistrationField.email),
               prefixIcon: Icon(Icons.mail_outline),
             ),
             validator: (value) =>
-                value == null ||
-                    value.trim().length > 254 ||
-                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(value.trim())
-                ? translateUi(context, 'Enter a valid email address')
+                !_googleMode && !isRegistrationEmail(value ?? '')
+                ? context.l10n.uiEnterAValidEmailAddress
                 : null,
           ),
           const SizedBox(height: 16),
@@ -242,17 +305,34 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             phone: _phone,
             birthDate: _birthDate,
             wilaya: _wilaya,
-            onDate: (date) => setState(() => _birthDate = date),
-            onWilaya: (code) => setState(() => _wilaya = code),
+            minimumAge: minimumTravelerRegistrationAge,
+            clock: ref.read(registrationClockProvider),
+            enabled: !_submitting,
+            phoneError: _fieldError(RegistrationField.phone),
+            birthDateError: _fieldError(RegistrationField.birthDate),
+            wilayaError: _fieldError(RegistrationField.homeWilaya),
+            onPhoneChanged: (_) => _clearFieldError(RegistrationField.phone),
+            onDate: (date) {
+              setState(() => _birthDate = date);
+              _clearFieldError(RegistrationField.birthDate);
+            },
+            onWilaya: (code) {
+              setState(() => _wilaya = code);
+              _clearFieldError(RegistrationField.homeWilaya);
+            },
           ),
           const SizedBox(height: 16),
           if (!_googleMode) ...[
             TextFormField(
               controller: _passwordController,
+              enabled: !_submitting,
+              onChanged: (_) => _clearFieldError(RegistrationField.password),
               obscureText: !_showPassword,
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
+                errorMaxLines: 3,
                 labelText: translateUi(context, 'Create password'),
+                errorText: _fieldError(RegistrationField.password),
                 helperText: translateUi(context, 'At least 6 characters'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
@@ -269,29 +349,25 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
                   ),
                 ),
               ),
-              validator: (value) {
-                if (value == null || value.runes.length < 6) {
-                  return translateUi(context, 'Use at least 6 characters');
-                }
-                if (value.runes.length > 128) {
-                  return translateUi(context, 'Use at most 128 characters');
-                }
-                return null;
-              },
+              validator: (value) =>
+                  registrationPasswordError(context, value ?? ''),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _confirmation,
+              enabled: !_submitting,
               obscureText: !_showPassword,
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
+                errorMaxLines: 3,
                 labelText: translateUi(context, 'Confirm password'),
                 prefixIcon: Icon(Icons.lock_outline),
               ),
-              validator: (v) =>
-                  v != _passwordController.text || (v ?? '').isEmpty
-                  ? translateUi(context, 'Passwords must match')
-                  : null,
+              validator: (value) => registrationConfirmationError(
+                context,
+                value ?? '',
+                _passwordController.text,
+              ),
             ),
           ],
           const SizedBox(height: 24),

@@ -1,16 +1,23 @@
 import pytest
+from conftest import install_registration, register_verified
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import get_settings
-from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
-from app.db.models import AgencyProfile, AuthIdentity, Base, TravelerProfile, User, UserSession
+from app.db.models import (
+    AgencyProfile,
+    AuthIdentity,
+    Base,
+    TravelerProfile,
+    User,
+    UserSession,
+)
+from app.main import app
 from app.modules.auth import service
 from app.modules.auth.google_identity import GoogleIdentity
-from app.main import app
 
 
 @pytest.fixture
@@ -220,7 +227,7 @@ def test_registered_profile_survives_login_and_patch(client, traveler_payload):
     ) == ("Test Traveler", "+213555123456", "1998-03-12", "16")
     patch = {
         "phone_e164": "021123456",
-        "date_of_birth": "2000-02-29",
+        "date_of_birth": "2020-02-29",
         "home_wilaya_code": "58",
     }
     assert client.patch(path, headers=login(), json=patch).status_code == 200

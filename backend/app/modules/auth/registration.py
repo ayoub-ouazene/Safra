@@ -7,6 +7,12 @@ from hmac import compare_digest
 from secrets import token_urlsafe
 from uuid import UUID, uuid4
 
+from pydantic import TypeAdapter, ValidationError
+from sqlalchemy import select, update
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, sessionmaker
+from starlette.concurrency import run_in_threadpool
+
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.core.security import hash_password
@@ -19,6 +25,7 @@ from app.modules.auth.schemas import (
     RegistrationStarted,
     RegistrationStatus,
     TravelerRegistration,
+    TravelerRegistrationBirthDate,
     TravelerRegistrationDetails,
 )
 from app.modules.auth.service import (
@@ -38,15 +45,11 @@ from app.modules.email_otp.contracts import (
 from app.modules.email_otp.limits import lock_buckets, normalize_ip
 from app.modules.email_otp.security import rate_key, scope_key
 from app.modules.email_otp.service import EmailOtpService
-from pydantic import ValidationError
-from sqlalchemy import select, update
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session, sessionmaker
-from starlette.concurrency import run_in_threadpool
 
 _LIFETIME = timedelta(minutes=20)
 _CONTINUATION_PATTERN = re.compile(r"[A-Za-z0-9_-]{43}")
 _DELIVERY_OUTCOMES = {OtpErrorCode.DELIVERY_FAILED, OtpErrorCode.DELIVERY_UNCERTAIN}
+_TRAVELER_BIRTH_DATE = TypeAdapter(TravelerRegistrationBirthDate)
 
 
 @dataclass(frozen=True, repr=False)
@@ -80,6 +83,16 @@ def _target(pending: PendingRegistration) -> OtpTarget:
         OtpPurpose.REGISTRATION,
         OtpContext(OtpContextKind.REGISTRATION, pending.id),
     )
+
+
+def _has_invalid_traveler_birth_date(pending: PendingRegistration) -> bool:
+    if pending.account_type != "traveler" or pending.role_data is None:
+        return False
+    try:
+        _TRAVELER_BIRTH_DATE.validate_python(pending.role_data.get("date_of_birth"))
+    except ValidationError:
+        return True
+    return False
 
 
 def _inactive(state: str) -> AppError:
@@ -297,7 +310,7 @@ class RegistrationService:
                 status.state = "completed"
             elif row.cancelled_at is not None:
                 status.state = "cancelled"
-            elif now >= expires_at:
+            elif now >= expires_at or _has_invalid_traveler_birth_date(row):
                 status.state = "expired"
             else:
                 challenge = db.scalar(

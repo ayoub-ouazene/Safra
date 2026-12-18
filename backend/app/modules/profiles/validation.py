@@ -2,8 +2,9 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Annotated
 
-from app.modules.trips.catalog import wilayas_by_code
 from pydantic import AfterValidator, BeforeValidator, StringConstraints
+
+from app.modules.trips.catalog import wilayas_by_code
 
 
 def normalize_phone(value: str) -> str:
@@ -23,8 +24,12 @@ def validate_wilaya(code: str) -> str:
     return code
 
 
+def algeria_today() -> date:
+    return datetime.now(timezone(timedelta(hours=1))).date()
+
+
 def validate_birth_date(value: date) -> date:
-    if value > datetime.now(timezone(timedelta(hours=1))).date():
+    if value > algeria_today():
         raise ValueError("Date of birth cannot be in the future")
     return value
 
