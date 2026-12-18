@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.util.Base64
 import org.gradle.api.GradleException
 
 plugins {
@@ -16,10 +17,31 @@ if (keystorePropertiesFile.isFile) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+val officialRecoveryHost = "safra-travel-dz.vercel.app"
+val flutterDefines = providers.gradleProperty("dart-defines").orNull.orEmpty()
+    .split(',')
+    .filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+    .associate { it.substringBefore('=') to it.substringAfter('=', "") }
+val testRecoveryHost = flutterDefines["SAFRA_RECOVERY_TEST_HOST"]
+if (testRecoveryHost != null) {
+    val dnsHost = Regex("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\\.[a-z]{2,63}")
+    require(testRecoveryHost.length <= 253 && dnsHost.matches(testRecoveryHost) && testRecoveryHost != officialRecoveryHost) {
+        "SAFRA_RECOVERY_TEST_HOST must be a separate staging hostname without a scheme, path, or port."
+    }
+    require(flutterDefines["SAFRA_API_URL"] == "http://127.0.0.1:8005/api/v1") {
+        "An App Links staging build must use the isolated loopback API on port 8005."
+    }
+}
+
 android {
     namespace = "com.safra.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        resValues = true
+    }
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -40,6 +62,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        val recoveryHost = testRecoveryHost ?: officialRecoveryHost
+        manifestPlaceholders["safraRecoveryHost"] = recoveryHost
+        resValue("string", "safra_recovery_host", recoveryHost)
+        manifestPlaceholders["safraApplicationLabel"] =
+            if (testRecoveryHost == null) "@string/app_name" else "Safra Recovery Test"
+        manifestPlaceholders["safraNetworkSecurityConfig"] =
+            if (testRecoveryHost == null) "@null" else "@xml/recovery_test_network_security"
     }
 
     signingConfigs {

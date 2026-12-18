@@ -160,6 +160,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   @override
   void dispose() {
     _forgetCredentials();
+    widget.entry.close();
     _password.dispose();
     _confirmation.dispose();
     super.dispose();

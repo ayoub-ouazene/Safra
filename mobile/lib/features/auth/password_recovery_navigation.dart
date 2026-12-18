@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 
 const forgotPasswordPath = '/forgot-password';
@@ -15,6 +17,7 @@ final class PasswordResetEntry {
   PasswordResetEntry._(this._token);
 
   static final _format = RegExp(r'^[A-Za-z0-9_-]{43}$');
+  final _closed = Completer<void>();
   String? _token;
 
   static PasswordResetEntry? fromToken(String value) =>
@@ -24,11 +27,29 @@ final class PasswordResetEntry {
 
   String? takeToken() {
     final token = _token;
-    _token = null;
+    discard();
     return token;
   }
 
+  void discard() => _token = null;
+
+  void close() {
+    discard();
+    if (!_closed.isCompleted) _closed.complete();
+  }
+
   Future<void> open(GoRouter router) async {
-    await router.push<void>(resetPasswordPath, extra: this);
+    try {
+      // An imperative push completes on pop. The page also closes this entry
+      // when go() replaces the stack without completing the push future.
+      unawaited(
+        router
+            .push<void>(resetPasswordPath, extra: this)
+            .then<void>((_) => close(), onError: (Object _) => close()),
+      );
+      await _closed.future;
+    } finally {
+      close();
+    }
   }
 }
