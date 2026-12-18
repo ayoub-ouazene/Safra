@@ -31,6 +31,7 @@ class RecordingApiClient extends ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
+    CancelToken? cancelToken,
   }) async {
     lastPath = path;
     lastData = data;

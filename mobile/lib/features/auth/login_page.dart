@@ -16,12 +16,19 @@ import '../../providers/profile_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../providers/notification_providers.dart';
 import 'google_auth_service.dart';
+import 'password_recovery_navigation.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key, this.google, this.registrationComplete = false});
+  const LoginPage({
+    super.key,
+    this.google,
+    this.registrationComplete = false,
+    this.passwordResetComplete = false,
+  });
 
   final GoogleSelection? google;
   final bool registrationComplete;
+  final bool passwordResetComplete;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -128,6 +135,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
             const SizedBox(height: 16),
           ],
+          if (widget.passwordResetComplete) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.l10n.recoveryPasswordChanged,
+                style: SafraTypography.body,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (_error != null) ...[
             _ErrorBanner(message: _error!),
             const SizedBox(height: 16),
@@ -177,7 +194,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ? translateUi(context, 'Enter your password')
                 : null,
           ),
-          const SizedBox(height: 24),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: _submitting
+                  ? null
+                  : () {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      context.push<void>(
+                        forgotPasswordPath,
+                        extra: PasswordRecoveryPrefill(
+                          _emailController.text.trim(),
+                        ),
+                      );
+                    },
+              child: Text(context.l10n.recoveryForgotAction),
+            ),
+          ),
+          const SizedBox(height: 8),
           ElevatedButton(
             onPressed: _submitting ? null : _submit,
             child: _submitting

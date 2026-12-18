@@ -111,6 +111,47 @@ class AuthRepository {
     followRedirects: false,
   );
 
+  Future<void> requestPasswordReset({
+    required String email,
+    required String locale,
+    required CancelToken cancelToken,
+  }) => _recoverPassword(
+    '/auth/password-reset/request',
+    {'email': email, 'locale': locale},
+    expectedStatus: 202,
+    cancelToken: cancelToken,
+  );
+
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+    required CancelToken cancelToken,
+  }) => _recoverPassword(
+    '/auth/password-reset/confirm',
+    {'token': token, 'new_password': newPassword},
+    expectedStatus: 204,
+    cancelToken: cancelToken,
+  );
+
+  Future<void> _recoverPassword(
+    String path,
+    Map<String, String> body, {
+    required int expectedStatus,
+    required CancelToken cancelToken,
+  }) async {
+    final response = await _client.post(
+      path,
+      data: body,
+      options: _registrationOptions().copyWith(
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+      cancelToken: cancelToken,
+    );
+    if (response.statusCode != expectedStatus) {
+      throw const ApiException('Unexpected password recovery response.', 503);
+    }
+  }
+
   String _registrationPath(String id) =>
       '/auth/registrations/${Uri.encodeComponent(id)}';
 

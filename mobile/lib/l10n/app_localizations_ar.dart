@@ -10,6 +10,91 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get recoveryForgotAction => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get recoveryForgotTitle => 'هل نسيت كلمة مرورك؟';
+
+  @override
+  String get recoveryForgotInstructions =>
+      'أدخل عنوان البريد الإلكتروني الذي تستخدمه لحسابك على سفرة.';
+
+  @override
+  String get recoverySendLink => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get recoverySending => 'جارٍ طلب رابط إعادة التعيين…';
+
+  @override
+  String get recoveryLinkRequested =>
+      'إذا كان حسابك مؤهلًا، فسنرسل إليك رسالة لإعادة تعيين كلمة المرور. تحقق من صندوق الوارد ومجلد البريد غير المرغوب فيه.';
+
+  @override
+  String recoveryResendIn(int seconds) {
+    return 'أرسل رابطًا آخر بعد $seconds ث';
+  }
+
+  @override
+  String get recoveryBackToSignIn => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get recoveryResetTitle => 'أعد تعيين كلمة مرورك';
+
+  @override
+  String get recoveryResetInstructions =>
+      'اختر كلمة مرور جديدة لحسابك على سفرة.';
+
+  @override
+  String get recoveryNewPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get recoveryConfirmPassword => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get recoveryShowConfirmation => 'إظهار تأكيد كلمة المرور';
+
+  @override
+  String get recoveryHideConfirmation => 'إخفاء تأكيد كلمة المرور';
+
+  @override
+  String get recoveryResetAction => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get recoveryResetting => 'جارٍ إعادة تعيين كلمة المرور…';
+
+  @override
+  String get recoveryInvalidLink =>
+      'رابط إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية.';
+
+  @override
+  String get recoveryInvalidLinkInstructions => 'اطلب رابطًا جديدًا للمتابعة.';
+
+  @override
+  String get recoveryRequestNewLink => 'طلب رابط جديد';
+
+  @override
+  String get recoveryInvalidPassword =>
+      'تحقق من كلمة المرور الجديدة وحاول مرة أخرى.';
+
+  @override
+  String get recoveryInvalidInput =>
+      'تحقق من المعلومات التي أدخلتها وحاول مرة أخرى.';
+
+  @override
+  String get recoveryUnavailable =>
+      'إعادة تعيين كلمة المرور غير متاحة مؤقتًا. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get recoveryNetworkError => 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get recoveryFailed => 'تعذّر إكمال طلبك. حاول مرة أخرى.';
+
+  @override
+  String get recoveryPasswordChanged =>
+      'أُعيد تعيين كلمة مرورك. سجّل الدخول باستخدام كلمة المرور الجديدة.';
+
+  @override
   String get expeditionArchived => 'مؤرشفة';
 
   @override

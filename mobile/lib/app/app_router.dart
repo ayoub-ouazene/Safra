@@ -8,6 +8,8 @@ import '../features/agency/presentation/agency_pages.dart';
 import '../features/auth/account_type_page.dart';
 import '../features/auth/auth_method_page.dart';
 import '../features/auth/login_page.dart';
+import '../features/auth/password_recovery_navigation.dart';
+import '../features/auth/password_recovery_pages.dart';
 import '../features/auth/google_auth_service.dart';
 import '../features/auth/register_agency_page.dart';
 import '../features/auth/register_traveler_page.dart';
@@ -95,6 +97,10 @@ GoRouter buildAppRouter(
     refreshListenable: Listenable.merge([gate, resumeRegistration]),
     redirect: (context, state) {
       final path = state.uri.path;
+      if (path == resetPasswordPath) {
+        return state.extra is PasswordResetEntry ? null : forgotPasswordPath;
+      }
+      if (path == forgotPasswordPath) return null;
       final agencyRoute = _isAgencyRoute(path);
       final travelerRoute = _isTravelerRoute(path);
       final publicAuthRoute =
@@ -208,8 +214,29 @@ GoRouter buildAppRouter(
             google: state.extra as GoogleSelection?,
             registrationComplete:
                 state.uri.queryParameters['registrationComplete'] == '1',
+            passwordResetComplete:
+                state.uri.queryParameters['passwordResetComplete'] == '1',
           ),
         ),
+      ),
+      GoRoute(
+        path: forgotPasswordPath,
+        pageBuilder: (context, state) => _pageTransition(
+          key: state.pageKey,
+          child: ForgotPasswordPage(
+            prefill: state.extra as PasswordRecoveryPrefill?,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: resetPasswordPath,
+        pageBuilder: (context, state) {
+          final entry = state.extra as PasswordResetEntry;
+          return _pageTransition(
+            key: state.pageKey,
+            child: ResetPasswordPage(key: ObjectKey(entry), entry: entry),
+          );
+        },
       ),
       GoRoute(
         path: '/register',

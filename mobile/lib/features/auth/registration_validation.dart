@@ -113,21 +113,10 @@ Map<RegistrationField, String> registrationFieldErrors(Object error) {
   if (error.code == 'REGISTRATION_EMAIL_INVALID') {
     return const {RegistrationField.email: 'value_error'};
   }
-  final details = error.details;
-  if (error.code != 'REQUEST_VALIDATION_FAILED' || details is! List) {
-    return const {};
-  }
-  final fields = <RegistrationField, String>{};
-  for (final detail in details.whereType<Map>()) {
-    final location = detail['location'];
-    final type = detail['type'];
-    if (location is! List || location.length != 2 || location.first != 'body') {
-      continue;
-    }
-    final field = _fieldsByApiName[location.last];
-    if (field != null && type is String) fields[field] = type;
-  }
-  return fields;
+  return {
+    for (final entry in error.bodyFieldErrors.entries)
+      if (_fieldsByApiName[entry.key] case final field?) field: entry.value,
+  };
 }
 
 bool validateRegistrationForm(FormState form) {
