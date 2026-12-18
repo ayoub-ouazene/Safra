@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     email_otp_issue_global_limit_per_day: int | str = 300
     email_otp_failure_limit_per_hour: int | str = 5
     email_otp_failure_ip_limit_per_hour: int | str = 30
+    password_reset_website_origin: str = ""
     access_token_expire_minutes: int = Field(default=15, ge=1, le=1440)
     refresh_token_expire_days: int = Field(default=30, ge=1, le=365)
     access_token_algorithm: str = "HS256"

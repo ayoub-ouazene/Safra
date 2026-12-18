@@ -2,16 +2,6 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import (
-    AfterValidator,
-    BaseModel,
-    ConfigDict,
-    Field,
-    ValidationInfo,
-    field_validator,
-)
-from pydantic_core import PydanticCustomError
-
 from app.modules.profiles.schemas import (
     AgencyLocationDetails,
     AgencyName,
@@ -25,6 +15,15 @@ from app.modules.profiles.validation import (
     ResidenceWilaya,
     algeria_today,
 )
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+)
+from pydantic_core import PydanticCustomError
 
 
 def _validate_traveler_registration_age(birth_date: date) -> date:
@@ -46,6 +45,7 @@ def _validate_traveler_registration_age(birth_date: date) -> date:
 TravelerRegistrationBirthDate = Annotated[
     BirthDate, AfterValidator(_validate_traveler_registration_age)
 ]
+RegistrationPassword = Annotated[str, Field(min_length=6, max_length=128)]
 
 
 class TravelerRegistrationDetails(BaseModel):
@@ -73,7 +73,7 @@ class TravelerRegistrationDetails(BaseModel):
 
 class TravelerRegistration(TravelerRegistrationDetails):
     email: ContactEmail
-    password: str = Field(min_length=6, max_length=128, repr=False)
+    password: RegistrationPassword = Field(repr=False)
 
 
 class AgencyRegistrationDetails(AgencyLocationDetails):
@@ -83,7 +83,7 @@ class AgencyRegistrationDetails(AgencyLocationDetails):
 
 class AgencyRegistration(AgencyRegistrationDetails):
     email: ContactEmail
-    password: str = Field(min_length=6, max_length=128, repr=False)
+    password: RegistrationPassword = Field(repr=False)
 
 
 class RegistrationChallenge(BaseModel):
@@ -153,6 +153,24 @@ class LoginRequest(BaseModel):
 
 class RefreshRequest(BaseModel):
     refresh_token: str = Field(min_length=32, max_length=256)
+
+
+class PasswordResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: ContactEmail = Field(repr=False)
+    locale: str = Field(default="en", max_length=32)
+
+
+class PasswordResetRequested(BaseModel):
+    message: str = "If the account is eligible, a password reset email will be sent."
+
+
+class PasswordResetConfirm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(repr=False, max_length=256)
+    new_password: RegistrationPassword = Field(repr=False)
 
 
 class AuthResponse(BaseModel):

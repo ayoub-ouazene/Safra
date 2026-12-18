@@ -3,8 +3,10 @@ from typing import Annotated
 
 from app.core.config import get_settings
 from app.core.dependencies import get_current_user
+from app.core.errors import AppError
 from app.db.models import User
 from app.db.session import SessionLocal, get_db
+from app.modules.auth.password_reset import PasswordResetService
 from app.modules.auth.registration import RegistrationService
 from app.modules.auth.schemas import (
     AgencyRegistration,
@@ -13,6 +15,9 @@ from app.modules.auth.schemas import (
     GoogleTokenRequest,
     GoogleTravelerRegistration,
     LoginRequest,
+    PasswordResetConfirm,
+    PasswordResetRequest,
+    PasswordResetRequested,
     RefreshRequest,
     RegistrationResend,
     RegistrationStarted,
@@ -30,6 +35,7 @@ from app.modules.auth.service import (
 )
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -41,6 +47,42 @@ def get_registration_service() -> RegistrationService:
 
 
 Registration = Annotated[RegistrationService, Depends(get_registration_service)]
+
+
+def get_password_reset_service() -> PasswordResetService:
+    return PasswordResetService(get_settings(), SessionLocal)
+
+
+PasswordRecovery = Annotated[PasswordResetService, Depends(get_password_reset_service)]
+
+
+@router.post("/password-reset/request", status_code=202)
+async def request_password_reset(
+    payload: PasswordResetRequest,
+    request: Request,
+    response: Response,
+    recovery: PasswordRecovery,
+) -> PasswordResetRequested:
+    response.headers["Cache-Control"] = "no-store"
+    await recovery.request(
+        payload.email, payload.locale, request.client.host if request.client else None
+    )
+    return PasswordResetRequested()
+
+
+@router.post("/password-reset/confirm", status_code=204)
+def confirm_password_reset(
+    payload: PasswordResetConfirm, recovery: PasswordRecovery
+) -> Response:
+    try:
+        recovery.confirm(payload.token, payload.new_password)
+    except SQLAlchemyError:
+        raise AppError(
+            "DATABASE_UNAVAILABLE",
+            "The data service is temporarily unavailable. Please retry.",
+            status_code=503,
+        ) from None
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
 def _start_request(
@@ -147,28 +189,28 @@ def cancel_registration(
 
 @router.post("/login", response_model=AuthResponse)
 def login_route(
-    payload: LoginRequest, db: Session = Depends(get_db)
+    payload: LoginRequest, db: Annotated[Session, Depends(get_db)]
 ) -> dict[str, object]:
     return login(db, payload.email, payload.password, payload.google_id_token)
 
 
 @router.post("/google", response_model=AuthResponse)
 def google_login_route(
-    payload: GoogleTokenRequest, db: Session = Depends(get_db)
+    payload: GoogleTokenRequest, db: Annotated[Session, Depends(get_db)]
 ) -> dict[str, object]:
     return google_login(db, payload.id_token)
 
 
 @router.post("/google/register/traveler", response_model=AuthResponse, status_code=201)
 def google_register_traveler_route(
-    payload: GoogleTravelerRegistration, db: Session = Depends(get_db)
+    payload: GoogleTravelerRegistration, db: Annotated[Session, Depends(get_db)]
 ) -> dict[str, object]:
     return google_register_traveler(db, payload)
 
 
 @router.post("/google/register/agency", response_model=AuthResponse, status_code=201)
 def google_register_agency_route(
-    payload: GoogleAgencyRegistration, db: Session = Depends(get_db)
+    payload: GoogleAgencyRegistration, db: Annotated[Session, Depends(get_db)]
 ) -> dict[str, object]:
     return google_register_agency(db, payload)
 
@@ -189,7 +231,7 @@ def logout_route(
 
 
 @router.get("/session")
-def session_route(user: User = Depends(get_current_user)) -> dict[str, str]:
+def session_route(user: Annotated[User, Depends(get_current_user)]) -> dict[str, str]:
     session = {
         "user_id": str(user.id),
         "account_type": user.account_type,

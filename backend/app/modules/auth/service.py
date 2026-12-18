@@ -40,7 +40,7 @@ def _issue_session(db: Session, user: User) -> dict[str, object]:
         created_at=now,
     )
     db.add(session)
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user.id, user.password_session_version)
     return {
         "access_token": access_token,
         "refresh_token": refresh_token,
@@ -208,9 +208,30 @@ def login(
         raise AppError(
             "ACCOUNT_SUSPENDED", "This account is not active.", status_code=403
         )
+    password_hash = user.password_hash
     try:
-        if google_id_token is not None:
-            _link_google(db, user, verify_google_token(google_id_token))
+        identity = (
+            verify_google_token(google_id_token)
+            if google_id_token is not None
+            else None
+        )
+        user = db.get(User, user.id, populate_existing=True, with_for_update=True)
+        if (
+            user is None
+            or user.deleted_at is not None
+            or user.password_hash != password_hash
+        ):
+            raise AppError(
+                "INVALID_CREDENTIALS",
+                "Email or password is incorrect.",
+                status_code=401,
+            )
+        if user.account_status != "active":
+            raise AppError(
+                "ACCOUNT_SUSPENDED", "This account is not active.", status_code=403
+            )
+        if identity is not None:
+            _link_google(db, user, identity)
         response = _login_session(db, user)
         db.commit()
     except IntegrityError as error:
@@ -321,7 +342,7 @@ def google_login(db: Session, id_token: str) -> dict[str, object]:
         )
     # The established subject owns the account even if Google now returns a
     # different email. Changes to the Safra email require separate proof.
-    user = db.get(User, link.user_id)
+    user = db.get(User, link.user_id, populate_existing=True, with_for_update=True)
     if user is None or user.deleted_at is not None:
         raise AppError(
             "INVALID_GOOGLE_TOKEN",
@@ -395,14 +416,27 @@ def google_register_agency(
 
 
 def rotate_refresh_token(db: Session, raw_token: str) -> dict[str, object]:
-    now = datetime.now(UTC)
+    token_hash = hash_refresh_token(raw_token)
+    active_session = (
+        UserSession.refresh_token_hash == token_hash,
+        UserSession.revoked_at.is_(None),
+    )
+    user_id = db.scalar(
+        select(UserSession.user_id).where(
+            *active_session, UserSession.expires_at > datetime.now(UTC)
+        )
+    )
+    if user_id is None:
+        raise AppError(
+            "INVALID_REFRESH_TOKEN",
+            "Refresh token is invalid or expired.",
+            status_code=401,
+        )
+    # Use the same lock order as password recovery before issuing a session.
+    user = db.get(User, user_id, populate_existing=True, with_for_update=True)
     session = db.scalar(
         select(UserSession)
-        .where(
-            UserSession.refresh_token_hash == hash_refresh_token(raw_token),
-            UserSession.revoked_at.is_(None),
-            UserSession.expires_at > now,
-        )
+        .where(*active_session, UserSession.expires_at > datetime.now(UTC))
         .with_for_update()
     )
     if session is None:
@@ -411,7 +445,7 @@ def rotate_refresh_token(db: Session, raw_token: str) -> dict[str, object]:
             "Refresh token is invalid or expired.",
             status_code=401,
         )
-    user = db.scalar(select(User).where(User.id == session.user_id))
+    now = datetime.now(UTC)
     if user is None or user.account_status != "active" or user.deleted_at is not None:
         session.revoked_at = now
         db.commit()

@@ -41,6 +41,7 @@ class User(Base):
     phone_e164: Mapped[str | None] = mapped_column(String(20))
     phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     password_hash: Mapped[str | None] = mapped_column(Text)
+    password_session_version: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
     account_status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="active")
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

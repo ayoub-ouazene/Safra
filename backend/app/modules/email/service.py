@@ -9,7 +9,7 @@ from email_validator import EmailNotValidError, validate_email
 
 _SEND_URL = "https://api.brevo.com/v3/smtp/email"
 _HTTP_TIMEOUT = httpx.Timeout(5.0, connect=3.0)
-_TOTAL_TIMEOUT_SECONDS = 10.0
+EMAIL_SEND_TIMEOUT_SECONDS = 10.0
 
 
 class EmailErrorCode(StrEnum):
@@ -120,13 +120,16 @@ class BrevoEmailService:
             )
         ):
             raise EmailDeliveryError(EmailErrorCode.INVALID_RECIPIENT)
-        recipient = {"email": address}
+        recipient: dict[str, str | bool] = {"email": address}
         if recipient_name and recipient_name.strip():
             recipient["name"] = recipient_name.strip()
+        if content.disable_tracking:
+            recipient["contactPixelTrackingConsent"] = False
+            recipient["removeTrackingPixel"] = True
 
         try:
             async with (
-                asyncio.timeout(_TOTAL_TIMEOUT_SECONDS),
+                asyncio.timeout(EMAIL_SEND_TIMEOUT_SECONDS),
                 httpx.AsyncClient(
                     timeout=_HTTP_TIMEOUT,
                     transport=self._transport,
