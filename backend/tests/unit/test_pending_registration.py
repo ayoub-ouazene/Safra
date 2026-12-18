@@ -1,24 +1,35 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
-from app.core.config import get_settings
-from app.core.dependencies import get_db
-from app.core.security import verify_password
-from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
-from app.db.models_email_otp import EmailOtpChallenge
-from app.db.models_registration import PendingRegistration
-from app.main import app
-from app.modules.auth.router import get_registration_service
-from app.modules.auth.schemas import TravelerRegistration
-from app.modules.email.service import EmailErrorCode
-from app.modules.email_otp.contracts import EmailOtpError, OtpErrorCode
 from conftest import install_registration, register_verified
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
+
+from app.core.config import get_settings
+from app.core.dependencies import get_db
+from app.core.security import verify_password
+from app.db.models import (
+    AgencyProfile,
+    AuthIdentity,
+    Base,
+    TravelerProfile,
+    User,
+    UserSession,
+)
+from app.db.models_email_otp import EmailOtpChallenge
+from app.db.models_registration import PendingRegistration
+from app.main import app
+from app.modules.auth import service as auth_service
+from app.modules.auth.google_identity import GoogleIdentity
+from app.modules.auth.router import get_registration_service
+from app.modules.auth.schemas import TravelerRegistration
+from app.modules.email.service import EmailErrorCode
+from app.modules.email_otp.contracts import EmailOtpError, OtpErrorCode
+from app.modules.profiles import validation as profile_validation
 
 _BASE = "/api/v1/auth"
 _PASSWORD = "local-only-registration-test"
@@ -58,6 +69,7 @@ def registration(tmp_path, monkeypatch):
         engine,
         tables=[
             User.__table__,
+            AuthIdentity.__table__,
             TravelerProfile.__table__,
             AgencyProfile.__table__,
             UserSession.__table__,
@@ -120,6 +132,222 @@ def _counts(factory):
         ]
 
 
+@pytest.fixture
+def freeze_birth_date_clock(monkeypatch):
+    def freeze(reference):
+        instant = datetime.fromisoformat(reference).replace(tzinfo=UTC)
+
+        class FrozenDateTime(datetime):
+            @classmethod
+            def now(cls, tz):
+                return instant.astimezone(tz)
+
+        monkeypatch.setattr(profile_validation, "datetime", FrozenDateTime)
+
+    return freeze
+
+
+@pytest.mark.parametrize("google", [False, True], ids=["email", "google"])
+@pytest.mark.parametrize(
+    ("reference", "birth_date", "valid", "age_error"),
+    [
+        pytest.param("2026-12-17T23:15:00", "2026-12-18", False, True, id="today"),
+        pytest.param("2026-12-17T23:15:00", "2015-05-10", False, True, id="underage"),
+        pytest.param("2026-12-17T23:15:00", "2008-12-18", True, False, id="birthday"),
+        pytest.param("2026-12-17T23:15:00", "2008-12-19", False, True, id="tomorrow"),
+        pytest.param("2026-12-17T23:15:00", "2008-12-17", True, False, id="yesterday"),
+        pytest.param("2026-12-17T23:15:00", "1900-01-01", True, False, id="older"),
+        pytest.param("2026-12-17T23:15:00", "2026-12-19", False, False, id="future"),
+        pytest.param("2026-12-17T23:15:00", "2008-02-30", False, False, id="invalid"),
+        pytest.param("2026-02-28T11:00:00", "2008-02-29", False, True, id="leap-feb28"),
+        pytest.param("2026-03-01T11:00:00", "2008-02-29", True, False, id="leap-mar1"),
+        pytest.param(
+            "2028-02-29T11:00:00", "2010-02-28", True, False, id="feb29-older"
+        ),
+        pytest.param(
+            "2028-02-29T11:00:00", "2010-03-01", False, True, id="feb29-younger"
+        ),
+    ],
+)
+def test_traveler_registration_minimum_age(
+    registration,
+    monkeypatch,
+    freeze_birth_date_clock,
+    google,
+    reference,
+    birth_date,
+    valid,
+    age_error,
+):
+    client, factory, mailbox, _ = registration
+    freeze_birth_date_clock(reference)
+    payload = {**_TRAVELER, "date_of_birth": birth_date}
+    path = f"{_BASE}/register/traveler"
+    if google:
+        del payload["email"]
+        del payload["password"]
+        payload["id_token"] = "fixture-only-google-token"
+        path = f"{_BASE}/google/register/traveler"
+
+        def verify_google_token(_):
+            assert valid, (
+                "Age and date validation must run before Firebase verification"
+            )
+            return GoogleIdentity("age-fixture-uid", "agefixture@gmail.com")
+
+        monkeypatch.setattr(auth_service, "verify_google_token", verify_google_token)
+
+    response = client.post(path, json=payload)
+    if not valid:
+        assert response.status_code == 422
+        error = response.json()["error"]
+        assert error["code"] == "REQUEST_VALIDATION_FAILED"
+        detail = error["details"][0]
+        assert detail["location"] == ["body", "date_of_birth"]
+        assert (detail["type"] == "traveler_registration_minimum_age") == age_error
+        assert mailbox.messages == {}
+        assert _counts(factory) == [0, 0, 0, 0]
+        with factory() as db:
+            assert db.scalar(select(func.count()).select_from(PendingRegistration)) == 0
+            assert db.scalar(select(func.count()).select_from(EmailOtpChallenge)) == 0
+        return
+
+    if google:
+        assert response.status_code == 201
+        assert mailbox.messages == {}
+    else:
+        assert response.status_code == 202
+        assert _counts(factory) == [0, 0, 0, 0]
+        info = response.json()
+        verified = _verify(
+            client,
+            info,
+            {"Authorization": "Bearer " + info["continuation_token"]},
+            mailbox.code(payload["email"]),
+        )
+        assert verified.status_code == 201
+    assert _counts(factory) == [1, 1, 0, 1]
+    with factory() as db:
+        assert db.scalar(select(TravelerProfile.date_of_birth)) == date.fromisoformat(
+            birth_date
+        )
+
+
+def test_underage_pending_traveler_cannot_resend_or_create_account(
+    registration, freeze_birth_date_clock
+):
+    client, factory, mailbox, clock = registration
+    freeze_birth_date_clock("2026-12-18T11:00:00")
+    info, headers = _start(client, "traveler", _TRAVELER)
+    code = mailbox.code(_TRAVELER["email"])
+    with factory.begin() as db:
+        row = db.get(PendingRegistration, UUID(info["registration_id"]))
+        row.role_data = {**row.role_data, "date_of_birth": "2026-12-18"}
+
+    clock.advance(61)
+    resend = client.post(
+        _url(info) + "/resend",
+        headers=headers,
+        json={"challenge_id": info["challenge"]["challenge_id"]},
+    )
+    assert resend.status_code == 410
+    assert _verify(client, info, headers, code).status_code == 410
+    assert _counts(factory) == [0, 0, 0, 0]
+    with factory() as db:
+        challenges = db.scalars(select(EmailOtpChallenge)).all()
+        assert len(challenges) == 1
+        assert challenges[0].consumed_at is None
+
+
+@pytest.mark.parametrize("google", [False, True])
+@pytest.mark.parametrize(
+    ("role", "required", "invalid", "location"),
+    [
+        ("traveler", "first_name", "123", "first_name"),
+        ("traveler", "last_name", "   ", "last_name"),
+        ("traveler", "first_name", "ت" * 160, "last_name"),
+        ("traveler", "phone_e164", "05551A3456", "phone_e164"),
+        ("traveler", "date_of_birth", "1998-03-12T00:00:00", "date_of_birth"),
+        ("traveler", "date_of_birth", "2001-02-29", "date_of_birth"),
+        ("traveler", "date_of_birth", "2999-01-01", "date_of_birth"),
+        ("traveler", "home_wilaya_code", "99", "home_wilaya_code"),
+        ("agency", "agency_name", "  ", "agency_name"),
+        ("agency", "agency_name", "ش" * 181, "agency_name"),
+        ("agency", "contact_phone_e164", "+33555123456", "contact_phone_e164"),
+        ("agency", None, {"wilaya_code": "00"}, "wilaya_code"),
+        ("agency", None, {"city": "س" * 121}, "city"),
+    ],
+)
+def test_invalid_role_details_stop_before_registration(
+    registration, monkeypatch, google, role, required, invalid, location
+):
+    client, factory, mailbox, _ = registration
+    monkeypatch.setattr(
+        auth_service,
+        "verify_google_token",
+        lambda _: pytest.fail("Role details should be validated before Firebase"),
+    )
+    payload = dict(_TRAVELER if role == "traveler" else _AGENCY)
+    if google:
+        payload.pop("email")
+        payload.pop("password")
+        payload["id_token"] = "fixture-only-google-token"
+    path = f"{_BASE}{'/google' if google else ''}/register/{role}"
+    if required is not None:
+        missing = client.post(
+            path, json={k: v for k, v in payload.items() if k != required}
+        )
+        assert missing.status_code == 422
+        assert missing.json()["error"]["details"][0]["location"] == ["body", required]
+        payload[required] = invalid
+    else:
+        payload.update(invalid)
+    rejected = client.post(path, json=payload)
+    assert rejected.status_code == 422
+    error = rejected.json()["error"]
+    assert error["code"] == "REQUEST_VALIDATION_FAILED"
+    assert error["details"][0]["location"] == ["body", location]
+    assert "input" not in error["details"][0]
+    assert mailbox.messages == {}
+    assert _counts(factory) == [0, 0, 0, 0]
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(PendingRegistration)) == 0
+        assert db.scalar(select(func.count()).select_from(EmailOtpChallenge)) == 0
+
+
+@pytest.mark.parametrize(
+    ("role", "payload"), [("traveler", _TRAVELER), ("agency", _AGENCY)]
+)
+@pytest.mark.parametrize(
+    ("field", "invalid", "code"),
+    [
+        ("email", None, "REQUEST_VALIDATION_FAILED"),
+        ("email", "no-at-sign", "REQUEST_VALIDATION_FAILED"),
+        ("email", "test..one@example.com", "REGISTRATION_EMAIL_INVALID"),
+        ("password", None, "REQUEST_VALIDATION_FAILED"),
+        ("password", "short", "REQUEST_VALIDATION_FAILED"),
+        ("password", "🔑" * 129, "REQUEST_VALIDATION_FAILED"),
+    ],
+)
+def test_invalid_email_or_password_never_opens_otp(
+    registration, role, payload, field, invalid, code
+):
+    client, factory, mailbox, _ = registration
+    data = dict(payload)
+    if invalid is None:
+        del data[field]
+    else:
+        data[field] = invalid
+    response = client.post(f"{_BASE}/register/{role}", json=data)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == code
+    assert mailbox.messages == {}
+    assert _counts(factory) == [0, 0, 0, 0]
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(PendingRegistration)) == 0
+        assert db.scalar(select(func.count()).select_from(EmailOtpChallenge)) == 0
+
+
 @pytest.mark.parametrize(
     ("role", "payload"), [("traveler", _TRAVELER), ("agency", _AGENCY)]
 )
@@ -127,7 +355,24 @@ def test_two_step_registration_creates_account_profile_and_session_only_after_ot
     registration, role, payload
 ):
     client, factory, mailbox, clock = registration
-    body, headers = _start(client, role, {**payload, "email": payload["email"].upper()})
+    raw_password = " 🔑🔑🔑🔑 "
+    through_request = {
+        **payload,
+        "email": f"  {payload['email'].upper()}  ",
+        "password": raw_password,
+    }
+    if role == "traveler":
+        through_request.update(
+            first_name="  Test ", phone_e164=" 00213 (555) 00-00-01 "
+        )
+    else:
+        through_request.update(
+            agency_name="  Test Agency ",
+            contact_phone_e164=" +213 (555) 00-00-02 ",
+            city="  Oran ",
+            address_text="   ",
+        )
+    body, headers = _start(client, role, through_request)
     assert _counts(factory) == [0, 0, 0, 0]
     assert (
         body["state"] == "pending"
@@ -147,17 +392,36 @@ def test_two_step_registration_creates_account_profile_and_session_only_after_ot
             pending.continuation_digest
             == sha256(body["continuation_token"].encode()).digest()
         )
-        assert pending.password_hash != _PASSWORD and verify_password(
-            _PASSWORD, pending.password_hash
+        assert pending.password_hash != raw_password and verify_password(
+            raw_password, pending.password_hash
         )
         assert "password" not in pending.role_data
+        assert pending.role_data == (
+            {
+                "first_name": "Test",
+                "last_name": "Traveler",
+                "phone_e164": "+213555000001",
+                "date_of_birth": "1998-03-12",
+                "home_wilaya_code": "16",
+            }
+            if role == "traveler"
+            else {
+                "agency_name": "Test Agency",
+                "contact_phone_e164": "+213555000002",
+                "city": "Oran",
+                "wilaya_code": "31",
+                "address_text": None,
+                "description": None,
+                "website_url": None,
+            }
+        )
         assert (
             challenge.context_id == pending.id
             and challenge.context_kind == "registration"
         )
     assert (
         client.post(
-            f"{_BASE}/login", json={"email": payload["email"], "password": _PASSWORD}
+            f"{_BASE}/login", json={"email": payload["email"], "password": raw_password}
         ).status_code
         == 401
     )
@@ -204,7 +468,7 @@ def test_two_step_registration_creates_account_profile_and_session_only_after_ot
     assert _counts(factory)[-1] == 1
     assert (
         client.post(
-            f"{_BASE}/login", json={"email": payload["email"], "password": _PASSWORD}
+            f"{_BASE}/login", json={"email": payload["email"], "password": raw_password}
         ).status_code
         == 200
     )

@@ -54,7 +54,7 @@ void main() {
         'Enter your last name',
         'Choose your date of birth',
         'Choose your wilaya',
-        'Passwords must match',
+        'Enter your password again',
       ]) {
         expect(find.text(label), findsOneWidget);
       }
@@ -129,9 +129,11 @@ void main() {
       }
       await tester.tap(find.text('Choose date'));
       await tester.pumpAndSettle();
-      final selected = tester
-          .widget<DatePickerDialog>(find.byType(DatePickerDialog))
-          .initialDate!;
+      final picker = tester.widget<DatePickerDialog>(
+        find.byType(DatePickerDialog),
+      );
+      expect(picker.initialDate, picker.lastDate);
+      final selected = picker.initialDate!;
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButtonFormField<String>));

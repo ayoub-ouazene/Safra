@@ -2536,6 +2536,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérifiez les informations d’inscription et réessayez.';
 
   @override
+  String get registrationConfirmRequired =>
+      'Saisissez de nouveau votre mot de passe';
+
+  @override
+  String get registrationBirthDateInvalid =>
+      'Choisissez une date de naissance valide au plus tard aujourd’hui';
+
+  @override
+  String get registrationTravelerMinimumAge =>
+      'Vous devez avoir au moins 18 ans pour créer un compte.';
+
+  @override
+  String get registrationAgencyNameTooLong =>
+      'Limitez le nom de l’agence à 180 caractères';
+
+  @override
+  String get registrationCityTooLong =>
+      'Limitez le nom de la ville à 120 caractères';
+
+  @override
+  String get registrationFieldInvalid => 'Vérifiez la valeur saisie';
+
+  @override
+  String get registrationAccountInactive => 'Ce compte n’est pas actif.';
+
+  @override
+  String get registrationWilayaUnselected => 'Aucune wilaya sélectionnée';
+
+  @override
   String get registrationRateLimited =>
       'Trop de demandes. Patientez avant de réessayer.';
 

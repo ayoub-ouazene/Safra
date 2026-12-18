@@ -11,6 +11,7 @@ import '../../data/models/auth_models.dart';
 import '../../data/models/email_registration_models.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../providers/api_providers.dart';
+import 'registration_validation.dart';
 
 enum RegistrationPhase {
   idle,
@@ -50,6 +51,7 @@ class PendingRegistrationView {
     this.expiresAt,
     this.status,
     this.issue,
+    this.fieldErrors = const {},
     this.retryAt,
     this.resumeRoute = false,
     this.signInRequired = false,
@@ -61,6 +63,7 @@ class PendingRegistrationView {
   final DateTime? expiresAt;
   final RegistrationStatus? status;
   final RegistrationIssue? issue;
+  final Map<RegistrationField, String> fieldErrors;
   final DateTime? retryAt;
   final bool resumeRoute;
   final bool signInRequired;
@@ -155,6 +158,7 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
   void _publish(
     RegistrationPhase phase, {
     RegistrationIssue? issue,
+    Map<RegistrationField, String> fieldErrors = const {},
     RegistrationRole? role,
     bool signInRequired = false,
   }) {
@@ -165,6 +169,7 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
       expiresAt: _pending?.expiresAt ?? state.expiresAt,
       status: _server,
       issue: issue,
+      fieldErrors: fieldErrors,
       retryAt: _retryAt,
       resumeRoute: _resume,
       signInRequired: signInRequired,
@@ -282,7 +287,9 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
       _accept(status, issue: persisted ? null : RegistrationIssue.storage);
       return true;
     } catch (error) {
-      if (_current(attempt)) _handleFailure(error);
+      if (_current(attempt)) {
+        _handleFailure(error, fieldErrors: registrationFieldErrors(error));
+      }
       return false;
     }
   }
@@ -590,7 +597,10 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
     _ => RegistrationIssue.unavailable,
   };
 
-  void _handleFailure(Object error) {
+  void _handleFailure(
+    Object error, {
+    Map<RegistrationField, String> fieldErrors = const {},
+  }) {
     if (error is ApiException && error.code == 'REGISTRATION_COMPLETED') {
       _finish(RegistrationPhase.completed, signIn: true);
       return;
@@ -611,6 +621,10 @@ class PendingRegistrationController extends Notifier<PendingRegistrationView> {
       _retryAt = now.add(Duration(seconds: seconds.ceil()));
       _retryReason = issue;
     }
-    _publish(RegistrationPhase.recoverable, issue: issue);
+    _publish(
+      RegistrationPhase.recoverable,
+      issue: issue,
+      fieldErrors: issue == RegistrationIssue.offline ? const {} : fieldErrors,
+    );
   }
 }

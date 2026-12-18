@@ -2506,6 +2506,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your registration details and try again.';
 
   @override
+  String get registrationConfirmRequired => 'Enter your password again';
+
+  @override
+  String get registrationBirthDateInvalid =>
+      'Choose a valid date of birth that is today or earlier';
+
+  @override
+  String get registrationTravelerMinimumAge =>
+      'You must be at least 18 years old to create an account.';
+
+  @override
+  String get registrationAgencyNameTooLong =>
+      'Use at most 180 characters for the agency name';
+
+  @override
+  String get registrationCityTooLong =>
+      'Use at most 120 characters for the city';
+
+  @override
+  String get registrationFieldInvalid => 'Check the value you entered';
+
+  @override
+  String get registrationAccountInactive => 'This account is not active.';
+
+  @override
+  String get registrationWilayaUnselected => 'No wilaya selected';
+
+  @override
   String get registrationRateLimited =>
       'Too many requests. Wait and try again.';
 

@@ -1,5 +1,6 @@
 import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../providers/notification_providers.dart';
 import 'auth_layout.dart';
 import 'pending_registration_controller.dart';
 import 'registration_copy.dart';
+import 'registration_validation.dart';
 import 'google_auth_service.dart';
 import '../../core/network/api_client.dart';
 
@@ -40,6 +42,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   bool _submitting = false;
   bool _showPassword = false;
   RegistrationIssue? _error;
+  final _fieldErrors = <RegistrationField, String>{};
   final _owner = Object();
   PendingRegistrationController? _registration;
   bool get _googleMode => widget.google != null;
@@ -79,11 +82,14 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
   }
 
   Future<void> _submit() async {
-    if (_submitting || !_formKey.currentState!.validate()) return;
+    if (_submitting || !validateRegistrationForm(_formKey.currentState!)) {
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
       _googleError = null;
+      _fieldErrors.clear();
     });
     if (_googleMode) {
       await _submitGoogle(widget.google!);
@@ -111,16 +117,20 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       ),
     );
     if (!mounted) return;
+    final failure = ref.read(pendingRegistrationProvider);
     setState(() {
       _submitting = false;
-      _error = opened ? null : ref.read(pendingRegistrationProvider).issue;
+      if (!opened) {
+        _error = failure.issue;
+        _fieldErrors.addAll(failure.fieldErrors);
+      }
     });
     if (opened) {
       _password.clear();
       _confirmation.clear();
       context.push('/register/verify');
     } else if (_error != null) {
-      _scrollToError();
+      scrollToRegistrationError(_errorKey);
     }
   }
 
@@ -151,29 +161,87 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       if (!mounted || result == null) return;
       ref.invalidate(notificationsProvider);
     } on ApiException catch (error) {
-      if (attempt.isCurrent) setState(() => _googleError = error);
+      if (attempt.isCurrent) {
+        setState(() {
+          _googleError = error;
+          _fieldErrors.addAll(registrationFieldErrors(error));
+        });
+      }
     } catch (_) {
       if (attempt.isCurrent) {
         setState(
           () => _googleError = const ApiException(
             'Choose your Google account again.',
             null,
+            code: 'INVALID_GOOGLE_TOKEN',
           ),
         );
       }
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
-        if (_googleError != null) _scrollToError();
+        if (_googleError != null) scrollToRegistrationError(_errorKey);
       }
     }
   }
 
-  void _scrollToError() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _errorKey.currentContext;
-      if (target != null) Scrollable.ensureVisible(target);
-    });
+  String? _fieldError(RegistrationField field) {
+    final type = _fieldErrors[field];
+    return type == null ? null : field.errorText(context, type);
+  }
+
+  void _clearFieldError(RegistrationField field) {
+    if (_fieldErrors.containsKey(field)) {
+      setState(() {
+        _fieldErrors.remove(field);
+        if (_fieldErrors.isEmpty) {
+          _error = null;
+          _googleError = null;
+        }
+      });
+    }
+  }
+
+  List<Widget> _wilayaFields(BuildContext context) {
+    final catalog = ref.watch(residenceWilayasProvider);
+    final wilayas = catalog.valueOrNull ?? const [];
+    final wilayaAvailable = wilayas.any((wilaya) => wilaya.code == _wilaya);
+    return [
+      DropdownButtonFormField<String>(
+        initialValue: wilayaAvailable ? _wilaya : null,
+        isExpanded: true,
+        decoration: InputDecoration(
+          errorMaxLines: 3,
+          labelText: translateUi(context, 'Wilaya'),
+          errorText: _fieldError(RegistrationField.agencyWilaya),
+        ),
+        items: [
+          DropdownMenuItem<String>(
+            child: Text(context.l10n.registrationWilayaUnselected),
+          ),
+          for (final w in wilayas)
+            DropdownMenuItem<String>(
+              value: w.code,
+              child: Text(w.localizedLabel(context)),
+            ),
+        ],
+        validator: (_) => _wilaya != null && !wilayaAvailable
+            ? context.l10n.uiChooseYourWilaya
+            : null,
+        onChanged: _submitting || wilayas.isEmpty
+            ? null
+            : (v) {
+                setState(() => _wilaya = v);
+                _clearFieldError(RegistrationField.agencyWilaya);
+              },
+      ),
+      if (catalog.isLoading) const LinearProgressIndicator(),
+      if (catalog.hasError)
+        TextButton(
+          onPressed: () => ref.invalidate(residenceWilayasProvider),
+          child: const LocalizedText('Retry loading wilayas'),
+        ),
+    ];
   }
 
   @override
@@ -184,6 +252,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
         'Publish expeditions and manage every traveler request in one place.',
     form: Form(
       key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -198,25 +267,37 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           ],
           TextFormField(
             controller: _agencyName,
-            maxLength: 180,
+            enabled: !_submitting,
+            onChanged: (_) => _clearFieldError(RegistrationField.agencyName),
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
+              errorMaxLines: 3,
               labelText: translateUi(context, 'Agency name'),
+              errorText: _fieldError(RegistrationField.agencyName),
               prefixIcon: const Icon(Icons.business_outlined),
             ),
-            validator: (value) => value == null || value.trim().isEmpty
-                ? translateUi(context, 'Enter your agency name')
-                : null,
+            validator: (value) {
+              final length = (value ?? '').trim().runes.length;
+              if (length == 0) return context.l10n.uiEnterYourAgencyName;
+              if (length > 180) {
+                return context.l10n.registrationAgencyNameTooLong;
+              }
+              return null;
+            },
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _phone,
+            enabled: !_submitting,
+            onChanged: (_) => _clearFieldError(RegistrationField.contactPhone),
             keyboardType: TextInputType.phone,
             textDirection: TextDirection.ltr,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
+              errorMaxLines: 3,
               labelText: translateUi(context, 'Contact phone'),
+              errorText: _fieldError(RegistrationField.contactPhone),
               helperText: translateUi(context, '0555 12 34 56'),
               prefixIcon: const Icon(Icons.phone_outlined),
             ),
@@ -228,30 +309,35 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _email,
+            enabled: !_submitting,
+            onChanged: (_) => _clearFieldError(RegistrationField.email),
             readOnly: _googleMode,
             textDirection: TextDirection.ltr,
-            maxLength: 254,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
+              errorMaxLines: 3,
               labelText: translateUi(context, 'Email address'),
+              errorText: _fieldError(RegistrationField.email),
               prefixIcon: const Icon(Icons.mail_outline),
             ),
             validator: (value) =>
-                value == null ||
-                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(value.trim())
-                ? translateUi(context, 'Enter a valid email address')
+                !_googleMode && !isRegistrationEmail(value ?? '')
+                ? context.l10n.uiEnterAValidEmailAddress
                 : null,
           ),
           const SizedBox(height: 16),
           if (!_googleMode) ...[
             TextFormField(
               controller: _password,
+              enabled: !_submitting,
+              onChanged: (_) => _clearFieldError(RegistrationField.password),
               obscureText: !_showPassword,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
+                errorMaxLines: 3,
                 labelText: translateUi(context, 'Create password'),
+                errorText: _fieldError(RegistrationField.password),
                 helperText: translateUi(context, 'At least 6 characters'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
@@ -269,20 +355,22 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
                 ),
               ),
               validator: (value) =>
-                  value == null || (value.length < 6 || value.length > 128)
-                  ? translateUi(context, 'Use 6 to 128 characters')
-                  : null,
+                  registrationPasswordError(context, value ?? ''),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _confirmation,
+              enabled: !_submitting,
               obscureText: !_showPassword,
               decoration: InputDecoration(
+                errorMaxLines: 3,
                 labelText: translateUi(context, 'Confirm password'),
               ),
-              validator: (value) => value != _password.text
-                  ? translateUi(context, 'Passwords must match')
-                  : null,
+              validator: (value) => registrationConfirmationError(
+                context,
+                value ?? '',
+                _password.text,
+              ),
             ),
           ],
           const SizedBox(height: 24),
@@ -291,33 +379,28 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _wilaya,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: translateUi(context, 'Wilaya'),
-            ),
-            items: [
-              for (final w
-                  in ref.watch(residenceWilayasProvider).valueOrNull ??
-                      const [])
-                DropdownMenuItem<String>(value: w.code, child: Text(w.label)),
-            ],
-            onChanged: (v) => setState(() => _wilaya = v),
-          ),
-          for (final (controller, label) in [
-            (_city, 'City'),
-            (_address, 'Address'),
-            (_description, 'Agency description'),
-            (_website, 'Website'),
+          ..._wilayaFields(context),
+          for (final (field, controller, label) in [
+            (RegistrationField.city, _city, 'City'),
+            (RegistrationField.address, _address, 'Address'),
+            (RegistrationField.description, _description, 'Agency description'),
+            (RegistrationField.website, _website, 'Website'),
           ]) ...[
             const SizedBox(height: 16),
             TextFormField(
               controller: controller,
+              enabled: !_submitting,
+              onChanged: (_) => _clearFieldError(field),
               decoration: InputDecoration(
+                errorMaxLines: 3,
                 labelText: translateUi(context, label),
+                errorText: _fieldError(field),
               ),
-              maxLength: controller == _city ? 120 : null,
+              validator: field == RegistrationField.city
+                  ? (value) => (value ?? '').trim().runes.length > 120
+                        ? context.l10n.registrationCityTooLong
+                        : null
+                  : null,
               maxLines: controller == _description ? 3 : 1,
               keyboardType: controller == _website
                   ? TextInputType.url
