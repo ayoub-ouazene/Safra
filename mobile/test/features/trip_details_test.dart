@@ -82,9 +82,18 @@ void main() {
     expect(tester.widget<ElevatedButton>(button).onPressed, isNotNull);
   });
 
-  testWidgets(
-    'an existing pending reservation replaces the registration action',
-    (tester) async {
+  for (final status in [
+    'pending_review',
+    'confirmed',
+    'waitlisted',
+    'cancellation_requested',
+    'rejected',
+    'cancelled_by_traveler',
+    'cancelled_by_agency',
+  ]) {
+    testWidgets('the trip booking action respects reservation status $status', (
+      tester,
+    ) async {
       final trip = Trip.fromJson({
         'id': 'trip-id',
         'title': 'Agency trip',
@@ -115,13 +124,14 @@ void main() {
         'id': 'reservation-id',
         'reference_code': 'BOOK-1',
         'trip_id': 'trip-id',
-        'status': 'pending_review',
+        'status': status,
         'seat_count': 1,
         'submitted_at': '2026-11-01T08:00:00Z',
       });
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            ...offlineTestOverrides(),
             tripDetailsProvider('trip-id').overrideWith((ref) async => trip),
             myReservationsProvider.overrideWith((ref) async => [booking]),
             reservationDetailsProvider('reservation-id')
@@ -133,25 +143,28 @@ void main() {
       await tester.pump();
       await tester.scrollUntilVisible(find.text('3 days'), 250);
       expect(find.text('3 days'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.textContaining('View your pending review reservation'),
-        300,
+      if (const {
+        'rejected',
+        'cancelled_by_traveler',
+        'cancelled_by_agency',
+      }.contains(status)) {
+        final book = find.widgetWithText(ElevatedButton, 'Request a place');
+        await tester.scrollUntilVisible(book, 300);
+        expect(tester.widget<ElevatedButton>(book).onPressed, isNotNull);
+        return;
+      }
+      final view = find.text(
+        "View your ${status.replaceAll('_', ' ')} reservation",
       );
+      await tester.scrollUntilVisible(view, 300);
       expect(find.text('Request a place'), findsNothing);
-      expect(
-        find.textContaining('View your pending review reservation'),
-        findsOneWidget,
-      );
-      await tester.ensureVisible(
-        find.textContaining('View your pending review reservation'),
-      );
-      await tester.tap(
-        find.textContaining('View your pending review reservation'),
-      );
+      expect(view, findsOneWidget);
+      await tester.ensureVisible(view);
+      await tester.tap(view);
       await tester.pump();
       expect(find.text('Trip Details'), findsNothing);
-    },
-  );
+    });
+  }
 
   testWidgets('Explore renders live empty state when API has no trips', (
     tester,

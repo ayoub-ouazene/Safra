@@ -271,6 +271,8 @@ CREATE TABLE reservations (
 );
 CREATE UNIQUE INDEX uq_reservation_idempotency ON reservations (booker_user_id, idempotency_key)
     WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX uq_reservations_active_trip_booker ON reservations (trip_id, booker_user_id)
+    WHERE status IN ('pending_review', 'confirmed', 'waitlisted', 'cancellation_requested');
 CREATE INDEX ix_reservations_trip_status ON reservations (trip_id, status, submitted_at);
 CREATE INDEX ix_reservations_booker_created ON reservations (booker_user_id, created_at DESC);
 CREATE INDEX ix_reservations_waitlist_fifo ON reservations (trip_id, waitlisted_at, id)

@@ -10,7 +10,7 @@ Base path: `/api/v1`. All protected routes require bearer access token. JSON is 
 - Paginate list endpoints (`limit`, `cursor` or documented `page`/`page_size` consistently).
 - Use a common error envelope: `{ "error": { "code": "...", "message": "...", "details": {}, "request_id": "..." } }`.
 - Never return password hashes, refresh-token hashes, object-storage credentials, or FCM tokens to other users.
-- Use idempotency key for reservation submission.
+- Send an idempotency key with the first reservation submission and reuse it for retries. The endpoint also accepts requests that omit the key.
 
 ## Authentication
 
@@ -62,13 +62,24 @@ Only `published` trips are returned publicly. Do not return private reservation 
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/trips/{trip_id}/reservations` | Submit reservation with participant list, form version, answers and upload references; requires idempotency key |
+| POST | `/trips/{trip_id}/reservations` | Submit a reservation with participant list, form version, answers, upload references and an optional idempotency key |
 | GET | `/me/reservations` | Traveler's own reservations, filter by status/date |
 | GET | `/reservations/{reservation_id}` | Reservation detail; traveler owner only or owning agency |
 | POST | `/reservations/{reservation_id}/withdraw` | Traveler withdraws/cancels according to policy |
 | GET | `/trips/{trip_id}/announcements` | Confirmed participants only |
 
 The `POST` reservation endpoint is online-only. It must verify form version, companion rules and files, create rows in one transaction and create an agency notification. Pending requests do not hold seats; agency decisions recheck capacity transactionally. Agencies may confirm, reject or waitlist selected pending requests individually or in bulk.
+
+A traveler can hold one active reservation per trip. Active statuses are `pending_review`, `confirmed`, `waitlisted` and `cancellation_requested`. After `rejected`, `cancelled_by_traveler` or `cancelled_by_agency`, a traveler may rebook if the usual requirements are met. Clients that send a key use a fresh one for the new booking.
+
+Once the request passes authentication and schema validation, reservation submission resolves conflicts in this order.
+
+1. A matching key for this traveler and trip returns HTTP 201 with the original reservation in its current status, even after it becomes terminal or the trip is cancelled. A key previously used by this traveler on another trip returns HTTP 409 `IDEMPOTENCY_KEY_CONFLICT`.
+2. For a new booking, the trip must exist and be published. A cancelled trip returns `TRIP_CANCELLED`.
+3. An existing active reservation returns HTTP 409 `ACTIVE_RESERVATION_EXISTS` with `error.details.reservation_id` and `error.details.status` for the authenticated booker's reservation.
+4. The usual form, companion, capacity, answer and file checks apply. Successful creation returns HTTP 201.
+
+Concurrent same-key requests replay the winner. If a conflicting row changes again before it can be read after a database conflict, the endpoint may return HTTP 409 `RESERVATION_STATE_CONFLICT` so the client can retry. Requests without a key still enforce active uniqueness.
 
 ## Agency trip and form management
 

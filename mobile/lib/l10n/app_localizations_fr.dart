@@ -10,6 +10,21 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get reservationConflictActive =>
+      'Vous avez déjà une réservation pour ce voyage.';
+
+  @override
+  String get reservationConflictView => 'Voir la réservation existante';
+
+  @override
+  String get reservationConflictKey =>
+      'Cette tentative de réservation concerne un autre voyage. Vos réponses sont toujours ici. Revenez aux détails du voyage avant de démarrer une nouvelle demande.';
+
+  @override
+  String get reservationConflictState =>
+      'Le statut de votre réservation a changé pendant la demande. Consultez vos réservations ou réessayez.';
+
+  @override
   String get recoveryForgotAction => 'Mot de passe oublié ?';
 
   @override
