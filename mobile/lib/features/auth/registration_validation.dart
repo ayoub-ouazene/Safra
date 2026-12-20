@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/network/api_client.dart';
 import '../../l10n/l10n.dart';
 
-const minimumTravelerRegistrationAge = 18;
+const minimumTravelerRegistrationAge = 12;
 
 final _emailLocalPart = RegExp(
   r"^(?:[a-zA-Z0-9!#$%&'*+/=?^_{}|~.-]|[\x60]|[^\x00-\x7f])+$",

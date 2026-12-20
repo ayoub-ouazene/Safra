@@ -322,7 +322,7 @@ void main() {
           find.text(
             agency
                 ? 'Enter a valid Algerian phone number'
-                : 'You must be at least 18 years old to create an account.',
+                : 'You must be at least 12 years old to create an account.',
           ),
           findsOneWidget,
         );
@@ -356,7 +356,7 @@ void main() {
           await tap(tester, 'OK');
           expect(
             find.text(
-              'You must be at least 18 years old to create an account.',
+              'You must be at least 12 years old to create an account.',
             ),
             findsNothing,
           );

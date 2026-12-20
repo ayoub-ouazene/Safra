@@ -153,19 +153,19 @@ def freeze_birth_date_clock(monkeypatch):
     [
         pytest.param("2026-12-17T23:15:00", "2026-12-18", False, True, id="today"),
         pytest.param("2026-12-17T23:15:00", "2015-05-10", False, True, id="underage"),
-        pytest.param("2026-12-17T23:15:00", "2008-12-18", True, False, id="birthday"),
-        pytest.param("2026-12-17T23:15:00", "2008-12-19", False, True, id="tomorrow"),
-        pytest.param("2026-12-17T23:15:00", "2008-12-17", True, False, id="yesterday"),
+        pytest.param("2026-12-17T23:15:00", "2014-12-18", True, False, id="birthday"),
+        pytest.param("2026-12-17T23:15:00", "2014-12-19", False, True, id="tomorrow"),
+        pytest.param("2026-12-17T23:15:00", "2014-12-17", True, False, id="yesterday"),
         pytest.param("2026-12-17T23:15:00", "1900-01-01", True, False, id="older"),
         pytest.param("2026-12-17T23:15:00", "2026-12-19", False, False, id="future"),
         pytest.param("2026-12-17T23:15:00", "2008-02-30", False, False, id="invalid"),
-        pytest.param("2026-02-28T11:00:00", "2008-02-29", False, True, id="leap-feb28"),
-        pytest.param("2026-03-01T11:00:00", "2008-02-29", True, False, id="leap-mar1"),
+        pytest.param("2024-02-28T11:00:00", "2012-02-29", False, True, id="leap-feb28"),
+        pytest.param("2024-02-29T11:00:00", "2012-02-29", True, False, id="leap-feb29"),
         pytest.param(
-            "2028-02-29T11:00:00", "2010-02-28", True, False, id="feb29-older"
+            "2028-02-29T11:00:00", "2016-02-28", True, False, id="feb29-older"
         ),
         pytest.param(
-            "2028-02-29T11:00:00", "2010-03-01", False, True, id="feb29-younger"
+            "2028-02-29T11:00:00", "2016-03-01", False, True, id="feb29-younger"
         ),
     ],
 )

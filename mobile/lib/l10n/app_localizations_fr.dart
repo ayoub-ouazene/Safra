@@ -2635,7 +2635,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get registrationTravelerMinimumAge =>
-      'Vous devez avoir au moins 18 ans pour créer un compte.';
+      'Vous devez avoir au moins 12 ans pour créer un compte.';
 
   @override
   String get registrationAgencyNameTooLong =>
