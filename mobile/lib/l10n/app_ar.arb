@@ -1199,7 +1199,7 @@
   "registrationInvalidFields": "تحقّق من بيانات التسجيل وحاول مجددًا.",
   "registrationConfirmRequired": "أعد إدخال كلمة المرور",
   "registrationBirthDateInvalid": "اختر تاريخ ميلاد صالحًا لا يتجاوز اليوم",
-  "registrationTravelerMinimumAge": "يجب أن يكون عمرك 18 عامًا على الأقل لإنشاء حساب.",
+  "registrationTravelerMinimumAge": "يجب أن يكون عمرك 12 عامًا على الأقل لإنشاء حساب.",
   "registrationAgencyNameTooLong": "يجب ألا يتجاوز اسم الوكالة 180 حرفًا",
   "registrationCityTooLong": "يجب ألا يتجاوز اسم المدينة 120 حرفًا",
   "registrationFieldInvalid": "تحقّق من القيمة التي أدخلتها",

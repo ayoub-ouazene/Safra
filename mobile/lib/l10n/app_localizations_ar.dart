@@ -2623,7 +2623,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get registrationTravelerMinimumAge =>
-      'يجب أن يكون عمرك 18 عامًا على الأقل لإنشاء حساب.';
+      'يجب أن يكون عمرك 12 عامًا على الأقل لإنشاء حساب.';
 
   @override
   String get registrationAgencyNameTooLong =>

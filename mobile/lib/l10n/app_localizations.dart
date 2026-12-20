@@ -4612,7 +4612,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationTravelerMinimumAge.
   ///
   /// In en, this message translates to:
-  /// **'You must be at least 18 years old to create an account.'**
+  /// **'You must be at least 12 years old to create an account.'**
   String get registrationTravelerMinimumAge;
 
   /// No description provided for @registrationAgencyNameTooLong.

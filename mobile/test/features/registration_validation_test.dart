@@ -138,32 +138,32 @@ void main() {
   for (final (reference, cutoff, dates) in [
     (
       DateTime.utc(2026, 12, 17, 23, 15),
-      DateTime(2008, 12, 18),
+      DateTime(2014, 12, 18),
       <(DateTime?, bool)>[
         (DateTime(2026, 12, 18), false),
         (DateTime(2015, 5, 10), false),
-        (DateTime(2008, 12, 19), false),
+        (DateTime(2014, 12, 19), false),
         (DateTime(2026, 12, 19), false),
         (null, false),
-        (DateTime(2008, 12, 18), true),
-        (DateTime(2008, 12, 17), true),
+        (DateTime(2014, 12, 18), true),
+        (DateTime(2014, 12, 17), true),
         (DateTime(1900, 1, 1), true),
       ],
     ),
     (
-      DateTime.utc(2026, 2, 28, 11),
-      DateTime(2008, 2, 28),
-      [(DateTime(2008, 2, 29), false)],
+      DateTime.utc(2024, 2, 28, 11),
+      DateTime(2012, 2, 28),
+      [(DateTime(2012, 2, 29), false)],
     ),
     (
-      DateTime.utc(2026, 3, 1, 11),
-      DateTime(2008, 3, 1),
-      [(DateTime(2008, 2, 29), true)],
+      DateTime.utc(2024, 2, 29, 11),
+      DateTime(2012, 2, 29),
+      [(DateTime(2012, 2, 29), true)],
     ),
     (
       DateTime.utc(2028, 2, 29, 11),
-      DateTime(2010, 2, 28),
-      [(DateTime(2010, 3, 1), false), (DateTime(2010, 2, 28), true)],
+      DateTime(2016, 2, 29),
+      [(DateTime(2016, 3, 1), false), (DateTime(2016, 2, 29), true)],
     ),
   ]) {
     testWidgets(
@@ -223,7 +223,7 @@ void main() {
       );
       final strings = tester.element(find.byType(Form)).l10n;
       await _openBirthDatePicker(tester);
-      await _typeBirthDate(tester, DateTime(2008, 12, 19));
+      await _typeBirthDate(tester, DateTime(2014, 12, 19));
       expect(find.text(strings.registrationTravelerMinimumAge), findsOneWidget);
       expect(backend.requests, isEmpty);
       expect(tester.takeException(), isNull);

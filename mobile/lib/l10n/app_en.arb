@@ -1119,7 +1119,7 @@
   "registrationInvalidFields": "Check your registration details and try again.",
   "registrationConfirmRequired": "Enter your password again",
   "registrationBirthDateInvalid": "Choose a valid date of birth that is today or earlier",
-  "registrationTravelerMinimumAge": "You must be at least 18 years old to create an account.",
+  "registrationTravelerMinimumAge": "You must be at least 12 years old to create an account.",
   "registrationAgencyNameTooLong": "Use at most 180 characters for the agency name",
   "registrationCityTooLong": "Use at most 120 characters for the city",
   "registrationFieldInvalid": "Check the value you entered",

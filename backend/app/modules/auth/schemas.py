@@ -28,16 +28,15 @@ from pydantic_core import PydanticCustomError
 
 def _validate_traveler_registration_age(birth_date: date) -> date:
     today = algeria_today()
-    # Comparing calendar components puts February 29 after February 28
-    # even when the year of the eighteenth birthday is not a leap year.
+    # Compare calendar components so eligibility begins on the birthday.
     if (birth_date.year, birth_date.month, birth_date.day) > (
-        today.year - 18,
+        today.year - 12,
         today.month,
         today.day,
     ):
         raise PydanticCustomError(
             "traveler_registration_minimum_age",
-            "You must be at least 18 years old to create an account.",
+            "You must be at least 12 years old to create an account.",
         )
     return birth_date
 
