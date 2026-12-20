@@ -1,4 +1,8 @@
 {
+  "reservationConflictActive": "You already have a reservation for this trip.",
+  "reservationConflictView": "View existing reservation",
+  "reservationConflictKey": "This booking attempt belongs to a different trip. Your answers are still here. Return to trip details before starting a new request.",
+  "reservationConflictState": "Your reservation status changed while you were booking. Check your reservations or try again.",
   "@@locale": "en",
   "recoveryForgotAction": "Forgot password?",
   "recoveryForgotTitle": "Forgot your password?",

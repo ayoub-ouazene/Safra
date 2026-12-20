@@ -35,6 +35,7 @@ class RegistrationFormPage extends ConsumerStatefulWidget {
 
 class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
   final formKey = GlobalKey<FormState>();
+  final _attempt = ReservationSubmissionAttempt();
   final primary = ParticipantDraft(fullName: '');
   final booking = ParticipantDraft(fullName: '');
   final _nameController = TextEditingController();
@@ -264,6 +265,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                                     MaterialPageRoute(
                                       builder: (_) => companions
                                           ? ParticipantsPage(
+                                              attempt: _attempt,
                                               tripId: widget.tripId,
                                               formVersionId: form.id,
                                               trip: widget.trip,
@@ -285,6 +287,7 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                                                   participantFields,
                                             )
                                           : ReviewReservationPage(
+                                              attempt: _attempt,
                                               tripId: widget.tripId,
                                               formVersionId: form.id,
                                               trip: widget.trip,

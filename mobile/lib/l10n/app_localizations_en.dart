@@ -10,6 +10,21 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get reservationConflictActive =>
+      'You already have a reservation for this trip.';
+
+  @override
+  String get reservationConflictView => 'View existing reservation';
+
+  @override
+  String get reservationConflictKey =>
+      'This booking attempt belongs to a different trip. Your answers are still here. Return to trip details before starting a new request.';
+
+  @override
+  String get reservationConflictState =>
+      'Your reservation status changed while you were booking. Check your reservations or try again.';
+
+  @override
   String get recoveryForgotAction => 'Forgot password?';
 
   @override

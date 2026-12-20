@@ -1,5 +1,12 @@
 import 'registration_models.dart';
 
+const activeReservationStatuses = {
+  'pending_review',
+  'confirmed',
+  'waitlisted',
+  'cancellation_requested',
+};
+
 class AnswerAttachment {
   const AnswerAttachment(this.id, this.filename, this.mimeType, this.sizeBytes);
   final String id;

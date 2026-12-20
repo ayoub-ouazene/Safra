@@ -120,6 +120,8 @@ No payment-related statuses exist in MVP. Do not use `awaiting_payment`, `paid`,
 
 Every transition inserts a `reservation_status_history` row in the same transaction. Pending and waitlisted travelers cancel directly. A confirmed traveler enters `cancellation_requested`; the agency must approve it, with no rejection transition. Approval releases the seat, and waitlisted travelers are notified individually without automatic confirmation.
 
+The partial unique index `uq_reservations_active_trip_booker` permits one active reservation per trip and booker. It covers `pending_review`, `confirmed`, `waitlisted` and `cancellation_requested`. The three terminal statuses fall outside the index, so a traveler can rebook with a fresh key when the usual booking checks pass. Participant rows stay scoped to their reservation. [Read-only duplicate audit](../database/audit_active_reservation_duplicates.sql)
+
 ## 5. Capacity and waiting-list rules
 
 Confirmed MVP rule:

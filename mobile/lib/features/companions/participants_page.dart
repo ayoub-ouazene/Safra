@@ -25,6 +25,7 @@ class ParticipantsPage extends StatefulWidget {
     required this.bookingFileIds,
     required this.participantLimit,
     this.participantFields = const [],
+    this.attempt,
   });
   final String tripId;
   final String formVersionId;
@@ -35,6 +36,7 @@ class ParticipantsPage extends StatefulWidget {
   final Map<String, List<String>> bookingFileIds;
   final int participantLimit;
   final List<RegistrationFormField> participantFields;
+  final ReservationSubmissionAttempt? attempt;
   @override
   State<ParticipantsPage> createState() => _ParticipantsState();
 }
@@ -42,6 +44,7 @@ class ParticipantsPage extends StatefulWidget {
 class _ParticipantsState extends State<ParticipantsPage> {
   final formKey = GlobalKey<FormState>();
   final companions = <ParticipantDraft>[];
+  late final _attempt = widget.attempt ?? ReservationSubmissionAttempt();
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const SafraPageAppBar(title: 'Participants'),
@@ -126,6 +129,7 @@ class _ParticipantsState extends State<ParticipantsPage> {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => ReviewReservationPage(
+                      attempt: _attempt,
                       tripId: widget.tripId,
                       formVersionId: widget.formVersionId,
                       trip: widget.trip,

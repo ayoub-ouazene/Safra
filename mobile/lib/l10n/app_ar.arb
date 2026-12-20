@@ -1,4 +1,8 @@
 {
+  "reservationConflictActive": "لديك حجز بالفعل لهذه الرحلة.",
+  "reservationConflictView": "عرض الحجز الحالي",
+  "reservationConflictKey": "محاولة الحجز هذه تخص رحلة أخرى. إجاباتك لا تزال هنا. عد إلى تفاصيل الرحلة قبل بدء طلب جديد.",
+  "reservationConflictState": "تغيّرت حالة حجزك أثناء تقديم الطلب. راجع حجوزاتك أو حاول مرة أخرى.",
   "@@locale": "ar",
   "recoveryForgotAction": "هل نسيت كلمة المرور؟",
   "recoveryForgotTitle": "هل نسيت كلمة مرورك؟",
