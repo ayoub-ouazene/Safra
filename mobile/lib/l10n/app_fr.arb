@@ -1125,6 +1125,8 @@
   "registrationSignIn": "Se connecter",
   "uiContinueWithGoogle": "Continuer avec Google",
   "uiContinueWithEmail": "Continuer avec une adresse e-mail",
+  "uiCreateAnAccountWithEmail": "Créer un compte avec une adresse e-mail",
+  "uiSignInWithEmail": "Se connecter avec une adresse e-mail",
   "uiChooseHowToContinue": "Choisissez comment continuer.",
   "uiGoogleSignInCouldNotBeCompleted": "La connexion avec Google a échoué.",
   "uiSignInWithYourSafraPasswordToLinkGoogle": "Connectez-vous avec votre mot de passe Safra pour associer Google.",

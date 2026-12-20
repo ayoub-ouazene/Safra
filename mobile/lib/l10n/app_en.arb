@@ -1132,6 +1132,8 @@
   "@registrationCountdown": {"placeholders": {"seconds": {"type": "int"}}},
   "uiContinueWithGoogle": "Continue with Google",
   "uiContinueWithEmail": "Continue with email",
+  "uiCreateAnAccountWithEmail": "Create an account with email",
+  "uiSignInWithEmail": "Sign in with email",
   "uiChooseHowToContinue": "Choose how you want to continue.",
   "uiGoogleSignInCouldNotBeCompleted": "Google sign-in could not be completed.",
   "uiSignInWithYourSafraPasswordToLinkGoogle": "Sign in with your Safra password to link Google.",

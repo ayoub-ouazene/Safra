@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GoogleAuthButton), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('Continue with email'), findsOneWidget);
+    expect(find.text('Create an account with email'), findsOneWidget);
     expect(
       find.image(const AssetImage('assets/branding/google_g.png')),
       findsOneWidget,
@@ -59,13 +59,34 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Continue with email'), findsOneWidget);
-    await tester.tap(find.text('Continue with email'));
+    expect(find.text('Sign in with email'), findsOneWidget);
+    await tester.tap(find.text('Sign in with email'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
     await tester.pump();
     expect(find.text('Enter a valid email address'), findsOneWidget);
     expect(find.text('Enter your password'), findsOneWidget);
+  });
+
+  testWidgets('switching account mode changes the email action', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sessionGateProvider.overrideWithValue(gate)],
+        child: const SafraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create an account with email'), findsOneWidget);
+    expect(find.text('Sign in with email'), findsNothing);
+
+    final switchToSignIn = find.text('Already have an account? Sign in');
+    await tester.ensureVisible(switchToSignIn);
+    await tester.tap(switchToSignIn);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in with email'), findsOneWidget);
+    expect(find.text('Create an account with email'), findsNothing);
   });
 
   testWidgets('signup checks password length before contacting API', (
@@ -82,7 +103,7 @@ void main() {
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
     expect(find.text('Create your Safra account'), findsOneWidget);
-    await tester.tap(find.text('Continue with email'));
+    await tester.tap(find.text('Create an account with email'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Traveler'));
     await tester.pumpAndSettle();

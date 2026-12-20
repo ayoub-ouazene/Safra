@@ -2676,6 +2676,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiContinueWithEmail => 'Continuer avec une adresse e-mail';
 
   @override
+  String get uiCreateAnAccountWithEmail =>
+      'Créer un compte avec une adresse e-mail';
+
+  @override
+  String get uiSignInWithEmail => 'Se connecter avec une adresse e-mail';
+
+  @override
   String get uiChooseHowToContinue => 'Choisissez comment continuer.';
 
   @override

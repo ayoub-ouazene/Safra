@@ -691,6 +691,8 @@ String translateUi(BuildContext context, String source) {
     'today' => l10n.integrationToday,
     'Continue with Google' => l10n.uiContinueWithGoogle,
     'Continue with email' => l10n.uiContinueWithEmail,
+    'Create an account with email' => l10n.uiCreateAnAccountWithEmail,
+    'Sign in with email' => l10n.uiSignInWithEmail,
     'Choose how you want to continue.' => l10n.uiChooseHowToContinue,
     'Google sign-in could not be completed.' =>
       l10n.uiGoogleSignInCouldNotBeCompleted,

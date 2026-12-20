@@ -2641,6 +2641,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiContinueWithEmail => 'Continue with email';
 
   @override
+  String get uiCreateAnAccountWithEmail => 'Create an account with email';
+
+  @override
+  String get uiSignInWithEmail => 'Sign in with email';
+
+  @override
   String get uiChooseHowToContinue => 'Choose how you want to continue.';
 
   @override

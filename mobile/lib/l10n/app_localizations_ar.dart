@@ -2663,6 +2663,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiContinueWithEmail => 'المتابعة بالبريد الإلكتروني';
 
   @override
+  String get uiCreateAnAccountWithEmail => 'إنشاء حساب بالبريد الإلكتروني';
+
+  @override
+  String get uiSignInWithEmail => 'تسجيل الدخول بالبريد الإلكتروني';
+
+  @override
   String get uiChooseHowToContinue => 'اختر طريقة المتابعة.';
 
   @override
