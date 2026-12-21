@@ -25,11 +25,13 @@ void main() {
           'full_name': 'Primary Traveler',
           'is_primary': true,
           'code': 'SP1.example.signature',
+          'checked_in_at': '2027-01-01T10:00:00Z',
         },
       ],
     });
     expect(passes.state, 'active');
     expect(passes.participants.single.code, 'SP1.example.signature');
+    expect(passes.participants.single.checkedInAt, DateTime.utc(2027, 1, 1, 10));
   });
 
   Future<void> showPasses(WidgetTester tester, String state) async {
@@ -48,6 +50,7 @@ void main() {
                   fullName: 'Primary Traveler',
                   isPrimary: true,
                   code: state == 'active' ? 'SP1.first.signature' : null,
+                  checkedInAt: state == 'active' ? DateTime.utc(2027, 1, 1, 10) : null,
                 ),
                 ReservationPassParticipant(
                   id: 'two',
@@ -72,6 +75,7 @@ void main() {
   ) async {
     await showPasses(tester, 'active');
     expect(find.text('Primary Traveler'), findsOneWidget);
+    expect(find.text('Checked in'), findsOneWidget);
     expect(find.byType(QrImageView), findsWidgets);
     final validation = QrValidator.validate(data: 'SP1.first.signature');
     expect(validation.isValid, isTrue);

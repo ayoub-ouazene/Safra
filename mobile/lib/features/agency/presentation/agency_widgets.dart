@@ -10,6 +10,7 @@ import '../../../core/widgets/safra_status_badge.dart';
 import '../agency_models.dart';
 import '../../../l10n/translation_lookup.dart';
 import '../../../l10n/formatters.dart';
+import '../../../l10n/l10n.dart';
 
 class AgencyStatusBadge extends StatelessWidget {
   const AgencyStatusBadge({required this.status, super.key});
@@ -129,32 +130,53 @@ class AgencyTripCard extends StatelessWidget {
                     color: SafraColors.muted,
                   ),
                   const SizedBox(width: SafraSpacing.xs),
-                  Flexible(
-                    child: LocalizedText(
-                      '${trip.capacity} spots',
-                      style: SafraTypography.secondary.copyWith(
-                        color: SafraColors.ink,
-                        fontWeight: FontWeight.w500,
-                      ),
+                  Text(
+                    context.l10n.spotCount(trip.capacity),
+                    maxLines: 1,
+                    style: SafraTypography.secondary.copyWith(
+                      color: SafraColors.ink,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: SafraSpacing.sm),
+                ],
+              ),
+              const SizedBox(height: SafraSpacing.xs),
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    context.l10n.pricePerTraveler(trip.price),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: SafraTypography.body.copyWith(
+                      color: SafraColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: SafraSpacing.sm),
+              const Divider(height: 1, color: SafraColors.line),
+              const SizedBox(height: SafraSpacing.sm),
+              Row(
+                children: [
                   Expanded(
-                    child: LocalizedText(
-                      '${trip.price} DZD / traveler',
-                      textAlign: TextAlign.end,
+                    child: Text(
+                      context.l10n.uiTripDetails,
                       style: SafraTypography.secondary.copyWith(
                         color: SafraColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(width: SafraSpacing.xs),
                   Icon(
                     Directionality.of(context) == TextDirection.rtl
-                        ? Icons.chevron_left
-                        : Icons.chevron_right,
-                    color: SafraColors.muted,
+                        ? Icons.arrow_back_ios_new_rounded
+                        : Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                    color: SafraColors.primary,
                   ),
                 ],
               ),

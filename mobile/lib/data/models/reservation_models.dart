@@ -206,12 +206,14 @@ class ReservationPassParticipant {
     required this.fullName,
     required this.isPrimary,
     this.code,
+    this.checkedInAt,
   });
 
   final String id;
   final String fullName;
   final bool isPrimary;
   final String? code;
+  final DateTime? checkedInAt;
 
   factory ReservationPassParticipant.fromJson(Map<String, dynamic> json) =>
       ReservationPassParticipant(
@@ -219,6 +221,9 @@ class ReservationPassParticipant {
         fullName: json['full_name'] as String,
         isPrimary: json['is_primary'] as bool,
         code: json['code'] as String?,
+        checkedInAt: json['checked_in_at'] == null
+            ? null
+            : DateTime.parse(json['checked_in_at'] as String),
       );
 }
 

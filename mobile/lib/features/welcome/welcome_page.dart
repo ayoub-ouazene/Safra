@@ -6,6 +6,7 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
 import '../../l10n/localized_text.dart';
+import '../auth/auth_atmosphere.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -14,24 +15,9 @@ class WelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Scaffold(
-      backgroundColor: SafraColors.sage,
       body: Stack(
         children: [
-          const Positioned(
-            top: -110,
-            right: -95,
-            child: _BackgroundCircle(size: 290, color: Color(0xFFF2E5BD)),
-          ),
-          const Positioned(
-            top: 260,
-            left: -125,
-            child: _BackgroundCircle(size: 265, color: Color(0xFFD5EAE1)),
-          ),
-          const Positioned(
-            bottom: -155,
-            right: -120,
-            child: _BackgroundCircle(size: 330, color: Color(0xFFDCEFE7)),
-          ),
+          const Positioned.fill(child: AuthAtmosphere()),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -132,22 +118,6 @@ class _WelcomeHero extends StatelessWidget {
           style: SafraTypography.body,
         ),
       ],
-    ),
-  );
-}
-
-class _BackgroundCircle extends StatelessWidget {
-  const _BackgroundCircle({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     ),
   );
 }

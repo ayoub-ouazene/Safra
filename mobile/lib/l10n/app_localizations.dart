@@ -4917,6 +4917,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price per traveler'**
   String get detailPricePerTraveler;
+
+  /// No description provided for @checkinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip check-in'**
+  String get checkinTitle;
+
+  /// No description provided for @checkinLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load check-in. Check your connection and try again.'**
+  String get checkinLoadFailed;
+
+  /// No description provided for @checkinActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update attendance. Please try again.'**
+  String get checkinActionFailed;
+
+  /// No description provided for @checkinKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get checkinKeep;
+
+  /// No description provided for @checkinConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get checkinConfirm;
+
+  /// No description provided for @checkinReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen check-in'**
+  String get checkinReopen;
+
+  /// No description provided for @checkinStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start check-in'**
+  String get checkinStart;
+
+  /// No description provided for @checkinScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan trip ticket'**
+  String get checkinScan;
+
+  /// No description provided for @checkinEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'End check-in for now? You can reopen it before the trip ends.'**
+  String get checkinEndConfirm;
+
+  /// No description provided for @checkinEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End check-in'**
+  String get checkinEnd;
+
+  /// No description provided for @checkinRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler attendance'**
+  String get checkinRoster;
+
+  /// No description provided for @checkinSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search traveler name'**
+  String get checkinSearch;
+
+  /// No description provided for @checkinAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get checkinAll;
+
+  /// No description provided for @checkinPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get checkinPresent;
+
+  /// No description provided for @checkinAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in'**
+  String get checkinAbsent;
+
+  /// No description provided for @checkinEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No travelers match this view.'**
+  String get checkinEmpty;
+
+  /// No description provided for @checkinPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get checkinPrevious;
+
+  /// No description provided for @checkinNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get checkinNext;
+
+  /// No description provided for @checkinUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo check-in'**
+  String get checkinUndo;
+
+  /// No description provided for @checkinMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark checked in'**
+  String get checkinMark;
+
+  /// No description provided for @checkinUndoConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this person\'s check-in?'**
+  String get checkinUndoConfirm;
+
+  /// No description provided for @checkinOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in is open'**
+  String get checkinOpen;
+
+  /// No description provided for @checkinEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in ended'**
+  String get checkinEnded;
+
+  /// No description provided for @checkinNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in has not started'**
+  String get checkinNotStarted;
+
+  /// No description provided for @checkinCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip cancelled'**
+  String get checkinCancelled;
+
+  /// No description provided for @checkinExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ended'**
+  String get checkinExpired;
+
+  /// No description provided for @checkinScanSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked in'**
+  String checkinScanSuccess(String name);
+
+  /// No description provided for @checkinAlreadyPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already checked in'**
+  String checkinAlreadyPresent(String name);
+
+  /// No description provided for @checkinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is invalid or does not belong to this trip.'**
+  String get checkinInvalid;
+
+  /// No description provided for @checkinClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in is closed. Return to the trip to review its status.'**
+  String get checkinClosed;
+
+  /// No description provided for @checkinNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify this ticket. Check your connection and try again.'**
+  String get checkinNetworkError;
+
+  /// No description provided for @checkinTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle light'**
+  String get checkinTorch;
+
+  /// No description provided for @checkinSwitchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get checkinSwitchCamera;
+
+  /// No description provided for @checkinCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera is unavailable. Allow camera access in device settings, or use the attendance list to check in manually.'**
+  String get checkinCameraError;
+
+  /// No description provided for @checkinAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the trip ticket QR code inside the frame.'**
+  String get checkinAim;
+
+  /// No description provided for @checkinNextScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan next ticket'**
+  String get checkinNextScan;
+
+  /// No description provided for @checkinTicketStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get checkinTicketStatus;
+
+  /// No description provided for @checkinStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start when your team is ready, even before departure.'**
+  String get checkinStartHint;
+
+  /// No description provided for @checkinEndedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is paused. You can reopen it before the trip ends.'**
+  String get checkinEndedHint;
+
+  /// No description provided for @checkinPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary traveler'**
+  String get checkinPrimary;
+
+  /// No description provided for @checkinCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Companion {order}'**
+  String checkinCompanion(int order);
+
+  /// No description provided for @checkinUseRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Use attendance list'**
+  String get checkinUseRoster;
 }
 
 class _AppLocalizationsDelegate

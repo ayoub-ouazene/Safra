@@ -2776,4 +2776,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailPricePerTraveler => 'Price per traveler';
+
+  @override
+  String get checkinTitle => 'Trip check-in';
+
+  @override
+  String get checkinLoadFailed =>
+      'Could not load check-in. Check your connection and try again.';
+
+  @override
+  String get checkinActionFailed =>
+      'Could not update attendance. Please try again.';
+
+  @override
+  String get checkinKeep => 'Keep';
+
+  @override
+  String get checkinConfirm => 'Confirm';
+
+  @override
+  String get checkinReopen => 'Reopen check-in';
+
+  @override
+  String get checkinStart => 'Start check-in';
+
+  @override
+  String get checkinScan => 'Scan trip ticket';
+
+  @override
+  String get checkinEndConfirm =>
+      'End check-in for now? You can reopen it before the trip ends.';
+
+  @override
+  String get checkinEnd => 'End check-in';
+
+  @override
+  String get checkinRoster => 'Traveler attendance';
+
+  @override
+  String get checkinSearch => 'Search traveler name';
+
+  @override
+  String get checkinAll => 'All';
+
+  @override
+  String get checkinPresent => 'Checked in';
+
+  @override
+  String get checkinAbsent => 'Not checked in';
+
+  @override
+  String get checkinEmpty => 'No travelers match this view.';
+
+  @override
+  String get checkinPrevious => 'Previous';
+
+  @override
+  String get checkinNext => 'Next';
+
+  @override
+  String get checkinUndo => 'Undo check-in';
+
+  @override
+  String get checkinMark => 'Mark checked in';
+
+  @override
+  String get checkinUndoConfirm => 'Remove this person\'s check-in?';
+
+  @override
+  String get checkinOpen => 'Check-in is open';
+
+  @override
+  String get checkinEnded => 'Check-in ended';
+
+  @override
+  String get checkinNotStarted => 'Check-in has not started';
+
+  @override
+  String get checkinCancelled => 'Trip cancelled';
+
+  @override
+  String get checkinExpired => 'Trip ended';
+
+  @override
+  String checkinScanSuccess(String name) {
+    return '$name checked in';
+  }
+
+  @override
+  String checkinAlreadyPresent(String name) {
+    return '$name is already checked in';
+  }
+
+  @override
+  String get checkinInvalid =>
+      'This ticket is invalid or does not belong to this trip.';
+
+  @override
+  String get checkinClosed =>
+      'Check-in is closed. Return to the trip to review its status.';
+
+  @override
+  String get checkinNetworkError =>
+      'Could not verify this ticket. Check your connection and try again.';
+
+  @override
+  String get checkinTorch => 'Toggle light';
+
+  @override
+  String get checkinSwitchCamera => 'Switch camera';
+
+  @override
+  String get checkinCameraError =>
+      'Camera is unavailable. Allow camera access in device settings, or use the attendance list to check in manually.';
+
+  @override
+  String get checkinAim => 'Place the trip ticket QR code inside the frame.';
+
+  @override
+  String get checkinNextScan => 'Scan next ticket';
+
+  @override
+  String get checkinTicketStatus => 'Checked in';
+
+  @override
+  String get checkinStartHint =>
+      'Start when your team is ready, even before departure.';
+
+  @override
+  String get checkinEndedHint =>
+      'Attendance is paused. You can reopen it before the trip ends.';
+
+  @override
+  String get checkinPrimary => 'Primary traveler';
+
+  @override
+  String checkinCompanion(int order) {
+    return 'Companion $order';
+  }
+
+  @override
+  String get checkinUseRoster => 'Use attendance list';
 }
