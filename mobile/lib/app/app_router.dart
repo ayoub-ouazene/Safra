@@ -22,6 +22,7 @@ import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/profile/profile_page.dart';
 import '../features/trip_details/trip_details_page.dart';
+import '../features/trip_details/shared_trip_page.dart';
 import '../features/welcome/welcome_page.dart';
 import 'session_gate.dart';
 import '../core/theme/safra_colors.dart';
@@ -338,6 +339,11 @@ GoRouter buildAppRouter(
       GoRoute(
         path: '/agency/trips',
         builder: (context, state) => const AgencyTripsPage(),
+      ),
+      GoRoute(
+        path: '/agency/shared-trips/:tripId',
+        builder: (context, state) =>
+            SharedTripPage(tripId: state.pathParameters['tripId']!),
       ),
       GoRoute(
         path: '/agency/trips/new',

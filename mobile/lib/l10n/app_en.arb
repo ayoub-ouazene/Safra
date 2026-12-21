@@ -1,4 +1,7 @@
 {
+  "tripShareTitle": "Share trip",
+  "tripShareDescription": "Invite travelers with a link to this trip",
+  "tripShareFailed": "Could not share this trip. Try again.",
   "reservationConflictActive": "You already have a reservation for this trip.",
   "reservationConflictView": "View existing reservation",
   "reservationConflictKey": "This booking attempt belongs to a different trip. Your answers are still here. Return to trip details before starting a new request.",

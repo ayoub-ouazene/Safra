@@ -18,6 +18,7 @@ import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_widgets.dart';
+import '../../trip_details/trip_sharing.dart';
 
 class AgencyTripManagementPage extends ConsumerStatefulWidget {
   const AgencyTripManagementPage({required this.tripId, super.key});
@@ -224,6 +225,7 @@ class _AgencyTripManagementPageState
 
   List<Widget> _management(AgencyTrip trip) {
     final published = trip.status == 'published';
+    final shareable = published && trip.endsAt.isAfter(DateTime.now());
     final l10n = context.l10n;
     return [
       if (published || trip.publishedAt != null) ...[
@@ -267,6 +269,13 @@ class _AgencyTripManagementPageState
       AgencySectionHeading(title: l10n.expeditionManagement),
       const SizedBox(height: SafraSpacing.sm),
       _actions([
+        if (shareable)
+          AgencyActionRow(
+            icon: Icons.ios_share_outlined,
+            title: l10n.tripShareTitle,
+            subtitle: l10n.tripShareDescription,
+            onTap: () => shareTrip(context, trip.id, trip.title),
+          ),
         if (published)
           AgencyActionRow(
             icon: Icons.campaign_outlined,
