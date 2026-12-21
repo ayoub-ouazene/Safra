@@ -18,6 +18,7 @@ import '../reservations/review_reservation_page.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/widgets/offline_banner.dart';
 import 'dynamic_answers.dart';
+import 'registration_contact_question.dart';
 import '../profile/traveler_contact_fields.dart'
     show calendarDate, displayAlgerianPhone;
 
@@ -203,12 +204,8 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _nameController,
-                          decoration: InputDecoration(
-                            labelText: translateUi(
-                              context,
-                              'Primary participant full name *',
-                            ),
-                          ),
+                          decoration: RegistrationContactQuestion.primaryName
+                              .decoration(context),
                           validator: (v) => v == null || v.trim().isEmpty
                               ? 'Enter your full name.'
                               : null,
@@ -217,10 +214,11 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _phoneController,
-                          decoration: InputDecoration(
-                            labelText: translateUi(context, 'Phone number'),
-                          ),
-                          keyboardType: TextInputType.phone,
+                          decoration: RegistrationContactQuestion.primaryPhone
+                              .decoration(context),
+                          keyboardType: RegistrationContactQuestion
+                              .primaryPhone
+                              .keyboardType,
                           validator: (v) =>
                               v == null ||
                                   v.isEmpty ||

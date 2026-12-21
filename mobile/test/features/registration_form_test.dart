@@ -5,6 +5,7 @@ import 'package:mobile/data/models/trip_models.dart';
 import 'package:mobile/data/models/registration_models.dart';
 import 'package:mobile/features/booking_form/registration_form_page.dart';
 import 'package:mobile/features/booking_form/dynamic_answers.dart';
+import 'package:mobile/features/reservations/review_reservation_page.dart';
 import 'package:mobile/data/models/profile_models.dart';
 import 'package:mobile/providers/form_providers.dart';
 import 'package:mobile/providers/profile_providers.dart';
@@ -112,6 +113,22 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Agency questions'), findsOneWidget);
+    final primaryName = find.widgetWithText(
+      TextFormField,
+      'Primary participant full name *',
+    );
+    final optionalPhone = find.widgetWithText(TextFormField, 'Phone number');
+    expect(primaryName, findsOneWidget);
+    expect(optionalPhone, findsOneWidget);
+    expect(
+      tester
+          .widgetList<DynamicAnswers>(find.byType(DynamicAnswers))
+          .map((answers) => answers.fields.map((field) => field.id).toList()),
+      [
+        ['email-field'],
+        ['field-id', 'phone-field'],
+      ],
+    );
     expect(
       tester
           .widget<OutlinedButton>(
@@ -122,8 +139,13 @@ void main() {
     );
     await tester.tap(find.text('Register as me'));
     await tester.pump();
-    final answers = tester.widgetList<TextFormField>(find.byType(TextFormField));
-    expect(answers.any((field) => field.initialValue == 'traveler@example.com'), isTrue);
+    final answers = tester.widgetList<TextFormField>(
+      find.byType(TextFormField),
+    );
+    expect(
+      answers.any((field) => field.initialValue == 'traveler@example.com'),
+      isTrue,
+    );
     expect(answers.any((field) => field.initialValue == '0555123456'), isTrue);
     expect(
       tester
@@ -148,6 +170,34 @@ void main() {
     await tester.pump();
     expect(find.text('Review Reservation'), findsNothing);
     expect(find.text('Trip Registration'), findsOneWidget);
+
+    final passport = find.widgetWithText(TextFormField, 'Passport number *');
+    await tester.ensureVisible(passport);
+    await tester.enterText(passport, 'A123456');
+    await tester.ensureVisible(optionalPhone);
+    await tester.enterText(optionalPhone, '');
+    await tester.ensureVisible(primaryName);
+    await tester.enterText(primaryName, '');
+    final next = find.text('Review reservation');
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your full name.'), findsOneWidget);
+    await tester.ensureVisible(primaryName);
+    await tester.enterText(primaryName, 'Test Traveler');
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    final review = tester.widget<ReviewReservationPage>(
+      find.byType(ReviewReservationPage),
+    );
+    expect(review.participants.single.phone, isNull);
+    expect(
+      review.participantAnswersByOrder.single.map(
+        (answer) => answer['field_id'],
+      ),
+      ['field-id', 'phone-field'],
+    );
   });
 
   test('local Algerian phone is normalized for reservation payloads', () {

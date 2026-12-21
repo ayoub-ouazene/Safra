@@ -10,6 +10,7 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../booking_form/dynamic_answers.dart';
+import '../booking_form/registration_contact_question.dart';
 import '../reservations/review_reservation_page.dart';
 import 'participant_draft.dart';
 
@@ -93,9 +94,8 @@ class _ParticipantsState extends State<ParticipantsPage> {
                       ),
                       TextFormField(
                         initialValue: person.fullName,
-                        decoration: InputDecoration(
-                          labelText: translateUi(context, 'Full name *'),
-                        ),
+                        decoration: RegistrationContactQuestion.companionName
+                            .decoration(context),
                         validator: (v) => v == null || v.trim().isEmpty
                             ? translateUi(context, 'Enter a full name.')
                             : null,

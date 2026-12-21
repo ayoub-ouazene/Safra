@@ -10,6 +10,52 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get registrationDefaultQuestions => 'Questions par défaut';
+
+  @override
+  String get registrationDefaultQuestionsHelp =>
+      'Safra inclut automatiquement ces questions non modifiables. Vous n’avez pas besoin de les ajouter à nouveau.';
+
+  @override
+  String get registrationPrimaryName => 'Nom complet du participant principal';
+
+  @override
+  String get registrationPrimaryPhone =>
+      'Numéro de téléphone du participant principal';
+
+  @override
+  String get registrationCompanionName => 'Nom complet de l’accompagnant';
+
+  @override
+  String get registrationCompanionRequired =>
+      'Obligatoire pour les accompagnants';
+
+  @override
+  String get registrationCustomQuestions => 'Questions personnalisées';
+
+  @override
+  String get registrationCustomQuestionMinimum =>
+      'Ajoutez au moins une question personnalisée pour enregistrer ou publier le formulaire.';
+
+  @override
+  String get registrationPreviewHelp =>
+      'Essayez les questions personnalisées ici. Cet aperçu n’enregistre aucune réponse et n’envoie aucun fichier.';
+
+  @override
+  String get registrationBookingQuestions => 'Questions pour la réservation';
+
+  @override
+  String get registrationPrimaryQuestions =>
+      'Questions pour le participant principal';
+
+  @override
+  String get registrationCompanionPreview => 'Étape des accompagnants';
+
+  @override
+  String get registrationCompanionPreviewHelp =>
+      'Ces questions s’affichent pour chaque accompagnant ajouté par le voyageur.';
+
+  @override
   String get tripShareTitle => 'Partager le voyage';
 
   @override

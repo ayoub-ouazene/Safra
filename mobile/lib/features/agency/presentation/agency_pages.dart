@@ -23,11 +23,15 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
 import '../../../core/widgets/safra_status_badge.dart';
+import '../../../core/widgets/safra_surface_card.dart';
 import '../../../core/widgets/last_synced_label.dart';
 import '../../../providers/offline_cache_providers.dart';
 import '../../../providers/trip_providers.dart';
 import '../../../providers/api_providers.dart';
 import '../../../app/startup_splash.dart';
+import '../../../data/models/registration_models.dart';
+import '../../booking_form/registration_contact_question.dart';
+import '../../booking_form/registration_question_control.dart';
 import '../../notifications/notifications_page.dart';
 import '../../profile/profile_avatar.dart';
 import '../../profile/traveler_contact_fields.dart'
@@ -1682,14 +1686,14 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
         onBack: _back,
         actions: [
           TextButton(
-            onPressed: _fields.isEmpty
+            onPressed: savedForm == null || _saving
                 ? null
                 : () => context.push(
                     '/agency/trips/${widget.tripId}/form/preview',
                     extra: AgencyFormPreviewData(
                       title: _title.text,
                       instructions: _instructions.text,
-                      fields: _fields,
+                      fields: List.unmodifiable(_fields),
                     ),
                   ),
             child: const LocalizedText('Preview'),
@@ -1724,6 +1728,8 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                   'Publish changes to update questions for new reservations.',
                   style: SafraTypography.body,
                 ),
+                const SizedBox(height: SafraSpacing.lg),
+                const _DefaultRegistrationQuestions(),
                 const SizedBox(height: SafraSpacing.section),
                 TextField(
                   controller: _title,
@@ -1742,6 +1748,16 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: SafraSpacing.section),
+                Text(
+                  context.l10n.registrationCustomQuestions,
+                  style: SafraTypography.sectionHeading,
+                ),
+                const SizedBox(height: SafraSpacing.sm),
+                if (_fields.isEmpty)
+                  Text(
+                    context.l10n.registrationCustomQuestionMinimum,
+                    style: SafraTypography.secondary,
+                  ),
                 for (var index = 0; index < _fields.length; index++)
                   _FormFieldCard(
                     field: _fields[index],
@@ -1842,8 +1858,9 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   Future<bool> _save({bool publish = false}) async {
     if (_saving) return false;
     if (_fields.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SafraFeedback.warning('Add at least one question.'));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SafraFeedback.warning(context.l10n.registrationCustomQuestionMinimum),
+      );
       return false;
     }
     FocusScope.of(context).unfocus();
@@ -1896,67 +1913,198 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   }
 }
 
-class AgencyFormPreviewPage extends StatelessWidget {
-  const AgencyFormPreviewPage({required this.data, super.key});
+class _DefaultRegistrationQuestions extends StatelessWidget {
+  const _DefaultRegistrationQuestions();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SafraSurfaceCard(
+      color: SafraColors.sage,
+      padding: const EdgeInsets.all(SafraSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.lock_outline, color: SafraColors.primary),
+              const SizedBox(width: SafraSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.registrationDefaultQuestions,
+                  style: SafraTypography.sectionHeading,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SafraSpacing.sm),
+          Text(
+            l10n.registrationDefaultQuestionsHelp,
+            style: SafraTypography.secondary,
+          ),
+          for (final (label, status) in [
+            (l10n.registrationPrimaryName, l10n.uiRequired),
+            (l10n.registrationPrimaryPhone, l10n.uiOptional),
+            (
+              l10n.registrationCompanionName,
+              l10n.registrationCompanionRequired,
+            ),
+          ]) ...[
+            const SizedBox(height: SafraSpacing.md),
+            Text(label, style: SafraTypography.cardTitle),
+            Text(status, style: SafraTypography.secondary),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class AgencyFormPreviewPage extends ConsumerWidget {
+  const AgencyFormPreviewPage({
+    required this.tripId,
+    required this.data,
+    super.key,
+  });
+
+  final String tripId;
   final AgencyFormPreviewData data;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: const AgencyTopBar(title: 'Form Preview'),
-    bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
-    body: ListView(
-      padding: const EdgeInsets.all(SafraSpacing.screen),
-      children: [
-        LocalizedText(
-          'Traveler View Simulator',
-          style: SafraTypography.pageTitle,
-        ),
-        const SizedBox(height: SafraSpacing.sm),
-        LocalizedText(
-          'This is how travelers will see and fill out the form.',
-          style: SafraTypography.body,
-        ),
-        const SizedBox(height: SafraSpacing.section),
-        LocalizedText(
-          data.title,
-          translate: false,
-          style: SafraTypography.sectionHeading,
-        ),
-        if (data.instructions.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: SafraSpacing.sm),
-            child: LocalizedText(
-              data.instructions,
-              translate: false,
-              style: SafraTypography.secondary,
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final active = data.fields.where((field) => field.source?.isActive ?? true);
+    final booking = active.where((field) => field.answerScope == 'booking');
+    final participants = active.where(
+      (field) => field.answerScope == 'participant',
+    );
+    final trip = ref.watch(agencyTripProvider(tripId));
+    return Scaffold(
+      appBar: const AgencyTopBar(title: 'Form Preview'),
+      bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
+      body: ListView(
+        padding: const EdgeInsets.all(SafraSpacing.screen),
+        children: [
+          Text(l10n.registrationPreviewHelp, style: SafraTypography.body),
+          const SizedBox(height: SafraSpacing.section),
+          LocalizedText(
+            data.title,
+            translate: false,
+            style: SafraTypography.sectionHeading,
           ),
-        const SizedBox(height: SafraSpacing.section),
-        for (final field in data.fields)
-          Padding(
-            padding: const EdgeInsets.only(bottom: SafraSpacing.lg),
-            child: InputDecorator(
-              decoration: InputDecoration(
-                labelText: '${field.label}${field.required ? ' *' : ''}',
+          if (data.instructions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: SafraSpacing.sm),
+              child: LocalizedText(
+                data.instructions,
+                translate: false,
+                style: SafraTypography.secondary,
               ),
-              child: LocalizedText(_fieldHint(field.fieldType)),
+            ),
+          const SizedBox(height: SafraSpacing.section),
+          _PreviewContactField(
+            question: RegistrationContactQuestion.primaryName,
+          ),
+          _PreviewContactField(
+            question: RegistrationContactQuestion.primaryPhone,
+          ),
+          if (booking.isNotEmpty) ...[
+            Text(
+              l10n.registrationBookingQuestions,
+              style: SafraTypography.cardTitle,
+            ),
+            const SizedBox(height: SafraSpacing.sm),
+            for (final field in booking) _PreviewCustomQuestion(field: field),
+          ],
+          if (participants.isNotEmpty) ...[
+            Text(
+              l10n.registrationPrimaryQuestions,
+              style: SafraTypography.cardTitle,
+            ),
+            const SizedBox(height: SafraSpacing.sm),
+            for (final field in participants)
+              _PreviewCustomQuestion(field: field),
+          ],
+          trip.when(
+            data: (trip) {
+              if (!trip.allowCompanions ||
+                  trip.maxParticipantsPerReservation <= 1) {
+                return const SizedBox.shrink();
+              }
+              return SafraSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.registrationCompanionPreview,
+                      style: SafraTypography.sectionHeading,
+                    ),
+                    const SizedBox(height: SafraSpacing.sm),
+                    Text(
+                      l10n.registrationCompanionPreviewHelp,
+                      style: SafraTypography.secondary,
+                    ),
+                    const SizedBox(height: SafraSpacing.lg),
+                    const _PreviewContactField(
+                      question: RegistrationContactQuestion.companionName,
+                    ),
+                    for (final field in participants)
+                      _PreviewCustomQuestion(field: field),
+                  ],
+                ),
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => SafraErrorCard(
+              message: _message(error),
+              onRetry: () => ref.invalidate(agencyTripsProvider),
             ),
           ),
-        const SizedBox(height: SafraSpacing.lg),
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: const LocalizedText('Edit form questions'),
-        ),
-      ],
+          const SizedBox(height: SafraSpacing.lg),
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const LocalizedText('Edit form questions'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewContactField extends StatelessWidget {
+  const _PreviewContactField({required this.question});
+
+  final RegistrationContactQuestion question;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: SafraSpacing.lg),
+    child: TextFormField(
+      decoration: question.decoration(context),
+      keyboardType: question.keyboardType,
+      readOnly: true,
+      canRequestFocus: false,
     ),
   );
+}
 
-  String _fieldHint(String type) => switch (type) {
-    'file' => 'Attach a file',
-    'date' => 'Select a date',
-    'single_choice' || 'multiple_choice' => 'Choose an option',
-    'textarea' => 'Enter a longer answer',
-    _ => 'Enter an answer',
-  };
+class _PreviewCustomQuestion extends StatelessWidget {
+  const _PreviewCustomQuestion({required this.field});
+
+  final AgencyFormFieldDraft field;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: SafraSpacing.lg),
+    child: RegistrationQuestionControl(
+      label: field.label,
+      fieldType: field.fieldType,
+      isRequired: field.required,
+      helpText: field.source?.helpText,
+      placeholder: field.source?.placeholder,
+      options: RegistrationFormField.decodeOptions(field.options),
+      onChanged: (_) {},
+    ),
+  );
 }
 
 class AgencyAnnouncementPage extends ConsumerStatefulWidget {
