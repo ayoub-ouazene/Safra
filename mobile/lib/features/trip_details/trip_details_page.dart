@@ -104,11 +104,13 @@ class _TripDetailsContent extends ConsumerWidget {
                     if (trip.status == 'published' &&
                         trip.startsAt.isAfter(DateTime.now())) ...[
                       const SizedBox(height: 18),
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            shareTrip(context, trip.id, trip.title),
-                        icon: const Icon(Icons.ios_share_outlined, size: 19),
-                        label: Text(context.l10n.tripShareTitle),
+                      Center(
+                        child: OutlinedButton.icon(
+                          onPressed: () =>
+                              shareTrip(context, trip.id, trip.title),
+                          icon: const Icon(Icons.ios_share_outlined, size: 19),
+                          label: Text(context.l10n.tripShareTitle),
+                        ),
                       ),
                     ],
                     ListenableBuilder(
