@@ -80,6 +80,15 @@ void main() {
     expect(find.text('Share'), findsOneWidget);
     expect(find.text('Trip Details').hitTestable(), findsOneWidget);
     expect(find.text('Trip announcements').hitTestable(), findsOneWidget);
+    expect(find.text('Request cancellation').hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Trip Details')).dy,
+      lessThan(tester.getTopLeft(find.text('Trip announcements')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Trip announcements')).dy,
+      lessThan(tester.getTopLeft(find.text('Request cancellation')).dy),
+    );
     await tester.scrollUntilVisible(
       find.text('Companion'),
       300,
@@ -87,11 +96,6 @@ void main() {
     );
     expect(find.text('Companion'), findsOneWidget);
     expect(find.byType(QrImageView), findsWidgets);
-    await tester.scrollUntilVisible(
-      find.text('Request cancellation'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('Trip Details'), findsOneWidget);
     expect(find.text('Trip announcements'), findsOneWidget);
     expect(find.text('Request cancellation'), findsOneWidget);
