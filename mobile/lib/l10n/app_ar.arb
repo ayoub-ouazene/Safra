@@ -1150,6 +1150,8 @@
   "@integrationSavedTripCount": {"placeholders": {"count": {"type": "int"}}},
   "uiContinueWithGoogle": "المتابعة باستخدام Google",
   "uiContinueWithEmail": "المتابعة بالبريد الإلكتروني",
+  "uiCreateAnAccountWithEmail": "إنشاء حساب بالبريد الإلكتروني",
+  "uiSignInWithEmail": "تسجيل الدخول بالبريد الإلكتروني",
   "uiChooseHowToContinue": "اختر طريقة المتابعة.",
   "uiGoogleSignInCouldNotBeCompleted": "تعذّر تسجيل الدخول باستخدام Google.",
   "uiSignInWithYourSafraPasswordToLinkGoogle": "سجّل الدخول بكلمة مرور سفرة لربط حساب Google.",

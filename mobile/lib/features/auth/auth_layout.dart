@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
-import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
@@ -72,35 +71,27 @@ class AuthLayout extends StatelessWidget {
                       const SizedBox(width: 48),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 28),
                   if (eyebrow != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: SafraColors.softGold,
-                        borderRadius: SafraShapes.cardRadius,
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            radius: 25,
-                            backgroundColor: SafraColors.softGold,
-                            child: Icon(
-                              Icons.explore_outlined,
-                              color: SafraColors.noticeText,
-                            ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: SafraColors.sage,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: LocalizedText(
+                          eyebrow!,
+                          style: SafraTypography.secondary.copyWith(
+                            color: SafraColors.primary,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: .2,
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: LocalizedText(
-                              eyebrow!,
-                              style: SafraTypography.cardTitle,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     )
                   else if (headingIcon != null)
@@ -116,24 +107,31 @@ class AuthLayout extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 20),
-                  LocalizedText(title, style: SafraTypography.pageTitle),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 18),
+                  LocalizedText(
+                    title,
+                    style: SafraTypography.pageTitle.copyWith(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w700,
+                      color: SafraColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   LocalizedText(subtitle, style: SafraTypography.body),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 28),
                   Material(
                     color: SafraColors.surface,
-                    borderRadius: SafraShapes.cardRadius,
+                    borderRadius: BorderRadius.circular(22),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
-                        border: Border.fromBorderSide(SafraShapes.border),
-                        borderRadius: SafraShapes.cardRadius,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: SafraColors.line),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       child: form,
                     ),
                   ),
-                  if (footer != null) ...[const SizedBox(height: 20), footer!],
+                  if (footer != null) ...[const SizedBox(height: 24), footer!],
                 ],
               ),
             ),

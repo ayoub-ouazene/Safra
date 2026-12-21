@@ -98,7 +98,7 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-    eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
+    eyebrow: widget.isRegistration ? 'Create an account' : 'Sign in',
     title: widget.isRegistration ? 'Create your Safra account' : 'Welcome back',
     subtitle: 'Choose how you want to continue.',
     form: Column(
@@ -134,7 +134,11 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
                   _next(widget.isRegistration ? '/register' : '/login'),
                 ),
           icon: const Icon(Icons.mail_outline),
-          label: const LocalizedText('Continue with email'),
+          label: LocalizedText(
+            widget.isRegistration
+                ? 'Create an account with email'
+                : 'Sign in with email',
+          ),
         ),
       ],
     ),

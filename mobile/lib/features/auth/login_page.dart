@@ -115,7 +115,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-    eyebrow: 'YOUR SAFRA JOURNEY STARTS HERE',
+    eyebrow: 'Sign in',
     title: 'Welcome back',
     subtitle: _linkGoogleAfterPassword
         ? 'Sign in with your Safra password to link Google.'

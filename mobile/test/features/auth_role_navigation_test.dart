@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AuthMethodPage), findsOneWidget);
-    await tester.tap(find.text('Continue with email'));
+    await tester.tap(find.text('Create an account with email'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountTypePage), findsOneWidget);
