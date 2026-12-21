@@ -34,7 +34,10 @@ dependencies:
   mobile_scanner: 7.5.1
   share_plus: 13.3.1
   gal: 3.0.2
-
+  image_picker: 1.2.4
+  image_picker_android: 0.8.13+25
+  image_picker_platform_interface: 2.11.2
+  image: 4.13.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

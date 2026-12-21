@@ -1,5 +1,6 @@
 from datetime import date
 from typing import Annotated
+from uuid import UUID
 
 from app.modules.profiles.validation import (
     AlgerianPhone,
@@ -32,6 +33,7 @@ class TravelerProfileResponse(BaseModel):
     full_name: str
     home_wilaya_code: str | None = None
     home_city: str | None = None
+    avatar_asset_id: UUID | None = None
 
 
 class TravelerProfileUpdate(BaseModel):
@@ -40,6 +42,7 @@ class TravelerProfileUpdate(BaseModel):
     phone_e164: AlgerianPhone | None = None
     home_wilaya_code: ResidenceWilaya | None = None
     home_city: str | None = Field(default=None, max_length=120)
+    avatar_asset_id: UUID | None = None
 
     model_config = ConfigDict(extra="forbid")
 
@@ -48,7 +51,7 @@ class TravelerProfileUpdate(BaseModel):
         if not self.model_fields_set:
             raise ValueError("Provide at least one profile field to update")
         if any(
-            getattr(self, key) is None for key in self.model_fields_set - {"home_city"}
+            getattr(self, key) is None for key in self.model_fields_set - {"home_city", "avatar_asset_id"}
         ):
             raise ValueError("Required profile fields cannot be cleared")
         return self
@@ -88,6 +91,7 @@ class AgencyProfileUpdate(AgencyLocationDetails):
     agency_name: AgencyName | None = None
     contact_email: ContactEmail | None = None
     contact_phone_e164: AgencyPhone | None = None
+    logo_asset_id: UUID | None = None
 
     model_config = ConfigDict(extra="forbid")
 
@@ -114,3 +118,4 @@ class AgencyProfileResponse(BaseModel):
     description: str | None = None
     website_url: str | None = None
     verification_status: str
+    logo_asset_id: UUID | None = None

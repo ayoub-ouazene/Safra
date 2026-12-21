@@ -10,6 +10,52 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get profilePhotoAdd => 'Add photo';
+
+  @override
+  String get profilePhotoChange => 'Change photo';
+
+  @override
+  String get profilePhotoCamera => 'Take a photo';
+
+  @override
+  String get profilePhotoGallery => 'Choose from gallery';
+
+  @override
+  String get profilePhotoRemove => 'Remove uploaded photo';
+
+  @override
+  String get profilePhotoUse => 'Use this photo';
+
+  @override
+  String get profilePhotoPreview => 'Profile photo preview';
+
+  @override
+  String get profilePhotoSaving => 'Saving photo…';
+
+  @override
+  String get profilePhotoSaved => 'Profile photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Profile photo removed';
+
+  @override
+  String get profilePhotoError =>
+      'Could not update your photo. Check your connection and try again.';
+
+  @override
+  String get profilePhotoInvalid =>
+      'This photo could not be opened. Choose another image.';
+
+  @override
+  String get profilePhotoPermission =>
+      'Camera or gallery access is unavailable. Check Safra’s permissions in device settings.';
+
+  @override
+  String get profilePhotoTooLarge =>
+      'This photo is too large. Choose another image.';
+
+  @override
   String get registrationDefaultQuestions => 'Default Questions';
 
   @override

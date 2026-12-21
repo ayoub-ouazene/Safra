@@ -29,7 +29,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your Safra trip pass to Photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Save your Safra trip pass to Photos.</string>
+	<string>Choose a profile photo from your gallery and save trip tickets to Photos.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
@@ -59,7 +59,7 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Safra uses the camera to scan trip tickets during check-in.</string>
+	<string>Take a profile photo or scan trip tickets during check-in.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

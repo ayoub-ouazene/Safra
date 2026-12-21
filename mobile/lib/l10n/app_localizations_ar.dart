@@ -10,6 +10,50 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get profilePhotoAdd => 'إضافة صورة';
+
+  @override
+  String get profilePhotoChange => 'تغيير الصورة';
+
+  @override
+  String get profilePhotoCamera => 'التقاط صورة';
+
+  @override
+  String get profilePhotoGallery => 'اختيار من المعرض';
+
+  @override
+  String get profilePhotoRemove => 'حذف الصورة المضافة';
+
+  @override
+  String get profilePhotoUse => 'استخدام هذه الصورة';
+
+  @override
+  String get profilePhotoPreview => 'معاينة صورة الملف الشخصي';
+
+  @override
+  String get profilePhotoSaving => 'جارٍ حفظ الصورة…';
+
+  @override
+  String get profilePhotoSaved => 'تم تحديث صورة الملف الشخصي';
+
+  @override
+  String get profilePhotoRemoved => 'تم حذف صورة الملف الشخصي';
+
+  @override
+  String get profilePhotoError =>
+      'تعذّر تحديث الصورة. تحقق من اتصالك وأعد المحاولة.';
+
+  @override
+  String get profilePhotoInvalid => 'تعذّر فتح هذه الصورة. اختر صورة أخرى.';
+
+  @override
+  String get profilePhotoPermission =>
+      'تعذّر الوصول إلى الكاميرا أو معرض الصور. تحقق من أذونات سفرة في إعدادات الهاتف.';
+
+  @override
+  String get profilePhotoTooLarge => 'حجم الصورة كبير جدًا. اختر صورة أخرى.';
+
+  @override
   String get registrationDefaultQuestions => 'الأسئلة الافتراضية';
 
   @override

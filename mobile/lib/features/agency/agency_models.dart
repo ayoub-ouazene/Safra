@@ -12,6 +12,7 @@ class AgencyProfile {
     this.address,
     this.description,
     this.website,
+    this.logoAssetId,
   });
 
   factory AgencyProfile.fromJson(Map<String, dynamic> json) => AgencyProfile(
@@ -25,6 +26,7 @@ class AgencyProfile {
     address: json['address_text'] as String?,
     description: json['description'] as String?,
     website: json['website_url'] as String?,
+    logoAssetId: json['logo_asset_id'] as String?,
   );
 
   final String id;
@@ -37,6 +39,7 @@ class AgencyProfile {
   final String? address;
   final String? description;
   final String? website;
+  final String? logoAssetId;
 }
 
 class AgencyTrip {

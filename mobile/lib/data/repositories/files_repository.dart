@@ -13,6 +13,25 @@ class FilesRepository {
   final Dio _dio;
   final OfflineCacheService? cache;
 
+  Future<String> uploadProfileImage({
+    required Uint8List bytes,
+    required bool agency,
+  }) async {
+    cache?.guardMutation();
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/files/upload-image',
+      data: FormData.fromMap({
+        'image': MultipartFile.fromBytes(
+          bytes,
+          filename: 'profile.jpg',
+          contentType: DioMediaType.parse('image/jpeg'),
+        ),
+        'purpose': agency ? 'agency_logo' : 'traveler_avatar',
+      }),
+    );
+    return response.data!['file_id'] as String;
+  }
+
   Future<Uint8List> downloadAttachment(String fileId) async {
     cache?.guardMutation();
     for (var attempt = 0; attempt < 2; attempt++) {

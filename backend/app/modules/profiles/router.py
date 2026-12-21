@@ -44,6 +44,7 @@ def update_agency_profile_route(
         "wilaya_code": agency.wilaya_code, "city": agency.city, "address_text": agency.address_text,
         "description": agency.description, "website_url": agency.website_url,
         "verification_status": agency.verification_status,
+        "logo_asset_id": agency.logo_asset_id,
     }
 
 
@@ -61,4 +62,5 @@ def agency_profile_route(user: User = Depends(get_current_user), db: Session = D
         "description": agency.description,
         "website_url": agency.website_url,
         "verification_status": agency.verification_status,
+        "logo_asset_id": agency.logo_asset_id,
     }
