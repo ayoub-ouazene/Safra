@@ -10,6 +10,16 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get tripShareTitle => 'Partager le voyage';
+
+  @override
+  String get tripShareDescription =>
+      'Invitez des voyageurs grâce au lien du voyage';
+
+  @override
+  String get tripShareFailed => 'Impossible de partager ce voyage. Réessayez.';
+
+  @override
   String get reservationConflictActive =>
       'Vous avez déjà une réservation pour ce voyage.';
 

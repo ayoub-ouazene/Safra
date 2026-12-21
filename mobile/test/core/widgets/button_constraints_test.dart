@@ -80,6 +80,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Details'), findsOneWidget);
+      expect(find.byTooltip('Share trip'), findsOneWidget);
     }
     addTearDown(tester.view.reset);
   });

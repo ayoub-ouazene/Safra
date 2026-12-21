@@ -9,6 +9,8 @@ import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../data/models/trip_models.dart';
+import '../trip_details/trip_sharing.dart';
+import '../../l10n/l10n.dart';
 
 class _CoverPlaceholder extends StatelessWidget {
   const _CoverPlaceholder();
@@ -46,13 +48,36 @@ class RemoteTripCard extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: AspectRatio(
               aspectRatio: 16 / 9,
-              child: !offline && result.coverImageUrl != null
-                  ? Image.network(
-                      result.coverImageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const _CoverPlaceholder(),
-                    )
-                  : const _CoverPlaceholder(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  !offline && result.coverImageUrl != null
+                      ? Image.network(
+                          result.coverImageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const _CoverPlaceholder(),
+                        )
+                      : const _CoverPlaceholder(),
+                  if (trip.status == 'published' &&
+                      trip.endsAt.isAfter(DateTime.now()))
+                    PositionedDirectional(
+                      top: 10,
+                      end: 10,
+                      child: Material(
+                        color: SafraColors.surface,
+                        borderRadius: BorderRadius.circular(999),
+                        elevation: 2,
+                        child: IconButton(
+                          tooltip: context.l10n.tripShareTitle,
+                          onPressed: () =>
+                              shareTrip(context, trip.id, trip.title),
+                          icon: const Icon(Icons.ios_share_outlined),
+                          color: SafraColors.primary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           Padding(

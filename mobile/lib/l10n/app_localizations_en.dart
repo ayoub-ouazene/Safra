@@ -10,6 +10,16 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get tripShareTitle => 'Share trip';
+
+  @override
+  String get tripShareDescription =>
+      'Invite travelers with a link to this trip';
+
+  @override
+  String get tripShareFailed => 'Could not share this trip. Try again.';
+
+  @override
   String get reservationConflictActive =>
       'You already have a reservation for this trip.';
 

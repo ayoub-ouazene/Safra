@@ -10,6 +10,15 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get tripShareTitle => 'مشاركة الرحلة';
+
+  @override
+  String get tripShareDescription => 'ادعُ المسافرين عبر رابط هذه الرحلة';
+
+  @override
+  String get tripShareFailed => 'تعذرت مشاركة الرحلة. حاول مرة أخرى.';
+
+  @override
   String get reservationConflictActive => 'لديك حجز بالفعل لهذه الرحلة.';
 
   @override

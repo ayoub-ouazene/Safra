@@ -12,13 +12,15 @@ npm ci
 npm run dev
 ```
 
-Open [the local Safra site](http://localhost:3000/). The showcase uses Next.js App Router and does not need the Safra API.
+Open [the local Safra site](http://localhost:3000/). The home showcase does not need the Safra API. Public trip pages at `/trips/{trip-id}` fetch published trip details from the backend. Set `SAFRA_PUBLIC_API_URL` to an alternate API base URL for local testing; it defaults to the hosted Safra API.
+
+To preview a share card without deploying, open `/trips/{trip-id}/opengraph-image` in the local site and inspect the page HTML for `og:title`, `og:description`, and `og:image`. Set `SAFRA_PUBLIC_SITE_URL=http://localhost:3000` when testing local metadata so its image URL points to your local server. A social platform's own link preview needs a publicly reachable HTTPS URL; a temporary HTTPS tunnel can expose the local Next server for that test. Use a future published trip ID.
 
 ## Add the Android release
 
 Place your finished APK at **`web/public/downloads/safra.apk`**, using that exact filename. Reload the site to enable **Download Android APK**. Until the file is available, the page shows a coming-soon message.
 
-Run `npm run build` from `web/` to export the production site to `web/out/`. Publish that directory on a static host. Add the APK before building so it lands in `out/downloads/`. The host should serve it at `/downloads/safra.apk` with `application/vnd.android.package-archive` or `application/octet-stream` and support HEAD requests at that path.
+Run `npm run build` from `web/` to build the production site. Deploy the Next.js project root on Vercel; public trip pages require server rendering and cannot use a static `out/` export. The APK remains available at `/downloads/safra.apk`. The host must serve `/.well-known/assetlinks.json` publicly as JSON so Android can verify Safra's trip links. The associated release signing fingerprint is already in that file; debug builds are not verified by this production association.
 
 ## Project map
 

@@ -1,4 +1,5 @@
 import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ import '../../app/startup_splash.dart';
 import '../reservations/reservation_details_page.dart';
 import '../booking_form/registration_form_page.dart';
 import 'trip_listing_sections.dart';
+import 'trip_sharing.dart';
 
 class TripDetailsPage extends StatelessWidget {
   const TripDetailsPage({super.key, required this.tripId});
@@ -96,17 +98,32 @@ class _TripDetailsContent extends ConsumerWidget {
               ...tripListingSections(
                 context,
                 trip,
-                afterDescription: ListenableBuilder(
-                  listenable: connection,
-                  builder: (context, _) => !connection.showingSavedData
-                      ? const SizedBox.shrink()
-                      : const Padding(
-                          padding: EdgeInsets.only(top: 8),
-                          child: LocalizedText(
-                            'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
-                            style: SafraTypography.caption,
-                          ),
-                        ),
+                afterDescription: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (trip.status == 'published' &&
+                        trip.endsAt.isAfter(DateTime.now())) ...[
+                      const SizedBox(height: 18),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            shareTrip(context, trip.id, trip.title),
+                        icon: const Icon(Icons.ios_share_outlined, size: 19),
+                        label: Text(context.l10n.tripShareTitle),
+                      ),
+                    ],
+                    ListenableBuilder(
+                      listenable: connection,
+                      builder: (context, _) => !connection.showingSavedData
+                          ? const SizedBox.shrink()
+                          : const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: LocalizedText(
+                                'Saved trip details. Places and prices may have changed. Connect before requesting a place.',
+                                style: SafraTypography.caption,
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),

@@ -1,4 +1,7 @@
 {
+  "tripShareTitle": "Partager le voyage",
+  "tripShareDescription": "Invitez des voyageurs grâce au lien du voyage",
+  "tripShareFailed": "Impossible de partager ce voyage. Réessayez.",
   "reservationConflictActive": "Vous avez déjà une réservation pour ce voyage.",
   "reservationConflictView": "Voir la réservation existante",
   "reservationConflictKey": "Cette tentative de réservation concerne un autre voyage. Vos réponses sont toujours ici. Revenez aux détails du voyage avant de démarrer une nouvelle demande.",

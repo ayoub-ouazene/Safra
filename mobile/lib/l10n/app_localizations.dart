@@ -100,6 +100,24 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @tripShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share trip'**
+  String get tripShareTitle;
+
+  /// No description provided for @tripShareDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite travelers with a link to this trip'**
+  String get tripShareDescription;
+
+  /// No description provided for @tripShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share this trip. Try again.'**
+  String get tripShareFailed;
+
   /// No description provided for @reservationConflictActive.
   ///
   /// In en, this message translates to:

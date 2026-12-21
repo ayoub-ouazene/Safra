@@ -6,8 +6,8 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const readJson = async (path) => JSON.parse(await read(path));
 
-test("the exported recovery page gives app-only instructions and the existing APK download", async () => {
-  const html = await read("out/reset-password.html");
+test("the built recovery page gives app-only instructions and the existing APK download", async () => {
+  const html = await read(".next/server/app/reset-password.html");
   assert.match(html, /<h1[^>]*>Reset your password in the Safra app<\/h1>/);
   assert.match(html, /reopen the original recovery email/);
   assert.match(html, /If your link has expired/);
@@ -16,9 +16,8 @@ test("the exported recovery page gives app-only instructions and the existing AP
   assert.doesNotMatch(html, /<(?:form|input|iframe)\b|http-equiv="refresh"|location\.hash/i);
 });
 
-test("the static association gives URL handling to the signed com.safra.app release only", async () => {
-  const bundled = await readJson("out/.well-known/assetlinks.json");
-  assert.deepEqual(bundled, await readJson("public/.well-known/assetlinks.json"));
+test("the public association gives URL handling to the signed com.safra.app release only", async () => {
+  const bundled = await readJson("public/.well-known/assetlinks.json");
   assert.deepEqual(bundled, [{
     relation: ["delegate_permission/common.handle_all_urls"],
     target: {

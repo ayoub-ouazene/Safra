@@ -1,4 +1,7 @@
 {
+  "tripShareTitle": "مشاركة الرحلة",
+  "tripShareDescription": "ادعُ المسافرين عبر رابط هذه الرحلة",
+  "tripShareFailed": "تعذرت مشاركة الرحلة. حاول مرة أخرى.",
   "reservationConflictActive": "لديك حجز بالفعل لهذه الرحلة.",
   "reservationConflictView": "عرض الحجز الحالي",
   "reservationConflictKey": "محاولة الحجز هذه تخص رحلة أخرى. إجاباتك لا تزال هنا. عد إلى تفاصيل الرحلة قبل بدء طلب جديد.",

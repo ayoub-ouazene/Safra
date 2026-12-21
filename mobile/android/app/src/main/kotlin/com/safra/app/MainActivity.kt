@@ -9,14 +9,18 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var recoveryChannel: MethodChannel? = null
     private var pendingRecoveryLink: String? = null
+    private var tripChannel: MethodChannel? = null
+    private var pendingTripLink: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         captureRecoveryLink(intent)
+        captureTripLink(intent)
         super.onCreate(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
         captureRecoveryLink(intent)
+        captureTripLink(intent)
         super.onNewIntent(intent)
     }
 
@@ -32,10 +36,23 @@ class MainActivity : FlutterActivity() {
             pendingRecoveryLink = null
             reply.success(mapOf("host" to getString(R.string.safra_recovery_host), "link" to link))
         }
+        tripChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.safra.app/trip_links")
+        tripChannel?.setMethodCallHandler { call, reply ->
+            if (call.method != "takeLink") {
+                reply.notImplemented()
+                return@setMethodCallHandler
+            }
+            val link = pendingTripLink
+            pendingTripLink = null
+            reply.success(mapOf("host" to getString(R.string.safra_recovery_host), "link" to link))
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         recoveryChannel?.setMethodCallHandler(null)
+        tripChannel?.setMethodCallHandler(null)
+        tripChannel = null
+        pendingTripLink = null
         recoveryChannel = null
         pendingRecoveryLink = null
         super.cleanUpFlutterEngine(flutterEngine)
@@ -49,5 +66,17 @@ class MainActivity : FlutterActivity() {
         intent.data = null
         pendingRecoveryLink = data.toString()
         recoveryChannel?.invokeMethod("linkAvailable", null)
+    }
+
+    private fun captureTripLink(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return
+        val data = intent.data ?: return
+        val trustedHost = getString(R.string.safra_recovery_host)
+        if (data.scheme != "https" || data.host != trustedHost || data.port != -1) return
+        if (!Regex("^/trips/[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$").matches(data.path ?: "")) return
+        if (data.query != null || data.fragment != null) return
+        intent.data = null
+        pendingTripLink = data.toString()
+        tripChannel?.invokeMethod("linkAvailable", null)
     }
 }
