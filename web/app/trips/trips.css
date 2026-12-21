@@ -12,22 +12,11 @@
   overflow: clip;
 }
 
-.journeys-site a { text-decoration: none; }
+.journeys-site main a { text-decoration: none; }
 .journeys-site :focus-visible { outline: 2px solid #b0e7a2; outline-offset: 4px; }
 .journeys-shell { width: min(86rem, calc(100% - clamp(2rem, 8vw, 8rem))); margin-inline: auto; }
 .journeys-skip { position: fixed; z-index: 20; inset: -5rem auto auto 1rem; padding: .7rem 1rem; background: white; color: var(--journeys-ink); }
 .journeys-skip:focus { inset-block-start: 1rem; }
-
-.journeys-header { position: relative; z-index: 5; background: var(--journeys-night); border-bottom: 1px solid rgb(255 255 255 / 12%); color: #f5f6ed; }
-.journeys-header-inner { min-height: 5.25rem; display: flex; align-items: center; gap: clamp(1rem, 3vw, 3rem); }
-.journeys-brand { display: inline-flex; align-items: center; gap: .52rem; font-size: 1.45rem; font-weight: 730; letter-spacing: -.06em; line-height: 1; white-space: nowrap; }
-.journeys-brand img { width: 2.6rem; height: 2.6rem; object-fit: contain; }
-.journeys-header nav { display: flex; align-items: center; gap: .75rem; margin-inline: auto; color: rgb(255 255 255 / 57%); font-size: .86rem; }
-.journeys-header nav a { color: #effaf2; }
-.journeys-header nav a:hover { color: var(--journeys-mint); }
-.journeys-header-actions { display: flex; align-items: center; gap: .8rem; }
-.journeys-header-download { display: inline-flex; align-items: center; gap: .85rem; padding: .66rem 1rem; border: 1px solid rgb(255 255 255 / 27%); border-radius: 999px; font-size: .82rem; font-weight: 680; white-space: nowrap; transition: background .2s ease, transform .2s ease; }
-.journeys-header-download:hover { background: rgb(255 255 255 / 11%); transform: translateY(-2px); }
 
 .journeys-hero { min-height: min(48rem, calc(100svh - 5.25rem)); display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); gap: clamp(3rem, 6vw, 7rem); align-items: center; position: relative; isolation: isolate; color: white; }
 .journeys-hero::before { content: ""; position: absolute; z-index: -2; inset-block: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: radial-gradient(circle at 4% 20%, rgb(56 122 92 / 23%), transparent 36%), linear-gradient(145deg, #14221e 25%, #213b30 100%); }
@@ -116,11 +105,6 @@
 .journeys-pagination a { display: inline-flex; align-items: center; gap: .6rem; padding: .65rem .8rem; border: 1px solid #d8e1d6; border-radius: .45rem; color: var(--journeys-forest); font-weight: 680; }
 .journeys-pagination a:hover { background: #e5f1e8; }
 
-.journeys-footer { padding-block: 1.7rem; background: var(--journeys-night); color: #dbe6dc; }
-.journeys-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.journeys-footer p { font-size: .81rem; }
-.journeys-footer a:last-child { display: inline-flex; align-items: center; gap: .5rem; color: var(--journeys-mint); font-size: .81rem; }
-
 @media (max-width: 66rem) {
   .journeys-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .journeys-hero { gap: 2.5rem; }
@@ -128,10 +112,6 @@
 }
 @media (max-width: 48rem) {
   .journeys-shell { width: min(100% - 2rem, 36rem); }
-  .journeys-header-inner { min-height: 4.6rem; gap: .75rem; }
-  .journeys-header nav { display: none; }
-  .journeys-header-actions { margin-inline-start: auto; }
-  .journeys-header-download { display: none; }
   .journeys-hero { min-height: 0; grid-template-columns: 1fr; gap: 0; }
   .journeys-hero-copy { padding-block: 4rem 2.5rem; }
   .journeys-hero h1 { max-width: 11ch; font-size: clamp(4rem, 16vw, 6rem); }
@@ -149,11 +129,8 @@
   .journeys-featured-foot { margin-top: 0; }
   .journeys-grid { grid-template-columns: 1fr; }
   .journeys-card-photo { height: 15rem; }
-  .journeys-footer-inner { flex-wrap: wrap; }
-  .journeys-footer p { order: 3; width: 100%; }
 }
 @media (max-width: 24rem) {
-  .journeys-brand span { display: none; }
   .journeys-featured-foot { align-items: stretch; flex-direction: column; }
   .journeys-featured-cta { width: 100%; justify-content: space-between; }
 }

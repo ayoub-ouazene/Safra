@@ -1,12 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import TripJoinLink from "../../components/trip-join-link";
-import { apkPath } from "../../components/apk-path";
+import SiteHeader from "../../components/site-header";
+import SiteFooter from "../../components/site-footer";
 import { androidTripIntentUrl } from "../../lib/app-link";
 import { getPublicTrips, normalizeTripSearch, tripsPerPage } from "../../lib/public-trips";
 import { getSiteLocale } from "../../lib/site-locale";
 import { siteMessages } from "../../lib/site-i18n";
-import LanguageSwitcher from "../../components/language-switcher";
 import "./trips.css";
 
 const origin = (process.env.SAFRA_PUBLIC_SITE_URL || "https://safra-travel-dz.vercel.app").replace(/\/$/, "");
@@ -80,23 +79,18 @@ export default async function TripsPage({ searchParams }) {
   const next = data.hasMore ? makeHref(page + 1, query, sort) : null;
   const previous = page > 1 ? makeHref(page - 1, query, sort) : null;
 
-  return <main className="journeys-site" id="top" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-    <a className="journeys-skip" href="#journeys-list">{t.departures}</a>
-    <header className="journeys-header">
-      <div className="journeys-shell journeys-header-inner">
-        <Link className="journeys-brand" href="/" aria-label="Safra"><Image src="/assets/safra-mark.svg" width={42} height={42} alt="" /><span>safra</span></Link>
-        <nav aria-label="Main navigation"><Link href="/">{t.backHome}</Link><span aria-hidden="true">/</span><span aria-current="page">{t.departures}</span></nav>
-        <div className="journeys-header-actions"><LanguageSwitcher locale={locale} /><a href={apkPath} className="journeys-header-download">{t.downloadApp}<span aria-hidden="true">↗</span></a></div>
-      </div>
-    </header>
+  return <div className="journeys-site" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <a className="journeys-skip" href="#journeys-list">{t.tripsLabel}</a>
+    <SiteHeader locale={locale} solid />
+    <main id="top">
 
     <section className="journeys-hero journeys-shell">
       <div className="journeys-hero-copy">
         <span className="journeys-kicker"><span className="journeys-kicker-line" />{t.eyebrow}</span>
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
-        <a className="journeys-hero-anchor" href="#journeys-list">{t.departures}<span aria-hidden="true">↓</span></a>
-        <div className="journeys-hero-number"><strong>{!data.unavailable ? format.number(data.total) : "—"}</strong><span>{t.departures}</span></div>
+        <a className="journeys-hero-anchor" href="#journeys-list">{t.tripsLabel}<span aria-hidden="true">↓</span></a>
+        <div className="journeys-hero-number"><strong>{!data.unavailable ? format.number(data.total) : "—"}</strong><span>{t.tripsLabel}</span></div>
       </div>
       <div className="journeys-hero-art" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -109,7 +103,7 @@ export default async function TripsPage({ searchParams }) {
 
     <section className="journeys-content" id="journeys-list">
       <div className="journeys-shell">
-        <div className="journeys-content-heading"><div><span className="journeys-section-index">01 / {t.departures}</span><h2>{t.departures}</h2></div><span className="journeys-total">{!data.unavailable && `${format.number(data.total)} ${t.departures}`}</span></div>
+        <div className="journeys-content-heading"><div><span className="journeys-section-index">01 / {t.tripsLabel}</span><h2>{t.tripsLabel}</h2></div><span className="journeys-total">{!data.unavailable && `${format.number(data.total)} ${t.tripsLabel}`}</span></div>
         <form className="journeys-filters" action="/trips" method="get" role="search">
           <label className="journeys-search"><span>{t.searchLabel}</span><input type="search" name="query" defaultValue={query} placeholder={t.searchPlaceholder} maxLength={120} /></label>
           <label className="journeys-sort"><span>{t.sortLabel}</span><select name="sort" defaultValue={sort}><option value="starts_soon">{t.soonest}</option><option value="price_low_to_high">{t.priceLow}</option><option value="price_high_to_low">{t.priceHigh}</option></select></label>
@@ -131,6 +125,7 @@ export default async function TripsPage({ searchParams }) {
           </>}
       </div>
     </section>
-    <footer className="journeys-footer"><div className="journeys-shell journeys-footer-inner"><Link className="journeys-brand" href="/"><Image src="/assets/safra-mark.svg" width={38} height={38} alt="" /><span>safra</span></Link><p>{t.footerTagline}</p><Link href="/">{t.backHome}<span aria-hidden="true">↗</span></Link></div></footer>
-  </main>;
+    </main>
+    <SiteFooter locale={locale} />
+  </div>;
 }
