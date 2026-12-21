@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:mobile/core/theme/safra_theme.dart';
 import 'package:mobile/features/explore/remote_trip_card.dart';
 import 'package:mobile/data/models/trip_models.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('outlined buttons have finite constraints inside a row', (
@@ -80,8 +82,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Details'), findsOneWidget);
-      expect(find.byTooltip('Share trip'), findsOneWidget);
+      expect(find.text('Share trip'), findsOneWidget);
     }
+    tester.view.physicalSize = const Size(360, 1000);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: buildSafraTheme(),
+        home: Scaffold(
+          body: ListView(children: [RemoteTripCard(result: result)]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('مشاركة الرحلة'), findsOneWidget);
     addTearDown(tester.view.reset);
   });
 }

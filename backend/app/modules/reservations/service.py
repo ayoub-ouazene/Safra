@@ -56,6 +56,8 @@ class ReservationService:
             raise AppError("TRIP_CANCELLED", "This trip has been cancelled.", status_code=409)
         if trip.status != "published":
             raise AppError("TRIP_NOT_PUBLISHED", "Reservations require a published trip.", status_code=409)
+        if trip.starts_at <= datetime.now(timezone.utc):
+            raise AppError("TRIP_STARTED", "Reservations close when the trip departs.", status_code=409)
 
         self._reject_active_duplicate(traveler_user_id, trip_id)
 

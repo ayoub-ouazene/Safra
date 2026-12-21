@@ -13,7 +13,7 @@ export async function getPublicTrip(id) {
     if (!response.ok) return { unavailable: true };
     const data = await response.json();
     if (!data?.trip || data.trip.status !== "published" ||
-        Date.parse(data.trip.ends_at) <= Date.now()) return null;
+        !(Date.parse(data.trip.starts_at) > Date.now())) return null;
     return data;
   } catch {
     return { unavailable: true };

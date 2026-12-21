@@ -225,7 +225,7 @@ class _AgencyTripManagementPageState
 
   List<Widget> _management(AgencyTrip trip) {
     final published = trip.status == 'published';
-    final shareable = published && trip.endsAt.isAfter(DateTime.now());
+    final shareable = published && trip.startsAt.isAfter(DateTime.now());
     final l10n = context.l10n;
     return [
       if (published || trip.publishedAt != null) ...[

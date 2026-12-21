@@ -37,6 +37,7 @@ class ExplorePage extends ConsumerStatefulWidget {
 class _ExplorePageState extends ConsumerState<ExplorePage> {
   final _searchController = TextEditingController();
   Timer? _debounce;
+  Timer? _departureTimer;
   List<Map<String, String>> _wilayas = const [];
   String? _departureCode;
   String? _destinationCode;
@@ -100,6 +101,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _departureTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -136,6 +138,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       return;
     }
     if (!reset && (_loading || _loadingMore || !_hasMore)) return;
+    if (reset) _departureTimer?.cancel();
     final generation = reset ? ++_generation : _generation;
     final offset = reset ? 0 : _offset;
     final query = _searchController.text.trim();
@@ -165,19 +168,25 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             maxPriceDzd: _maxPrice,
             sortBy: sortBy,
             availableOnly: false,
+            futureOnly: true,
             limit: 20,
             offset: offset,
           );
       if (!mounted || generation != _generation) return;
       setState(() {
         if (reset) _items.clear();
-        _items.addAll(page.items);
+        _items.addAll(
+          page.items.where(
+            (item) => item.trip.startsAt.isAfter(DateTime.now()),
+          ),
+        );
         _total = page.total;
         _offset = page.offset + page.items.length;
         _hasMore = page.hasMore;
         _loading = false;
         _loadingMore = false;
       });
+      _scheduleDepartureRefresh();
     } on OfflineCacheMiss {
       if (!mounted || generation != _generation) return;
       setState(() {
@@ -201,6 +210,29 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         markStartupContentReady(ref, context);
       }
     }
+  }
+
+  void _scheduleDepartureRefresh() {
+    _departureTimer?.cancel();
+    if (_items.isEmpty) return;
+    final next = _items
+        .map((item) => item.trip.startsAt)
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+    final delay = next.difference(DateTime.now());
+    _departureTimer = Timer(
+      delay > Duration.zero
+          ? delay + const Duration(milliseconds: 100)
+          : Duration.zero,
+      () {
+        if (!mounted) return;
+        setState(() {
+          _items.removeWhere(
+            (item) => !item.trip.startsAt.isAfter(DateTime.now()),
+          );
+        });
+        _loadTrips(reset: true, keepVisible: true);
+      },
+    );
   }
 
   void _onSearchChanged(String value) {

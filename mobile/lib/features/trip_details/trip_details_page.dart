@@ -102,7 +102,7 @@ class _TripDetailsContent extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (trip.status == 'published' &&
-                        trip.endsAt.isAfter(DateTime.now())) ...[
+                        trip.startsAt.isAfter(DateTime.now())) ...[
                       const SizedBox(height: 18),
                       OutlinedButton.icon(
                         onPressed: () =>
@@ -171,6 +171,7 @@ class _TripDetailsContent extends ConsumerWidget {
                         builder: (context, _) => ElevatedButton(
                           onPressed:
                               trip.status == 'published' &&
+                                  trip.startsAt.isAfter(DateTime.now()) &&
                                   (trip.availableSeats ?? 0) > 0 &&
                                   connection.canUseBackend
                               ? () => Navigator.of(context).push(
