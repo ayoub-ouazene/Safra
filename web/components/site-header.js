@@ -1,0 +1,15 @@
+import Link from "next/link";
+import LanguageSwitcher from "./language-switcher";
+import { siteMessages, translate } from "../lib/site-i18n";
+
+export default function SiteHeader({ locale, solid = false }) {
+  return <header className={`site-header${solid ? " site-header-solid" : ""}`} id="site-header">
+    <div className="shell header-inner">
+      <Link className="brand" href="/" aria-label={translate(locale, "Safra home")}><span className="brand-symbol" aria-hidden="true" /><span>safra</span></Link>
+      <nav className="header-nav" aria-label={translate(locale, "Main navigation")}>
+        <Link href="/trips" aria-current={solid ? "page" : undefined}>{siteMessages[locale].trips.tripsLabel}</Link>
+      </nav>
+      <LanguageSwitcher locale={locale} />
+    </div>
+  </header>;
+}

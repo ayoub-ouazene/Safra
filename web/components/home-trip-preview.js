@@ -23,7 +23,7 @@ export default async function HomeTripPreview({ locale }) {
         <span className="home-journey-copy"><small>{item.agency_name}</small><strong>{item.trip.title}</strong><span>{item.trip.departure_city} <span aria-hidden="true">→</span> {item.trip.destination_city}</span></span>
         <span className="home-journey-arrow" aria-hidden="true">↗</span>
       </Link>)}</div> : <div className="home-journeys-empty">{data.unavailable ? t.unavailableTitle : t.noTripsTitle}</div>}
-      <div className="home-journeys-bottom"><span>{t.departures} / Safra</span><Link href="/trips">{t.viewTrip}<span aria-hidden="true">↗</span></Link></div>
+      <div className="home-journeys-bottom"><span>{t.tripsLabel} / Safra</span><Link href="/trips">{t.tripsLabel}<span aria-hidden="true">↗</span></Link></div>
     </div>
   </section>;
 }

@@ -4,16 +4,16 @@ import ExploreScreen from "../components/explore-screen";
 import SiteMotion from "../components/site-motion";
 import sahara from "../public/assets/sahara.webp";
 import saharaMobile from "../public/assets/sahara-small.webp";
-import LanguageSwitcher from "../components/language-switcher";
+import SiteHeader from "../components/site-header";
+import SiteFooter from "../components/site-footer";
 import HomeTripPreview, { HomeTripPreviewFallback } from "../components/home-trip-preview";
 import { Suspense } from "react";
 import { getSiteLocale } from "../lib/site-locale";
-import { siteMessages, translate } from "../lib/site-i18n";
+import { translate } from "../lib/site-i18n";
 
 export default async function Home() {
   const locale = await getSiteLocale();
   const t = (source) => translate(locale, source);
-  const tripsText = siteMessages[locale].trips;
   return (
     <>
       <svg className="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,22 +35,7 @@ export default async function Home() {
       <SiteMotion />
       <a className="skip-link" href="#content">{t("Skip to content")}</a>
       <div className="scroll-meter" aria-hidden="true" />
-      <header className="site-header" id="site-header">
-        <div className="shell header-inner">
-          <a className="brand" href="#top" aria-label={t("Safra home")}>
-            <span className="brand-symbol" aria-hidden="true" />
-            <span>safra</span>
-          </a>
-          <nav className="header-nav" aria-label={t("Main navigation")}>
-            <a href="/trips">{tripsText.departures}</a>
-            <a href="#travelers">{t("Travelers")}</a>
-            <a href="#agencies">{t("Agencies")}</a>
-            <a href="#install">{t("Installation")}</a>
-          </nav>
-          <LanguageSwitcher locale={locale} />
-          <a className="header-download" href="#download"><svg className="icon" aria-hidden="true"><use href="#icon-download"/></svg>{t("Get the app")}</a>
-        </div>
-      </header>
+      <SiteHeader locale={locale} />
 
       <main id="content">
         <section className="hero" id="top" aria-labelledby="hero-title">
@@ -76,7 +61,7 @@ export default async function Home() {
             <figure className="hero-visual">
               <div className="hero-orbit" aria-hidden="true"><i /><i /></div>
               <div className="pointer-light" aria-hidden="true"></div>
-              <div className="hero-route-card" aria-hidden="true"><span className="hero-card-label">{t("A world to explore")}</span><span className="hero-route-icon"><svg className="icon"><use href="#icon-compass" /></svg></span><strong>{t("Find your next")}<br />{t("departure.")}</strong><span className="hero-card-line"><i /> {t("From discovery to departure")}</span></div>
+              <div className="hero-route-card" aria-hidden="true"><span className="hero-card-label">{t("A world to explore")}</span><span className="hero-route-icon"><svg className="icon"><use href="#icon-compass" /></svg></span><strong>{t("Find a trip that fits")}</strong><span className="hero-card-line"><i /> {t("Explore trips")}</span></div>
               <div className="device hero-device">
                 <ExploreScreen priority locale={locale} />
               </div>
@@ -147,13 +132,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="shell footer-inner">
-          <a className="brand" href="#top" aria-label={t("Safra home")}><span className="brand-symbol" aria-hidden="true" /><span>safra</span></a>
-          <p>{t("Organized travel across Algeria.")}</p>
-          <a className="footer-top" href="#top">{t("Back to top")} <svg className="icon" aria-hidden="true"><use href="#icon-arrow" /></svg></a>
-        </div>
-      </footer>
+      <SiteFooter locale={locale} />
     </>
   );
 }
