@@ -16,14 +16,18 @@ test("the built recovery page gives app-only instructions and the existing APK d
   assert.doesNotMatch(html, /<(?:form|input|iframe)\b|http-equiv="refresh"|location\.hash/i);
 });
 
-test("the public association gives URL handling to the signed com.safra.app release only", async () => {
+test("the public association recognizes release and both team debug certificates", async () => {
   const bundled = await readJson("public/.well-known/assetlinks.json");
   assert.deepEqual(bundled, [{
     relation: ["delegate_permission/common.handle_all_urls"],
     target: {
       namespace: "android_app",
       package_name: "com.safra.app",
-      sha256_cert_fingerprints: ["D4:67:02:D2:40:1C:D3:F4:CC:67:BA:81:50:78:3D:0E:EB:31:4C:3F:F9:B6:74:E0:07:86:DE:A0:F5:14:10:C0"],
+      sha256_cert_fingerprints: [
+        "D4:67:02:D2:40:1C:D3:F4:CC:67:BA:81:50:78:3D:0E:EB:31:4C:3F:F9:B6:74:E0:07:86:DE:A0:F5:14:10:C0",
+        "4D:43:28:19:06:42:71:CD:AF:5B:D2:4C:4A:7A:E6:D2:FF:D5:25:88:BC:13:3F:26:78:98:F7:BD:BD:78:82:85",
+        "CE:93:B6:F6:90:15:A3:18:C0:B8:64:D1:53:28:09:15:3E:BB:B8:41:1A:A8:7E:E4:07:77:C1:E4:94:6B:9B:15",
+      ],
     },
   }]);
 });

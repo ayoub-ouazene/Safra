@@ -226,6 +226,34 @@ def test_public_endpoints_never_return_drafts(client):
     assert client.get(f"/api/v1/trips/{trip['id']}").status_code == 404
 
 
+def test_public_search_excludes_departed_trips_from_results_and_facets(client):
+    agency = agency_token(client)
+    departed = create_trip(client, agency, title="Departed trip", price_per_person_dzd="1000").json()
+    upcoming = create_trip(client, agency, title="Upcoming trip", price_per_person_dzd="2000").json()
+    with app.state.test_session_factory() as db:
+        old = db.get(Trip, UUID(departed["id"]))
+        old.status = "published"
+        old.published_at = datetime.now(timezone.utc)
+        old.starts_at = datetime.now(timezone.utc) - timedelta(days=2)
+        old.ends_at = datetime.now(timezone.utc) - timedelta(days=1)
+        future = db.get(Trip, UUID(upcoming["id"]))
+        future.status = "published"
+        future.published_at = datetime.now(timezone.utc)
+        db.commit()
+
+    response = client.get("/api/v1/trips", params={"limit": 1})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["total"] == 1
+    assert result["has_more"] is False
+    assert [item["trip"]["id"] for item in result["items"]] == [upcoming["id"]]
+    assert result["min_price_dzd"] == "2000.00"
+    assert result["max_price_dzd"] == "2000.00"
+    # Historical details remain available to existing bookings and agency records.
+    assert client.get(f"/api/v1/trips/{departed['id']}").status_code == 200
+    assert len(client.get("/api/v1/agency/trips", headers=agency).json()) == 2
+
+
 def test_trip_draft_rejects_invalid_catalog_and_inconsistent_companion_limits(client):
     agency = agency_token(client)
     assert create_trip(client, agency, category_code="invalid").status_code == 422

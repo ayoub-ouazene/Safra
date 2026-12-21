@@ -27,6 +27,7 @@ final exploreTripsProvider =
             durationDays: query.durationDays,
             sortBy: query.sortBy,
             availableOnly: true,
+            futureOnly: true,
             limit: query.limit,
             offset: query.offset,
           );

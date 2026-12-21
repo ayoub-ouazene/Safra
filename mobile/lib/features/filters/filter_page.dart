@@ -59,7 +59,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
               as List<dynamic>;
       final page = await ref
           .read(tripsRepositoryProvider)
-          .listPublicTrips(limit: 1);
+          .listPublicTrips(limit: 1, futureOnly: true);
       if (!mounted) return;
       final floor = double.tryParse(page.minPriceDzd ?? '') ?? 0;
       final ceiling = double.tryParse(page.maxPriceDzd ?? '') ?? floor;

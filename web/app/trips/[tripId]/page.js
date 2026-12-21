@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { apkPath } from "../../../components/apk-path";
 import { getPublicTrip, tripImage } from "../../../lib/public-trip";
+import { androidTripIntentUrl } from "../../../lib/app-link";
 import "./trip-page.css";
 
 const origin = (process.env.SAFRA_PUBLIC_SITE_URL || "https://safra-travel-dz.vercel.app").replace(/\/$/, "");
@@ -30,12 +31,13 @@ export default async function TripPage({ params }) {
   const data = await getPublicTrip(tripId);
   const trip = data?.trip;
   const cover = tripImage(data);
-  return <main className="trip-landing">
+  const openApp = trip ? androidTripIntentUrl(tripId, origin) : null;
+  return <main className="trip-landing" id="top">
     <a className="trip-skip" href="#trip-content">Skip to trip details</a>
     <header className="trip-topbar">
       <Link className="trip-brand" href="/" aria-label="Safra home"><Image src="/assets/safra-mark.svg" width={36} height={36} alt="" /> <span>safra</span></Link>
       <span className="trip-topbar-note">YOUR NEXT JOURNEY STARTS HERE</span>
-      <a className="trip-topbar-link" href={apkPath}>Get the app <span aria-hidden="true">↗</span></a>
+      <a className="trip-topbar-link" href={openApp || apkPath}>{trip ? "Open in Safra" : "Get the app"} <span aria-hidden="true">↗</span></a>
     </header>
     {!trip ? <section className="trip-unavailable" id="trip-content">
       <span className="trip-eyebrow">SAFRA / EXPEDITIONS</span>
@@ -61,6 +63,15 @@ export default async function TripPage({ params }) {
           <span className="trip-kicker">THE JOURNEY</span>
           <h2>A new place to remember.</h2>
           <p className="trip-description">{trip.description}</p>
+          <div className="trip-journey-cta" id="open-in-safra">
+            <span className="trip-kicker">MAKE IT YOUR JOURNEY</span>
+            <h3>Ready to join this trip?</h3>
+            <p>Open this expedition in Safra to see the details and request your place.</p>
+            <div className="trip-journey-actions">
+              <a className="trip-cta trip-cta-main" href={openApp}>Open this trip in Safra <span aria-hidden="true">↗</span></a>
+              <a className="trip-download" href={apkPath} download="safra.apk">Download Safra for Android</a>
+            </div>
+          </div>
           {trip.schedule_description && <><h3>The plan</h3><p>{trip.schedule_description}</p></>}
           {trip.included_services?.length > 0 && <><h3>Included in your trip</h3><ul>{trip.included_services.map((item, i) => <li key={`${item}-${i}`}>{item}</li>)}</ul></>}
         </section>
@@ -70,11 +81,15 @@ export default async function TripPage({ params }) {
           <div className="trip-fact"><span>Destination</span><strong>{trip.destination_city}</strong><small>{trip.destination_location}</small></div>
           <div className="trip-fact"><span>Dates</span><strong>{date(trip.starts_at)}</strong><small>to {date(trip.ends_at)} · {trip.duration_days} {trip.duration_days === 1 ? "day" : "days"}</small></div>
           <div className="trip-fact trip-fact-price"><span>Per traveler</span><strong>{price(trip.price_per_person_dzd)} DZD</strong><small>{data.available_seats} places available</small></div>
-          <a className="trip-cta" href={apkPath}>Get Safra to request a place <span aria-hidden="true">↗</span></a>
-          <p className="trip-app-note">Already have the app? Open the original shared link on your phone to view this trip directly in Safra.</p>
         </aside>
       </div>
     </>}
-    <footer className="trip-footer"><Link href="/">safra<span>®</span></Link><span>Explore Algeria, together.</span></footer>
+    <footer className="site-footer">
+      <div className="shell footer-inner">
+        <Link className="brand" href="/" aria-label="Safra home"><span className="brand-symbol" aria-hidden="true" /><span>safra</span></Link>
+        <p>Organized travel across Algeria.</p>
+        <a className="footer-top" href="#top">Back to top <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+      </div>
+    </footer>
   </main>;
 }

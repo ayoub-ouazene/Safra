@@ -166,7 +166,7 @@ class TripService:
         statement = (
             select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status, confirmed.label("confirmed_seats"))
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
-            .where(Trip.status == "published")
+            .where(Trip.status == "published", Trip.starts_at > datetime.now(timezone.utc))
         )
         if filters.query:
             pattern = f"%{filters.query}%"

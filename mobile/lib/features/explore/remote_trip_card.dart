@@ -48,36 +48,13 @@ class RemoteTripCard extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: AspectRatio(
               aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  !offline && result.coverImageUrl != null
-                      ? Image.network(
-                          result.coverImageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const _CoverPlaceholder(),
-                        )
-                      : const _CoverPlaceholder(),
-                  if (trip.status == 'published' &&
-                      trip.endsAt.isAfter(DateTime.now()))
-                    PositionedDirectional(
-                      top: 10,
-                      end: 10,
-                      child: Material(
-                        color: SafraColors.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        elevation: 2,
-                        child: IconButton(
-                          tooltip: context.l10n.tripShareTitle,
-                          onPressed: () =>
-                              shareTrip(context, trip.id, trip.title),
-                          icon: const Icon(Icons.ios_share_outlined),
-                          color: SafraColors.primary,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              child: !offline && result.coverImageUrl != null
+                  ? Image.network(
+                      result.coverImageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const _CoverPlaceholder(),
+                    )
+                  : const _CoverPlaceholder(),
             ),
           ),
           Padding(
@@ -118,26 +95,38 @@ class RemoteTripCard extends StatelessWidget {
                   style: SafraTypography.secondary,
                 ),
                 const SizedBox(height: 12),
+                LocalizedText(
+                  '${trip.pricePerPersonDzd} DZD / person',
+                  style: SafraTypography.sectionHeading.copyWith(
+                    color: SafraColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: LocalizedText(
-                        '${trip.pricePerPersonDzd} DZD / person',
-                        style: SafraTypography.sectionHeading.copyWith(
-                          color: SafraColors.primary,
+                    if (trip.status == 'published' &&
+                        trip.startsAt.isAfter(DateTime.now())) ...[
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () =>
+                              shareTrip(context, trip.id, trip.title),
+                          icon: const Icon(Icons.ios_share_outlined, size: 18),
+                          label: Text(
+                            context.l10n.tripShareTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
-                    ),
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(64, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => context.push(
+                          '/traveler/trip-details?trip_id=${trip.id}',
+                        ),
+                        child: const LocalizedText('Details'),
                       ),
-                      onPressed: () => context.push(
-                        '/traveler/trip-details?trip_id=${trip.id}',
-                      ),
-                      child: const LocalizedText('Details'),
                     ),
                   ],
                 ),

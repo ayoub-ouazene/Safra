@@ -17,6 +17,7 @@ class TripsRepository {
     String sortBy = 'starts_soon',
     DateTime? startsAfter,
     DateTime? startsBefore,
+    bool futureOnly = false,
     int? durationDays,
     String? minPriceDzd,
     String? maxPriceDzd,
@@ -24,13 +25,14 @@ class TripsRepository {
     int limit = 20,
     int offset = 0,
   }) async {
+    final cutoff = futureOnly ? DateTime.now().toUtc() : startsAfter?.toUtc();
     final parameters = <String, dynamic>{
       'departure_wilaya_code': ?departureWilayaCode,
       'destination_wilaya_code': ?destinationWilayaCode,
       'category_code': ?categoryCode,
       'query': ?query,
       'sort_by': sortBy,
-      'starts_after': ?startsAfter?.toUtc().toIso8601String(),
+      'starts_after': ?cutoff?.toIso8601String(),
       'starts_before': ?startsBefore?.toUtc().toIso8601String(),
       'duration_days': ?durationDays,
       'min_price_dzd': ?minPriceDzd,
@@ -43,18 +45,23 @@ class TripsRepository {
       '/trips',
       queryParameters: parameters,
     )).data!;
+    // The cutoff changes every request; keep the cache scope stable so saved
+    // Explore results remain available offline. Callers filter saved rows again.
+    final cacheParameters = Map<String, dynamic>.from(parameters);
+    if (futureOnly) cacheParameters['starts_after'] = null;
     final payload = cache == null
         ? await remote()
         : await cache!.readThrough(
             collection: 'public_trips',
             scopeKey: Uri(
-              queryParameters: parameters.map(
+              queryParameters: cacheParameters.map(
                 (key, value) => MapEntry(key, value.toString()),
               ),
             ).query,
             isPublic: true,
             remote: remote,
-            validate: (value) => TripSearchPage.fromJson(value as Map<String, dynamic>),
+            validate: (value) =>
+                TripSearchPage.fromJson(value as Map<String, dynamic>),
           ) as Map<String, dynamic>;
     return TripSearchPage.fromJson(payload);
   }
