@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -82,7 +83,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Details'), findsOneWidget);
-      expect(find.text('Share trip'), findsOneWidget);
+      expect(find.byType(ElevatedButton), findsNothing);
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      final price = tester.renderObject<RenderParagraph>(
+        find.text('12000 DZD / person'),
+      );
+      expect(price.maxLines, 1);
+      expect(price.didExceedMaxLines, isFalse);
+      expect(find.byTooltip('Share trip'), findsOneWidget);
     }
     tester.view.physicalSize = const Size(360, 1000);
     await tester.pumpWidget(
@@ -103,7 +111,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('مشاركة الرحلة'), findsOneWidget);
+    expect(find.byTooltip('مشاركة الرحلة'), findsOneWidget);
     addTearDown(tester.view.reset);
   });
 }
