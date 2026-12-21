@@ -56,6 +56,49 @@ class AppLocalizationsEn extends AppLocalizations {
       'This photo is too large. Choose another image.';
 
   @override
+  String get registrationDefaultQuestions => 'Default Questions';
+
+  @override
+  String get registrationDefaultQuestionsHelp =>
+      'Safra automatically includes these read-only questions. You don’t need to add them again.';
+
+  @override
+  String get registrationPrimaryName => 'Primary participant full name';
+
+  @override
+  String get registrationPrimaryPhone => 'Primary participant phone number';
+
+  @override
+  String get registrationCompanionName => 'Companion full name';
+
+  @override
+  String get registrationCompanionRequired => 'Required for companions';
+
+  @override
+  String get registrationCustomQuestions => 'Custom Questions';
+
+  @override
+  String get registrationCustomQuestionMinimum =>
+      'Add at least one custom question to save or publish the form.';
+
+  @override
+  String get registrationPreviewHelp =>
+      'Try the custom questions here. This preview doesn’t save answers or upload files.';
+
+  @override
+  String get registrationBookingQuestions => 'Booking questions';
+
+  @override
+  String get registrationPrimaryQuestions => 'Primary participant questions';
+
+  @override
+  String get registrationCompanionPreview => 'Companion step';
+
+  @override
+  String get registrationCompanionPreviewHelp =>
+      'These questions appear for each companion the traveler adds.';
+
+  @override
   String get tripShareTitle => 'Share trip';
 
   @override

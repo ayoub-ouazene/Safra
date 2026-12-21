@@ -54,5 +54,13 @@ void main() {
     await tester.tap(find.text('Add companion'));
     await tester.pump();
     expect(find.text('Companion 1'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Full name *'), findsOneWidget);
+    expect(find.text('Phone number'), findsNothing);
+    final review = find.text('Review Reservation');
+    await tester.ensureVisible(review);
+    await tester.tap(review);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a full name.'), findsOneWidget);
+    expect(find.byType(ParticipantsPage), findsOneWidget);
   });
 }

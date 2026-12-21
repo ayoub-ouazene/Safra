@@ -12,6 +12,7 @@ import '../../providers/api_providers.dart';
 import '../companions/participant_draft.dart';
 import '../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
+import 'registration_question_control.dart';
 
 String? normalizedFormPhone(String raw) {
   final value = raw.trim().replaceAll(RegExp(r'[ ()-]'), '');
@@ -210,140 +211,60 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
   );
 
   Widget _field(RegistrationFormField field) {
-    final label = '${field.label}${field.isRequired ? ' *' : ''}';
-    String? validate(dynamic value) {
-      final error = validateAnswer(
-        field,
-        value,
-        widget.draft.fileIdsByField[field.id] ?? const [],
-      );
-      return error == null ? null : translateVisibleUi(context, error);
-    }
-
+    final ids = widget.draft.fileIdsByField[field.id] ?? const <String>[];
     final value = widget.draft.answers[field.id];
-    if (field.fieldType == 'file') {
-      final ids = widget.draft.fileIdsByField[field.id] ?? const <String>[];
-      return FormField<List<String>>(
-        validator: (_) => validate(null),
-        builder: (state) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LocalizedText(label),
-            if (field.helpText != null)
-              LocalizedText(field.helpText!, translate: false),
-            OutlinedButton.icon(
-              onPressed: uploading || ids.length >= (field.maxFileCount ?? 1)
-                  ? null
-                  : () => upload(field),
-              icon: const Icon(Icons.upload_file),
-              label: const LocalizedText('Choose file'),
-            ),
-            for (var i = 0; i < ids.length; i++)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: LocalizedText(
-                  i < (names[field.id]?.length ?? 0)
-                      ? names[field.id]![i]
-                      : 'Uploaded attachment ${i + 1}',
-                ),
-                trailing: IconButton(
-                  tooltip: translateUi(context, 'Remove file'),
-                  icon: const Icon(Icons.close),
-                  onPressed: uploading
-                      ? null
-                      : () => setState(() {
-                          ids.removeAt(i);
-                          if (i < (names[field.id]?.length ?? 0)) {
-                            names[field.id]!.removeAt(i);
-                          }
-                        }),
-                ),
-              ),
-            if (state.hasError)
-              LocalizedText(
-                state.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
-        ),
-      );
-    }
-    final decoration = InputDecoration(
-      labelText: label,
-      helperText: field.helpText,
-      hintText: field.placeholder,
-    );
-    if (field.fieldType == 'single_choice') {
-      return DropdownButtonFormField<String>(
-        initialValue: value as String?,
-        decoration: decoration,
-        validator: validate,
-        items: [
-          for (var i = 0; i < field.optionValues.length; i++)
-            DropdownMenuItem(
-              value: field.optionValues[i],
-              child: LocalizedText(field.optionLabels[i], translate: false),
-            ),
-        ],
-        onChanged: (v) => widget.draft.answers[field.id] = v,
-      );
-    }
-    if (field.fieldType == 'multiple_choice') {
-      return FormField<List<String>>(
-        initialValue: value is List ? List<String>.from(value) : [],
-        validator: validate,
-        builder: (state) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LocalizedText(label),
-            if (field.helpText != null)
-              LocalizedText(field.helpText!, translate: false),
-            for (var i = 0; i < field.optionValues.length; i++)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: LocalizedText(field.optionLabels[i], translate: false),
-                value: state.value!.contains(field.optionValues[i]),
-                onChanged: (checked) {
-                  final next = List<String>.of(state.value!);
-                  checked == true
-                      ? next.add(field.optionValues[i])
-                      : next.remove(field.optionValues[i]);
-                  state.didChange(next);
-                  widget.draft.answers[field.id] = next;
-                },
-              ),
-            if (state.hasError)
-              LocalizedText(
-                state.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
-        ),
-      );
-    }
-    return TextFormField(
-      initialValue: field.fieldType == 'phone'
+    return RegistrationQuestionControl(
+      label: field.label,
+      fieldType: field.fieldType,
+      isRequired: field.isRequired,
+      helpText: field.helpText,
+      placeholder: field.placeholder,
+      options: field.optionsJson,
+      value: field.fieldType == 'phone'
           ? displayAlgerianPhone(value?.toString())
-          : value?.toString(),
-      decoration: decoration,
-      validator: validate,
-      maxLines: field.fieldType == 'textarea' ? 4 : 1,
-      keyboardType: switch (field.fieldType) {
-        'number' => const TextInputType.numberWithOptions(
-          decimal: true,
-          signed: true,
-        ),
-        'phone' => TextInputType.phone,
-        'email' => TextInputType.emailAddress,
-        'date' => TextInputType.datetime,
-        _ => TextInputType.text,
+          : value,
+      validator: (value) {
+        final error = validateAnswer(
+          field,
+          value,
+          widget.draft.fileIdsByField[field.id] ?? const [],
+        );
+        return error == null ? null : translateVisibleUi(context, error);
       },
-      onChanged: (v) =>
-          widget.draft.answers[field.id] = field.fieldType == 'number'
-          ? num.tryParse(v.trim()) ?? v.trim()
-          : field.fieldType == 'phone'
-          ? formPhoneAnswer(v) ?? v.trim()
-          : v.trim(),
+      onChanged: (value) => widget.draft.answers[field.id] = switch (value) {
+        String text when field.fieldType == 'number' =>
+          num.tryParse(text.trim()) ?? text.trim(),
+        String text when field.fieldType == 'phone' =>
+          formPhoneAnswer(text) ?? text.trim(),
+        String text when field.fieldType != 'single_choice' => text.trim(),
+        _ => value,
+      },
+      onChooseFile: uploading || ids.length >= (field.maxFileCount ?? 1)
+          ? null
+          : () => upload(field),
+      attachments: [
+        for (var i = 0; i < ids.length; i++)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: LocalizedText(
+              i < (names[field.id]?.length ?? 0)
+                  ? names[field.id]![i]
+                  : 'Uploaded attachment ${i + 1}',
+            ),
+            trailing: IconButton(
+              tooltip: translateUi(context, 'Remove file'),
+              icon: const Icon(Icons.close),
+              onPressed: uploading
+                  ? null
+                  : () => setState(() {
+                      ids.removeAt(i);
+                      if (i < (names[field.id]?.length ?? 0)) {
+                        names[field.id]!.removeAt(i);
+                      }
+                    }),
+            ),
+          ),
+      ],
     );
   }
 }
