@@ -1,19 +1,17 @@
 """Reservation submission. Pending requests do not consume seats."""
 
-import secrets
-import re
 import math
-from datetime import date
-from datetime import datetime, timezone
+import re
+import secrets
+from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
-
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.db.models import AgencyProfile, Notification
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
+    ACTIVE_RESERVATION_INDEX,
+    ACTIVE_RESERVATION_STATUSES,
     OCCUPIED_SEAT_STATUSES,
     Reservation,
     ReservationAnswer,
@@ -24,8 +22,16 @@ from app.db.models_reservations import (
     TripFormVersion,
 )
 from app.db.models_trips import Trip
-from app.modules.reservations.schemas import AnswerInput, ParticipantAnswerInput, ReservationCreateRequest
 from app.modules.notifications.enqueue import add_notification
+from app.modules.reservations.schemas import (
+    AnswerInput,
+    ParticipantAnswerInput,
+    ReservationCreateRequest,
+)
+from psycopg.errors import UniqueViolation
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 
 class ReservationService:
@@ -33,24 +39,23 @@ class ReservationService:
         self.db = db
 
     def submit(self, traveler_user_id: UUID, trip_id: UUID, data: ReservationCreateRequest) -> dict:
-        if data.idempotency_key is not None:
-            existing = self.db.scalar(
-                select(Reservation).where(
-                    Reservation.trip_id == trip_id,
-                    Reservation.booker_user_id == traveler_user_id,
-                    Reservation.idempotency_key == data.idempotency_key,
-                )
-            )
-            if existing is not None:
-                return self._response(existing)
+        replay = self._idempotent_response(traveler_user_id, trip_id, data.idempotency_key)
+        if replay is not None:
+            return replay
 
         trip = self.db.scalar(select(Trip).where(Trip.id == trip_id).with_for_update())
+        # A same-trip submission may have committed while this request waited for the lock.
+        replay = self._idempotent_response(traveler_user_id, trip_id, data.idempotency_key)
+        if replay is not None:
+            return replay
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         if trip.status == "cancelled":
             raise AppError("TRIP_CANCELLED", "This trip has been cancelled.", status_code=409)
         if trip.status != "published":
             raise AppError("TRIP_NOT_PUBLISHED", "Reservations require a published trip.", status_code=409)
+
+        self._reject_active_duplicate(traveler_user_id, trip_id)
 
         form = self.db.scalar(
             select(TripFormVersion).where(
@@ -113,7 +118,25 @@ class ReservationService:
             updated_at=now,
         )
         self.db.add(reservation)
-        self.db.flush()
+        try:
+            self.db.flush()
+        except IntegrityError as error:
+            violation = error.orig
+            if not isinstance(violation, UniqueViolation) or violation.diag.constraint_name not in (
+                ACTIVE_RESERVATION_INDEX,
+                "uq_reservation_idempotency",
+            ):
+                raise
+            self.db.rollback()
+            replay = self._idempotent_response(traveler_user_id, trip_id, data.idempotency_key)
+            if replay is not None:
+                return replay
+            self._reject_active_duplicate(traveler_user_id, trip_id)
+            raise AppError(
+                "RESERVATION_STATE_CONFLICT",
+                "The reservation state changed while you were booking. Please try again.",
+                status_code=409,
+            ) from error
 
         participants: dict[int, ReservationParticipant] = {}
         for index, item in enumerate(data.participants, start=1):
@@ -151,6 +174,41 @@ class ReservationService:
         self.db.commit()
         self.db.refresh(reservation)
         return self._response(reservation)
+
+    def _idempotent_response(
+        self, traveler_user_id: UUID, trip_id: UUID, key: UUID | None,
+    ) -> dict | None:
+        if key is None:
+            return None
+        existing = self.db.scalar(select(Reservation).where(
+            Reservation.booker_user_id == traveler_user_id,
+            Reservation.idempotency_key == key,
+        ))
+        if existing is None:
+            return None
+        if existing.trip_id != trip_id:
+            raise AppError(
+                "IDEMPOTENCY_KEY_CONFLICT",
+                "This idempotency key was already used for a different trip.",
+                status_code=409,
+            )
+        return self._response(existing)
+
+    def _reject_active_duplicate(self, traveler_user_id: UUID, trip_id: UUID) -> None:
+        existing = self.db.scalar(
+            select(Reservation).where(
+                Reservation.booker_user_id == traveler_user_id,
+                Reservation.trip_id == trip_id,
+                Reservation.status.in_(ACTIVE_RESERVATION_STATUSES),
+            ).order_by(Reservation.created_at.desc(), Reservation.id).limit(1)
+        )
+        if existing is not None:
+            raise AppError(
+                "ACTIVE_RESERVATION_EXISTS",
+                "You already have an active reservation for this trip.",
+                status_code=409,
+                details={"reservation_id": str(existing.id), "status": existing.status},
+            )
 
     def list_for_traveler(self, traveler_user_id: UUID, reservation_status: str | None = None) -> list[dict]:
         query = select(Reservation).where(Reservation.booker_user_id == traveler_user_id).order_by(Reservation.created_at.desc(), Reservation.id)

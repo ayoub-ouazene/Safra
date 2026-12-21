@@ -1,13 +1,30 @@
 ﻿from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Integer, SmallInteger, String, Text, UniqueConstraint, func, text
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PGUUID
+from app.db.models import Base
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    column,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models import Base
-
-
+ACTIVE_RESERVATION_STATUSES = ("pending_review", "confirmed", "waitlisted", "cancellation_requested")
+ACTIVE_RESERVATION_INDEX = "uq_reservations_active_trip_booker"
 OCCUPIED_SEAT_STATUSES = ("confirmed", "cancellation_requested")
 
 
@@ -20,6 +37,10 @@ class Reservation(Base):
         CheckConstraint("status NOT IN ('cancelled_by_traveler', 'cancelled_by_agency') OR cancelled_at IS NOT NULL", name="reservation_cancel_timestamp"),
         UniqueConstraint("id", "form_version_id"),
         ForeignKeyConstraint(["form_version_id", "trip_id"], ["trip_form_versions.id", "trip_form_versions.trip_id"], ondelete="RESTRICT"),
+        Index(
+            ACTIVE_RESERVATION_INDEX, "trip_id", "booker_user_id", unique=True,
+            postgresql_where=column("status").in_(ACTIVE_RESERVATION_STATUSES),
+        ).ddl_if(dialect="postgresql"),
     )
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
     reference_code: Mapped[str] = mapped_column(String(32), nullable=False, unique=True)

@@ -1,4 +1,8 @@
 {
+  "reservationConflictActive": "Vous avez déjà une réservation pour ce voyage.",
+  "reservationConflictView": "Voir la réservation existante",
+  "reservationConflictKey": "Cette tentative de réservation concerne un autre voyage. Vos réponses sont toujours ici. Revenez aux détails du voyage avant de démarrer une nouvelle demande.",
+  "reservationConflictState": "Le statut de votre réservation a changé pendant la demande. Consultez vos réservations ou réessayez.",
   "@@locale": "fr",
   "recoveryForgotAction": "Mot de passe oublié ?",
   "recoveryForgotTitle": "Vous avez oublié votre mot de passe ?",

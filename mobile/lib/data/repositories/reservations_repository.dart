@@ -4,6 +4,48 @@ import '../../core/storage/offline_cache_service.dart';
 import '../models/reservation_models.dart';
 import '../cache_snapshot_validation.dart';
 
+enum ReservationConflictKind { active, keyReused, stateChanged }
+
+class ReservationSubmissionConflict implements Exception {
+  const ReservationSubmissionConflict(
+    this.kind, {
+    this.reservationId,
+    this.status,
+  });
+
+  final ReservationConflictKind kind;
+  final String? reservationId;
+  final String? status;
+
+  static ReservationSubmissionConflict? _fromResponse(
+    Response<dynamic>? response,
+  ) {
+    final data = response?.data;
+    if (response?.statusCode != 409 || data is! Map) return null;
+    final error = data['error'];
+    if (error is! Map) return null;
+    final details = error['details'];
+    final id = details is Map ? details['reservation_id'] : null;
+    final status = details is Map ? details['status'] : null;
+    return switch (error['code']) {
+      'ACTIVE_RESERVATION_EXISTS' => ReservationSubmissionConflict(
+        ReservationConflictKind.active,
+        reservationId: id is String && id.trim().isNotEmpty ? id.trim() : null,
+        status: status is String && activeReservationStatuses.contains(status)
+            ? status
+            : null,
+      ),
+      'IDEMPOTENCY_KEY_CONFLICT' => const ReservationSubmissionConflict(
+        ReservationConflictKind.keyReused,
+      ),
+      'RESERVATION_STATE_CONFLICT' => const ReservationSubmissionConflict(
+        ReservationConflictKind.stateChanged,
+      ),
+      _ => null,
+    };
+  }
+}
+
 class ReservationsRepository {
   const ReservationsRepository(this._dio, {this.cache});
 
@@ -59,16 +101,31 @@ class ReservationsRepository {
     String? idempotencyKey,
   }) async {
     cache?.guardMutation();
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/trips/$tripId/reservations',
-      data: {
-        'form_version_id': formVersionId,
-        'participants': participants,
-        'booking_answers': bookingAnswers,
-        'participant_answers': participantAnswers,
-        'idempotency_key': ?idempotencyKey,
-      },
-    );
+    final Response<Map<String, dynamic>> response;
+    try {
+      response = await _dio.post<Map<String, dynamic>>(
+        '/trips/$tripId/reservations',
+        data: {
+          'form_version_id': formVersionId,
+          'participants': participants,
+          'booking_answers': bookingAnswers,
+          'participant_answers': participantAnswers,
+          'idempotency_key': ?idempotencyKey,
+        },
+      );
+    } on DioException catch (error) {
+      final conflict = ReservationSubmissionConflict._fromResponse(
+        error.response,
+      );
+      if (conflict == null) rethrow;
+      await cache?.invalidateCollections([
+        'traveler_reservations',
+        'traveler_reservation_detail',
+        'public_trip_detail',
+        'public_trips',
+      ], discardSaved: false);
+      throw conflict;
+    }
     await cache?.invalidateCollections([
       'traveler_reservations',
       'traveler_reservation_detail',

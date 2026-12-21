@@ -10,6 +10,20 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get reservationConflictActive => 'لديك حجز بالفعل لهذه الرحلة.';
+
+  @override
+  String get reservationConflictView => 'عرض الحجز الحالي';
+
+  @override
+  String get reservationConflictKey =>
+      'محاولة الحجز هذه تخص رحلة أخرى. إجاباتك لا تزال هنا. عد إلى تفاصيل الرحلة قبل بدء طلب جديد.';
+
+  @override
+  String get reservationConflictState =>
+      'تغيّرت حالة حجزك أثناء تقديم الطلب. راجع حجوزاتك أو حاول مرة أخرى.';
+
+  @override
   String get recoveryForgotAction => 'هل نسيت كلمة المرور؟';
 
   @override

@@ -394,12 +394,15 @@ def test_revised_form_preserves_history_and_protects_documents(client, monkeypat
     assert (
         client.get(f"/api/v1/trips/{trip}/registration-form").json()["id"] == form["id"]
     )
-    assert (
-        client.post(
-            bookings, headers=traveler, json=reservation_payload(original)
-        ).status_code
-        == 409
+    rejected = client.post(
+        f"/api/v1/agency/reservations/{previous['id']}/decision",
+        headers=agency,
+        json={"decision": "reject"},
     )
+    assert rejected.status_code == 200, rejected.text
+    stale = client.post(bookings, headers=traveler, json=reservation_payload(original))
+    assert stale.status_code == 409
+    assert stale.json()["error"]["code"] == "FORM_VERSION_INVALID"
     historical = client.get(
         "/api/v1/agency/reservations/" + previous["id"], headers=agency
     ).json()

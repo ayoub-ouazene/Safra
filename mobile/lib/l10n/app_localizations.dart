@@ -100,6 +100,30 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @reservationConflictActive.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a reservation for this trip.'**
+  String get reservationConflictActive;
+
+  /// No description provided for @reservationConflictView.
+  ///
+  /// In en, this message translates to:
+  /// **'View existing reservation'**
+  String get reservationConflictView;
+
+  /// No description provided for @reservationConflictKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking attempt belongs to a different trip. Your answers are still here. Return to trip details before starting a new request.'**
+  String get reservationConflictKey;
+
+  /// No description provided for @reservationConflictState.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reservation status changed while you were booking. Check your reservations or try again.'**
+  String get reservationConflictState;
+
   /// No description provided for @recoveryForgotAction.
   ///
   /// In en, this message translates to:

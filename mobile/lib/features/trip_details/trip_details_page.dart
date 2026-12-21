@@ -7,6 +7,7 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../data/models/reservation_models.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../providers/trip_providers.dart';
@@ -42,20 +43,13 @@ class _TripDetailsContent extends ConsumerWidget {
       );
     }
     final reservations = ref.watch(myReservationsProvider);
-    final matching = reservations.valueOrNull
+    final existing = reservations.valueOrNull
         ?.where(
           (item) =>
               item.tripId == tripId &&
-              !const {
-                'cancelled_by_traveler',
-                'cancelled_by_agency',
-                'rejected',
-              }.contains(item.status),
+              activeReservationStatuses.contains(item.status),
         )
-        .toList(growable: false);
-    final existing = matching == null || matching.isEmpty
-        ? null
-        : matching.first;
+        .firstOrNull;
     return Scaffold(
       appBar: const SafraPageAppBar(
         title: 'Details',

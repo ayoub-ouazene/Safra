@@ -34,6 +34,8 @@ Expected MVP tables: **18**. No post-MVP modules are represented in `schema_mvp.
 
 ### Reservations
 - [ ] Idempotency key prevents duplicate submission retries.
+- [ ] `uq_reservations_active_trip_booker` limits each traveler to one active reservation per trip.
+- [ ] The [read-only duplicate audit](audit_active_reservation_duplicates.sql) returns zero groups before the active reservation index is added.
 - [ ] Reservation includes at least one participant.
 - [ ] Exactly one primary participant exists.
 - [ ] `seat_count` equals participant-row count.
