@@ -8,3 +8,8 @@ final myReservationsProvider = FutureProvider<List<ReservationListItem>>((
 ) async {
   return ref.watch(reservationsRepositoryProvider).listMine();
 });
+
+final reservationPassesProvider = FutureProvider.autoDispose
+    .family<ReservationPasses, String>((ref, reservationId) async {
+      return ref.watch(reservationsRepositoryProvider).getPasses(reservationId);
+    });

@@ -2713,4 +2713,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get googleMailboxVerificationRequired =>
       'Verify this email with a Safra code first. Then sign in with Google and enter your Safra password to link it.';
+
+  @override
+  String get qrPassTitle => 'Trip tickets';
+
+  @override
+  String get qrPassOpen => 'View trip tickets';
+
+  @override
+  String get qrPassHint => 'Show each person\'s ticket at check-in.';
+
+  @override
+  String get qrPassSuspended =>
+      'Trip tickets are suspended while cancellation is requested.';
+
+  @override
+  String get qrPassExpired => 'These trip tickets expired when the trip ended.';
+
+  @override
+  String get qrPassInactive =>
+      'Trip tickets are unavailable for this reservation or trip.';
+
+  @override
+  String get qrPassSave => 'Save ticket to gallery';
+
+  @override
+  String get qrPassShare => 'Share ticket';
+
+  @override
+  String get qrPassSaved => 'Ticket saved to your gallery.';
+
+  @override
+  String get qrPassSaveFailed =>
+      'Could not save this ticket. Check photo access and try again.';
+
+  @override
+  String get qrPassShareFailed => 'Could not share this ticket. Try again.';
+
+  @override
+  String get qrPassLoadFailed =>
+      'Could not load trip tickets. Please try again.';
+
+  @override
+  String get qrPassServerUnavailable =>
+      'Trip tickets are not available yet. You can still view trip details.';
+
+  @override
+  String get qrPassAnnouncementsFailed =>
+      'Could not open trip announcements. Try again.';
+
+  @override
+  String get qrPassNoCode => 'No QR code is available for this ticket.';
+
+  @override
+  String get detailMeetingPoint => 'Meeting point';
+
+  @override
+  String get detailPricePerTraveler => 'Price per traveler';
 }

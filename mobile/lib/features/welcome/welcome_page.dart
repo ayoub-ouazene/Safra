@@ -14,60 +14,80 @@ class WelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              SafraSpacing.screen,
-              20,
-              SafraSpacing.screen,
-              32,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight - 52,
-              ),
-              child: IntrinsicHeight(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
-                      duration: Duration(milliseconds: reduceMotion ? 0 : 520),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, progress, child) => Opacity(
-                        opacity: progress,
-                        child: Transform.translate(
-                          offset: Offset(0, 16 * (1 - progress)),
-                          child: child,
+      backgroundColor: SafraColors.sage,
+      body: Stack(
+        children: [
+          const Positioned(
+            top: -110,
+            right: -95,
+            child: _BackgroundCircle(size: 290, color: Color(0xFFF2E5BD)),
+          ),
+          const Positioned(
+            top: 260,
+            left: -125,
+            child: _BackgroundCircle(size: 265, color: Color(0xFFD5EAE1)),
+          ),
+          const Positioned(
+            bottom: -155,
+            right: -120,
+            child: _BackgroundCircle(size: 330, color: Color(0xFFDCEFE7)),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  SafraSpacing.screen,
+                  20,
+                  SafraSpacing.screen,
+                  32,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 52,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+                          duration: Duration(
+                            milliseconds: reduceMotion ? 0 : 520,
+                          ),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, progress, child) => Opacity(
+                            opacity: progress,
+                            child: Transform.translate(
+                              offset: Offset(0, 16 * (1 - progress)),
+                              child: child,
+                            ),
+                          ),
+                          child: const _WelcomeHero(),
                         ),
-                      ),
-                      child: const _WelcomeHero(),
+                        const Spacer(),
+                        const SizedBox(height: 28),
+                        ElevatedButton(
+                          onPressed: () =>
+                              context.push('/auth-method?mode=register'),
+                          child: const LocalizedText('Create an account'),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () =>
+                              context.push('/auth-method?mode=signin'),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: SafraColors.surface,
+                          ),
+                          child: const LocalizedText('Sign in'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 26),
-                    const LocalizedText(
-                      'Travelers discover memorable trips. Agencies create and manage them. Safra brings both sides together across Algeria.',
-                      textAlign: TextAlign.center,
-                      style: SafraTypography.body,
-                    ),
-                    const Spacer(),
-                    const SizedBox(height: 32),
-                    ElevatedButton(
-                      onPressed: () =>
-                          context.push('/auth-method?mode=register'),
-                      child: const LocalizedText('Create an account'),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () => context.push('/auth-method?mode=signin'),
-                      child: const LocalizedText('Sign in'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -77,72 +97,57 @@ class _WelcomeHero extends StatelessWidget {
   const _WelcomeHero();
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(30),
-    child: ColoredBox(
-      color: SafraColors.sage,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -82,
-            end: -66,
-            child: Container(
-              width: 210,
-              height: 210,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: SafraColors.primary.withValues(alpha: .12),
-                  width: 28,
-                ),
-              ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 44, 8, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Center(child: SafraLogo(size: 170)),
+        const SizedBox(height: 34),
+        Center(
+          child: Container(
+            width: 54,
+            height: 4,
+            decoration: BoxDecoration(
+              color: SafraColors.goldenYellow,
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
-          PositionedDirectional(
-            bottom: -88,
-            start: -86,
-            child: Container(
-              width: 180,
-              height: 180,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: SafraColors.goldenYellow.withValues(alpha: .12),
-              ),
-            ),
+        ),
+        const SizedBox(height: 24),
+        LocalizedText(
+          'Discover and share your next expedition',
+          textAlign: TextAlign.center,
+          style: SafraTypography.pageTitle.copyWith(
+            fontSize: 32,
+            height: 1.18,
+            fontWeight: FontWeight.w700,
+            color: SafraColors.ink,
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 42, 24, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Center(child: SafraLogo(size: 164)),
-                const SizedBox(height: 35),
-                Center(
-                  child: Container(
-                    width: 48,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: SafraColors.goldenYellow,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                LocalizedText(
-                  'Discover and share your next expedition',
-                  textAlign: TextAlign.center,
-                  style: SafraTypography.pageTitle.copyWith(
-                    fontSize: 30,
-                    height: 1.18,
-                    fontWeight: FontWeight.w700,
-                    color: SafraColors.ink,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 18),
+        const LocalizedText(
+          'Travelers discover memorable trips. Agencies create and manage them. Safra brings both sides together across Algeria.',
+          textAlign: TextAlign.center,
+          style: SafraTypography.body,
+        ),
+      ],
+    ),
+  );
+}
+
+class _BackgroundCircle extends StatelessWidget {
+  const _BackgroundCircle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     ),
   );
 }

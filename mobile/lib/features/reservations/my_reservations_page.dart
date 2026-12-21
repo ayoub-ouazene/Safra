@@ -1,6 +1,7 @@
 import '../../l10n/localized_text.dart';
 import '../../l10n/formatters.dart';
 import '../../l10n/translation_lookup.dart';
+import '../../l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ import '../../providers/offline_cache_providers.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/reservation_providers.dart';
 import 'reservation_details_page.dart';
+import 'reservation_passes_page.dart';
 
 class MyReservationsPage extends ConsumerStatefulWidget {
   const MyReservationsPage({super.key});
@@ -142,9 +144,17 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                     child: SafraSurfaceCard(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => ReservationDetailsPage(
-                            reservationId: reservation.id,
-                          ),
+                          builder: (_) =>
+                              const {
+                                'confirmed',
+                                'cancellation_requested',
+                              }.contains(reservation.status)
+                              ? ReservationPassesPage(
+                                  reservationId: reservation.id,
+                                )
+                              : ReservationDetailsPage(
+                                  reservationId: reservation.id,
+                                ),
                         ),
                       ),
                       child: Column(
@@ -192,10 +202,15 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                             style: SafraTypography.caption,
                           ),
                           const SizedBox(height: 12),
-                          const Align(
+                          Align(
                             alignment: Alignment.centerRight,
-                            child: LocalizedText(
-                              'See reservation details',
+                            child: Text(
+                              const {
+                                    'confirmed',
+                                    'cancellation_requested',
+                                  }.contains(reservation.status)
+                                  ? context.l10n.qrPassOpen
+                                  : context.l10n.uiSeeReservationDetails,
                               style: TextStyle(
                                 color: SafraColors.primary,
                                 fontWeight: FontWeight.w600,

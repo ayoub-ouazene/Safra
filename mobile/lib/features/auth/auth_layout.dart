@@ -71,10 +71,12 @@ class AuthLayout extends StatelessWidget {
                       const SizedBox(width: 48),
                     ],
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(
+                    height: (constraints.maxHeight * .055).clamp(36.0, 56.0),
+                  ),
                   if (eyebrow != null)
                     Align(
-                      alignment: AlignmentDirectional.centerStart,
+                      alignment: Alignment.center,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -96,7 +98,7 @@ class AuthLayout extends StatelessWidget {
                     )
                   else if (headingIcon != null)
                     Align(
-                      alignment: AlignmentDirectional.centerStart,
+                      alignment: Alignment.center,
                       child: CircleAvatar(
                         radius: 28,
                         backgroundColor: SafraColors.softGold,
@@ -110,6 +112,7 @@ class AuthLayout extends StatelessWidget {
                   const SizedBox(height: 18),
                   LocalizedText(
                     title,
+                    textAlign: TextAlign.center,
                     style: SafraTypography.pageTitle.copyWith(
                       fontSize: 30,
                       fontWeight: FontWeight.w700,
@@ -117,10 +120,19 @@ class AuthLayout extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  LocalizedText(subtitle, style: SafraTypography.body),
+                  LocalizedText(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: SafraTypography.body.copyWith(
+                      color: SafraColors.muted,
+                      height: 1.45,
+                    ),
+                  ),
                   const SizedBox(height: 28),
                   Material(
                     color: SafraColors.surface,
+                    elevation: 2,
+                    shadowColor: SafraColors.ink.withValues(alpha: .08),
                     borderRadius: BorderRadius.circular(22),
                     child: Container(
                       padding: const EdgeInsets.all(20),
@@ -131,7 +143,10 @@ class AuthLayout extends StatelessWidget {
                       child: form,
                     ),
                   ),
-                  if (footer != null) ...[const SizedBox(height: 24), footer!],
+                  if (footer != null) ...[
+                    const SizedBox(height: 24),
+                    Center(child: footer!),
+                  ],
                 ],
               ),
             ),

@@ -2730,4 +2730,58 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get googleMailboxVerificationRequired =>
       '???? ????? ?? ??? ?????? ?????????? ???????? ??? ????. ?? ???? ?????? ???????? Google ????? ???? ???? ???? ?????.';
+
+  @override
+  String get qrPassTitle => 'تذاكر الرحلة';
+
+  @override
+  String get qrPassOpen => 'عرض تذاكر الرحلة';
+
+  @override
+  String get qrPassHint => 'أظهر تذكرة كل مشارك عند تسجيل الحضور.';
+
+  @override
+  String get qrPassSuspended => 'التذاكر معلّقة أثناء معالجة طلب الإلغاء.';
+
+  @override
+  String get qrPassExpired => 'انتهت صلاحية التذاكر بانتهاء الرحلة.';
+
+  @override
+  String get qrPassInactive => 'التذاكر غير متاحة لهذا الحجز أو لهذه الرحلة.';
+
+  @override
+  String get qrPassSave => 'حفظ في المعرض';
+
+  @override
+  String get qrPassShare => 'مشاركة التذكرة';
+
+  @override
+  String get qrPassSaved => 'حُفظت التذكرة في المعرض.';
+
+  @override
+  String get qrPassSaveFailed =>
+      'تعذّر حفظ التذكرة. تحقّق من إذن الصور وأعد المحاولة.';
+
+  @override
+  String get qrPassShareFailed => 'تعذّرت مشاركة التذكرة. أعد المحاولة.';
+
+  @override
+  String get qrPassLoadFailed => 'تعذّر تحميل تذاكر الرحلة. أعد المحاولة.';
+
+  @override
+  String get qrPassServerUnavailable =>
+      'تذاكر الرحلة غير متاحة بعد. يمكنك الاطلاع على تفاصيل الرحلة.';
+
+  @override
+  String get qrPassAnnouncementsFailed =>
+      'تعذّر فتح إعلانات الرحلة. أعد المحاولة.';
+
+  @override
+  String get qrPassNoCode => 'رمز QR غير متاح لهذه التذكرة.';
+
+  @override
+  String get detailMeetingPoint => 'نقطة الالتقاء';
+
+  @override
+  String get detailPricePerTraveler => 'السعر لكل مسافر';
 }

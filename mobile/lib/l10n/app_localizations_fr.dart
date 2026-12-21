@@ -2749,4 +2749,63 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get googleMailboxVerificationRequired =>
       'V?rifiez d?abord cette adresse avec un code Safra. Connectez-vous ensuite avec Google et saisissez votre mot de passe Safra pour l?associer.';
+
+  @override
+  String get qrPassTitle => 'Billets du voyage';
+
+  @override
+  String get qrPassOpen => 'Voir les billets du voyage';
+
+  @override
+  String get qrPassHint =>
+      'Présentez le billet de chaque personne à l\'enregistrement.';
+
+  @override
+  String get qrPassSuspended =>
+      'Les billets sont suspendus pendant la demande d\'annulation.';
+
+  @override
+  String get qrPassExpired => 'Ces billets ont expiré à la fin du voyage.';
+
+  @override
+  String get qrPassInactive =>
+      'Les billets ne sont pas disponibles pour cette réservation ou ce voyage.';
+
+  @override
+  String get qrPassSave => 'Enregistrer dans la galerie';
+
+  @override
+  String get qrPassShare => 'Partager le billet';
+
+  @override
+  String get qrPassSaved => 'Billet enregistré dans votre galerie.';
+
+  @override
+  String get qrPassSaveFailed =>
+      'Impossible d\'enregistrer ce billet. Vérifiez l\'accès aux photos et réessayez.';
+
+  @override
+  String get qrPassShareFailed =>
+      'Impossible de partager ce billet. Réessayez.';
+
+  @override
+  String get qrPassLoadFailed =>
+      'Impossible de charger les billets du voyage. Réessayez.';
+
+  @override
+  String get qrPassServerUnavailable =>
+      'Les billets du voyage ne sont pas encore disponibles. Vous pouvez consulter les détails du voyage.';
+
+  @override
+  String get qrPassAnnouncementsFailed =>
+      'Impossible d\'ouvrir les annonces du voyage. Réessayez.';
+
+  @override
+  String get qrPassNoCode => 'Aucun code QR n\'est disponible pour ce billet.';
+
+  @override
+  String get detailMeetingPoint => 'Point de rendez-vous';
+
+  @override
+  String get detailPricePerTraveler => 'Prix par voyageur';
 }

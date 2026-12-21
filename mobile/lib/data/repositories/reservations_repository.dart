@@ -52,6 +52,13 @@ class ReservationsRepository {
   final Dio _dio;
   final OfflineCacheService? cache;
 
+  Future<ReservationPasses> getPasses(String reservationId) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/reservations/$reservationId/passes',
+    );
+    return ReservationPasses.fromJson(response.data!);
+  }
+
   Future<List<ReservationListItem>> listMine({String? status}) async {
     Future<dynamic> remote() async => (await _dio.get<List<dynamic>>(
       '/me/reservations',

@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your Safra trip pass to Photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Save your Safra trip pass to Photos.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

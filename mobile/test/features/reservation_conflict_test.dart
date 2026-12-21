@@ -358,6 +358,32 @@ void main() {
     expect(find.byType(RequestSubmittedPage), findsOneWidget);
   });
 
+  testWidgets('successful request removes the filled form from back stack', (
+    tester,
+  ) async {
+    final app = _Harness();
+    await app.mount(tester);
+    unawaited(
+      app.navigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Filled form')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await app.review(tester);
+    await _tapSubmit(tester);
+    app.repo.calls.single.result.complete(_result());
+    await tester.pumpAndSettle();
+    expect(find.byType(RequestSubmittedPage), findsOneWidget);
+
+    app.navigator.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Trip shell'), findsOneWidget);
+    expect(find.text('Filled form'), findsNothing);
+    expect(find.byType(ReviewReservationPage), findsNothing);
+  });
+
   testWidgets('a delayed group submission preserves answers and group size', (
     tester,
   ) async {

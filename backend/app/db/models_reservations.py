@@ -131,6 +131,13 @@ class ReservationParticipant(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
+class ReservationPass(Base):
+    __tablename__ = "reservation_passes"
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
+    participant_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("reservation_participants.id", ondelete="CASCADE"), nullable=False, unique=True)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class ReservationAnswer(Base):
     __tablename__ = "reservation_answers"
     __table_args__ = (

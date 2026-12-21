@@ -56,7 +56,12 @@ class AccountTypePage extends StatelessWidget {
                 const SizedBox(width: 48),
               ],
             ),
-            const SizedBox(height: 32),
+            SizedBox(
+              height: (MediaQuery.sizeOf(context).height * .055).clamp(
+                36.0,
+                56.0,
+              ),
+            ),
             const LocalizedText(
               'Create your Safra account',
               style: SafraTypography.pageTitle,
@@ -78,18 +83,28 @@ class AccountTypePage extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 28),
-            _AccountTypeCard(
-              icon: Icons.explore_outlined,
-              title: 'Traveler',
-              description: 'Discover expeditions, book trips, manage reservations, and receive updates.',
-              onTap: () => choose('traveler'),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: _AccountTypeCard(
+                  icon: Icons.explore_outlined,
+                  title: 'Traveler',
+                  description: 'Discover expeditions, book trips, manage reservations, and receive updates.',
+                  onTap: () => choose('traveler'),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
-            _AccountTypeCard(
-              icon: Icons.business_outlined,
-              title: 'Travel agency',
-              description: 'Create and publish expeditions, review reservations, and manage travelers.',
-              onTap: () => choose('agency'),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: _AccountTypeCard(
+                  icon: Icons.business_outlined,
+                  title: 'Travel agency',
+                  description: 'Create and publish expeditions, review reservations, and manage travelers.',
+                  onTap: () => choose('agency'),
+                ),
+              ),
             ),
             const SizedBox(height: 24),
             Center(
@@ -125,18 +140,20 @@ class _AccountTypeCard extends StatelessWidget {
       label: context.l10n.createAccountType(translateUi(context, title)),
       child: Material(
         color: SafraColors.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        elevation: 2,
+        shadowColor: SafraColors.ink.withValues(alpha: .08),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
         child: InkWell(
           onTap: onTap,
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
           child: Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               border: Border.all(color: SafraColors.line),
-              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              borderRadius: const BorderRadius.all(Radius.circular(20)),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   width: 48,
@@ -147,24 +164,17 @@ class _AccountTypeCard extends StatelessWidget {
                   ),
                   child: Icon(icon, color: SafraColors.primary),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LocalizedText(title, style: SafraTypography.cardTitle),
-                      const SizedBox(height: 6),
-                      LocalizedText(
-                        description,
-                        style: SafraTypography.secondary,
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 14),
+                LocalizedText(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: SafraTypography.cardTitle,
                 ),
-                const SizedBox(width: 8),
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Icon(Icons.chevron_right, color: SafraColors.muted),
+                const SizedBox(height: 6),
+                LocalizedText(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: SafraTypography.secondary,
                 ),
               ],
             ),

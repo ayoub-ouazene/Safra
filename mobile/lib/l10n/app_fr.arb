@@ -1144,5 +1144,22 @@
   "uiGoogleLinkUnavailable": "Cette adresse e-mail appartient déjà à un compte Safra sans mot de passe. Contactez l'assistance pour le récupérer.",
   "uiGoogleAlreadyRegistered": "Ce compte Google est déjà inscrit.",
   "uiChooseGoogleAgain": "Sélectionnez à nouveau votre compte Google.",
-  "googleMailboxVerificationRequired": "V?rifiez d?abord cette adresse avec un code Safra. Connectez-vous ensuite avec Google et saisissez votre mot de passe Safra pour l?associer."
+  "googleMailboxVerificationRequired": "V?rifiez d?abord cette adresse avec un code Safra. Connectez-vous ensuite avec Google et saisissez votre mot de passe Safra pour l?associer.",
+  "qrPassTitle": "Billets du voyage",
+  "qrPassOpen": "Voir les billets du voyage",
+  "qrPassHint": "Présentez le billet de chaque personne à l'enregistrement.",
+  "qrPassSuspended": "Les billets sont suspendus pendant la demande d'annulation.",
+  "qrPassExpired": "Ces billets ont expiré à la fin du voyage.",
+  "qrPassInactive": "Les billets ne sont pas disponibles pour cette réservation ou ce voyage.",
+  "qrPassSave": "Enregistrer dans la galerie",
+  "qrPassShare": "Partager le billet",
+  "qrPassSaved": "Billet enregistré dans votre galerie.",
+  "qrPassSaveFailed": "Impossible d'enregistrer ce billet. Vérifiez l'accès aux photos et réessayez.",
+  "qrPassShareFailed": "Impossible de partager ce billet. Réessayez.",
+  "qrPassLoadFailed": "Impossible de charger les billets du voyage. Réessayez.",
+  "qrPassServerUnavailable": "Les billets du voyage ne sont pas encore disponibles. Vous pouvez consulter les détails du voyage.",
+  "qrPassAnnouncementsFailed": "Impossible d'ouvrir les annonces du voyage. Réessayez.",
+  "qrPassNoCode": "Aucun code QR n'est disponible pour ce billet.",
+  "detailMeetingPoint": "Point de rendez-vous",
+  "detailPricePerTraveler": "Prix par voyageur"
 }

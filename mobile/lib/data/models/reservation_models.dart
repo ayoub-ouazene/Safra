@@ -96,6 +96,7 @@ class ReservationTripSummary {
   const ReservationTripSummary({
     required this.id,
     required this.title,
+    this.coverImageUrl,
     required this.destinationCity,
     required this.startsAt,
     required this.endsAt,
@@ -111,6 +112,7 @@ class ReservationTripSummary {
 
   final String id;
   final String title;
+  final String? coverImageUrl;
   final String destinationCity;
   final DateTime startsAt;
   final DateTime endsAt;
@@ -127,6 +129,7 @@ class ReservationTripSummary {
       ReservationTripSummary(
         id: json['id'] as String,
         title: json['title'] as String,
+        coverImageUrl: json['cover_image_url'] as String?,
         destinationCity: json['destination_city'] as String,
         startsAt: DateTime.parse(json['starts_at'] as String),
         endsAt: DateTime.parse(json['ends_at'] as String),
@@ -163,6 +166,59 @@ class ReservationParticipant {
         phone: json['phone_e164'] as String?,
         email: json['email'] as String?,
         dateOfBirth: json['date_of_birth'] as String?,
+      );
+}
+
+class ReservationPasses {
+  const ReservationPasses({
+    required this.state,
+    required this.tripTitle,
+    required this.startsAt,
+    required this.endsAt,
+    required this.participants,
+  });
+
+  final String state;
+  final String tripTitle;
+  final DateTime startsAt;
+  final DateTime endsAt;
+  final List<ReservationPassParticipant> participants;
+
+  factory ReservationPasses.fromJson(Map<String, dynamic> json) =>
+      ReservationPasses(
+        state: json['state'] as String,
+        tripTitle: json['trip_title'] as String,
+        startsAt: DateTime.parse(json['trip_starts_at'] as String),
+        endsAt: DateTime.parse(json['trip_ends_at'] as String),
+        participants: (json['participants'] as List<dynamic>)
+            .map(
+              (item) => ReservationPassParticipant.fromJson(
+                item as Map<String, dynamic>,
+              ),
+            )
+            .toList(growable: false),
+      );
+}
+
+class ReservationPassParticipant {
+  const ReservationPassParticipant({
+    required this.id,
+    required this.fullName,
+    required this.isPrimary,
+    this.code,
+  });
+
+  final String id;
+  final String fullName;
+  final bool isPrimary;
+  final String? code;
+
+  factory ReservationPassParticipant.fromJson(Map<String, dynamic> json) =>
+      ReservationPassParticipant(
+        id: json['participant_id'] as String,
+        fullName: json['full_name'] as String,
+        isPrimary: json['is_primary'] as bool,
+        code: json['code'] as String?,
       );
 }
 
