@@ -263,114 +263,175 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
                       ],
                       const SizedBox(height: 16),
                       for (final person in passes.participants) ...[
-                        RepaintBoundary(
-                          key: _captureKeys.putIfAbsent(
-                            person.id,
-                            GlobalKey.new,
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: SafraColors.line),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Container(
-                            padding: const EdgeInsets.all(22),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: SafraColors.line),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  person.fullName,
-                                  textAlign: TextAlign.center,
-                                  style: SafraTypography.sectionHeading,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  passes.tripTitle,
-                                  textAlign: TextAlign.center,
-                                  style: SafraTypography.secondary,
-                                ),
-                                if (person.code != null) ...[
-                                  const SizedBox(height: 18),
-                                  Semantics(
-                                    label:
-                                        '${context.l10n.qrPassTitle}: ${person.fullName}',
-                                    child: QrImageView(
-                                      data: person.code!,
-                                      version: QrVersions.auto,
-                                      size:
-                                          (MediaQuery.sizeOf(context).width -
-                                                  2 * SafraSpacing.screen -
-                                                  44)
-                                              .clamp(0.0, 230.0),
-                                      backgroundColor: Colors.white,
-                                    ),
-                                  ),
-                                ] else ...[
-                                  const SizedBox(height: 18),
-                                  Icon(
-                                    Icons.qr_code_2_outlined,
-                                    size: 56,
-                                    color: SafraColors.muted,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    context.l10n.qrPassNoCode,
-                                    textAlign: TextAlign.center,
-                                    style: SafraTypography.secondary,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (person.code != null) ...[
-                          const SizedBox(height: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          child: Column(
                             children: [
-                              OutlinedButton.icon(
-                                onPressed: _busyId == null
-                                    ? () => _export(person, share: false)
-                                    : null,
-                                icon: const Icon(Icons.download_outlined),
-                                label: Text(context.l10n.qrPassSave),
+                              RepaintBoundary(
+                                key: _captureKeys.putIfAbsent(
+                                  person.id,
+                                  GlobalKey.new,
+                                ),
+                                child: ColoredBox(
+                                  color: Colors.white,
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        person.fullName,
+                                        textAlign: TextAlign.center,
+                                        style: SafraTypography.sectionHeading,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        passes.tripTitle,
+                                        textAlign: TextAlign.center,
+                                        style: SafraTypography.secondary,
+                                      ),
+                                      if (person.code != null) ...[
+                                        const SizedBox(height: 10),
+                                        Semantics(
+                                          label:
+                                              '${context.l10n.qrPassTitle}: ${person.fullName}',
+                                          child: QrImageView(
+                                            data: person.code!,
+                                            version: QrVersions.auto,
+                                            size:
+                                                (MediaQuery.sizeOf(context)
+                                                            .width -
+                                                        2 *
+                                                            SafraSpacing
+                                                                .screen -
+                                                        36)
+                                                    .clamp(0.0, 210.0),
+                                            backgroundColor: Colors.white,
+                                          ),
+                                        ),
+                                      ] else ...[
+                                        const SizedBox(height: 12),
+                                        Icon(
+                                          Icons.qr_code_2_outlined,
+                                          size: 56,
+                                          color: SafraColors.muted,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          context.l10n.qrPassNoCode,
+                                          textAlign: TextAlign.center,
+                                          style: SafraTypography.secondary,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _busyId == null
-                                    ? () => _export(person, share: true)
-                                    : null,
-                                icon: const Icon(Icons.share_outlined),
-                                label: Text(context.l10n.qrPassShare),
-                              ),
+                              if (person.code != null) ...[
+                                const SizedBox(height: 10),
+                                const Divider(height: 1),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        onPressed: _busyId == null
+                                            ? () =>
+                                                  _export(person, share: false)
+                                            : null,
+                                        icon: const Icon(
+                                          Icons.download_outlined,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          context.l10n.qrPassSaveShort,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          visualDensity: VisualDensity.compact,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        onPressed: _busyId == null
+                                            ? () => _export(person, share: true)
+                                            : null,
+                                        icon: const Icon(
+                                          Icons.share_outlined,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          context.l10n.qrPassShareShort,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          visualDensity: VisualDensity.compact,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
-                        ],
-                        const SizedBox(height: 22),
-                      ],
-                      OutlinedButton.icon(
-                        onPressed: _showDetails,
-                        icon: const Icon(Icons.route_outlined),
-                        label: Text(context.l10n.uiTripDetails),
-                      ),
-                      if (passes.state == 'active') ...[
-                        const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          onPressed: _showAnnouncements,
-                          icon: const Icon(Icons.campaign_outlined),
-                          label: Text(context.l10n.uiTripAnnouncements),
                         ),
-                        const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          onPressed: _requestCancellation,
-                          icon: const Icon(Icons.cancel_outlined),
-                          label: Text(context.l10n.uiRequestCancellation2),
-                        ),
+                        const SizedBox(height: 14),
                       ],
                     ],
                   ),
                 ),
               ),
             ),
+            if (state.valueOrNull != null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(
+                  SafraSpacing.screen,
+                  10,
+                  SafraSpacing.screen,
+                  12,
+                ),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: SafraColors.line)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _showDetails,
+                      icon: const Icon(Icons.route_outlined),
+                      label: Text(context.l10n.uiTripDetails),
+                    ),
+                    if (state.valueOrNull!.state == 'active') ...[
+                      const SizedBox(height: 6),
+                      OutlinedButton.icon(
+                        onPressed: _showAnnouncements,
+                        icon: const Icon(Icons.campaign_outlined),
+                        label: Text(context.l10n.uiTripAnnouncements),
+                      ),
+                      const SizedBox(height: 6),
+                      OutlinedButton.icon(
+                        onPressed: _requestCancellation,
+                        icon: const Icon(Icons.cancel_outlined),
+                        label: Text(context.l10n.uiRequestCancellation2),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
           ],
         ),
       ),

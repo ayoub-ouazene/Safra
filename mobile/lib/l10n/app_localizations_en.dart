@@ -2741,6 +2741,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrPassShare => 'Share ticket';
 
   @override
+  String get qrPassSaveShort => 'Save';
+
+  @override
+  String get qrPassShareShort => 'Share';
+
+  @override
   String get qrPassSaved => 'Ticket saved to your gallery.';
 
   @override

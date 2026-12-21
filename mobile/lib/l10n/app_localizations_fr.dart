@@ -2778,6 +2778,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get qrPassShare => 'Partager le billet';
 
   @override
+  String get qrPassSaveShort => 'Enregistrer';
+
+  @override
+  String get qrPassShareShort => 'Partager';
+
+  @override
   String get qrPassSaved => 'Billet enregistré dans votre galerie.';
 
   @override

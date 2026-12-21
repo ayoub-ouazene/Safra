@@ -1224,6 +1224,8 @@
   "qrPassInactive": "التذاكر غير متاحة لهذا الحجز أو لهذه الرحلة.",
   "qrPassSave": "حفظ في المعرض",
   "qrPassShare": "مشاركة التذكرة",
+  "qrPassSaveShort": "حفظ",
+  "qrPassShareShort": "مشاركة",
   "qrPassSaved": "حُفظت التذكرة في المعرض.",
   "qrPassSaveFailed": "تعذّر حفظ التذكرة. تحقّق من إذن الصور وأعد المحاولة.",
   "qrPassShareFailed": "تعذّرت مشاركة التذكرة. أعد المحاولة.",

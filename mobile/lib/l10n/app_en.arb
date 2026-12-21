@@ -1160,6 +1160,8 @@
   "qrPassInactive": "Trip tickets are unavailable for this reservation or trip.",
   "qrPassSave": "Save ticket to gallery",
   "qrPassShare": "Share ticket",
+  "qrPassSaveShort": "Save",
+  "qrPassShareShort": "Share",
   "qrPassSaved": "Ticket saved to your gallery.",
   "qrPassSaveFailed": "Could not save this ticket. Check photo access and try again.",
   "qrPassShareFailed": "Could not share this ticket. Try again.",

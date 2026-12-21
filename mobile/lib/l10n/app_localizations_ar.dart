@@ -2756,6 +2756,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qrPassShare => 'مشاركة التذكرة';
 
   @override
+  String get qrPassSaveShort => 'حفظ';
+
+  @override
+  String get qrPassShareShort => 'مشاركة';
+
+  @override
   String get qrPassSaved => 'حُفظت التذكرة في المعرض.';
 
   @override

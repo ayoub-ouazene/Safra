@@ -4852,6 +4852,18 @@ abstract class AppLocalizations {
   /// **'Share ticket'**
   String get qrPassShare;
 
+  /// No description provided for @qrPassSaveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get qrPassSaveShort;
+
+  /// No description provided for @qrPassShareShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get qrPassShareShort;
+
   /// No description provided for @qrPassSaved.
   ///
   /// In en, this message translates to:

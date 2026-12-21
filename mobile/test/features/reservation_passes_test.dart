@@ -76,8 +76,10 @@ void main() {
     final validation = QrValidator.validate(data: 'SP1.first.signature');
     expect(validation.isValid, isTrue);
     expect(validation.qrCode, isNotNull);
-    expect(find.text('Save ticket to gallery'), findsOneWidget);
-    expect(find.text('Share ticket'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
+    expect(find.text('Trip Details').hitTestable(), findsOneWidget);
+    expect(find.text('Trip announcements').hitTestable(), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Companion'),
       300,
@@ -167,7 +169,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(QrImageView), findsNothing);
-    expect(find.text('Save ticket to gallery'), findsNothing);
+    expect(find.text('Save'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

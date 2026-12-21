@@ -1153,6 +1153,8 @@
   "qrPassInactive": "Les billets ne sont pas disponibles pour cette réservation ou ce voyage.",
   "qrPassSave": "Enregistrer dans la galerie",
   "qrPassShare": "Partager le billet",
+  "qrPassSaveShort": "Enregistrer",
+  "qrPassShareShort": "Partager",
   "qrPassSaved": "Billet enregistré dans votre galerie.",
   "qrPassSaveFailed": "Impossible d'enregistrer ce billet. Vérifiez l'accès aux photos et réessayez.",
   "qrPassShareFailed": "Impossible de partager ce billet. Réessayez.",
