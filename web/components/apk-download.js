@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apkPath } from "./apk-path";
+import { translate } from "../lib/site-i18n";
 
 const apkTypes = new Set([
   "application/vnd.android.package-archive",
@@ -17,7 +18,8 @@ const statusText = {
   unavailable: "The download is unavailable right now. Try reloading the page.",
 };
 
-export default function ApkDownload() {
+export default function ApkDownload({ locale = "en" }) {
+  const t = (source) => translate(locale, source);
   const [status, setStatus] = useState("checking");
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function ApkDownload() {
   const label = (
     <>
       <svg className="icon" aria-hidden="true"><use href="#icon-download" /></svg>
-      Download Android APK
+      {t("Download Android APK")}
     </>
   );
 
@@ -81,7 +83,7 @@ export default function ApkDownload() {
       ) : (
         <button className="button button-primary apk-link" type="button" disabled>{label}</button>
       )}
-      <p className="apk-status" role="status">{statusText[status]}</p>
+      <p className="apk-status" role="status">{t(statusText[status])}</p>
     </>
   );
 }

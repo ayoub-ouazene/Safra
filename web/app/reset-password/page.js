@@ -1,13 +1,21 @@
 import { apkPath } from "../../components/apk-path";
+import LanguageSwitcher from "../../components/language-switcher";
+import { getSiteLocale } from "../../lib/site-locale";
+import { translate } from "../../lib/site-i18n";
 
-export const metadata = {
-  title: "Reset your password in Safra",
-  description: "Open the Safra Android app to reset your password.",
-  referrer: "no-referrer",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const locale = await getSiteLocale();
+  return {
+    title: translate(locale, "Reset your password in Safra"),
+    description: translate(locale, "Open the Safra Android app to reset your password."),
+    referrer: "no-referrer",
+    robots: { index: false, follow: false },
+  };
+}
 
-export default function PasswordRecoveryFallback() {
+export default async function PasswordRecoveryFallback() {
+  const locale = await getSiteLocale();
+  const t = (source) => translate(locale, source);
   return (
     <main className="recovery-fallback" aria-labelledby="recovery-title">
       <div className="recovery-content">
@@ -15,12 +23,13 @@ export default function PasswordRecoveryFallback() {
           <span className="brand-symbol" aria-hidden="true" />
           <span>safra</span>
         </div>
-        <h1 id="recovery-title">Reset your password in the Safra app</h1>
-        <p>Download or update Safra on Android, then reopen the original recovery email and tap the reset link again.</p>
+        <LanguageSwitcher locale={locale} />
+        <h1 id="recovery-title">{t("Reset your password in the Safra app")}</h1>
+        <p>{t("Download or update Safra on Android, then reopen the original recovery email and tap the reset link again.")}</p>
         <a className="button button-primary" href={apkPath} download="safra.apk">
-          Download Safra for Android
+          {t("Download Safra for Android")}
         </a>
-        <p>If your link has expired, open Safra and choose <strong>Forgot password?</strong> to request a fresh link.</p>
+        <p>{t("If your link has expired, open Safra and choose")} <strong>{t("Forgot password?")}</strong> {t("to request a fresh link.")}</p>
       </div>
     </main>
   );

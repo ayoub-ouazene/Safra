@@ -1,18 +1,24 @@
 import "@fontsource-variable/geist";
 import "./globals.css";
 import "./explore-screen.css";
+import { getSiteLocale } from "../lib/site-locale";
+import { translate } from "../lib/site-i18n";
 
-export const metadata = {
-  metadataBase: new URL(process.env.SAFRA_PUBLIC_SITE_URL || "https://safra-travel-dz.vercel.app"),
-  title: "Safra | Organized trips across Algeria",
-  description: "Discover organized trips across Algeria with Safra. Explore the traveler and agency app and get Safra for Android.",
-  icons: { icon: { url: "/assets/safra-mark.svg", type: "image/svg+xml" } },
-};
+export async function generateMetadata() {
+  const locale = await getSiteLocale();
+  return {
+    metadataBase: new URL(process.env.SAFRA_PUBLIC_SITE_URL || "https://safra-travel-dz.vercel.app"),
+    title: translate(locale, "Safra | Organized trips across Algeria"),
+    description: translate(locale, "Discover organized trips across Algeria with Safra. Explore the traveler and agency app and get Safra for Android."),
+    icons: { icon: { url: "/assets/safra-mark.svg", type: "image/svg+xml" } },
+  };
+}
 
 export const viewport = {
   themeColor: "#151a14",
 };
 
-export default function RootLayout({ children }) {
-  return <html lang="en"><body>{children}</body></html>;
+export default async function RootLayout({ children }) {
+  const locale = await getSiteLocale();
+  return <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}><body>{children}</body></html>;
 }

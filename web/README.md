@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local Safra site](http://localhost:3000/). The home showcase does not need the Safra API. Public trip pages at `/trips/{trip-id}` fetch published trip details from the backend. Set `SAFRA_PUBLIC_API_URL` to an alternate API base URL for local testing; it defaults to the hosted Safra API.
+Open [the local Safra site](http://localhost:3000/). The home page previews live trips, and `/trips` lists upcoming published trips with available places, search, sorting, and pagination. Trip details remain at `/trips/{trip-id}`. These pages fetch the backend's public trips API; the home page remains usable if the API is unavailable. Set `SAFRA_PUBLIC_API_URL` to an alternate API base URL for local testing; it defaults to the hosted Safra API. The language switcher supports English, French, and Arabic (RTL), remembers the choice in a cookie, and otherwise follows the browser's preferred language. Agency-authored trip text appears as entered in the backend.
 
 To preview a share card without deploying, open `/trips/{trip-id}/opengraph-image` in the local site and inspect the page HTML for `og:title`, `og:description`, and `og:image`. Set `SAFRA_PUBLIC_SITE_URL=http://localhost:3000` when testing local metadata so its image URL points to your local server. A social platform's own link preview needs a publicly reachable HTTPS URL; a temporary HTTPS tunnel can expose the local Next server for that test. Use a future published trip ID.
 

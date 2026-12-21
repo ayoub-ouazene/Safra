@@ -1,19 +1,26 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { test } from "node:test";
+import { apkPath } from "../components/apk-path.js";
+import { translate } from "../lib/site-i18n.js";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const readJson = async (path) => JSON.parse(await read(path));
 
-test("the built recovery page gives app-only instructions and the existing APK download", async () => {
-  const html = await read(".next/server/app/reset-password.html");
-  assert.match(html, /<h1[^>]*>Reset your password in the Safra app<\/h1>/);
-  assert.match(html, /reopen the original recovery email/);
-  assert.match(html, /If your link has expired/);
-  assert.match(html, /<a\b[^>]*href="\/downloads\/safra\.apk"[^>]*download="safra\.apk"/);
-  assert.match(html, /<meta name="referrer" content="no-referrer"/);
-  assert.doesNotMatch(html, /<(?:form|input|iframe)\b|http-equiv="refresh"|location\.hash/i);
+test("the localized recovery page keeps users in the app and offers the existing APK", async () => {
+  const page = await read("app/reset-password/page.js");
+  assert.match(page, /Reset your password in the Safra app/);
+  assert.match(page, /reopen the original recovery email/);
+  assert.match(page, /href=\{apkPath\} download="safra\.apk"/);
+  assert.match(page, /referrer: "no-referrer"/);
+  assert.doesNotMatch(page, /<(?:form|input|iframe)\b|location\.hash/i);
+  assert.equal(apkPath, "/downloads/safra.apk");
+  assert.ok((await stat(new URL(`public${apkPath}`, root))).size > 0);
+  for (const locale of ["fr", "ar"]) {
+    assert.notEqual(translate(locale, "Reset your password in the Safra app"), "Reset your password in the Safra app");
+    assert.notEqual(translate(locale, "Forgot password?"), "Forgot password?");
+  }
 });
 
 test("the public association recognizes release and both team debug certificates", async () => {

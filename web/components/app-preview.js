@@ -7,6 +7,7 @@ import agencyPublish from "../public/assets/agency-publish.webp";
 import agencyReview from "../public/assets/agency-review.webp";
 import travelerFollow from "../public/assets/traveler-follow.webp";
 import travelerReserve from "../public/assets/traveler-reserve.webp";
+import { translate } from "../lib/site-i18n";
 
 const roles = [
   {
@@ -31,7 +32,8 @@ const roles = [
 
 const travelerLinks = ["travelers", "request", "updates"];
 
-export default function AppPreview() {
+export default function AppPreview({ locale = "en" }) {
+  const t = (source) => translate(locale, source);
   const [activeRole, setActiveRole] = useState("travelers");
   const [steps, setSteps] = useState({ travelers: 0, agencies: 0 });
 
@@ -74,10 +76,10 @@ export default function AppPreview() {
           <span className="section-anchor" id={id} key={id} />
         ))}
         <div className="showcase-intro" data-reveal>
-          <div><span className="section-index">02 / Inside the app</span><h2 id="showcase-title">A closer look<br />at the journey.</h2></div>
-          <p>Switch between the traveler and agency views. Open each step to see how a trip moves from discovery to departure.</p>
+          <div><span className="section-index">02 / {t("Inside the app")}</span><h2 id="showcase-title">{t("A closer look")}<br />{t("at the journey.")}</h2></div>
+          <p>{t("Switch between the traveler and agency views. Open each step to see how a trip moves from discovery to departure.")}</p>
         </div>
-        <div className="roles" role="tablist" aria-label="Choose an app experience">
+        <div className="roles" role="tablist" aria-label={t("Choose an app experience")}>
           {roles.map(({ id, label }, index) => (
             <button
               key={id}
@@ -90,7 +92,7 @@ export default function AppPreview() {
               onClick={() => selectRole(id)}
               onKeyDown={(event) => navigateTabs(event, index)}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -109,11 +111,11 @@ export default function AppPreview() {
                         aria-controls={`step-${step.id}`}
                         onClick={() => setSteps((current) => ({ ...current, [id]: index }))}
                       >
-                        {step.label}
+                        {t(step.label)}
                         <svg className="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
                       </button>
                     </h3>
-                    <p id={`step-${step.id}`} hidden={step !== selected}>{step.description}</p>
+                    <p id={`step-${step.id}`} hidden={step !== selected}>{t(step.description)}</p>
                   </div>
                 ))}
               </div>
@@ -125,15 +127,15 @@ export default function AppPreview() {
                       src={selected.image.src}
                       width={selected.image.width}
                       height={selected.image.height}
-                      alt={`Safra ${selected.caption} screen detail`}
+                      alt={`Safra ${t(selected.caption)} ${t("screen detail")}`}
                       loading="lazy"
                       decoding="async"
                     />
                   </div>
                 ) : (
-                  <div className="device stage-device"><ExploreScreen /></div>
+                  <div className="device stage-device"><ExploreScreen locale={locale} /></div>
                 )}
-                <figcaption><span aria-live="polite">{selected.caption}</span>{selected.image ? "Screen detail" : "Interactive preview"}</figcaption>
+                <figcaption><span aria-live="polite">{t(selected.caption)}</span>{selected.image ? t("Screen detail") : t("Interactive preview")}</figcaption>
               </figure>
             </div>
           );
