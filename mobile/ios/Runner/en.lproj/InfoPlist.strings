@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Safra";
 "CFBundleName" = "Safra";
+"NSCameraUsageDescription" = "Safra uses the camera to scan trip tickets during check-in.";

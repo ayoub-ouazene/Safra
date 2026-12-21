@@ -2790,4 +2790,141 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detailPricePerTraveler => 'السعر لكل مسافر';
+
+  @override
+  String get checkinTitle => 'تسجيل حضور الرحلة';
+
+  @override
+  String get checkinLoadFailed =>
+      'تعذّر تحميل بيانات الحضور. تحقق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get checkinActionFailed => 'تعذّر تحديث الحضور. حاول مجددًا.';
+
+  @override
+  String get checkinKeep => 'إبقاء';
+
+  @override
+  String get checkinConfirm => 'تأكيد';
+
+  @override
+  String get checkinReopen => 'إعادة فتح تسجيل الحضور';
+
+  @override
+  String get checkinStart => 'بدء تسجيل الحضور';
+
+  @override
+  String get checkinScan => 'مسح تذكرة الرحلة';
+
+  @override
+  String get checkinEndConfirm =>
+      'إنهاء تسجيل الحضور الآن؟ يمكنك إعادة فتحه قبل انتهاء الرحلة.';
+
+  @override
+  String get checkinEnd => 'إنهاء تسجيل الحضور';
+
+  @override
+  String get checkinRoster => 'حضور المسافرين';
+
+  @override
+  String get checkinSearch => 'ابحث عن اسم مسافر';
+
+  @override
+  String get checkinAll => 'الكل';
+
+  @override
+  String get checkinPresent => 'حاضر';
+
+  @override
+  String get checkinAbsent => 'لم يُسجّل حضوره';
+
+  @override
+  String get checkinEmpty => 'لا يوجد مسافرون مطابقون.';
+
+  @override
+  String get checkinPrevious => 'السابق';
+
+  @override
+  String get checkinNext => 'التالي';
+
+  @override
+  String get checkinUndo => 'إلغاء تسجيل الحضور';
+
+  @override
+  String get checkinMark => 'تسجيل الحضور يدويًا';
+
+  @override
+  String get checkinUndoConfirm => 'إلغاء تسجيل حضور هذا الشخص؟';
+
+  @override
+  String get checkinOpen => 'تسجيل الحضور مفتوح';
+
+  @override
+  String get checkinEnded => 'تسجيل الحضور مغلق';
+
+  @override
+  String get checkinNotStarted => 'لم يبدأ تسجيل الحضور';
+
+  @override
+  String get checkinCancelled => 'أُلغيت الرحلة';
+
+  @override
+  String get checkinExpired => 'انتهت الرحلة';
+
+  @override
+  String checkinScanSuccess(String name) {
+    return 'تم تسجيل حضور $name';
+  }
+
+  @override
+  String checkinAlreadyPresent(String name) {
+    return 'سُجّل حضور $name مسبقًا';
+  }
+
+  @override
+  String get checkinInvalid => 'هذه التذكرة غير صالحة أو لا تخص هذه الرحلة.';
+
+  @override
+  String get checkinClosed => 'تسجيل الحضور مغلق. ارجع إلى الرحلة.';
+
+  @override
+  String get checkinNetworkError => 'تعذّر التحقق من التذكرة. تحقق من اتصالك.';
+
+  @override
+  String get checkinTorch => 'تشغيل الإضاءة';
+
+  @override
+  String get checkinSwitchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get checkinCameraError =>
+      'الكاميرا غير متاحة. اسمح باستخدامها أو سجّل الحضور يدويًا من القائمة.';
+
+  @override
+  String get checkinAim => 'ضع رمز QR الخاص بالتذكرة داخل الإطار.';
+
+  @override
+  String get checkinNextScan => 'مسح التذكرة التالية';
+
+  @override
+  String get checkinTicketStatus => 'تم تسجيل الحضور';
+
+  @override
+  String get checkinStartHint =>
+      'ابدأ عندما يكون فريقك جاهزًا، حتى قبل موعد الانطلاق.';
+
+  @override
+  String get checkinEndedHint =>
+      'تسجيل الحضور متوقف مؤقتًا. يمكنك إعادة فتحه قبل انتهاء الرحلة.';
+
+  @override
+  String get checkinPrimary => 'المسافر الرئيسي';
+
+  @override
+  String checkinCompanion(int order) {
+    return 'المرافق $order';
+  }
+
+  @override
+  String get checkinUseRoster => 'استخدام قائمة الحضور';
 }

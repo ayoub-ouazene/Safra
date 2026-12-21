@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.db.models_reservations import Reservation, ReservationParticipant, ReservationPass
+from app.db.models_reservations import Reservation, ReservationParticipant, ReservationPass, ParticipantCheckin
 from app.db.models_trips import Trip
 
 
@@ -50,8 +50,9 @@ def passes_for_traveler(db: Session, user_id: UUID, reservation_id: UUID) -> dic
         raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
     state = _state(reservation, trip, datetime.now(timezone.utc))
     participants = db.execute(
-        select(ReservationParticipant, ReservationPass)
+        select(ReservationParticipant, ReservationPass, ParticipantCheckin)
         .outerjoin(ReservationPass, ReservationPass.participant_id == ReservationParticipant.id)
+        .outerjoin(ParticipantCheckin, ParticipantCheckin.participant_id == ReservationParticipant.id)
         .where(ReservationParticipant.reservation_id == reservation_id)
         .order_by(ReservationParticipant.participant_order)
     ).all()
@@ -68,8 +69,9 @@ def passes_for_traveler(db: Session, user_id: UUID, reservation_id: UUID) -> dic
                 "full_name": participant.full_name,
                 "is_primary": participant.is_primary,
                 "code": pass_code(entry.id) if state == "active" and entry is not None else None,
+                "checked_in_at": checkin.checked_in_at if checkin is not None else None,
             }
-            for participant, entry in participants
+            for participant, entry, checkin in participants
         ],
     }
 

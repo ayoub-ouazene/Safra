@@ -286,6 +286,22 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
                                         textAlign: TextAlign.center,
                                         style: SafraTypography.sectionHeading,
                                       ),
+                                      if (person.checkedInAt != null &&
+                                          passes.state != 'suspended' &&
+                                          passes.state != 'inactive') ...[
+                                        const SizedBox(height: 8),
+                                        Chip(
+                                          avatar: const Icon(
+                                            Icons.check_circle_outline,
+                                            size: 18,
+                                            color: SafraColors.primary,
+                                          ),
+                                          label: Text(
+                                            context.l10n.checkinTicketStatus,
+                                          ),
+                                          backgroundColor: SafraColors.sage,
+                                        ),
+                                      ],
                                       const SizedBox(height: 4),
                                       Text(
                                         passes.tripTitle,

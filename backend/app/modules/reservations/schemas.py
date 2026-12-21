@@ -110,6 +110,7 @@ class ReservationPassParticipantResponse(BaseModel):
     full_name: str
     is_primary: bool
     code: str | None
+    checked_in_at: datetime | None = None
 
 
 class ReservationPassesResponse(BaseModel):
@@ -119,6 +120,45 @@ class ReservationPassesResponse(BaseModel):
     trip_ends_at: datetime
     state: str
     participants: list[ReservationPassParticipantResponse]
+
+
+class CheckinScanRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=200)
+
+
+class CheckinUndoRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class CheckinResultResponse(BaseModel):
+    result: str
+    participant_id: UUID
+    full_name: str
+    reservation_id: UUID
+    participant_order: int
+    checked_in_at: datetime | None
+
+
+class CheckinRosterItem(BaseModel):
+    participant_id: UUID
+    reservation_id: UUID
+    full_name: str
+    participant_order: int
+    is_primary: bool
+    checked_in_at: datetime | None
+
+
+class CheckinSummaryResponse(BaseModel):
+    state: str
+    trip_title: str
+    trip_ends_at: datetime
+    started_at: datetime | None
+    ended_at: datetime | None
+    total: int
+    checked_in: int
+    not_checked_in: int
+    filtered_total: int
+    items: list[CheckinRosterItem]
 
 
 class ReservationListItem(BaseModel):

@@ -13,10 +13,15 @@ from app.modules.reservations.schemas import (
     ReservationListItem,
     ReservationResponse,
     ReservationPassesResponse,
+    CheckinScanRequest,
+    CheckinUndoRequest,
+    CheckinResultResponse,
+    CheckinSummaryResponse,
     ReservationWithdrawalRequest,
 )
 from app.modules.reservations.service import ReservationService
 from app.modules.reservations.passes import passes_for_traveler
+from app.modules.reservations.checkin import CheckinService
 from app.modules.notifications.push_delivery import dispatch_pending_notifications
 
 router = APIRouter(tags=["reservations"])
@@ -127,6 +132,47 @@ def list_confirmed_participants(
     db: Session = Depends(get_db),
 ) -> list[dict]:
     return ReservationService(db).list_confirmed_participants(user.id, trip_id)
+
+
+@router.get("/agency/trips/{trip_id}/check-in", response_model=CheckinSummaryResponse)
+def checkin_summary(
+    trip_id: UUID,
+    query: str | None = None,
+    attendance: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+    user: User = Depends(require_account_type("agency_owner")),
+    db: Session = Depends(get_db),
+) -> dict:
+    from fastapi import HTTPException
+    if attendance not in (None, "checked_in", "not_checked_in") or not 1 <= limit <= 100 or offset < 0:
+        raise HTTPException(status_code=422, detail="Invalid roster filters.")
+    return CheckinService(db).summary(user.id, trip_id, query=query, status=attendance, limit=limit, offset=offset)
+
+
+@router.post("/agency/trips/{trip_id}/check-in/start", response_model=CheckinSummaryResponse)
+def start_checkin(trip_id: UUID, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
+    return CheckinService(db).start(user.id, trip_id)
+
+
+@router.post("/agency/trips/{trip_id}/check-in/end", response_model=CheckinSummaryResponse)
+def end_checkin(trip_id: UUID, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
+    return CheckinService(db).end(user.id, trip_id)
+
+
+@router.post("/agency/trips/{trip_id}/check-in/scan", response_model=CheckinResultResponse)
+def scan_checkin(trip_id: UUID, data: CheckinScanRequest, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
+    return CheckinService(db).scan(user.id, trip_id, data.code)
+
+
+@router.post("/agency/trips/{trip_id}/check-in/participants/{participant_id}", response_model=CheckinResultResponse)
+def manual_checkin(trip_id: UUID, participant_id: UUID, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
+    return CheckinService(db).manual(user.id, trip_id, participant_id)
+
+
+@router.post("/agency/trips/{trip_id}/check-in/participants/{participant_id}/undo", response_model=CheckinResultResponse)
+def undo_checkin(trip_id: UUID, participant_id: UUID, data: CheckinUndoRequest, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
+    return CheckinService(db).undo(user.id, trip_id, participant_id, data.reason)
 
 
 @router.get("/agency/trips/{trip_id}/waiting-list", response_model=list[ReservationListItem])

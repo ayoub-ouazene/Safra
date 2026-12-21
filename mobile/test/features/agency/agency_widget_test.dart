@@ -19,6 +19,48 @@ import 'package:mobile/features/agency/presentation/agency_widgets.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('compact trip card keeps full price on one line and opens details', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final trip = AgencyTrip.fromJson({
+      'id': 'trip-1',
+      'title': 'Desert journey',
+      'description': 'A desert trip',
+      'category_code': 'sahara',
+      'departure_wilaya_code': '16',
+      'departure_city': 'Algiers',
+      'departure_location': 'Station',
+      'destination_wilaya_code': '01',
+      'destination_city': 'Adrar',
+      'destination_location': 'Center',
+      'starts_at': '2027-01-01T08:00:00Z',
+      'ends_at': '2027-01-03T18:00:00Z',
+      'duration_days': 3,
+      'capacity': 5,
+      'allow_companions': false,
+      'max_participants_per_reservation': 1,
+      'included_services': <String>[],
+      'excluded_services': <String>[],
+      'status': 'published',
+      'price_per_person_dzd': '60.00',
+    });
+    var opened = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: AgencyTripCard(trip: trip, onTap: () => opened = true),
+      )),
+    ));
+    await tester.pumpAndSettle();
+    final price = find.text('60.00 DZD / traveler');
+    expect(price, findsOneWidget);
+    expect(tester.widget<Text>(price).maxLines, 1);
+    expect(find.text('Trip Details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Trip Details'));
+    expect(opened, isTrue);
+  });
+
   testWidgets('agency dashboard keeps its profile visible during refresh', (
     tester,
   ) async {

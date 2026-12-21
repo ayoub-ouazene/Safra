@@ -206,6 +206,7 @@ void main() {
         '/agency/trips/:tripId/requests',
         '/agency/trips/:tripId/form',
         '/agency/trips/:tripId/participants',
+        '/agency/trips/:tripId/check-in',
         '/agency/trips/:tripId/waiting-list',
         '/agency/trips/:tripId/announcements',
         '/agency/trips/:tripId/media',

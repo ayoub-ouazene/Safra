@@ -252,6 +252,17 @@ class _AgencyTripManagementPageState
             ),
         ]),
         const SizedBox(height: SafraSpacing.section),
+        AgencySectionHeading(title: l10n.checkinTitle),
+        const SizedBox(height: SafraSpacing.sm),
+        _actions([
+          AgencyActionRow(
+            icon: Icons.qr_code_scanner,
+            title: l10n.checkinRoster,
+            subtitle: l10n.checkinScan,
+            onTap: () => context.push('$_path/check-in'),
+          ),
+        ]),
+        const SizedBox(height: SafraSpacing.section),
       ],
       AgencySectionHeading(title: l10n.expeditionManagement),
       const SizedBox(height: SafraSpacing.sm),

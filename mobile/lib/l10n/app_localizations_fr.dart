@@ -2814,4 +2814,144 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get detailPricePerTraveler => 'Prix par voyageur';
+
+  @override
+  String get checkinTitle => 'Enregistrement du voyage';
+
+  @override
+  String get checkinLoadFailed =>
+      'Chargement impossible. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get checkinActionFailed =>
+      'Impossible de modifier la présence. Réessayez.';
+
+  @override
+  String get checkinKeep => 'Garder';
+
+  @override
+  String get checkinConfirm => 'Confirmer';
+
+  @override
+  String get checkinReopen => 'Rouvrir l’enregistrement';
+
+  @override
+  String get checkinStart => 'Démarrer l’enregistrement';
+
+  @override
+  String get checkinScan => 'Scanner un billet';
+
+  @override
+  String get checkinEndConfirm =>
+      'Terminer maintenant ? Vous pourrez rouvrir avant la fin du voyage.';
+
+  @override
+  String get checkinEnd => 'Terminer l’enregistrement';
+
+  @override
+  String get checkinRoster => 'Présence des voyageurs';
+
+  @override
+  String get checkinSearch => 'Rechercher un voyageur';
+
+  @override
+  String get checkinAll => 'Tous';
+
+  @override
+  String get checkinPresent => 'Présent';
+
+  @override
+  String get checkinAbsent => 'Non enregistré';
+
+  @override
+  String get checkinEmpty => 'Aucun voyageur trouvé.';
+
+  @override
+  String get checkinPrevious => 'Précédent';
+
+  @override
+  String get checkinNext => 'Suivant';
+
+  @override
+  String get checkinUndo => 'Annuler l’enregistrement';
+
+  @override
+  String get checkinMark => 'Marquer présent';
+
+  @override
+  String get checkinUndoConfirm => 'Annuler la présence de cette personne ?';
+
+  @override
+  String get checkinOpen => 'Enregistrement ouvert';
+
+  @override
+  String get checkinEnded => 'Enregistrement terminé';
+
+  @override
+  String get checkinNotStarted => 'Enregistrement non commencé';
+
+  @override
+  String get checkinCancelled => 'Voyage annulé';
+
+  @override
+  String get checkinExpired => 'Voyage terminé';
+
+  @override
+  String checkinScanSuccess(String name) {
+    return '$name est enregistré';
+  }
+
+  @override
+  String checkinAlreadyPresent(String name) {
+    return '$name est déjà enregistré';
+  }
+
+  @override
+  String get checkinInvalid =>
+      'Ce billet est invalide ou ne correspond pas à ce voyage.';
+
+  @override
+  String get checkinClosed => 'Enregistrement fermé. Revenez au voyage.';
+
+  @override
+  String get checkinNetworkError =>
+      'Impossible de vérifier le billet. Vérifiez votre connexion.';
+
+  @override
+  String get checkinTorch => 'Activer la lampe';
+
+  @override
+  String get checkinSwitchCamera => 'Changer de caméra';
+
+  @override
+  String get checkinCameraError =>
+      'Caméra indisponible. Autorisez son accès ou enregistrez manuellement depuis la liste.';
+
+  @override
+  String get checkinAim => 'Placez le code QR du billet dans le cadre.';
+
+  @override
+  String get checkinNextScan => 'Scanner le suivant';
+
+  @override
+  String get checkinTicketStatus => 'Enregistré';
+
+  @override
+  String get checkinStartHint =>
+      'Commencez quand votre équipe est prête, même avant le départ.';
+
+  @override
+  String get checkinEndedHint =>
+      'La présence est en pause. Vous pouvez rouvrir avant la fin du voyage.';
+
+  @override
+  String get checkinPrimary => 'Voyageur principal';
+
+  @override
+  String checkinCompanion(int order) {
+    return 'Accompagnant $order';
+  }
+
+  @override
+  String get checkinUseRoster => 'Utiliser la liste de présence';
 }

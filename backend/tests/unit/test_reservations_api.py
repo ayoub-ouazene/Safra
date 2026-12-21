@@ -20,6 +20,9 @@ from app.db.models_reservations import (
     ReservationAnswerFile,
     ReservationParticipant,
     ReservationPass,
+    TripCheckinSession,
+    ParticipantCheckin,
+    CheckinEvent,
     ReservationStatusHistory,
     TripFormField,
     TripFormVersion,
@@ -30,6 +33,7 @@ from app.db.models_notifications import PushDelivery, PushDevice
 from app.main import app
 from app.core.errors import AppError
 from app.modules.reservations.service import ReservationService
+from app.modules.reservations.checkin import CheckinService
 
 
 class StringList(TypeDecorator):
@@ -66,7 +70,7 @@ def client(monkeypatch):
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripFormVersion.__table__, TripFormField.__table__,
         Reservation.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
-        ReservationStatusHistory.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
+        ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
     for table in tables:
         if "id" in table.c:
@@ -201,6 +205,61 @@ def reservation_payload(form, *, participants=None, key=None):
         "booking_answers": [],
         "idempotency_key": key,
     }
+
+
+def test_agency_checkin_scan_duplicate_undo_and_manual(client):
+    agency = agency_token(client)
+    trip_id, form = publish_trip_with_form(client, agency, allow_companions=True, max_participants_per_reservation=2)
+    traveler = traveler_token(client)
+    other_agency = agency_token(client)
+    submitted = client.post(
+        f"/api/v1/trips/{trip_id}/reservations", headers=traveler,
+        json=reservation_payload(form, participants=[{"full_name": "Primary"}, {"full_name": "Companion"}]),
+    )
+    assert submitted.status_code == 201, submitted.text
+    reservation_id = submitted.json()["id"]
+    decision = client.post(
+        f"/api/v1/agency/reservations/{reservation_id}/decision", headers=agency, json={"decision": "confirm"},
+    )
+    assert decision.status_code == 200, decision.text
+    tickets = client.get(f"/api/v1/reservations/{reservation_id}/passes", headers=traveler).json()["participants"]
+    url = f"/api/v1/agency/trips/{trip_id}/check-in"
+    assert client.get(url, headers=agency).json()["state"] == "not_started"
+    assert client.post(f"{url}/scan", headers=agency, json={"code": tickets[0]["code"]}).status_code == 409
+    assert client.post(f"{url}/start", headers=other_agency).status_code == 404
+    assert client.post(f"{url}/start", headers=agency).json()["state"] == "open"
+    assert client.post(f"{url}/scan", headers=agency, json={"code": "invalid"}).status_code == 422
+    scanned = client.post(f"{url}/scan", headers=agency, json={"code": tickets[0]["code"]})
+    assert scanned.status_code == 200, scanned.text
+    assert scanned.json()["result"] == "checked_in"
+    assert client.post(f"{url}/scan", headers=agency, json={"code": tickets[0]["code"]}).json()["result"] == "already_checked_in"
+    assert client.get(f"/api/v1/reservations/{reservation_id}/passes", headers=traveler).json()["participants"][0]["checked_in_at"]
+    summary = client.get(url, headers=agency).json()
+    assert (summary["total"], summary["checked_in"], summary["not_checked_in"]) == (2, 1, 1)
+    assert client.get(f"{url}?attendance=not_checked_in", headers=agency).json()["filtered_total"] == 1
+    assert client.get(f"{url}?query=%25", headers=agency).json()["filtered_total"] == 0
+    participant_id = tickets[0]["participant_id"]
+    assert client.post(f"{url}/participants/{participant_id}/undo", headers=agency, json={"reason": "Correction"}).json()["result"] == "undone"
+    assert client.post(f"{url}/participants/{participant_id}", headers=agency).json()["result"] == "checked_in"
+    assert client.post(f"{url}/end", headers=agency).json()["state"] == "ended"
+    assert client.post(f"{url}/scan", headers=agency, json={"code": tickets[1]["code"]}).status_code == 409
+    assert client.post(f"{url}/start", headers=agency).json()["state"] == "open"
+    other_trip_id, _ = publish_trip_with_form(client, agency)
+    other_url = f"/api/v1/agency/trips/{other_trip_id}/check-in"
+    assert client.post(f"{other_url}/start", headers=agency).status_code == 200
+    assert client.post(f"{other_url}/scan", headers=agency, json={"code": tickets[0]["code"]}).status_code == 422
+
+
+def test_checkin_window_expires_at_trip_end_without_a_job():
+    now = datetime.now(timezone.utc)
+    trip = SimpleNamespace(status="published", ends_at=now - timedelta(seconds=1))
+    session = SimpleNamespace(ended_at=None)
+    assert CheckinService._state(trip, session, now) == "expired"
+    trip.ends_at = now + timedelta(days=7)
+    assert CheckinService._state(trip, None, now) == "not_started"
+    assert CheckinService._state(trip, session, now) == "open"
+    session.ended_at = now
+    assert CheckinService._state(trip, session, now) == "ended"
 
 
 def test_phone_form_answer_accepts_local_number_with_length_rule():
