@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.db.models import AgencyProfile, TravelerProfile, User
+from app.db.models_files import FileAsset
 from app.modules.profiles.schemas import AgencyProfileUpdate, TravelerProfileUpdate
 
 
@@ -29,6 +30,14 @@ def get_traveler_profile(db: Session, user: User) -> TravelerProfile:
     return profile
 
 
+def _validate_profile_asset(db: Session, user: User, asset_id, purpose: str) -> None:
+    asset = db.get(FileAsset, asset_id)
+    if (asset is None or asset.uploaded_by_user_id != user.id or
+            asset.purpose != purpose or asset.asset_status != "active" or
+            not asset.mime_type.startswith("image/")):
+        raise AppError("PROFILE_IMAGE_INVALID", "Choose an image uploaded by this account.", status_code=422)
+
+
 def update_traveler_profile(db: Session, user: User, changes: TravelerProfileUpdate) -> TravelerProfile:
     profile = get_traveler_profile(db, user)
     data = changes.model_dump(exclude_unset=True)
@@ -40,6 +49,10 @@ def update_traveler_profile(db: Session, user: User, changes: TravelerProfileUpd
         profile.home_city = data["home_city"].strip() if data["home_city"] else None
     if "date_of_birth" in data:
         profile.date_of_birth = changes.date_of_birth
+    if "avatar_asset_id" in data:
+        if changes.avatar_asset_id is not None:
+            _validate_profile_asset(db, user, changes.avatar_asset_id, "traveler_avatar")
+        profile.avatar_asset_id = changes.avatar_asset_id
     if "phone_e164" in data and changes.phone_e164 != user.phone_e164:
         if (
             db.scalar(
@@ -88,6 +101,8 @@ def get_agency_profile(db: Session, user: User) -> AgencyProfile:
 def update_agency_profile(db: Session, user: User, changes: AgencyProfileUpdate) -> AgencyProfile:
     profile = get_agency_profile(db, user)
     for key, value in changes.model_dump(exclude_unset=True).items():
+        if key == "logo_asset_id" and value is not None:
+            _validate_profile_asset(db, user, value, "agency_logo")
         if isinstance(value, str):
             value = value.strip()
         setattr(profile, key, value or None if key != "agency_name" and key != "contact_phone_e164" else value)

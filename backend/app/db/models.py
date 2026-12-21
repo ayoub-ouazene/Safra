@@ -76,7 +76,7 @@ class TravelerProfile(Base):
     full_name: Mapped[str] = mapped_column(String(160), nullable=False)
     home_wilaya_code: Mapped[str | None] = mapped_column(String(2))
     home_city: Mapped[str | None] = mapped_column(String(120))
-    avatar_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
+    avatar_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("file_assets.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
@@ -100,6 +100,7 @@ class AgencyProfile(Base):
     address_text: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     website_url: Mapped[str | None] = mapped_column(Text)
+    logo_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("file_assets.id", ondelete="SET NULL"))
     verification_status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="unverified")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

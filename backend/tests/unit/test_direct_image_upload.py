@@ -82,6 +82,47 @@ def register_agency(client: TestClient) -> dict[str, str]:
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
 
+def test_profile_image_upload_can_be_attached_to_both_profiles(monkeypatch):
+    engine, _ = make_client(monkeypatch)
+    try:
+        with TestClient(app) as client:
+            agency_headers = register_agency(client)
+            traveler = register_verified(client, "traveler", json={
+                "email": "photo-traveler@example.com",
+                "password": "A-strong-test-password-123!",
+                "first_name": "Photo", "last_name": "Traveler",
+                "phone_e164": "+213555123457",
+                "date_of_birth": "1998-03-12", "home_wilaya_code": "16",
+            })
+            assert traveler.status_code == 201
+            traveler_headers = {"Authorization": f"Bearer {traveler.json()['access_token']}"}
+            for purpose, headers, path, field in [
+                ("agency_logo", agency_headers, "/api/v1/agency/me", "logo_asset_id"),
+                ("traveler_avatar", traveler_headers, "/api/v1/me/traveler-profile", "avatar_asset_id"),
+            ]:
+                result = FakeUploadResult(
+                    public_id=f"{purpose}/test/{uuid4()}",
+                    secure_url=f"https://res.cloudinary.com/test/image/authenticated/{uuid4()}.jpg",
+                    width=800, height=800, format="jpg",
+                )
+                with patch("app.modules.files.service.cloudinary.uploader.upload", return_value=result):
+                    upload = client.post(
+                        "/api/v1/files/upload-image", headers=headers,
+                        data={"purpose": purpose},
+                        files={"image": ("profile.jpg", b"fake-image", "image/jpeg")},
+                    )
+                assert upload.status_code == 200, upload.text
+                asset_id = upload.json()["file_id"]
+                update = client.patch(path, headers=headers, json={field: asset_id})
+                assert update.status_code == 200, update.text
+                assert update.json()[field] == asset_id
+                assert client.get(path, headers=headers).json()[field] == asset_id
+    finally:
+        app.dependency_overrides.clear()
+        get_settings.cache_clear()
+        engine.dispose()
+
+
 def test_direct_image_upload_persists_metadata_and_returns_url(monkeypatch):
     engine, factory = make_client(monkeypatch)
     try:

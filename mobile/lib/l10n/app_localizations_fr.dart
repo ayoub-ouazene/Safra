@@ -10,6 +10,52 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get profilePhotoAdd => 'Ajouter une photo';
+
+  @override
+  String get profilePhotoChange => 'Changer la photo';
+
+  @override
+  String get profilePhotoCamera => 'Prendre une photo';
+
+  @override
+  String get profilePhotoGallery => 'Choisir dans la galerie';
+
+  @override
+  String get profilePhotoRemove => 'Supprimer la photo ajoutée';
+
+  @override
+  String get profilePhotoUse => 'Utiliser cette photo';
+
+  @override
+  String get profilePhotoPreview => 'Aperçu de la photo de profil';
+
+  @override
+  String get profilePhotoSaving => 'Enregistrement de la photo…';
+
+  @override
+  String get profilePhotoSaved => 'Photo de profil mise à jour';
+
+  @override
+  String get profilePhotoRemoved => 'Photo de profil supprimée';
+
+  @override
+  String get profilePhotoError =>
+      'Impossible de modifier la photo. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get profilePhotoInvalid =>
+      'Impossible d’ouvrir cette photo. Choisissez une autre image.';
+
+  @override
+  String get profilePhotoPermission =>
+      'L’appareil photo ou la galerie est inaccessible. Vérifiez les autorisations de Safra dans les réglages du téléphone.';
+
+  @override
+  String get profilePhotoTooLarge =>
+      'Cette photo est trop volumineuse. Choisissez une autre image.';
+
+  @override
   String get tripShareTitle => 'Partager le voyage';
 
   @override

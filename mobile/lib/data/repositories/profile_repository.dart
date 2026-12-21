@@ -18,7 +18,8 @@ class ProfileRepository {
             collection: 'identity',
             scopeKey: 'me',
             remote: remote,
-            validate: (value) => Identity.fromJson(value as Map<String, dynamic>),
+            validate: (value) =>
+                Identity.fromJson(value as Map<String, dynamic>),
           ) as Map<String, dynamic>;
     return Identity.fromJson(payload);
   }
@@ -32,7 +33,8 @@ class ProfileRepository {
             collection: 'traveler_profile',
             scopeKey: 'me',
             remote: remote,
-            validate: (value) => TravelerProfile.fromJson(value as Map<String, dynamic>),
+            validate: (value) =>
+                TravelerProfile.fromJson(value as Map<String, dynamic>),
           ) as Map<String, dynamic>;
     return TravelerProfile.fromJson(payload);
   }
@@ -56,6 +58,16 @@ class ProfileRepository {
       },
     );
     await cache?.invalidateCollections(['traveler_profile', 'identity']);
+    return TravelerProfile.fromJson(response.data!);
+  }
+
+  Future<TravelerProfile> updateAvatarAsset(String? assetId) async {
+    cache?.guardMutation();
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/me/traveler-profile',
+      data: {'avatar_asset_id': assetId},
+    );
+    await cache?.invalidateCollections(['traveler_profile']);
     return TravelerProfile.fromJson(response.data!);
   }
 }

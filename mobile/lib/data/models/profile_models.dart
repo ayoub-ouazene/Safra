@@ -26,6 +26,7 @@ class TravelerProfile {
     this.homeCity,
     this.phone,
     this.birthDate,
+    this.avatarAssetId,
   });
 
   final String fullName;
@@ -33,6 +34,7 @@ class TravelerProfile {
   final String? homeCity;
   final String? phone;
   final DateTime? birthDate;
+  final String? avatarAssetId;
 
   factory TravelerProfile.fromJson(Map<String, dynamic> json) =>
       TravelerProfile(
@@ -41,5 +43,6 @@ class TravelerProfile {
         homeCity: json['home_city'] as String?,
         phone: json['phone_e164'] as String?,
         birthDate: DateTime.tryParse(json['date_of_birth'] as String? ?? ''),
+        avatarAssetId: json['avatar_asset_id'] as String?,
       );
 }

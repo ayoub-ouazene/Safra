@@ -30,6 +30,7 @@ import '../../../providers/api_providers.dart';
 import '../../../app/startup_splash.dart';
 import '../../notifications/notifications_page.dart';
 import '../../profile/profile_avatar.dart';
+import '../../profile/profile_photo_editor.dart';
 import '../../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
 import '../../../data/models/reservation_models.dart';
@@ -501,7 +502,7 @@ class AgencyProfilePage extends ConsumerWidget {
         padding: const EdgeInsets.all(SafraSpacing.screen),
         children: [
           ...profile.when<List<Widget>>(
-            skipLoadingOnRefresh: false,
+            skipLoadingOnRefresh: true,
             loading: () => [const Center(child: CircularProgressIndicator())],
             error: (error, _) => [
               SafraErrorCard(
@@ -510,7 +511,9 @@ class AgencyProfilePage extends ConsumerWidget {
               ),
             ],
             data: (agency) => [
-              AgencyCard(child: _ProfileIdentity(profile: agency)),
+              AgencyCard(
+                child: _ProfileIdentity(profile: agency, editablePhoto: true),
+              ),
               const SizedBox(height: SafraSpacing.lg),
               OutlinedButton.icon(
                 onPressed: () => context.go('/agency/profile/edit'),
@@ -2644,39 +2647,58 @@ class _ReservationCard extends StatelessWidget {
 }
 
 class _ProfileIdentity extends StatelessWidget {
-  const _ProfileIdentity({required this.profile});
+  const _ProfileIdentity({required this.profile, this.editablePhoto = false});
   final AgencyProfile profile;
+  final bool editablePhoto;
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      ProfileAvatar(
-        radius: 30,
-        fallback: LocalizedText(
-          profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase(),
-          style: SafraTypography.sectionHeading,
+  Widget build(BuildContext context) {
+    final fallback = LocalizedText(
+      profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase(),
+      style: SafraTypography.sectionHeading,
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LocalizedText(
+          profile.name,
+          translate: false,
+          style: SafraTypography.cardTitle,
         ),
-      ),
-      const SizedBox(width: SafraSpacing.md),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LocalizedText(
-              profile.name,
-              translate: false,
-              style: SafraTypography.cardTitle,
-            ),
-            AgencyStatusBadge(status: profile.verificationStatus),
-            LocalizedText(
-              displayAlgerianPhone(profile.phone),
-              translate: false,
-              style: SafraTypography.secondary,
-            ),
-          ],
+        AgencyStatusBadge(status: profile.verificationStatus),
+        LocalizedText(
+          displayAlgerianPhone(profile.phone),
+          translate: false,
+          style: SafraTypography.secondary,
         ),
-      ),
-    ],
-  );
+      ],
+    );
+    if (editablePhoto) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfilePhotoEditor(
+            agency: true,
+            assetId: profile.logoAssetId,
+            radius: 30,
+            fallback: fallback,
+          ),
+          const SizedBox(height: SafraSpacing.md),
+          details,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        ProfileAvatar(
+          radius: 30,
+          assetId: profile.logoAssetId,
+          fallback: fallback,
+        ),
+        const SizedBox(width: SafraSpacing.md),
+        Expanded(child: details),
+      ],
+    );
+  }
 }
 
 class AgencyFormPreviewData {
