@@ -59,6 +59,7 @@ class TripSummary(BaseModel):
 
     id: UUID
     title: str
+    cover_image_url: str | None = None
     departure_city: str
     departure_location: str
     destination_location: str
@@ -101,6 +102,23 @@ class ReservationResponse(BaseModel):
     form_version_id: UUID
     form: dict
     answers: list[ReservationAnswerResponse]
+
+
+class ReservationPassParticipantResponse(BaseModel):
+    participant_id: UUID
+    participant_order: int
+    full_name: str
+    is_primary: bool
+    code: str | None
+
+
+class ReservationPassesResponse(BaseModel):
+    reservation_id: UUID
+    trip_title: str
+    trip_starts_at: datetime
+    trip_ends_at: datetime
+    state: str
+    participants: list[ReservationPassParticipantResponse]
 
 
 class ReservationListItem(BaseModel):

@@ -65,12 +65,17 @@ Only `published` trips are returned publicly. Do not return private reservation 
 | POST | `/trips/{trip_id}/reservations` | Submit a reservation with participant list, form version, answers, upload references and an optional idempotency key |
 | GET | `/me/reservations` | Traveler's own reservations, filter by status/date |
 | GET | `/reservations/{reservation_id}` | Reservation detail; traveler owner only or owning agency |
+| GET | `/reservations/{reservation_id}/passes` | Traveler-owned trip tickets and current validity state |
 | POST | `/reservations/{reservation_id}/withdraw` | Traveler withdraws/cancels according to policy |
 | GET | `/trips/{trip_id}/announcements` | Confirmed participants only |
+
+The reservation detail trip summary includes `cover_image_url` when a public, active cover exists. It remains available to the reservation owner after the trip is no longer published.
 
 The `POST` reservation endpoint is online-only. It must verify form version, companion rules and files, create rows in one transaction and create an agency notification. Pending requests do not hold seats; agency decisions recheck capacity transactionally. Agencies may confirm, reject or waitlist selected pending requests individually or in bulk.
 
 A traveler can hold one active reservation per trip. Active statuses are `pending_review`, `confirmed`, `waitlisted` and `cancellation_requested`. After `rejected`, `cancelled_by_traveler` or `cancelled_by_agency`, a traveler may rebook if the usual requirements are met. Clients that send a key use a fresh one for the new booking.
+
+Each confirmed participant has one signed trip ticket. The `/passes` endpoint returns a code only while the reservation is `confirmed`, the trip is `published`, and its end time has not passed. A cancellation request suspends every ticket immediately. The QR contains no personal details; future check-in must validate it against the current server state. Saved or shared images cannot be remotely erased, but invalid codes will be rejected.
 
 Once the request passes authentication and schema validation, reservation submission resolves conflicts in this order.
 

@@ -19,6 +19,7 @@ from app.db.models_reservations import (
     ReservationAnswer,
     ReservationAnswerFile,
     ReservationParticipant,
+    ReservationPass,
     ReservationStatusHistory,
     TripFormField,
     TripFormVersion,
@@ -64,7 +65,7 @@ def client(monkeypatch):
     tables = [
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripFormVersion.__table__, TripFormField.__table__,
-        Reservation.__table__, ReservationParticipant.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
+        Reservation.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
         ReservationStatusHistory.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
     for table in tables:
@@ -226,6 +227,7 @@ def test_traveler_can_submit_reservation_and_creates_history_and_notification(cl
     body = response.json()
     assert body["status"] == "pending_review"
     assert body["seat_count"] == 1
+    assert body["trip"]["cover_image_url"].startswith("https://")
     assert body["participants"][0]["is_primary"] is True
     assert body["status_history"][0]["to_status"] == "pending_review"
 

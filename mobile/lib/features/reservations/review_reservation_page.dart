@@ -89,7 +89,7 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
     );
     final navigator = Navigator.of(context);
     if (replace) {
-      navigator.pushReplacement(route);
+      navigator.pushAndRemoveUntil(route, (previous) => previous.isFirst);
     } else {
       navigator.push(route);
     }
@@ -160,7 +160,7 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
         _viewReservation(result.id, replace: true);
         return;
       }
-      Navigator.of(context).pushReplacement(
+      Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(
           builder: (_) => RequestSubmittedPage(
             reservationId: result.id,
@@ -170,6 +170,7 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
             seatCount: result.seatCount,
           ),
         ),
+        (previous) => previous.isFirst,
       );
     } on ReservationSubmissionConflict catch (conflict) {
       if (!mounted) return;

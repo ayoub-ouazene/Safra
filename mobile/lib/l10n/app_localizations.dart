@@ -4803,6 +4803,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verify this email with a Safra code first. Then sign in with Google and enter your Safra password to link it.'**
   String get googleMailboxVerificationRequired;
+
+  /// No description provided for @qrPassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip tickets'**
+  String get qrPassTitle;
+
+  /// No description provided for @qrPassOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip tickets'**
+  String get qrPassOpen;
+
+  /// No description provided for @qrPassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show each person\'s ticket at check-in.'**
+  String get qrPassHint;
+
+  /// No description provided for @qrPassSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip tickets are suspended while cancellation is requested.'**
+  String get qrPassSuspended;
+
+  /// No description provided for @qrPassExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'These trip tickets expired when the trip ended.'**
+  String get qrPassExpired;
+
+  /// No description provided for @qrPassInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip tickets are unavailable for this reservation or trip.'**
+  String get qrPassInactive;
+
+  /// No description provided for @qrPassSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save ticket to gallery'**
+  String get qrPassSave;
+
+  /// No description provided for @qrPassShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share ticket'**
+  String get qrPassShare;
+
+  /// No description provided for @qrPassSaveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get qrPassSaveShort;
+
+  /// No description provided for @qrPassShareShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get qrPassShareShort;
+
+  /// No description provided for @qrPassSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket saved to your gallery.'**
+  String get qrPassSaved;
+
+  /// No description provided for @qrPassSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this ticket. Check photo access and try again.'**
+  String get qrPassSaveFailed;
+
+  /// No description provided for @qrPassShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share this ticket. Try again.'**
+  String get qrPassShareFailed;
+
+  /// No description provided for @qrPassLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load trip tickets. Please try again.'**
+  String get qrPassLoadFailed;
+
+  /// No description provided for @qrPassServerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip tickets are not available yet. You can still view trip details.'**
+  String get qrPassServerUnavailable;
+
+  /// No description provided for @qrPassAnnouncementsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open trip announcements. Try again.'**
+  String get qrPassAnnouncementsFailed;
+
+  /// No description provided for @qrPassNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code is available for this ticket.'**
+  String get qrPassNoCode;
+
+  /// No description provided for @detailMeetingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting point'**
+  String get detailMeetingPoint;
+
+  /// No description provided for @detailPricePerTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per traveler'**
+  String get detailPricePerTraveler;
 }
 
 class _AppLocalizationsDelegate

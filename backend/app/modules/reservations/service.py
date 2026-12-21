@@ -21,7 +21,9 @@ from app.db.models_reservations import (
     TripFormField,
     TripFormVersion,
 )
-from app.db.models_trips import Trip
+from app.db.models_trips import Trip, TripMedia
+from app.modules.trips.service import TripService
+from app.modules.reservations.passes import issue_passes
 from app.modules.notifications.enqueue import add_notification
 from app.modules.reservations.schemas import (
     AnswerInput,
@@ -430,6 +432,8 @@ class ReservationService:
             new_status = "waitlisted" if decision == "waitlist" else "rejected"
 
         reservation.status = new_status
+        if new_status == "confirmed":
+            issue_passes(self.db, reservation.id)
         reservation.reviewed_at = now
         reservation.reviewed_by_user_id = owner_user_id
         reservation.rejection_reason = reason if new_status == "rejected" else None
@@ -741,6 +745,17 @@ class ReservationService:
             })
         orders = {p.id: p.participant_order for p in participants}
         agency = self.db.get(AgencyProfile, trip.agency_id)
+        cover_asset = self.db.scalar(
+            select(FileAsset)
+            .join(TripMedia, TripMedia.file_asset_id == FileAsset.id)
+            .where(
+                TripMedia.trip_id == trip.id,
+                TripMedia.is_cover.is_(True),
+                FileAsset.purpose == "trip_image",
+                FileAsset.visibility == "public",
+                FileAsset.asset_status == "active",
+            )
+        )
         return {
             "form_version_id": reservation.form_version_id,
             "form": {
@@ -762,6 +777,7 @@ class ReservationService:
             "trip": {
                 "id": trip.id,
                 "title": trip.title,
+                "cover_image_url": TripService._public_asset_url(cover_asset) if cover_asset else None,
                 "departure_city": trip.departure_city,
                 "departure_location": trip.departure_location,
                 "destination_location": trip.destination_location,

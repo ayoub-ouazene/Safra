@@ -12,9 +12,11 @@ from app.modules.reservations.schemas import (
     ReservationDecisionRequest,
     ReservationListItem,
     ReservationResponse,
+    ReservationPassesResponse,
     ReservationWithdrawalRequest,
 )
 from app.modules.reservations.service import ReservationService
+from app.modules.reservations.passes import passes_for_traveler
 from app.modules.notifications.push_delivery import dispatch_pending_notifications
 
 router = APIRouter(tags=["reservations"])
@@ -49,6 +51,15 @@ def get_my_reservation(
     db: Session = Depends(get_db),
 ) -> dict:
     return ReservationService(db).get_for_traveler(user.id, reservation_id)
+
+
+@router.get("/reservations/{reservation_id}/passes", response_model=ReservationPassesResponse)
+def get_my_reservation_passes(
+    reservation_id: UUID,
+    user: User = Depends(require_account_type("traveler")),
+    db: Session = Depends(get_db),
+) -> dict:
+    return passes_for_traveler(db, user.id, reservation_id)
 
 
 @router.patch("/reservations/{reservation_id}", response_model=ReservationResponse)
