@@ -405,7 +405,10 @@ GoRouter buildAppRouter(
           if (data is! AgencyFormPreviewData) {
             return const AgencyFormBuilderPage(tripId: '');
           }
-          return AgencyFormPreviewPage(data: data);
+          return AgencyFormPreviewPage(
+            tripId: state.pathParameters['tripId']!,
+            data: data,
+          );
         },
       ),
       GoRoute(

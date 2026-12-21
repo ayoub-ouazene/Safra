@@ -29,8 +29,20 @@ class RegistrationFormField {
   final String? placeholder;
   final Map<String, dynamic> validationJson;
 
-  List<String> get optionValues => optionsJson.map((v) => v is Map ? (v['value'] ?? v['label']).toString() : v.toString()).toList();
-  List<String> get optionLabels => optionsJson.map((v) => v is Map ? (v['label'] ?? v['value']).toString() : v.toString()).toList();
+  List<String> get optionValues => optionsJson.map(optionValue).toList();
+  List<String> get optionLabels => optionsJson.map(optionLabel).toList();
+
+  static String optionValue(dynamic option) => option is Map
+      ? (option['value'] ?? option['label']).toString()
+      : option.toString();
+
+  static String optionLabel(dynamic option) => option is Map
+      ? (option['label'] ?? option['value']).toString()
+      : option.toString();
+
+  static List<dynamic> decodeOptions(Object? json) => List<dynamic>.from(
+    json is List ? json : (json as Map?)?['options'] ?? const [],
+  );
 
   factory RegistrationFormField.fromJson(Map<String, dynamic> json) =>
       RegistrationFormField(
@@ -41,18 +53,16 @@ class RegistrationFormField {
         answerScope: json['answer_scope'] as String,
         isRequired: json['is_required'] as bool,
         isActive: json['is_active'] as bool? ?? true,
-        optionsJson: json['options_json'] is List
-            ? List<dynamic>.from(json['options_json'] as List)
-            : List<dynamic>.from(
-                (json['options_json'] as Map?)?['options'] ?? const [],
-              ),
+        optionsJson: decodeOptions(json['options_json']),
         allowedMimeTypes: List<String>.from(
           json['allowed_mime_types'] as List<dynamic>? ?? const [],
         ),
         maxFileCount: (json['max_file_count'] as num?)?.toInt(),
         helpText: json['help_text'] as String?,
         placeholder: json['placeholder'] as String?,
-        validationJson: Map<String, dynamic>.from(json['validation_json'] as Map? ?? const {}),
+        validationJson: Map<String, dynamic>.from(
+          json['validation_json'] as Map? ?? const {},
+        ),
       );
 }
 

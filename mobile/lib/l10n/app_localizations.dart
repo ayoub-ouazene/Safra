@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,84 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fr'),
   ];
+
+  /// No description provided for @registrationDefaultQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Questions'**
+  String get registrationDefaultQuestions;
+
+  /// No description provided for @registrationDefaultQuestionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra automatically includes these read-only questions. You don’t need to add them again.'**
+  String get registrationDefaultQuestionsHelp;
+
+  /// No description provided for @registrationPrimaryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary participant full name'**
+  String get registrationPrimaryName;
+
+  /// No description provided for @registrationPrimaryPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary participant phone number'**
+  String get registrationPrimaryPhone;
+
+  /// No description provided for @registrationCompanionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Companion full name'**
+  String get registrationCompanionName;
+
+  /// No description provided for @registrationCompanionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required for companions'**
+  String get registrationCompanionRequired;
+
+  /// No description provided for @registrationCustomQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Questions'**
+  String get registrationCustomQuestions;
+
+  /// No description provided for @registrationCustomQuestionMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one custom question to save or publish the form.'**
+  String get registrationCustomQuestionMinimum;
+
+  /// No description provided for @registrationPreviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the custom questions here. This preview doesn’t save answers or upload files.'**
+  String get registrationPreviewHelp;
+
+  /// No description provided for @registrationBookingQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking questions'**
+  String get registrationBookingQuestions;
+
+  /// No description provided for @registrationPrimaryQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary participant questions'**
+  String get registrationPrimaryQuestions;
+
+  /// No description provided for @registrationCompanionPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Companion step'**
+  String get registrationCompanionPreview;
+
+  /// No description provided for @registrationCompanionPreviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These questions appear for each companion the traveler adds.'**
+  String get registrationCompanionPreviewHelp;
 
   /// No description provided for @tripShareTitle.
   ///

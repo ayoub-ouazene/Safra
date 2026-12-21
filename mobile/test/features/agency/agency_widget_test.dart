@@ -307,12 +307,25 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Evidence'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Evidence'), findsOneWidget);
-      await tester.ensureVisible(find.text('Add question field'));
+      await tester.scrollUntilVisible(
+        find.text('Add question field'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Add question field'));
       await tester.pump();
       expect(find.text('New question'), findsOneWidget);
-      await tester.ensureVisible(find.text('Save draft'));
+      await tester.scrollUntilVisible(
+        find.text('Save draft'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         tester
             .widget<FilledButton>(
@@ -321,7 +334,11 @@ void main() {
             .onPressed,
         isNotNull,
       );
-      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.scrollUntilVisible(
+        find.text('Publish registration form'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Publish registration form'));
       await tester.pumpAndSettle();
@@ -375,6 +392,11 @@ void main() {
     expect(
       find.text('Publiez les modifications pour mettre à jour les questions des nouvelles réservations.'),
       findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Evidence'),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Evidence'), findsOneWidget);
     await tester.scrollUntilVisible(

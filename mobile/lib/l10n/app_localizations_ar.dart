@@ -10,6 +10,49 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get registrationDefaultQuestions => 'الأسئلة الافتراضية';
+
+  @override
+  String get registrationDefaultQuestionsHelp =>
+      'تضيف سفرة هذه الأسئلة تلقائيًا، ولا يمكن تعديلها. لا حاجة إلى إضافتها مرة أخرى.';
+
+  @override
+  String get registrationPrimaryName => 'الاسم الكامل للمشارك الرئيسي';
+
+  @override
+  String get registrationPrimaryPhone => 'رقم هاتف المشارك الرئيسي';
+
+  @override
+  String get registrationCompanionName => 'الاسم الكامل للمرافق';
+
+  @override
+  String get registrationCompanionRequired => 'إلزامي للمرافقين';
+
+  @override
+  String get registrationCustomQuestions => 'الأسئلة المخصصة';
+
+  @override
+  String get registrationCustomQuestionMinimum =>
+      'أضف سؤالًا مخصصًا واحدًا على الأقل لحفظ النموذج أو نشره.';
+
+  @override
+  String get registrationPreviewHelp =>
+      'جرّب الأسئلة المخصصة هنا. لا تحفظ هذه المعاينة الإجابات ولا ترفع الملفات.';
+
+  @override
+  String get registrationBookingQuestions => 'أسئلة الحجز';
+
+  @override
+  String get registrationPrimaryQuestions => 'أسئلة المشارك الرئيسي';
+
+  @override
+  String get registrationCompanionPreview => 'خطوة المرافقين';
+
+  @override
+  String get registrationCompanionPreviewHelp =>
+      'تظهر هذه الأسئلة لكل مرافق يضيفه المسافر.';
+
+  @override
   String get tripShareTitle => 'مشاركة الرحلة';
 
   @override
