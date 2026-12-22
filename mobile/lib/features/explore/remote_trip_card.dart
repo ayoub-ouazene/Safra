@@ -8,6 +8,7 @@ import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_status_badge.dart';
+import '../../core/widgets/public_trip_cover.dart';
 import '../../data/models/trip_models.dart';
 import '../trip_details/trip_sharing.dart';
 import '../../l10n/l10n.dart';
@@ -28,9 +29,8 @@ class _CoverPlaceholder extends StatelessWidget {
 }
 
 class RemoteTripCard extends StatelessWidget {
-  const RemoteTripCard({super.key, required this.result, this.offline = false});
+  const RemoteTripCard({super.key, required this.result});
   final TripSearchResult result;
-  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +51,10 @@ class RemoteTripCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  !offline && result.coverImageUrl != null
-                      ? Image.network(
-                          result.coverImageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const _CoverPlaceholder(),
-                        )
-                      : const _CoverPlaceholder(),
+                  PublicTripCover(
+                    url: result.coverImageUrl,
+                    placeholder: const _CoverPlaceholder(),
+                  ),
                   if (trip.status == 'published' &&
                       trip.startsAt.isAfter(DateTime.now()))
                     Positioned(

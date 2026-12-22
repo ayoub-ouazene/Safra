@@ -142,7 +142,7 @@ class AgencyExpeditionListing extends ConsumerWidget {
             message: l10n.expeditionCoverUnavailable,
             onRetry: () => ref.invalidate(agencyCoverProvider(trip.id)),
           ),
-        ...tripListingSections(context, listing),
+        ...tripListingSections(context, listing, cachePublicCover: false),
         const SizedBox(height: SafraSpacing.lg),
         AgencyCard(
           child: Column(
