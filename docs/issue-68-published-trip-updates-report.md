@@ -16,10 +16,13 @@ The existing disposable Android database upgraded in place from `20261222_0017` 
 | --- | --- | --- |
 | Full backend on disposable PostgreSQL at `20261222_0018` | 348 passed, 28 failed, 2 skipped | 361 passed, the same 28 failed, 2 skipped |
 | Focused backend for published updates and memories | | 24 passed, including all 13 published-trip cases and 11 memories cases |
+| Full Windows Flutter Dart and widget suite | 353 passed, 17 failed | 372 passed, the same 17 failed |
 | Focused Flutter for notifications, memories, Calendar, QR passes, check-in, covers and localization | | 60 passed, including four new integration cases |
 | Disposable Android fixture API smoke | | Retained the edited Djanet itinerary and two active QR passes. Published, edited, and removed memories for the separate finished trip. Verified one inbox row, no-key gallery behavior, and both lifecycle gates. Cleared the smoke-test memories and notification for the next run. |
 
 The backend failure lists match exactly. They include existing registration and SQLite timestamp assertions, the expected table list in the database test, and the reservation migration test that upgrades to `head` but still asserts `20261220_0011`. The production Cloudinary integration and the PostgreSQL parallel-form test were skipped under the local configuration. The backend runs used separate loopback test databases for main and the integrated tree. Google Drive, Cloudinary, Brevo, and FCM credentials were absent throughout.
+
+The Flutter failure lists also match exactly. The ordinary latest-main Windows host test command reached the `dartcv4` native build hook and stopped because the Windows system CMake toolchain was unavailable. The comparison then ran both commits in temporary test exports with the same Dart package sources and the `dartcv4` hook omitted. SQLite's native assets remained enabled. The Android development build uses the untouched package configuration and the original OCR hook.
 
 ## Root cause and implementation
 
