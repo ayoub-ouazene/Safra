@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -110,6 +110,8 @@ class AgencyProfileUpdate(AgencyLocationDetails):
 class AgencyProfileResponse(BaseModel):
     agency_id: str
     agency_name: str
+    plan_tier: Literal["simple", "pro"] = "simple"
+    plan_expires_at: datetime | None = None
     owner_first_name_latin: str | None = None
     owner_last_name_latin: str | None = None
     owner_first_name_arabic: str | None = None

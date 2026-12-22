@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
 import '../features/agency/checkin/checkin_page.dart';
+import '../features/agency/billing/billing_page.dart';
 import '../features/auth/account_type_page.dart';
 import '../features/auth/auth_method_page.dart';
 import '../features/auth/login_page.dart';
@@ -445,6 +446,10 @@ GoRouter buildAppRouter(
       GoRoute(
         path: '/agency/profile',
         builder: (context, state) => const AgencyProfilePage(),
+      ),
+      GoRoute(
+        path: '/agency/billing',
+        builder: (context, state) => const AgencyBillingPage(),
       ),
       GoRoute(
         path: '/agency/profile/edit',

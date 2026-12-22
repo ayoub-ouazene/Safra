@@ -66,9 +66,11 @@ def revoke_push_device(
 
 
 @router.get("/internal/push-dispatch", include_in_schema=False)
-def dispatch_push_queue(request: Request) -> dict[str, int]:
+def dispatch_push_queue(request: Request, db: Session = Depends(get_db)) -> dict[str, int]:
     secret = get_settings().cron_secret
     supplied = request.headers.get("authorization", "")
     if not secret or not secrets.compare_digest(supplied, f"Bearer {secret}"):
         raise HTTPException(status_code=401, detail="Unauthorized")
+    from app.modules.billing.service import expire_agency_plans
+    expire_agency_plans(db)
     return {"processed": dispatch_pending_notifications(limit=100)}

@@ -607,6 +607,47 @@ class AgencyProfilePage extends ConsumerWidget {
                 const SizedBox(height: SafraSpacing.section),
               ],
               AgencyVerificationCard(profile: agency),
+              const SizedBox(height: SafraSpacing.section),
+              AgencyCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.billingCurrentPlan,
+                      style: SafraTypography.caption,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      agency.hasActivePro
+                          ? context.l10n.billingPro
+                          : context.l10n.billingSimple,
+                      style: SafraTypography.cardTitle,
+                    ),
+                    if (agency.hasActivePro &&
+                        agency.planExpiresAt != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        context.l10n.billingExpires(
+                          MaterialLocalizations.of(
+                            context,
+                          ).formatShortDate(agency.planExpiresAt!.toLocal()),
+                        ),
+                        style: SafraTypography.caption,
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push('/agency/billing'),
+                      icon: const Icon(Icons.workspace_premium_outlined),
+                      label: Text(
+                        agency.hasActivePro
+                            ? context.l10n.billingManage
+                            : context.l10n.billingUpgrade,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: SafraSpacing.section),
@@ -2515,7 +2556,9 @@ class AgencyAlertsPage extends StatelessWidget {
   Widget build(BuildContext context) => NotificationsPage(
     bottomNavigationBar: const AgencyBottomBar(currentIndex: 2),
     onOpen: (item) {
-      if (item.relatedReservationId != null) {
+      if (item.notificationType == 'agency_plan_expired') {
+        context.push('/agency/billing');
+      } else if (item.relatedReservationId != null) {
         context.push('/agency/reservations/${item.relatedReservationId}');
       } else if (item.relatedTripId != null) {
         context.push('/agency/trips/${item.relatedTripId}');

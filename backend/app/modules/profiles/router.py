@@ -41,6 +41,7 @@ def update_agency_profile_route(
     agency = update_agency_profile(db, user, payload)
     return {
         "agency_id": str(agency.id), "agency_name": agency.agency_name,
+        "plan_tier": agency.plan_tier, "plan_expires_at": agency.plan_expires_at,
         "owner_first_name_latin": agency.owner_first_name_latin,
         "owner_last_name_latin": agency.owner_last_name_latin,
         "owner_first_name_arabic": agency.owner_first_name_arabic,
@@ -61,6 +62,8 @@ def agency_profile_route(user: User = Depends(get_current_user), db: Session = D
     return {
         "agency_id": str(agency.id),
         "agency_name": agency.agency_name,
+        "plan_tier": agency.plan_tier,
+        "plan_expires_at": agency.plan_expires_at,
         "owner_first_name_latin": agency.owner_first_name_latin,
         "owner_last_name_latin": agency.owner_last_name_latin,
         "owner_first_name_arabic": agency.owner_first_name_arabic,

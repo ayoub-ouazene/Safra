@@ -3332,4 +3332,86 @@ class AppLocalizationsAr extends AppLocalizations {
   String memoriesNotificationBody(String agencyName, String tripTitle) {
     return 'شاركت $agencyName صور رحلة $tripTitle.';
   }
+
+  @override
+  String get billingTitle => 'سفرة برو';
+
+  @override
+  String get billingSubtitle => 'اختر مدة الاشتراك في برو لوكالتك.';
+
+  @override
+  String get billingTestMode => 'دفع تجريبي';
+
+  @override
+  String get billingManualRenewal =>
+      'التجديد يدوي. إذا دفعت الآن، تُضاف المدة التي تختارها إلى نهاية اشتراكك الحالي في برو.';
+
+  @override
+  String get billingCurrentPlan => 'الباقة الحالية';
+
+  @override
+  String get billingSimple => 'العادية';
+
+  @override
+  String get billingPro => 'برو';
+
+  @override
+  String billingExpires(String date) {
+    return 'سارية حتى $date';
+  }
+
+  @override
+  String get billingChoosePeriod => 'اختر مدة الاشتراك';
+
+  @override
+  String get billingMonthly => 'شهرية';
+
+  @override
+  String get billingYearly => 'سنوية';
+
+  @override
+  String get billingOneMonth =>
+      'شهر من برو يبدأ من تاريخ الدفع أو من نهاية اشتراكك الحالي.';
+
+  @override
+  String get billingOneYear =>
+      'سنة من برو تبدأ من تاريخ الدفع أو من نهاية اشتراكك الحالي.';
+
+  @override
+  String get billingPending =>
+      'هناك عملية دفع قيد الانتظار. أكملها في المتصفح، وسيُحدَّث اشتراكك عند عودتك.';
+
+  @override
+  String get billingNotReady => 'لم يُضبط سعر الاختبار أو مفتاح الدفع بعد.';
+
+  @override
+  String get billingUpgrade => 'الترقية إلى برو';
+
+  @override
+  String get billingExtend => 'تجديد برو';
+
+  @override
+  String get billingManage => 'عرض خيارات برو';
+
+  @override
+  String get billingOpening => 'جارٍ فتح صفحة الدفع…';
+
+  @override
+  String get billingSecureCheckout => 'يتم الدفع عبر صفحة Chargily Pay الآمنة.';
+
+  @override
+  String get billingReturnHint => 'بعد الدفع، عد إلى هنا للاطلاع على حالة برو.';
+
+  @override
+  String get billingCheckoutError => 'تعذّر فتح صفحة الدفع. حاول مجددًا.';
+
+  @override
+  String get billingStatusError => 'تعذّر تحميل حالة الباقة. حاول مجددًا.';
+
+  @override
+  String get billingExpiredNotificationTitle => 'انتهت مدة سفرة برو';
+
+  @override
+  String get billingExpiredNotificationBody =>
+      'انتهت مدة برو. عادت وكالتك إلى الباقة العادية.';
 }
