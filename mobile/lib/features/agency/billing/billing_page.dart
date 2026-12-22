@@ -152,7 +152,11 @@ class _AgencyBillingPageState extends ConsumerState<AgencyBillingPage>
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.auto_awesome, color: SafraColors.goldenYellow, size: 20),
+                                const Icon(
+                                  Icons.auto_awesome,
+                                  color: SafraColors.goldenYellow,
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -183,10 +187,15 @@ class _AgencyBillingPageState extends ConsumerState<AgencyBillingPage>
                             const SizedBox(height: 22),
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: .12),
-                                border: Border.all(color: Colors.white.withValues(alpha: .22)),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: .22),
+                                ),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
@@ -200,24 +209,39 @@ class _AgencyBillingPageState extends ConsumerState<AgencyBillingPage>
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           l10n.billingCurrentPlan,
-                                          style: SafraTypography.caption.copyWith(color: const Color(0xFFE0F3EC)),
+                                          style: SafraTypography.caption
+                                              .copyWith(
+                                                color: const Color(0xFFE0F3EC),
+                                              ),
                                         ),
                                         Text(
-                                          status?.plan == 'pro' ? l10n.billingPro : l10n.billingSimple,
-                                          style: SafraTypography.cardTitle.copyWith(color: Colors.white),
+                                          status?.plan == 'pro'
+                                              ? l10n.billingPro
+                                              : l10n.billingSimple,
+                                          style: SafraTypography.cardTitle
+                                              .copyWith(color: Colors.white),
                                         ),
-                                        if (status?.plan == 'pro' && status?.expiresAt != null)
+                                        if (status?.plan == 'pro' &&
+                                            status?.expiresAt != null)
                                           Text(
                                             l10n.billingExpires(
-                                              MaterialLocalizations.of(context).formatShortDate(
+                                              MaterialLocalizations.of(
+                                                context,
+                                              ).formatShortDate(
                                                 status!.expiresAt!.toLocal(),
                                               ),
                                             ),
-                                            style: SafraTypography.caption.copyWith(color: const Color(0xFFE0F3EC)),
+                                            style: SafraTypography.caption
+                                                .copyWith(
+                                                  color: const Color(
+                                                    0xFFE0F3EC,
+                                                  ),
+                                                ),
                                           ),
                                       ],
                                     ),
@@ -258,12 +282,25 @@ class _AgencyBillingPageState extends ConsumerState<AgencyBillingPage>
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.workspace_premium_outlined, color: SafraColors.primary),
+                                const Icon(
+                                  Icons.workspace_premium_outlined,
+                                  color: SafraColors.primary,
+                                ),
                                 const SizedBox(width: 8),
-                                Expanded(child: Text(l10n.billingPro, style: SafraTypography.sectionHeading)),
+                                Expanded(
+                                  child: Text(
+                                    l10n.billingPro,
+                                    style: SafraTypography.sectionHeading,
+                                  ),
+                                ),
                                 Text(
-                                  _period == 'monthly' ? l10n.billingMonthly : l10n.billingYearly,
-                                  style: SafraTypography.caption.copyWith(color: SafraColors.primary, fontWeight: FontWeight.w700),
+                                  _period == 'monthly'
+                                      ? l10n.billingMonthly
+                                      : l10n.billingYearly,
+                                  style: SafraTypography.caption.copyWith(
+                                    color: SafraColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ],
                             ),

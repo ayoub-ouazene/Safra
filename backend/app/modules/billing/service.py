@@ -139,14 +139,8 @@ def create_checkout(db: Session, owner_user_id: UUID, period: str, locale: str) 
     _secret()
     agency = _agency(db, owner_user_id, lock=True)
     ensure_current_plan(db, agency)
-    recent = db.scalar(select(AgencyPlanCheckout).where(
-        AgencyPlanCheckout.agency_id == agency.id,
-        AgencyPlanCheckout.period == period,
-        AgencyPlanCheckout.status == "pending",
-        AgencyPlanCheckout.checkout_url.is_not(None),
-    ).order_by(AgencyPlanCheckout.created_at.desc()).limit(1))
-    if recent and (_now() - _utc(recent.created_at)).total_seconds() < 900:
-        return {"checkout_id": recent.chargily_checkout_id, "checkout_url": recent.checkout_url}
+    # Chargily can expire a hosted payment page while our local attempt still
+    # says pending. Always create a fresh checkout for an explicit new tap.
     attempt_id = uuid4()
     origin = _return_origin()
     payload = {
@@ -201,7 +195,7 @@ def _apply_checkout(db: Session, attempt: AgencyPlanCheckout, checkout: dict) ->
         attempt.paid_at = now
         db.commit()
         return True
-    if state in {"failed", "canceled", "cancelled"} and attempt.status == "pending":
+    if state in {"failed", "canceled", "cancelled", "expired"} and attempt.status == "pending":
         attempt.status = "failed"
         db.commit()
     return False

@@ -89,6 +89,42 @@ def test_paid_checkout_grants_one_month_once_and_rejects_wrong_amount():
     assert db.commits == 1
 
 
+def test_new_tap_creates_fresh_checkout_instead_of_reusing_pending(monkeypatch):
+    agency = SimpleNamespace(id=uuid4(), plan_tier="simple", plan_expires_at=None)
+    db = _DB(agency)
+    created = []
+    monkeypatch.setattr(service, "_secret", lambda: "test_sk_example")
+    monkeypatch.setattr(service, "_amount", lambda period: 2500)
+    monkeypatch.setattr(service, "_agency", lambda *args, **kwargs: agency)
+    monkeypatch.setattr(service, "_return_origin", lambda: "https://safra-travel-dz.vercel.app")
+    monkeypatch.setattr(service, "get_settings", lambda: SimpleNamespace(chargily_webhook_url=""))
+
+    def fake_api(method, path, *, payload):
+        checkout_id = f"checkout_{len(created) + 1}"
+        created.append(checkout_id)
+        return {"id": checkout_id, "checkout_url": f"https://pay.chargily.dz/test/checkouts/{checkout_id}/pay"}
+
+    monkeypatch.setattr(service, "_api", fake_api)
+    first = service.create_checkout(db, uuid4(), "monthly", "en")
+    second = service.create_checkout(db, uuid4(), "monthly", "en")
+    assert first["checkout_id"] != second["checkout_id"]
+    assert len(created) == 2
+
+
+def test_expired_provider_checkout_closes_local_pending_attempt():
+    attempt = AgencyPlanCheckout(
+        id=uuid4(), agency_id=uuid4(), chargily_checkout_id="checkout_expired",
+        amount_dzd=2500, period="monthly", status="pending",
+    )
+    db = SimpleNamespace(commit=lambda: None)
+    checkout = {
+        "id": "checkout_expired", "status": "expired", "livemode": False,
+        "amount": 2500, "currency": "dzd", "metadata": {"attempt_id": str(attempt.id)},
+    }
+    assert service._apply_checkout(db, attempt, checkout) is False
+    assert attempt.status == "failed"
+
+
 def test_webhook_requires_valid_signature_before_mutation(monkeypatch):
     monkeypatch.setattr(service, "_secret", lambda: "test_sk_example")
     payload = json.dumps({"type": "checkout.paid", "data": {"id": "checkout_123"}}).encode()

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSiteLocale } from "../../../lib/site-locale";
+import styles from "./billing-return.module.css";
 
 const copy = {
   en: {
@@ -29,14 +30,33 @@ export default async function BillingReturnPage() {
   const fallback = encodeURIComponent(`https://${host}/billing/return#open-in-safra`);
   const intent = `intent://${host}/billing/return#Intent;scheme=https;package=com.safra.app;S.browser_fallback_url=${fallback};end`;
   return (
-    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "24px", background: "#f7f8f5" }}>
-      <section style={{ width: "min(100%, 480px)", padding: "40px 32px", borderRadius: "24px", background: "white", boxShadow: "0 14px 45px rgba(13,64,54,.10)", textAlign: "center" }}>
-        <img src="/assets/safra-mark.svg" alt="Safra" width="72" height="72" style={{ margin: "0 auto 20px" }} />
-        <h1 style={{ fontSize: "28px", marginBottom: "12px" }}>{text.title}</h1>
-        <p style={{ lineHeight: 1.65, color: "#56625f", marginBottom: "28px" }}>{text.body}</p>
-        <a href={intent} style={{ display: "block", background: "#147d6d", color: "white", borderRadius: "12px", padding: "15px 22px", fontWeight: 700, textDecoration: "none" }}>{text.open}</a>
-        <Link href="/" style={{ display: "inline-block", marginTop: "20px", color: "#147d6d" }}>{text.home}</Link>
+    <main className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <div className={styles.glow} aria-hidden="true" />
+      <header className={styles.header}>
+        <Link href="/" className={styles.brand} aria-label="Safra">
+          <img src="/assets/safra-mark.svg" alt="" width="48" height="31" />
+          <span>safra</span>
+        </Link>
+        <span className={styles.headerLabel}>Safra Pro</span>
+      </header>
+      <section className={styles.card}>
+        <div className={styles.symbol} aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M26 16H7m0 0 7-7m-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <p className={styles.kicker}>Safra Pro</p>
+        <h1>{text.title}</h1>
+        <p className={styles.description}>{text.body}</p>
+        <div className={styles.actions}>
+          <a href={intent} className={styles.openButton}>
+            <span>{text.open}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <Link href="/" className={styles.homeLink}>{text.home}</Link>
+        </div>
       </section>
+      <div className={styles.bottomLine} aria-hidden="true" />
     </main>
   );
 }
