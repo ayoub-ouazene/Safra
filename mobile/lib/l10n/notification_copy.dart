@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'app_localizations.dart';
+import 'l10n.dart';
 import 'translation_lookup.dart';
 import 'ui_translation.dart';
 
@@ -12,6 +13,9 @@ String localizedNotificationTitle(
   String title,
 ) {
   if (type == 'trip_announcement' || type.isEmpty) return title;
+  if (type == 'trip_updated') {
+    return context.l10n.publishedTripNotificationTitle;
+  }
   if (type == 'trip_memories') {
     return AppLocalizations.of(context)?.memoriesTitle ?? title;
   }
@@ -21,10 +25,27 @@ String localizedNotificationTitle(
 String localizedNotificationBody(
   BuildContext context,
   String type,
-  String body,
-) {
+  String body, {
+  Map<String, dynamic> data = const {},
+}) {
   final l10n = AppLocalizations.of(context);
   if (l10n == null) return body;
+  if (data['trip_title'] case final String title when type == 'trip_updated') {
+    final rawFields = data['changed_fields'];
+    final fields = rawFields is List
+        ? rawFields
+              .whereType<String>()
+              .map(l10n.publishedTripField)
+              .whereType<String>()
+              .toList()
+        : <String>[];
+    return fields.isEmpty
+        ? l10n.publishedTripNotificationGeneric(title)
+        : l10n.publishedTripNotificationBody(
+            title,
+            fields.join(l10n.localeName == 'ar' ? '، ' : ', '),
+          );
+  }
   if (type == 'trip_memories') {
     final match = RegExp(r'^(.+) shared photos from (.+)\.$').firstMatch(body);
     if (match != null && l10n.localeName != 'en') {

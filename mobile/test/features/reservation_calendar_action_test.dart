@@ -4,12 +4,17 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/offline_cache_service.dart';
 import 'package:mobile/data/models/reservation_models.dart';
+import 'package:mobile/data/models/notification_models.dart';
+import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/data/repositories/notifications_repository.dart';
 import 'package:mobile/data/repositories/reservations_repository.dart';
 import 'package:mobile/features/reservations/reservation_calendar_action.dart';
 import 'package:mobile/features/reservations/reservation_details_page.dart';
+import 'package:mobile/features/notifications/notifications_page.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/providers/api_providers.dart';
 import 'package:mobile/providers/offline_cache_providers.dart';
@@ -17,12 +22,66 @@ import 'package:mobile/providers/reservation_detail_providers.dart';
 import 'package:mobile/providers/trip_providers.dart';
 
 import '../support/offline_test_overrides.dart';
+import '../support/session_backend.dart';
 
 const _booking = 'private-booking-id';
 const _trip = 'fcf2b4de-4675-4dea-aaf8-506029c8bd13';
 const _add = 'Add to Google Calendar';
 
 void main() {
+  for (final (locale, heading, field) in [
+    ('en', 'Trip updated', 'Departure date and time'),
+    ('fr', 'Voyage modifié', 'Date et heure de départ'),
+    ('ar', 'تم تحديث الرحلة', 'تاريخ ووقت الانطلاق'),
+  ]) {
+    testWidgets(
+      '$locale trip update opens and refreshes the linked reservation',
+      (tester) async {
+        final harness = _CalendarHarness();
+        harness.live = () async => _payload(
+          start: '2027-02-05T10:15:00+01:00',
+          end: '2027-02-07T17:00:00Z',
+          meeting: 'Platform 4',
+          title: 'Djanet updated',
+        );
+        await harness.mount(tester, locale: locale, notification: true);
+        expect(find.text(heading), findsOneWidget);
+        expect(find.textContaining(field), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text(heading))),
+          locale == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        );
+        await _tap(tester, heading);
+        expect(find.byType(ReservationDetailsPage), findsOneWidget);
+        expect(find.textContaining('Platform 4'), findsOneWidget);
+        expect(harness.inbox!.read, isTrue);
+        expect(harness.launches, isEmpty);
+        if (locale == 'en') {
+          await _revealEnd(tester);
+          expect(find.byIcon(Icons.qr_code_2), findsOneWidget);
+          await _tap(tester, _add);
+          expect(
+            harness.launches.single.queryParameters['dates'],
+            '20270205T091500Z/20270207T170000Z',
+          );
+          expect(
+            harness.launches.single.queryParameters['location'],
+            'Alger · Platform 4',
+          );
+          expect(
+            harness.launches.single.queryParameters['text'],
+            'Djanet updated',
+          );
+          expect(
+            harness.launches.single.queryParameters['details'],
+            contains('/trips/$_trip'),
+          );
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   for (final status in [
     'pending_review',
     'waitlisted',
@@ -264,7 +323,9 @@ Future<void> _tap(WidgetTester tester, String text) async {
 Map<String, dynamic> _payload({
   String status = 'confirmed',
   String title = 'Djanet and the Tassili',
+  String start = '2027-02-04T08:30:00+01:00',
   String end = '2027-02-06T17:00:00Z',
+  String meeting = 'Gare d’Alger',
 }) => {
   'id': _booking,
   'reference_code': 'PRIVATE-REFERENCE',
@@ -276,9 +337,9 @@ Map<String, dynamic> _payload({
     'id': _trip,
     'title': title,
     'departure_city': 'Alger',
-    'departure_location': 'Gare d’Alger',
+    'departure_location': meeting,
     'destination_city': 'Djanet',
-    'starts_at': '2027-02-04T08:30:00+01:00',
+    'starts_at': start,
     'ends_at': end,
   },
   'participants': [
@@ -294,6 +355,36 @@ Map<String, dynamic> _payload({
   ],
 };
 
+class _TripUpdateInbox extends NotificationsRepository {
+  _TripUpdateInbox() : super(Dio());
+
+  bool read = false;
+
+  AppNotification get item => AppNotification.fromJson({
+    'id': 'change',
+    'notification_type': 'trip_updated',
+    'title': 'Trip updated',
+    'body': 'Fallback text',
+    'created_at': '2026-12-20T08:00:00Z',
+    'read_at': read ? '2026-12-20T08:00:01Z' : null,
+    'related_trip_id': _trip,
+    'related_reservation_id': _booking,
+    'data_json': {
+      'trip_title': 'Djanet updated',
+      'changed_fields': ['starts_at', 'departure_location'],
+    },
+  });
+
+  @override
+  Future<List<AppNotification>> list({bool unreadOnly = false}) async => [item];
+
+  @override
+  Future<AppNotification> markRead(String id) async {
+    read = true;
+    return item;
+  }
+}
+
 class _CalendarHarness {
   _CalendarHarness({
     this.status = 'confirmed',
@@ -308,16 +399,30 @@ class _CalendarHarness {
   final SafraConnection connection;
   final requests = <RequestOptions>[];
   final launches = <Uri>[];
+  _TripUpdateInbox? inbox;
   Future<Map<String, dynamic>> Function() live = () async => _payload();
   Future<bool> Function(Uri) launch = (_) async => true;
   late final StateController<SafraConnection> network;
   late final StateController<OfflineAccount?> account;
 
-  Future<void> mount(WidgetTester tester, {String locale = 'en'}) async {
+  Future<void> mount(
+    WidgetTester tester, {
+    String locale = 'en',
+    bool notification = false,
+  }) async {
     final networkState = StateProvider((_) => connection);
     final accountState = StateProvider<OfflineAccount?>(
       (_) => role == null ? null : OfflineAccount('traveler', role!),
     );
+    final backend = SessionBackend((_) => (404, null));
+    final gate = SessionGate(
+      backend.client,
+      AuthRepository(backend.client),
+      checkOnStart: false,
+    )..setStateForTest(SessionState.traveler, 'traveler');
+    addTearDown(gate.dispose);
+    addTearDown(backend.client.close);
+    if (notification) inbox = _TripUpdateInbox();
     final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8062/api/v1'))
       ..interceptors.add(
         InterceptorsWrapper(
@@ -344,12 +449,22 @@ class _CalendarHarness {
         ...offlineTestOverrides(),
         connectionStatusProvider.overrideWith((ref) => ref.watch(networkState)),
         offlineAccountProvider.overrideWith((ref) => ref.watch(accountState)),
+        sessionGateProvider.overrideWithValue(gate),
+        if (inbox case final repository?)
+          notificationsRepositoryProvider.overrideWithValue(repository),
         reservationsRepositoryProvider.overrideWithValue(
           ReservationsRepository(dio),
         ),
-        reservationDetailsProvider(_booking).overrideWith(
-          (_) async => ReservationDetails.fromJson(_payload(status: status)),
-        ),
+        reservationDetailsProvider(_booking).overrideWith((ref) async {
+          final revision = ref.watch(
+            cacheCollectionRevisionProvider('traveler_reservation_detail'),
+          );
+          return ReservationDetails.fromJson(
+            notification && revision > 0
+                ? await live()
+                : _payload(status: status),
+          );
+        }),
         tripDetailsProvider(_trip).overrideWith((_) async => null),
         googleCalendarLauncherProvider.overrideWithValue((url) {
           launches.add(url);
@@ -361,6 +476,9 @@ class _CalendarHarness {
     addTearDown(dio.close);
     network = container.read(networkState.notifier);
     account = container.read(accountState.notifier);
+    if (notification) {
+      await container.read(reservationDetailsProvider(_booking).future);
+    }
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -368,10 +486,12 @@ class _CalendarHarness {
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: ReservationDetailsPage(
-            reservationId: _booking,
-            fromTicket: fromTicket,
-          ),
+          home: notification
+              ? const NotificationsPage()
+              : ReservationDetailsPage(
+                  reservationId: _booking,
+                  fromTicket: fromTicket,
+                ),
         ),
       ),
     );

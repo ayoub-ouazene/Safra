@@ -20,9 +20,11 @@ import '../../providers/notification_providers.dart';
 import '../../providers/offline_cache_providers.dart';
 import '../../core/widgets/last_synced_label.dart';
 import '../../app/startup_splash.dart';
+import '../../app/session_gate.dart';
 import '../announcements/trip_announcements_page.dart';
 import '../memories/trip_memories_page.dart';
 import '../reservations/reservation_details_page.dart';
+import 'push_controller.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({this.bottomNavigationBar, this.onOpen, super.key});
@@ -65,6 +67,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 
   Future<void> _open(AppNotification item) async {
+    if (_busy) return;
+    final gate = item.notificationType == 'trip_updated'
+        ? ref.read(sessionGateProvider)
+        : null;
+    final userId = gate?.userId;
     setState(() => _busy = true);
     try {
       if (!item.isRead && ref.read(connectivityServiceProvider).canUseBackend) {
@@ -74,10 +81,27 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       }
     } catch (_) {
       _showError();
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
     if (!mounted) return;
+    if (gate != null && gate.userId == userId &&
+        ref.read(connectivityServiceProvider).canUseBackend) {
+      final collections = pushAffectedCollections(
+        gate.state,
+        {
+          if (item.relatedTripId != null) 'trip_id': item.relatedTripId,
+          if (item.relatedReservationId != null) 'reservation_id': item.relatedReservationId,
+        },
+        includeNotifications: false,
+      );
+      try {
+        await ref.read(offlineCacheProvider).invalidateCollections(collections, discardSaved: false);
+      } catch (_) {
+        // Navigation remains available if local cache refresh fails.
+      }
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (gate != null && (userId == null || gate.userId != userId)) return;
     if (widget.onOpen != null) {
       widget.onOpen!(item);
       return;
@@ -313,10 +337,11 @@ class _NotificationTile extends StatelessWidget {
                         context,
                         item.notificationType,
                         item.body,
+                        data: item.data,
                       ),
                       translate: false,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: item.notificationType == 'trip_updated' ? null : 3,
+                      overflow: item.notificationType == 'trip_updated' ? null : TextOverflow.ellipsis,
                       style: SafraTypography.body.copyWith(
                         color: item.isRead
                             ? SafraColors.muted

@@ -158,6 +158,21 @@ class AgencyTrip {
   final DateTime? publishedAt;
 }
 
+class AgencyPublishedTripDetails {
+  const AgencyPublishedTripDetails(this.trip, this.revision, this.operationsLocked);
+
+  factory AgencyPublishedTripDetails.fromJson(Map<String, dynamic> json) =>
+      AgencyPublishedTripDetails(
+        AgencyTrip.fromJson(json['trip'] as Map<String, dynamic>),
+        json['revision'] as String,
+        json['operations_locked'] as bool,
+      );
+
+  final AgencyTrip trip;
+  final String revision;
+  final bool operationsLocked;
+}
+
 class AgencyReservation {
   const AgencyReservation({
     required this.id,
