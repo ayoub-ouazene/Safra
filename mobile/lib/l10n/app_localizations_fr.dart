@@ -3056,4 +3056,150 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get checkinUseRoster => 'Utiliser la liste de présence';
+
+  @override
+  String get idScanTitle => 'Scanner la carte d’identité';
+
+  @override
+  String get idScanFront => 'Scannez le recto de votre carte';
+
+  @override
+  String get idScanBack => 'Scannez maintenant le verso';
+
+  @override
+  String get idScanGuide =>
+      'Placez toute la carte dans le cadre, évitez les reflets et tenez le téléphone immobile.';
+
+  @override
+  String get idScanOpeningCamera => 'Ouverture de la caméra…';
+
+  @override
+  String get idScanCameraUnavailable =>
+      'Caméra indisponible. Autorisez son accès dans les réglages et réessayez.';
+
+  @override
+  String get idScanReading => 'Lecture de la carte sur cet appareil…';
+
+  @override
+  String get idScanCapture => 'Photographier la carte';
+
+  @override
+  String get idScanRescan => 'Scanner à nouveau';
+
+  @override
+  String get idScanStartOver => 'Recommencer';
+
+  @override
+  String get idScanWrongDocument =>
+      'Ce document ne semble pas être une carte d’identité algérienne. Scannez les deux faces à nouveau.';
+
+  @override
+  String get idScanExpired =>
+      'Cette carte d’identité est expirée. Une carte valide est nécessaire.';
+
+  @override
+  String get idScanInvalidDate =>
+      'La date de naissance n’a pas pu être vérifiée. Scannez la carte à nouveau.';
+
+  @override
+  String get idScanUnreadable =>
+      'Certaines informations sont illisibles. Améliorez l’éclairage et scannez les deux faces à nouveau.';
+
+  @override
+  String get idScanRegister => 'Scanner votre carte d’identité';
+
+  @override
+  String get idScanOwner => 'Scanner la carte du responsable';
+
+  @override
+  String get idScanPrivacy =>
+      'Les photos restent sur cet appareil et sont supprimées après la lecture.';
+
+  @override
+  String get idScanNames => 'Nom lu sur la carte';
+
+  @override
+  String get idScanRequired =>
+      'Scannez votre carte d’identité avant de créer votre compte.';
+
+  @override
+  String get idScanContinue => 'Continuer vers les informations du responsable';
+
+  @override
+  String get idScanBackToAgency => 'Retour aux informations de l’agence';
+
+  @override
+  String get agencyVerificationTitle => 'Faire vérifier votre agence';
+
+  @override
+  String get agencyOwnerDetails => 'Responsable de l’agence';
+
+  @override
+  String get agencyVerificationVerified => 'Votre agence est vérifiée.';
+
+  @override
+  String get agencyVerificationPending =>
+      'Vos documents sont en cours d’examen. Ce statut sera mis à jour après vérification.';
+
+  @override
+  String get agencyVerificationRejected =>
+      'Vos documents doivent être corrigés. Ajoutez de nouveaux documents pour demander un autre examen.';
+
+  @override
+  String get agencyVerificationUnverified =>
+      'Vous pouvez publier des voyages, mais les voyageurs verront que votre agence n’est pas vérifiée.';
+
+  @override
+  String get agencyVerificationDocumentType => 'Type de document';
+
+  @override
+  String get agencyVerificationBusinessRegistration => 'Registre du commerce';
+
+  @override
+  String get agencyVerificationOperatingLicense => 'Autorisation d’exercer';
+
+  @override
+  String get agencyVerificationOther => 'Autre justificatif';
+
+  @override
+  String get agencyVerificationAddDocument => 'Ajouter un document';
+
+  @override
+  String get agencyVerificationDontRemind => 'Ne plus me le rappeler';
+
+  @override
+  String get agencyVerificationRemoveDocument => 'Retirer le document';
+
+  @override
+  String get agencyVerificationSubmit => 'Envoyer pour vérification';
+
+  @override
+  String get agencyVerificationFileInvalid =>
+      'Choisissez un PDF ou une image de 10 Mo maximum.';
+
+  @override
+  String get agencyVerificationUploadFailed =>
+      'Échec de l’envoi du document. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get agencyVerificationSubmitFailed =>
+      'Impossible d’envoyer vos documents. Réessayez.';
+
+  @override
+  String get registrationAccountTypeTitle => 'Choisissez un type de compte';
+
+  @override
+  String get registrationTravelerDetails => 'Informations du voyageur';
+
+  @override
+  String get registrationAgencyDetails => 'Informations de l’agence';
+
+  @override
+  String get registrationAgencyOwner => 'Responsable de l’agence';
+
+  @override
+  String get idScanSectionTitle => 'Carte d’identité';
+
+  @override
+  String get idScanAction => 'Scanner la carte';
 }

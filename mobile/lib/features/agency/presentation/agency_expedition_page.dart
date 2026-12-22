@@ -35,6 +35,7 @@ class _AgencyTripManagementPageState
   AgencyTrip? _confirmedTrip;
   bool _busy = false;
   bool _previewReviewed = false;
+  bool _verificationPromptShown = false;
   String? _publicationError;
 
   String get _path => '/agency/trips/${widget.tripId}';
@@ -43,6 +44,15 @@ class _AgencyTripManagementPageState
   Widget build(BuildContext context) {
     final provider = agencyTripProvider(widget.tripId);
     final loaded = ref.watch(provider);
+    final agency = ref.watch(agencyProfileProvider).valueOrNull;
+    if (!_verificationPromptShown &&
+        loaded.valueOrNull != null &&
+        _needsVerificationReminder(agency)) {
+      _verificationPromptShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showVerificationReminder();
+      });
+    }
     ref.listen(provider, (_, next) {
       final confirmed = _confirmedTrip;
       if (confirmed != null &&
@@ -368,6 +378,13 @@ class _AgencyTripManagementPageState
       _acceptTrip(published);
       ScaffoldMessenger.of(context)
           .showSnackBar(SafraFeedback.success('Trip published'));
+      if (!_verificationPromptShown &&
+          _needsVerificationReminder(
+            ref.read(agencyProfileProvider).valueOrNull,
+          )) {
+        _verificationPromptShown = true;
+        await _showVerificationReminder();
+      }
     } on ApiException catch (error) {
       if (!mounted) return;
       final l10n = context.l10n;
@@ -381,6 +398,46 @@ class _AgencyTripManagementPageState
       if (error.statusCode == 409) _refreshPreparation();
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  bool _needsVerificationReminder(AgencyProfile? agency) =>
+      agency != null &&
+      !agency.verificationRemindersDismissed &&
+      agency.verificationStatus != 'verified' &&
+      agency.verificationStatus != 'under_review';
+
+  Future<void> _showVerificationReminder() async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(context.l10n.agencyVerificationTitle),
+        content: Text(context.l10n.agencyVerificationUnverified),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, 'dismiss'),
+            child: Text(context.l10n.agencyVerificationDontRemind),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, 'profile'),
+            child: Text(context.l10n.agencyVerificationAddDocument),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'profile') {
+      context.go('/agency/profile');
+    } else if (choice == 'dismiss') {
+      try {
+        await ref.read(agencyRepositoryProvider).dismissVerificationReminder();
+        ref.invalidate(agencyProfileProvider);
+      } on ApiException catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SafraFeedback.error(error.message));
+        }
+      }
     }
   }
 

@@ -66,15 +66,9 @@ class AccountTypePage extends StatelessWidget {
                     56.0,
                   ),
                 ),
-                const LocalizedText(
-                  'Create your Safra account',
+                LocalizedText(
+                  context.l10n.registrationAccountTypeTitle,
                   style: SafraTypography.pageTitle,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                const LocalizedText(
-                  'Choose the experience that fits your journey.',
-                  style: SafraTypography.body,
                   textAlign: TextAlign.center,
                 ),
                 if (google != null) ...[

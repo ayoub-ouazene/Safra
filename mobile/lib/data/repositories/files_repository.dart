@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/storage/offline_cache_service.dart';
 import '../models/file_models.dart';
@@ -12,6 +13,66 @@ class FilesRepository {
 
   final Dio _dio;
   final OfflineCacheService? cache;
+
+  Future<String> uploadAgencyVerificationFile({
+    required String filename,
+    required String mimeType,
+    required Uint8List bytes,
+  }) async {
+    cache?.guardMutation();
+    final idempotencyKey = const Uuid().v4();
+    final authorizationResponse = await _dio.post<Map<String, dynamic>>(
+      '/files/presign-upload',
+      data: {
+        'original_filename': filename,
+        'mime_type': mimeType,
+        'size_bytes': bytes.length,
+        'purpose': 'agency_verification',
+        'idempotency_key': idempotencyKey,
+      },
+    );
+    final authorization = UploadAuthorization.fromJson(
+      authorizationResponse.data!,
+    );
+    final folderPrefix = authorization.folder.isEmpty
+        ? ''
+        : '${authorization.folder}/';
+    final uploadPublicId = authorization.publicId.startsWith(folderPrefix)
+        ? authorization.publicId.substring(folderPrefix.length)
+        : authorization.publicId;
+    final uploadForm = FormData.fromMap({
+      'file': MultipartFile.fromBytes(bytes, filename: filename),
+      'api_key': authorization.apiKey,
+      'timestamp': authorization.timestamp,
+      'signature': authorization.signature,
+      'public_id': uploadPublicId,
+      'folder': authorization.folder,
+      'type': authorization.deliveryType,
+      'tags': 'safra,agency_verification',
+      'overwrite': 'false',
+    });
+    final storage = storageClient();
+    try {
+      await storage.post<void>(authorization.uploadUrl, data: uploadForm);
+    } finally {
+      storage.close();
+    }
+    final completed = await _dio.post<Map<String, dynamic>>(
+      '/files/complete-upload',
+      data: {
+        'public_id': authorization.publicId,
+        'resource_type': authorization.resourceType,
+        'original_filename': filename,
+        'mime_type': mimeType,
+        'size_bytes': bytes.length,
+        'purpose': 'agency_verification',
+        'signature': authorization.signature,
+        'upload_timestamp': authorization.timestamp,
+        'idempotency_key': idempotencyKey,
+      },
+    );
+    return completed.data!['file_id'].toString();
+  }
 
   Future<String> uploadProfileImage({
     required Uint8List bytes,

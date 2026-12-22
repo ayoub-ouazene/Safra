@@ -6,6 +6,12 @@ class AgencyProfile {
     required this.name,
     required this.phone,
     required this.verificationStatus,
+    this.verificationRemindersDismissed = false,
+    this.ownerFirstNameLatin,
+    this.ownerLastNameLatin,
+    this.ownerFirstNameArabic,
+    this.ownerLastNameArabic,
+    this.ownerDateOfBirth,
     this.email,
     this.wilayaCode,
     this.city,
@@ -20,6 +26,15 @@ class AgencyProfile {
     name: json['agency_name'] as String,
     phone: json['contact_phone_e164'] as String,
     verificationStatus: json['verification_status'] as String,
+    verificationRemindersDismissed:
+        json['verification_reminders_dismissed'] as bool? ?? false,
+    ownerFirstNameLatin: json['owner_first_name_latin'] as String?,
+    ownerLastNameLatin: json['owner_last_name_latin'] as String?,
+    ownerFirstNameArabic: json['owner_first_name_arabic'] as String?,
+    ownerLastNameArabic: json['owner_last_name_arabic'] as String?,
+    ownerDateOfBirth: DateTime.tryParse(
+      json['owner_date_of_birth'] as String? ?? '',
+    ),
     email: json['contact_email'] as String?,
     wilayaCode: json['wilaya_code'] as String?,
     city: json['city'] as String?,
@@ -33,6 +48,26 @@ class AgencyProfile {
   final String name;
   final String phone;
   final String verificationStatus;
+  final bool verificationRemindersDismissed;
+  final String? ownerFirstNameLatin;
+  final String? ownerLastNameLatin;
+  final String? ownerFirstNameArabic;
+  final String? ownerLastNameArabic;
+  final DateTime? ownerDateOfBirth;
+
+  String? ownerName(String languageCode) {
+    final first = languageCode == 'ar'
+        ? ownerFirstNameArabic
+        : ownerFirstNameLatin;
+    final last = languageCode == 'ar'
+        ? ownerLastNameArabic
+        : ownerLastNameLatin;
+    if (first?.isNotEmpty == true && last?.isNotEmpty == true) {
+      return '$first $last';
+    }
+    return null;
+  }
+
   final String? email;
   final String? wilayaCode;
   final String? city;

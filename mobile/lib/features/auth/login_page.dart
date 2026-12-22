@@ -115,11 +115,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-    eyebrow: 'Sign in',
-    title: 'Welcome back',
+    title: 'Sign in with email',
     subtitle: _linkGoogleAfterPassword
         ? 'Sign in with your Safra password to link Google.'
-        : 'Sign in to discover expeditions or manage the ones you publish.',
+        : null,
     form: Form(
       key: _formKey,
       child: Column(
@@ -227,17 +226,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ],
       ),
     ),
-    footer: Column(
-      children: [
-        TextButton(
-          onPressed: () => context.go('/auth-method?mode=register'),
-          child: const LocalizedText('New to Safra? Create an account'),
-        ),
-        TextButton(
-          onPressed: () => context.go('/'),
-          child: const LocalizedText('Back to welcome'),
-        ),
-      ],
+    footer: TextButton(
+      onPressed: () => context.go('/auth-method?mode=register'),
+      child: const LocalizedText('New to Safra? Create an account'),
     ),
   );
 }

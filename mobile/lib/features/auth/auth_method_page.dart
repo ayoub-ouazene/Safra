@@ -98,9 +98,7 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-    eyebrow: widget.isRegistration ? 'Create an account' : 'Sign in',
-    title: widget.isRegistration ? 'Create your Safra account' : 'Welcome back',
-    subtitle: 'Choose how you want to continue.',
+    title: widget.isRegistration ? 'Create an account' : 'Sign in',
     form: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -142,28 +140,20 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
         ),
       ],
     ),
-    footer: Column(
-      children: [
-        TextButton(
-          onPressed: _submitting
-              ? null
-              : () => context.pushReplacement(
-                  _next(
-                    '/auth-method',
-                    mode: widget.isRegistration ? 'signin' : 'register',
-                  ),
-                ),
-          child: LocalizedText(
-            widget.isRegistration
-                ? 'Already have an account? Sign in'
-                : 'New to Safra? Create an account',
-          ),
-        ),
-        TextButton(
-          onPressed: _submitting ? null : () => context.go('/'),
-          child: const LocalizedText('Back to welcome'),
-        ),
-      ],
+    footer: TextButton(
+      onPressed: _submitting
+          ? null
+          : () => context.pushReplacement(
+              _next(
+                '/auth-method',
+                mode: widget.isRegistration ? 'signin' : 'register',
+              ),
+            ),
+      child: LocalizedText(
+        widget.isRegistration
+            ? 'Already have an account? Sign in'
+            : 'New to Safra? Create an account',
+      ),
     ),
   );
 }

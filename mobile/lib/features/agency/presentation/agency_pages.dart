@@ -46,6 +46,7 @@ import 'agency_editor_exit.dart';
 import 'agency_expedition_preview.dart';
 import 'agency_forms.dart';
 import 'agency_widgets.dart';
+import 'agency_verification_card.dart';
 import 'attachment_opener.dart';
 
 export 'agency_expedition_page.dart' show AgencyTripManagementPage;
@@ -577,6 +578,35 @@ class AgencyProfilePage extends ConsumerWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: SafraSpacing.section),
+              if (agency.ownerName(Localizations.localeOf(context).languageCode)
+                  case final ownerName?) ...[
+                Text(
+                  context.l10n.agencyOwnerDetails,
+                  style: SafraTypography.sectionHeading,
+                ),
+                const SizedBox(height: SafraSpacing.sm),
+                AgencyCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SelectableText(
+                        ownerName,
+                        style: SafraTypography.cardTitle,
+                      ),
+                      if (agency.ownerDateOfBirth != null) ...[
+                        const SizedBox(height: SafraSpacing.xs),
+                        Text(
+                          MaterialLocalizations.of(context)
+                              .formatMediumDate(agency.ownerDateOfBirth!),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: SafraSpacing.section),
+              ],
+              AgencyVerificationCard(profile: agency),
             ],
           ),
           const SizedBox(height: SafraSpacing.section),

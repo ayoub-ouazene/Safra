@@ -5349,6 +5349,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use attendance list'**
   String get checkinUseRoster;
+
+  /// No description provided for @idScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan ID card'**
+  String get idScanTitle;
+
+  /// No description provided for @idScanFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the front of your ID'**
+  String get idScanFront;
+
+  /// No description provided for @idScanBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Now scan the back'**
+  String get idScanBack;
+
+  /// No description provided for @idScanGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the whole card inside the frame. Avoid glare and hold your phone steady.'**
+  String get idScanGuide;
+
+  /// No description provided for @idScanOpeningCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening camera…'**
+  String get idScanOpeningCamera;
+
+  /// No description provided for @idScanCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable. Allow camera access in device settings and try again.'**
+  String get idScanCameraUnavailable;
+
+  /// No description provided for @idScanReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your card on this device…'**
+  String get idScanReading;
+
+  /// No description provided for @idScanCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture card'**
+  String get idScanCapture;
+
+  /// No description provided for @idScanRescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get idScanRescan;
+
+  /// No description provided for @idScanStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get idScanStartOver;
+
+  /// No description provided for @idScanWrongDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not appear to be an Algerian ID card. Scan both sides again.'**
+  String get idScanWrongDocument;
+
+  /// No description provided for @idScanExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This ID card has expired. A valid card is required.'**
+  String get idScanExpired;
+
+  /// No description provided for @idScanInvalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The birth date could not be checked. Scan the card again.'**
+  String get idScanInvalidDate;
+
+  /// No description provided for @idScanUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details could not be read. Check the light and scan both sides again.'**
+  String get idScanUnreadable;
+
+  /// No description provided for @idScanRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your ID card'**
+  String get idScanRegister;
+
+  /// No description provided for @idScanOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the agency owner\'s ID'**
+  String get idScanOwner;
+
+  /// No description provided for @idScanPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card photos stay on this device and are deleted after scanning.'**
+  String get idScanPrivacy;
+
+  /// No description provided for @idScanNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Name read from ID'**
+  String get idScanNames;
+
+  /// No description provided for @idScanRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your ID card before creating your account.'**
+  String get idScanRequired;
+
+  /// No description provided for @idScanContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to owner details'**
+  String get idScanContinue;
+
+  /// No description provided for @idScanBackToAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to agency details'**
+  String get idScanBackToAgency;
+
+  /// No description provided for @agencyVerificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your agency'**
+  String get agencyVerificationTitle;
+
+  /// No description provided for @agencyOwnerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency owner'**
+  String get agencyOwnerDetails;
+
+  /// No description provided for @agencyVerificationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agency is verified.'**
+  String get agencyVerificationVerified;
+
+  /// No description provided for @agencyVerificationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are under review. We will update this status after the review.'**
+  String get agencyVerificationPending;
+
+  /// No description provided for @agencyVerificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents need changes. Upload new documents to request another review.'**
+  String get agencyVerificationRejected;
+
+  /// No description provided for @agencyVerificationUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trips can be published, but travelers will see that your agency is unverified.'**
+  String get agencyVerificationUnverified;
+
+  /// No description provided for @agencyVerificationDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get agencyVerificationDocumentType;
+
+  /// No description provided for @agencyVerificationBusinessRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Business registration'**
+  String get agencyVerificationBusinessRegistration;
+
+  /// No description provided for @agencyVerificationOperatingLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating license'**
+  String get agencyVerificationOperatingLicense;
+
+  /// No description provided for @agencyVerificationOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other supporting document'**
+  String get agencyVerificationOther;
+
+  /// No description provided for @agencyVerificationAddDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a document'**
+  String get agencyVerificationAddDocument;
+
+  /// No description provided for @agencyVerificationDontRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t remind me again'**
+  String get agencyVerificationDontRemind;
+
+  /// No description provided for @agencyVerificationRemoveDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove document'**
+  String get agencyVerificationRemoveDocument;
+
+  /// No description provided for @agencyVerificationSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for review'**
+  String get agencyVerificationSubmit;
+
+  /// No description provided for @agencyVerificationFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PDF or image of at most 10 MB.'**
+  String get agencyVerificationFileInvalid;
+
+  /// No description provided for @agencyVerificationUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the document. Check your connection and try again.'**
+  String get agencyVerificationUploadFailed;
+
+  /// No description provided for @agencyVerificationSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit your documents. Try again.'**
+  String get agencyVerificationSubmitFailed;
+
+  /// No description provided for @registrationAccountTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account type'**
+  String get registrationAccountTypeTitle;
+
+  /// No description provided for @registrationTravelerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler details'**
+  String get registrationTravelerDetails;
+
+  /// No description provided for @registrationAgencyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency details'**
+  String get registrationAgencyDetails;
+
+  /// No description provided for @registrationAgencyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency owner'**
+  String get registrationAgencyOwner;
+
+  /// No description provided for @idScanSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get idScanSectionTitle;
+
+  /// No description provided for @idScanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan ID'**
+  String get idScanAction;
 }
 
 class _AppLocalizationsDelegate
