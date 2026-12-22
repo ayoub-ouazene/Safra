@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../core/network/api_client.dart';
 import '../../../providers/api_providers.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
@@ -75,6 +76,18 @@ class _AgencyVerificationCardState
           {'file_asset_id': item.id, 'kind': item.kind},
       ]);
       ref.invalidate(agencyProfileProvider);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      if (error.code == 'VERIFICATION_PENDING' ||
+          error.code == 'ALREADY_VERIFIED') {
+        ref.invalidate(agencyProfileProvider);
+        return;
+      }
+      setState(() {
+        _error = error.code == 'DOCUMENT_INVALID'
+            ? context.l10n.agencyVerificationDocumentInvalid
+            : context.l10n.agencyVerificationSubmitFailed;
+      });
     } catch (_) {
       if (mounted) {
         setState(() => _error = context.l10n.agencyVerificationSubmitFailed);

@@ -19,7 +19,7 @@ String? normalizedAlgerianPhone(String raw) {
   } else if (value.startsWith('0')) {
     value = '+213${value.substring(1)}';
   }
-  return RegExp(r'^\+213(?:[1-4][0-9]{7}|[5-79][0-9]{8})$').hasMatch(value)
+  return RegExp(r'^\+213(?:[1-4][0-9]{7}|[5-7][0-9]{8})$').hasMatch(value)
       ? value
       : null;
 }

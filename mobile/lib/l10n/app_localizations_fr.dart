@@ -3186,6 +3186,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d’envoyer vos documents. Réessayez.';
 
   @override
+  String get agencyVerificationDocumentInvalid =>
+      'Ce document n’est plus disponible. Retirez-le et importez-le à nouveau.';
+
+  @override
   String get registrationAccountTypeTitle => 'Choisissez un type de compte';
 
   @override

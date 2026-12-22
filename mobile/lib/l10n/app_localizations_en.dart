@@ -3146,6 +3146,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not submit your documents. Try again.';
 
   @override
+  String get agencyVerificationDocumentInvalid =>
+      'This document is no longer available. Remove it and upload it again.';
+
+  @override
   String get registrationAccountTypeTitle => 'Choose an account type';
 
   @override

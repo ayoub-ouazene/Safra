@@ -3152,6 +3152,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر إرسال المستندات. حاول مجددًا.';
 
   @override
+  String get agencyVerificationDocumentInvalid =>
+      'هذا المستند لم يعد متاحًا. أزله وارفعه من جديد.';
+
+  @override
   String get registrationAccountTypeTitle => 'اختر نوع الحساب';
 
   @override

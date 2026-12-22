@@ -1284,6 +1284,7 @@
   "agencyVerificationFileInvalid": "Choose a PDF or image of at most 10 MB.",
   "agencyVerificationUploadFailed": "Could not upload the document. Check your connection and try again.",
   "agencyVerificationSubmitFailed": "Could not submit your documents. Try again.",
+  "agencyVerificationDocumentInvalid": "This document is no longer available. Remove it and upload it again.",
   "registrationAccountTypeTitle": "Choose an account type",
   "registrationTravelerDetails": "Traveler details",
   "registrationAgencyDetails": "Agency details",

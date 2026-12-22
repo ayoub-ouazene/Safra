@@ -20,10 +20,12 @@ class AuthMethodPage extends ConsumerStatefulWidget {
   const AuthMethodPage({
     super.key,
     required this.isRegistration,
+    this.registrationRole,
     this.returnPath,
   });
 
   final bool isRegistration;
+  final String? registrationRole;
   final String? returnPath;
 
   @override
@@ -47,6 +49,12 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
     path: path,
     queryParameters: {'mode': ?mode, 'from': ?widget.returnPath},
   ).toString();
+
+  String get _registrationFormPath => switch (widget.registrationRole) {
+    'traveler' => '/register/traveler',
+    'agency' => '/register/agency',
+    _ => '/register',
+  };
 
   Future<void> _continueWithGoogle() async {
     if (_submitting) return;
@@ -75,7 +83,10 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
     } on ApiException catch (error) {
       if (!mounted || !attempt.isCurrent) return;
       if (error.code == 'GOOGLE_REGISTRATION_REQUIRED') {
-        await context.push(_next('/register'), extra: selected);
+        await context.push(
+          _next(widget.isRegistration ? _registrationFormPath : '/register'),
+          extra: selected,
+        );
       } else if (error.code == 'GOOGLE_LINK_REQUIRED') {
         await context.push(_next('/login'), extra: selected);
       } else {
@@ -98,7 +109,9 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-    title: widget.isRegistration ? 'Create an account' : 'Sign in',
+    eyebrow: 'DISCOVER ALGERIA TOGETHER',
+    title: widget.isRegistration ? 'Create your Safra account' : 'Welcome back',
+    subtitle: 'Choose how you want to continue.',
     form: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -129,7 +142,9 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
           onPressed: _submitting
               ? null
               : () => context.push(
-                  _next(widget.isRegistration ? '/register' : '/login'),
+                  _next(
+                    widget.isRegistration ? _registrationFormPath : '/login',
+                  ),
                 ),
           icon: const Icon(Icons.mail_outline),
           label: LocalizedText(
@@ -143,12 +158,9 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
     footer: TextButton(
       onPressed: _submitting
           ? null
-          : () => context.pushReplacement(
-              _next(
-                '/auth-method',
-                mode: widget.isRegistration ? 'signin' : 'register',
-              ),
-            ),
+          : () => widget.isRegistration
+                ? context.pushReplacement(_next('/auth-method', mode: 'signin'))
+                : context.pushReplacement(_next('/register')),
       child: LocalizedText(
         widget.isRegistration
             ? 'Already have an account? Sign in'

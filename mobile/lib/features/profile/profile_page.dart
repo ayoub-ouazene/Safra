@@ -104,9 +104,7 @@ class ProfilePage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 16),
                         LocalizedText(
-                          person.localizedFullName(
-                            Localizations.localeOf(context).languageCode,
-                          ),
+                          person.fullName,
                           translate: false,
                           style: SafraTypography.pageTitle,
                         ),

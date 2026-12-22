@@ -5,6 +5,8 @@ import 'package:mobile/features/agency/agency_models.dart';
 import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/profile/traveler_contact_fields.dart';
+import 'package:mobile/features/booking_form/dynamic_answers.dart'
+    show normalizedFormPhone;
 import 'package:mobile/features/auth/register_traveler_page.dart';
 import 'package:mobile/features/agency/agency_catalogs.dart';
 import 'package:mobile/app/app.dart';
@@ -27,6 +29,10 @@ void main() {
       }
       expect(normalizedAlgerianPhone('021123456'), '+21321123456');
       expect(normalizedAlgerianPhone('+33555123456'), isNull);
+      expect(normalizedAlgerianPhone('0955123456'), isNull);
+      expect(normalizedAlgerianPhone('+213955123456'), isNull);
+      expect(normalizedFormPhone('0955123456'), isNull);
+      expect(normalizedFormPhone('+213955123456'), isNull);
     },
   );
 

@@ -227,7 +227,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ),
     ),
     footer: TextButton(
-      onPressed: () => context.go('/auth-method?mode=register'),
+      onPressed: () => context.go('/register'),
       child: const LocalizedText('New to Safra? Create an account'),
     ),
   );

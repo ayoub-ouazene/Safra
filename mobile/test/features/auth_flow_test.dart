@@ -9,6 +9,7 @@ import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/storage/token_storage.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/google_auth_button.dart';
+import 'package:mobile/features/auth/registration_id_scan_panel.dart';
 
 void main() {
   late SessionGate gate;
@@ -34,6 +35,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose an account type'), findsOneWidget);
+    await tester.tap(find.text('Traveler'));
     await tester.pumpAndSettle();
     expect(find.byType(GoogleAuthButton), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
@@ -68,7 +72,9 @@ void main() {
     expect(find.text('Enter your password'), findsOneWidget);
   });
 
-  testWidgets('switching account mode changes the email action', (tester) async {
+  testWidgets('switching account mode changes the email action', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [sessionGateProvider.overrideWithValue(gate)],
@@ -77,6 +83,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose an account type'), findsOneWidget);
+    await tester.tap(find.text('Traveler'));
     await tester.pumpAndSettle();
     expect(find.text('Create an account with email'), findsOneWidget);
     expect(find.text('Sign in with email'), findsNothing);
@@ -102,12 +111,25 @@ void main() {
     await tester.ensureVisible(find.text('Create an account'));
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
+    expect(find.text('Choose an account type'), findsOneWidget);
+    await tester.tap(find.text('Traveler'));
+    await tester.pumpAndSettle();
     expect(find.text('Create your Safra account'), findsOneWidget);
     await tester.tap(find.text('Create an account with email'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Traveler'));
-    await tester.pumpAndSettle();
-    expect(find.text('Join the journey'), findsOneWidget);
+    expect(find.text('Traveler details'), findsOneWidget);
+    expect(find.byType(RegistrationIdScanPanel), findsNothing);
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(
+              of: find.byType(TextFormField).first,
+              matching: find.byType(TextField),
+            ),
+          )
+          .readOnly,
+      isFalse,
+    );
     await tester.ensureVisible(
       find.widgetWithText(ElevatedButton, 'Create traveler account'),
     );

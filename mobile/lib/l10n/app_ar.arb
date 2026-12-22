@@ -1348,6 +1348,7 @@
   "agencyVerificationFileInvalid": "اختر ملف PDF أو صورة لا تتجاوز 10 ميغابايت.",
   "agencyVerificationUploadFailed": "تعذر رفع المستند. تحقق من اتصالك وحاول مجددًا.",
   "agencyVerificationSubmitFailed": "تعذر إرسال المستندات. حاول مجددًا.",
+  "agencyVerificationDocumentInvalid": "هذا المستند لم يعد متاحًا. أزله وارفعه من جديد.",
   "registrationAccountTypeTitle": "اختر نوع الحساب",
   "registrationTravelerDetails": "بيانات المسافر",
   "registrationAgencyDetails": "بيانات الوكالة",

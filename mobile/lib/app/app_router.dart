@@ -130,6 +130,7 @@ GoRouter buildAppRouter(
             !origin.hasAuthority &&
             (origin.path == '/login' ||
                 origin.path == '/auth-method' ||
+                origin.path == '/register' ||
                 origin.path.startsWith('/register/'));
         if (gate.state == SessionState.agency ||
             gate.state == SessionState.traveler) {
@@ -204,6 +205,7 @@ GoRouter buildAppRouter(
           key: state.pageKey,
           child: AuthMethodPage(
             isRegistration: state.uri.queryParameters['mode'] == 'register',
+            registrationRole: state.uri.queryParameters['role'],
             returnPath: state.uri.queryParameters['from'],
           ),
         ),

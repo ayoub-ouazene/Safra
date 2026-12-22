@@ -22,8 +22,12 @@ class AccountTypePage extends StatelessWidget {
     Future<void> choose(String role) async {
       final from = GoRouterState.of(context).uri.queryParameters['from'];
       final target = Uri(
-        path: '/register/$role',
-        queryParameters: from == null ? null : {'from': from},
+        path: google == null ? '/auth-method' : '/register/$role',
+        queryParameters: {
+          if (google == null) 'mode': 'register',
+          if (google == null) 'role': role,
+          'from': ?from,
+        },
       );
       await context.push(target.toString(), extra: google);
       if (context.mounted &&
@@ -55,15 +59,15 @@ class AccountTypePage extends StatelessWidget {
                       icon: const Icon(Icons.arrow_back),
                     ),
                     const Spacer(),
-                    const SafraLogo(size: 96),
+                    const SafraLogo(size: 104),
                     const Spacer(),
                     const SizedBox(width: 48),
                   ],
                 ),
                 SizedBox(
-                  height: (MediaQuery.sizeOf(context).height * .055).clamp(
-                    36.0,
-                    56.0,
+                  height: (MediaQuery.sizeOf(context).height * .11).clamp(
+                    52.0,
+                    96.0,
                   ),
                 ),
                 LocalizedText(

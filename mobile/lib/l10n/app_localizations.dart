@@ -5578,6 +5578,12 @@ abstract class AppLocalizations {
   /// **'Could not submit your documents. Try again.'**
   String get agencyVerificationSubmitFailed;
 
+  /// No description provided for @agencyVerificationDocumentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is no longer available. Remove it and upload it again.'**
+  String get agencyVerificationDocumentInvalid;
+
   /// No description provided for @registrationAccountTypeTitle.
   ///
   /// In en, this message translates to:

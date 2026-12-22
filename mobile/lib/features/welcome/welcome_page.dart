@@ -53,8 +53,7 @@ class WelcomePage extends StatelessWidget {
                         const Spacer(),
                         const SizedBox(height: 28),
                         ElevatedButton(
-                          onPressed: () =>
-                              context.push('/auth-method?mode=register'),
+                          onPressed: () => context.push('/register'),
                           child: const LocalizedText('Create an account'),
                         ),
                         const SizedBox(height: 12),

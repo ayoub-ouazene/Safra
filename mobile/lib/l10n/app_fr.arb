@@ -1277,6 +1277,7 @@
   "agencyVerificationFileInvalid": "Choisissez un PDF ou une image de 10 Mo maximum.",
   "agencyVerificationUploadFailed": "Échec de l’envoi du document. Vérifiez votre connexion et réessayez.",
   "agencyVerificationSubmitFailed": "Impossible d’envoyer vos documents. Réessayez.",
+  "agencyVerificationDocumentInvalid": "Ce document n’est plus disponible. Retirez-le et importez-le à nouveau.",
   "registrationAccountTypeTitle": "Choisissez un type de compte",
   "registrationTravelerDetails": "Informations du voyageur",
   "registrationAgencyDetails": "Informations de l’agence",

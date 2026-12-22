@@ -20,9 +20,6 @@ import '../profile/traveler_contact_fields.dart';
 import '../../providers/api_providers.dart';
 import 'google_auth_service.dart';
 import '../../core/network/api_client.dart';
-import 'id_scan_page.dart';
-import 'id_scan_result.dart';
-import 'registration_id_scan_panel.dart';
 
 class RegisterTravelerPage extends ConsumerStatefulWidget {
   const RegisterTravelerPage({super.key, this.google});
@@ -53,8 +50,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   bool get _googleMode => widget.google != null;
   ApiException? _googleError;
   AuthAttempt? _googleAttempt;
-  IdScanResult? _idScan;
-  bool _scanRequired = false;
 
   @override
   void initState() {
@@ -89,10 +84,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
   }
 
   Future<void> _submit() async {
-    if (_idScan == null) {
-      setState(() => _scanRequired = true);
-      return;
-    }
     if (_submitting || !validateRegistrationForm(_formKey.currentState!)) {
       return;
     }
@@ -119,8 +110,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         password: _passwordController.text,
         firstName: _firstName.text.trim(),
         lastName: _lastName.text.trim(),
-        firstNameArabic: _idScan!.firstNameArabic,
-        lastNameArabic: _idScan!.lastNameArabic,
         phone: normalizedAlgerianPhone(_phone.text)!,
         dateOfBirth: calendarDate(_birthDate!),
         wilaya: _wilaya!,
@@ -163,8 +152,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         attempt: attempt,
         firstName: _firstName.text.trim(),
         lastName: _lastName.text.trim(),
-        firstNameArabic: _idScan!.firstNameArabic,
-        lastNameArabic: _idScan!.lastNameArabic,
         phone: normalizedAlgerianPhone(_phone.text)!,
         dateOfBirth: calendarDate(_birthDate!),
         wilaya: _wilaya!,
@@ -216,23 +203,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
     }
   }
 
-  Future<void> _scanCard() async {
-    final scanned = await Navigator.of(
-      context,
-    ).push<IdScanResult>(MaterialPageRoute(builder: (_) => const IdScanPage()));
-    if (!mounted || scanned == null) return;
-    setState(() {
-      _idScan = scanned;
-      _scanRequired = false;
-      _firstName.text = scanned.firstNameLatin;
-      _lastName.text = scanned.lastNameLatin;
-      _birthDate = scanned.dateOfBirth;
-      if (scanned.residenceWilayaCode != null) {
-        _wilaya = scanned.residenceWilayaCode;
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) => AuthLayout(
     title: context.l10n.registrationTravelerDetails,
@@ -252,12 +222,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             ),
             const SizedBox(height: 16),
           ],
-          RegistrationIdScanPanel(
-            scan: _idScan,
-            onScan: _submitting ? null : _scanCard,
-            showRequired: _scanRequired,
-          ),
-          const SizedBox(height: 16),
           for (final (field, label, controller, hint) in [
             (
               RegistrationField.firstName,
@@ -275,7 +239,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             TextFormField(
               controller: controller,
               enabled: !_submitting,
-              readOnly: _idScan != null,
               onChanged: (_) {
                 _clearFieldError(field);
                 if (field == RegistrationField.firstName &&
@@ -343,7 +306,6 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
             minimumAge: minimumTravelerRegistrationAge,
             clock: ref.read(registrationClockProvider),
             enabled: !_submitting,
-            birthDateEnabled: _idScan == null,
             phoneError: _fieldError(RegistrationField.phone),
             birthDateError: _fieldError(RegistrationField.birthDate),
             wilayaError: _fieldError(RegistrationField.homeWilaya),

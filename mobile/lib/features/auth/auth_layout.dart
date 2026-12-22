@@ -76,10 +76,7 @@ class AuthLayout extends StatelessWidget {
                         ],
                       ),
                       SizedBox(
-                        height: (constraints.maxHeight * .055).clamp(
-                          36.0,
-                          56.0,
-                        ),
+                        height: (constraints.maxHeight * .11).clamp(52.0, 96.0),
                       ),
                       if (eyebrow != null) ...[
                         Align(
@@ -93,13 +90,26 @@ class AuthLayout extends StatelessWidget {
                               color: SafraColors.sage,
                               borderRadius: BorderRadius.circular(30),
                             ),
-                            child: LocalizedText(
-                              eyebrow!,
-                              style: SafraTypography.secondary.copyWith(
-                                color: SafraColors.primary,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: .2,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.explore_outlined,
+                                  size: 18,
+                                  color: SafraColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: LocalizedText(
+                                    eyebrow!,
+                                    style: SafraTypography.secondary.copyWith(
+                                      color: SafraColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: .2,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
