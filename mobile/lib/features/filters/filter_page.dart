@@ -15,7 +15,9 @@ import '../../core/widgets/safra_page_header.dart';
 import '../../providers/api_providers.dart';
 
 class FilterPage extends ConsumerStatefulWidget {
-  const FilterPage({super.key});
+  const FilterPage({super.key, this.guestMode = false});
+
+  final bool guestMode;
 
   @override
   ConsumerState<FilterPage> createState() => _FilterPageState();
@@ -146,7 +148,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
     final prices = _prices;
     context.go(
       Uri(
-        path: '/traveler',
+        path: widget.guestMode ? '/guest' : '/traveler',
         queryParameters: {
           if (_departure != null) 'departure': _departure,
           if (_destination != null) 'destination': _destination,
@@ -164,7 +166,10 @@ class _FilterPageState extends ConsumerState<FilterPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const SafraPageAppBar(title: 'Filter Trips'),
+    appBar: SafraPageAppBar(
+      title: 'Filter Trips',
+      fallbackPath: widget.guestMode ? '/guest' : null,
+    ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(

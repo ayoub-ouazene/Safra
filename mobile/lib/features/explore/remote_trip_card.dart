@@ -29,8 +29,13 @@ class _CoverPlaceholder extends StatelessWidget {
 }
 
 class RemoteTripCard extends StatelessWidget {
-  const RemoteTripCard({super.key, required this.result});
+  const RemoteTripCard({
+    super.key,
+    required this.result,
+    this.guestMode = false,
+  });
   final TripSearchResult result;
+  final bool guestMode;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +140,9 @@ class RemoteTripCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     TextButton(
                       onPressed: () => context.push(
-                        '/traveler/trip-details?trip_id=${trip.id}',
+                        guestMode
+                            ? '/guest/trips/${trip.id}'
+                            : '/traveler/trip-details?trip_id=${trip.id}',
                       ),
                       style: TextButton.styleFrom(
                         foregroundColor: SafraColors.primary,

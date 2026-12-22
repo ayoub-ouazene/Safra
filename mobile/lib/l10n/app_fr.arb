@@ -1386,5 +1386,12 @@
   "billingCheckoutError": "Impossible d'ouvrir la page de paiement. Réessayez.",
   "billingStatusError": "Impossible de charger votre offre. Réessayez.",
   "billingExpiredNotificationTitle": "Votre période Safra Pro est terminée",
-  "billingExpiredNotificationBody": "Votre période Pro est terminée. Votre agence utilise maintenant l'offre Simple."
+  "billingExpiredNotificationBody": "Votre période Pro est terminée. Votre agence utilise maintenant l'offre Simple.",
+  "guestExploreTrips": "Explorer les voyages",
+  "guestBrowseHint": "Vous explorez sans compte",
+  "guestSignIn": "Se connecter",
+  "guestCreateAccount": "Créer un compte",
+  "guestJoinTitle": "Envie de participer à ce voyage ?",
+  "guestJoinDescription": "Connectez-vous ou créez un compte pour demander votre place.",
+  "guestTripUnavailable": "Ce voyage n'est plus disponible. Explorez les autres voyages."
 }

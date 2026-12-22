@@ -1398,5 +1398,12 @@
   "billingCheckoutError": "Could not open the payment page. Try again.",
   "billingStatusError": "Could not load your plan status. Try again.",
   "billingExpiredNotificationTitle": "Safra Pro has ended",
-  "billingExpiredNotificationBody": "Your Pro period has ended. Your agency is now on the Simple plan."
+  "billingExpiredNotificationBody": "Your Pro period has ended. Your agency is now on the Simple plan.",
+  "guestExploreTrips": "Explore trips",
+  "guestBrowseHint": "Browsing as a guest",
+  "guestSignIn": "Sign in",
+  "guestCreateAccount": "Create an account",
+  "guestJoinTitle": "Ready to join this trip?",
+  "guestJoinDescription": "Sign in or create an account to request your place.",
+  "guestTripUnavailable": "This trip is no longer available. Explore other trips."
 }

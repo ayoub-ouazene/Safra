@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6222,6 +6225,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your Pro period has ended. Your agency is now on the Simple plan.'**
   String get billingExpiredNotificationBody;
+
+  /// No description provided for @guestExploreTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore trips'**
+  String get guestExploreTrips;
+
+  /// No description provided for @guestBrowseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsing as a guest'**
+  String get guestBrowseHint;
+
+  /// No description provided for @guestSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get guestSignIn;
+
+  /// No description provided for @guestCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get guestCreateAccount;
+
+  /// No description provided for @guestJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to join this trip?'**
+  String get guestJoinTitle;
+
+  /// No description provided for @guestJoinDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to request your place.'**
+  String get guestJoinDescription;
+
+  /// No description provided for @guestTripUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is no longer available. Explore other trips.'**
+  String get guestTripUnavailable;
 }
 
 class _AppLocalizationsDelegate

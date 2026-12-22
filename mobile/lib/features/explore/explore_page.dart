@@ -26,9 +26,14 @@ import '../../app/startup_splash.dart';
 import 'remote_trip_card.dart';
 
 class ExplorePage extends ConsumerStatefulWidget {
-  const ExplorePage({super.key, this.initialFilters = const {}});
+  const ExplorePage({
+    super.key,
+    this.initialFilters = const {},
+    this.guestMode = false,
+  });
 
   final Map<String, String> initialFilters;
+  final bool guestMode;
 
   @override
   ConsumerState<ExplorePage> createState() => _ExplorePageState();
@@ -280,7 +285,11 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       }
     });
     return Scaffold(
-      appBar: const SafraPageAppBar(title: 'Explore Algeria', showBack: false),
+      appBar: SafraPageAppBar(
+        title: 'Explore Algeria',
+        showBack: widget.guestMode,
+        fallbackPath: widget.guestMode ? '/' : null,
+      ),
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -328,6 +337,72 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               'Trips published by travel agencies',
               style: SafraTypography.secondary,
             ),
+            if (widget.guestMode) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFE8F4EF), Color(0xFFF5F8F0)],
+                  ),
+                  border: Border.all(color: const Color(0xFFD3E8DD)),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                      ),
+                      child: const Icon(
+                        Icons.explore_outlined,
+                        color: SafraColors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        context.l10n.guestBrowseHint,
+                        style: SafraTypography.secondary.copyWith(
+                          color: SafraColors.successText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => context.push('/auth-method?mode=signin'),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          child: Text(
+                            context.l10n.guestSignIn,
+                            style: SafraTypography.caption.copyWith(
+                              color: SafraColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             ListenableBuilder(
               listenable: ref.read(connectivityServiceProvider),
               builder: (context, _) =>
@@ -382,7 +457,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 const SizedBox(width: 10),
                 IconButton.filledTonal(
                   tooltip: translateUi(context, 'Filter trips'),
-                  onPressed: () => context.push('/traveler/filters'),
+                  onPressed: () => context.push(
+                    widget.guestMode ? '/guest/filters' : '/traveler/filters',
+                  ),
                   icon: const Icon(Icons.tune),
                 ),
               ],
@@ -477,7 +554,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               ..._items.map(
                 (result) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: RemoteTripCard(result: result),
+                  child: RemoteTripCard(
+                    result: result,
+                    guestMode: widget.guestMode,
+                  ),
                 ),
               ),
               if (_loadingMore)
