@@ -5661,6 +5661,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan ID'**
   String get idScanAction;
+
+  /// No description provided for @memoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip memories'**
+  String get memoriesTitle;
+
+  /// No description provided for @memoriesAgencySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the moments from your finished trip.'**
+  String get memoriesAgencySubtitle;
+
+  /// No description provided for @memoriesTravelerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos shared by your trip organizer.'**
+  String get memoriesTravelerSubtitle;
+
+  /// No description provided for @memoriesAgencyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share trip memories'**
+  String get memoriesAgencyAction;
+
+  /// No description provided for @memoriesAgencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a Google Drive folder link. Photos stay in Drive.'**
+  String get memoriesAgencyHint;
+
+  /// No description provided for @memoriesFolderLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive folder link'**
+  String get memoriesFolderLink;
+
+  /// No description provided for @memoriesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A note for travelers (optional)'**
+  String get memoriesMessage;
+
+  /// No description provided for @memoriesPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Share memories'**
+  String get memoriesPublish;
+
+  /// No description provided for @memoriesCheckLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Check folder access'**
+  String get memoriesCheckLink;
+
+  /// No description provided for @memoriesClearLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear link'**
+  String get memoriesClearLink;
+
+  /// No description provided for @memoriesCheckError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this folder link.'**
+  String get memoriesCheckError;
+
+  /// No description provided for @memoriesSharingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'For easy access, set the Drive folder to Anyone with the link · Viewer. A restricted folder is allowed, but travelers may need permission.'**
+  String get memoriesSharingTip;
+
+  /// No description provided for @memoriesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get memoriesSave;
+
+  /// No description provided for @memoriesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove shared memories'**
+  String get memoriesRemove;
+
+  /// No description provided for @memoriesRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this link from Safra? Travelers will no longer find it here.'**
+  String get memoriesRemoveConfirm;
+
+  /// No description provided for @memoriesOpenDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Drive'**
+  String get memoriesOpenDrive;
+
+  /// No description provided for @memoriesViewPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'View photos'**
+  String get memoriesViewPhotos;
+
+  /// No description provided for @memoriesRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder may require Google access. Give travelers Viewer access, or choose Anyone with the link.'**
+  String get memoriesRestricted;
+
+  /// No description provided for @memoriesPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder can be opened with its link.'**
+  String get memoriesPublic;
+
+  /// No description provided for @memoriesUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not verify folder access. Check the link before sharing.'**
+  String get memoriesUnchecked;
+
+  /// No description provided for @memoriesNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos are available in the gallery yet. You can still open the folder in Drive.'**
+  String get memoriesNoPhotos;
+
+  /// No description provided for @memoriesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip memories have not been shared yet.'**
+  String get memoriesUnavailable;
+
+  /// No description provided for @memoriesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load trip memories. Check your connection and try again.'**
+  String get memoriesLoadError;
+
+  /// No description provided for @memoriesSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save trip memories. Check the link and try again.'**
+  String get memoriesSaveError;
+
+  /// No description provided for @memoriesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip memories are ready for travelers.'**
+  String get memoriesSaved;
+
+  /// No description provided for @memoriesRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip memories were removed.'**
+  String get memoriesRemoved;
+
+  /// No description provided for @memoriesPhotoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos could not be loaded. Open the folder in Drive instead.'**
+  String get memoriesPhotoError;
+
+  /// No description provided for @memoriesSavePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Save photo'**
+  String get memoriesSavePhoto;
+
+  /// No description provided for @memoriesPhotoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo saved to your gallery.'**
+  String get memoriesPhotoSaved;
+
+  /// No description provided for @memoriesPhotoSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this photo. Try again.'**
+  String get memoriesPhotoSaveFailed;
+
+  /// No description provided for @memoriesOriginalLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the full-size photo. Open it in Drive instead.'**
+  String get memoriesOriginalLoadFailed;
+
+  /// No description provided for @memoriesGalleryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the folder in Drive to see the photos.'**
+  String get memoriesGalleryUnavailable;
+
+  /// No description provided for @memoriesOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Google Drive on this device.'**
+  String get memoriesOpenError;
+
+  /// No description provided for @memoriesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more photos'**
+  String get memoriesMore;
+
+  /// No description provided for @memoriesAfterTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Available after the trip ends'**
+  String get memoriesAfterTrip;
+
+  /// No description provided for @memoriesInvalidLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a valid Google Drive folder link, not a file link.'**
+  String get memoriesInvalidLink;
+
+  /// No description provided for @memoriesTripUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip could not be found for your agency.'**
+  String get memoriesTripUnavailable;
+
+  /// No description provided for @memoriesServerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip memories are not available from the server yet. Update or restart the backend.'**
+  String get memoriesServerUnavailable;
+
+  /// No description provided for @memoriesNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{agencyName} shared photos from {tripTitle}.'**
+  String memoriesNotificationBody(String agencyName, String tripTitle);
 }
 
 class _AppLocalizationsDelegate

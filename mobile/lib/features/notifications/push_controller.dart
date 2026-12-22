@@ -53,6 +53,7 @@ Set<String> pushAffectedCollections(
   final hasReservation = data['reservation_id'] != null;
   final hasTrip = data['trip_id'] != null;
   final hasAnnouncement = data['announcement_id'] != null;
+  final hasMemories = data['type'] == 'trip_memories';
   if (role == SessionState.traveler) {
     if (hasReservation) {
       collections.addAll([
@@ -61,6 +62,7 @@ Set<String> pushAffectedCollections(
       ]);
     }
     if (hasAnnouncement) collections.add('traveler_announcements');
+    if (hasMemories) collections.add('traveler_reservations');
   } else if (role == SessionState.agency) {
     if (hasReservation) {
       collections.addAll([
@@ -768,6 +770,8 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
             ? '/agency/trips/$tripId'
             : '/agency/alerts',
       );
+    } else if (data['type'] == 'trip_memories' && tripId != null) {
+      router.go('/traveler/trips/$tripId/memories');
     } else if (announcementId != null && tripId != null) {
       router.go('/traveler/trips/$tripId/announcements/$announcementId');
     } else if (reservationId != null) {

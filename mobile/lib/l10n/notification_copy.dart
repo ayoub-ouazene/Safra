@@ -12,6 +12,9 @@ String localizedNotificationTitle(
   String title,
 ) {
   if (type == 'trip_announcement' || type.isEmpty) return title;
+  if (type == 'trip_memories') {
+    return AppLocalizations.of(context)?.memoriesTitle ?? title;
+  }
   return translateUi(context, title);
 }
 
@@ -22,6 +25,12 @@ String localizedNotificationBody(
 ) {
   final l10n = AppLocalizations.of(context);
   if (l10n == null) return body;
+  if (type == 'trip_memories') {
+    final match = RegExp(r'^(.+) shared photos from (.+)\.$').firstMatch(body);
+    if (match != null && l10n.localeName != 'en') {
+      return l10n.memoriesNotificationBody(match.group(1)!, match.group(2)!);
+    }
+  }
   if (type == 'reservation_submitted') {
     final legacy = RegExp(r'^([A-Z0-9]+) was submitted for (.+)\.$')
         .firstMatch(body);

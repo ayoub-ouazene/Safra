@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     cloudinary_secure: bool = True
     cloudinary_upload_folder: str = "safra"
     firebase_service_account_json: str = ""
+    google_drive_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     cron_secret: str = ""
     brevo_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     brevo_sender_email: str = ""
