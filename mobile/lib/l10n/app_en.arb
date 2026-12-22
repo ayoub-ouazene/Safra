@@ -1,4 +1,12 @@
 {
+  "calendarAdd": "Add to Google Calendar",
+  "calendarConnect": "Connect to Safra to verify your reservation before opening Google Calendar.",
+  "calendarVerifyFailed": "Safra couldn’t verify this reservation. Try again.",
+  "calendarNoLongerConfirmed": "Only confirmed reservations can be added to Google Calendar.",
+  "calendarInvalidTrip": "This trip needs a valid departure and return time for Google Calendar.",
+  "calendarLaunchFailed": "Google Calendar couldn’t be opened. Check that a browser is available and try again.",
+  "calendarTripDetails": "Latest trip details on Safra\n{url}",
+  "@calendarTripDetails": {"placeholders": {"url": {"type": "String"}}},
   "profilePhotoAdd": "Add photo",
   "profilePhotoChange": "Change photo",
   "profilePhotoCamera": "Take a photo",

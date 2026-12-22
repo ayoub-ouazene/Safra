@@ -10,6 +10,34 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get calendarAdd => 'Ajouter à Google Agenda';
+
+  @override
+  String get calendarConnect =>
+      'Connectez-vous à Safra pour vérifier votre réservation avant d’ouvrir Google Agenda.';
+
+  @override
+  String get calendarVerifyFailed =>
+      'Safra n’a pas pu vérifier cette réservation. Réessayez.';
+
+  @override
+  String get calendarNoLongerConfirmed =>
+      'Seules les réservations confirmées peuvent être ajoutées à Google Agenda.';
+
+  @override
+  String get calendarInvalidTrip =>
+      'Des dates et heures de départ et de retour valides sont nécessaires pour Google Agenda.';
+
+  @override
+  String get calendarLaunchFailed =>
+      'Impossible d’ouvrir Google Agenda. Vérifiez qu’un navigateur est disponible, puis réessayez.';
+
+  @override
+  String calendarTripDetails(String url) {
+    return 'Informations à jour sur le voyage dans Safra\n$url';
+  }
+
+  @override
   String get profilePhotoAdd => 'Ajouter une photo';
 
   @override

@@ -33,6 +33,7 @@ dependencies:
   qr_flutter: 4.1.0
   mobile_scanner: 7.5.1
   share_plus: 13.3.1
+  url_launcher: 6.3.3
   gal: 3.0.2
   image_picker: 1.2.4
   image_picker_android: 0.8.13+25

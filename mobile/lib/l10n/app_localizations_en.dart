@@ -10,6 +10,34 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get calendarAdd => 'Add to Google Calendar';
+
+  @override
+  String get calendarConnect =>
+      'Connect to Safra to verify your reservation before opening Google Calendar.';
+
+  @override
+  String get calendarVerifyFailed =>
+      'Safra couldn’t verify this reservation. Try again.';
+
+  @override
+  String get calendarNoLongerConfirmed =>
+      'Only confirmed reservations can be added to Google Calendar.';
+
+  @override
+  String get calendarInvalidTrip =>
+      'This trip needs a valid departure and return time for Google Calendar.';
+
+  @override
+  String get calendarLaunchFailed =>
+      'Google Calendar couldn’t be opened. Check that a browser is available and try again.';
+
+  @override
+  String calendarTripDetails(String url) {
+    return 'Latest trip details on Safra\n$url';
+  }
+
+  @override
   String get profilePhotoAdd => 'Add photo';
 
   @override

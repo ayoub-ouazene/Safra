@@ -1,4 +1,11 @@
 {
+  "calendarAdd": "Ajouter à Google Agenda",
+  "calendarConnect": "Connectez-vous à Safra pour vérifier votre réservation avant d’ouvrir Google Agenda.",
+  "calendarVerifyFailed": "Safra n’a pas pu vérifier cette réservation. Réessayez.",
+  "calendarNoLongerConfirmed": "Seules les réservations confirmées peuvent être ajoutées à Google Agenda.",
+  "calendarInvalidTrip": "Des dates et heures de départ et de retour valides sont nécessaires pour Google Agenda.",
+  "calendarLaunchFailed": "Impossible d’ouvrir Google Agenda. Vérifiez qu’un navigateur est disponible, puis réessayez.",
+  "calendarTripDetails": "Informations à jour sur le voyage dans Safra\n{url}",
   "profilePhotoAdd": "Ajouter une photo",
   "profilePhotoChange": "Changer la photo",
   "profilePhotoCamera": "Prendre une photo",
