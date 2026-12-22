@@ -4,6 +4,7 @@ import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_status_badge.dart';
+import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/trip_models.dart';
 import '../../l10n/formatters.dart';
@@ -14,20 +15,16 @@ List<Widget> tripListingSections(
   BuildContext context,
   Trip trip, {
   Widget? afterDescription,
+  bool cachePublicCover = true,
 }) => [
   SafraSurfaceCard(
     padding: EdgeInsets.zero,
     child: ClipRRect(
       borderRadius: SafraShapes.cardRadius,
-      child: trip.media.where((item) => item.isCover).isNotEmpty
-          ? Image.network(
-              trip.media.firstWhere((item) => item.isCover).url,
-              height: 220,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const _TripImagePlaceholder(),
-            )
-          : const _TripImagePlaceholder(),
+      child: _TripListingCover(
+        url: trip.media.where((item) => item.isCover).firstOrNull?.url,
+        cachePublicCover: cachePublicCover,
+      ),
     ),
   ),
   const SizedBox(height: 16),
@@ -105,6 +102,35 @@ List<Widget> tripBookingSummary(BuildContext context, Trip trip) => [
     style: SafraTypography.secondary,
   ),
 ];
+
+class _TripListingCover extends StatelessWidget {
+  const _TripListingCover({required this.url, required this.cachePublicCover});
+
+  final String? url;
+  final bool cachePublicCover;
+
+  @override
+  Widget build(BuildContext context) {
+    const placeholder = _TripImagePlaceholder();
+    if (cachePublicCover) {
+      return PublicTripCover(
+        url: url,
+        placeholder: placeholder,
+        height: 220,
+        width: double.infinity,
+      );
+    }
+    final imageUrl = url;
+    if (imageUrl == null || imageUrl.isEmpty) return placeholder;
+    return Image.network(
+      imageUrl,
+      height: 220,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder,
+    );
+  }
+}
 
 class _TripImagePlaceholder extends StatelessWidget {
   const _TripImagePlaceholder();

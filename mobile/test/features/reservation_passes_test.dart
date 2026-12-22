@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/core/network/connectivity_service.dart';
+import 'package:mobile/core/storage/trip_cover_cache.dart';
+import 'package:mobile/core/widgets/public_trip_cover.dart';
 import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/features/reservations/reservation_passes_page.dart';
 import 'package:mobile/features/reservations/reservation_details_page.dart';
@@ -123,6 +126,9 @@ void main() {
   testWidgets(
     'ticket details show facts without outbound actions or reference',
     (tester) async {
+      const coverUrl = 'https://res.cloudinary.com/test/image/upload/cover.jpg';
+      final imageClient = Dio();
+      addTearDown(imageClient.close);
       final details = ReservationDetails(
         id: 'reservation',
         referenceCode: 'S-SECRET',
@@ -132,7 +138,7 @@ void main() {
         trip: ReservationTripSummary(
           id: 'trip',
           title: 'Algiers journey',
-          coverImageUrl: 'https://example.com/cover.jpg',
+          coverImageUrl: coverUrl,
           destinationCity: 'Adrar',
           startsAt: DateTime.utc(2027, 1, 1),
           endsAt: DateTime.utc(2027, 1, 3),
@@ -143,6 +149,12 @@ void main() {
         ProviderScope(
           overrides: [
             ...offlineTestOverrides(),
+            connectionStatusProvider.overrideWith(
+              (_) => SafraConnection.offline,
+            ),
+            tripCoverCacheProvider.overrideWithValue(
+              TripCoverCache(client: imageClient, store: null),
+            ),
             reservationDetailsProvider('reservation')
                 .overrideWith((ref) async => details),
             tripDetailsProvider('trip').overrideWith((ref) async => null),
@@ -157,11 +169,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Algiers journey'), findsOneWidget);
-      final cover = tester.widget<Image>(find.byType(Image).first);
-      expect(
-        (cover.image as NetworkImage).url,
-        'https://example.com/cover.jpg',
-      );
+      final cover = tester.widget<PublicTripCover>(find.byType(PublicTripCover));
+      expect(cover.url, coverUrl);
       expect(find.text('S-SECRET'), findsNothing);
       expect(find.text('Booking reference'), findsNothing);
       expect(find.text('View trip tickets'), findsNothing);

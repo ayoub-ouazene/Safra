@@ -477,12 +477,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               ..._items.map(
                 (result) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: RemoteTripCard(
-                    result: result,
-                    offline: ref
-                        .read(connectivityServiceProvider)
-                        .showingSavedData,
-                  ),
+                  child: RemoteTripCard(result: result),
                 ),
               ),
               if (_loadingMore)

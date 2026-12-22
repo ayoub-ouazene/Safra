@@ -27,6 +27,7 @@ import '../../providers/offline_cache_providers.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/widgets/offline_banner.dart';
+import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/last_synced_label.dart';
 import '../../app/startup_splash.dart';
 import '../announcements/trip_announcements_page.dart';
@@ -181,12 +182,11 @@ class _ReservationContent extends ConsumerWidget {
               if (coverUrl != null && coverUrl.isNotEmpty) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    coverUrl,
+                  child: PublicTripCover(
+                    url: coverUrl,
                     height: 180,
                     width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
+                    placeholder: Container(
                       height: 180,
                       color: SafraColors.sage,
                       alignment: Alignment.center,

@@ -15,7 +15,7 @@ For each cacheable feature:
    If an interface exists but the backend is known to be unavailable, show saved data immediately and retry in the background, at most once per scope every 30 seconds. An uncached screen can still make a real request; a failed health probe is advisory.
 3. Replace the local snapshot atomically after a successful, validated response. If SQLite fails, the live response remains usable.
 4. On a failed refresh, retain the last valid snapshot and show the connection/stale state. Authentication, authorization, and removed-resource errors (401/403/404/410) do not fall back to that resource's cache.
-5. Show last-sync timestamps on the main cached trip, reservation, announcement and notification views only when the saved snapshot passes the same DTO validation used to read it. An invalid or incompatible snapshot has no visible sync label. Photos are URL metadata; downloading image bytes is not part of the SQLite cache.
+5. Show last-sync timestamps on the main cached trip, reservation, announcement and notification views only when the saved snapshot passes the same DTO validation used to read it. An invalid or incompatible snapshot has no visible sync label. SQLite stores cover URL metadata. On native Flutter platforms, a separate app-private cache stores public trip cover bytes for Explore, search and trip detail surfaces. [Trip cover cache policy and verification](issue-67-offline-trip-images-report.md)
 
 Flutter's official offline-first guidance describes repositories as the single source of truth combining local and remote sources; follow that pattern.
 

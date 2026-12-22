@@ -82,13 +82,7 @@ The age regressions use fixed dates to check Algeria's calendar rollover, birthd
 | Full Flutter suite | **266 passed**. |
 | Flutter static analysis | Zero warnings or errors. The installed SDK reports 117 informational deprecations for existing Material and Cupertino APIs. `flutter analyze --no-pub --no-fatal-infos` exits successfully. |
 
-## Screenshots
-
-Flutter widget renders at a 360 × 760 logical-pixel viewport using test entries. The Arabic view shows the right-to-left form with left-to-right email and phone values.
-
-| Traveler in English | Traveler in French | Agency in Arabic |
-| --- | --- | --- |
-| ![English Traveler registration with inline errors](safra-18/traveler-en.png) | ![French Traveler registration with inline errors](safra-18/traveler-fr.png) | ![Arabic Agency registration with inline errors](safra-18/agency-ar.png) |
+Widget verification at 360 ? 760 logical pixels covered English and French traveler registration and Arabic agency registration. In Arabic, the form reads right to left while email and phone values read left to right.
 
 ## Remaining verification
 
