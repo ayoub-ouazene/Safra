@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import get_current_user
 from app.db.models import User
 from app.db.session import get_db
-from app.modules.profiles.schemas import AgencyProfileResponse, AgencyProfileUpdate, IdentityResponse, TravelerProfileResponse, TravelerProfileUpdate
+from app.modules.profiles.schemas import AgencyProfileResponse, AgencyProfileUpdate, AgencyVerificationReminderUpdate, AgencyVerificationStatusResponse, AgencyVerificationSubmissionRequest, IdentityResponse, TravelerProfileResponse, TravelerProfileUpdate
 from app.modules.profiles.service import get_agency_profile, get_identity, get_traveler_profile, update_agency_profile, update_traveler_profile
+from app.modules.profiles.verification_service import verification_status, submit_verification, set_reminder_dismissed
 
 router = APIRouter(tags=["profiles"])
 
@@ -40,10 +41,16 @@ def update_agency_profile_route(
     agency = update_agency_profile(db, user, payload)
     return {
         "agency_id": str(agency.id), "agency_name": agency.agency_name,
+        "owner_first_name_latin": agency.owner_first_name_latin,
+        "owner_last_name_latin": agency.owner_last_name_latin,
+        "owner_first_name_arabic": agency.owner_first_name_arabic,
+        "owner_last_name_arabic": agency.owner_last_name_arabic,
+        "owner_date_of_birth": agency.owner_date_of_birth,
         "contact_email": agency.contact_email, "contact_phone_e164": agency.contact_phone_e164,
         "wilaya_code": agency.wilaya_code, "city": agency.city, "address_text": agency.address_text,
         "description": agency.description, "website_url": agency.website_url,
         "verification_status": agency.verification_status,
+        "verification_reminders_dismissed": agency.verification_reminders_dismissed,
         "logo_asset_id": agency.logo_asset_id,
     }
 
@@ -54,6 +61,11 @@ def agency_profile_route(user: User = Depends(get_current_user), db: Session = D
     return {
         "agency_id": str(agency.id),
         "agency_name": agency.agency_name,
+        "owner_first_name_latin": agency.owner_first_name_latin,
+        "owner_last_name_latin": agency.owner_last_name_latin,
+        "owner_first_name_arabic": agency.owner_first_name_arabic,
+        "owner_last_name_arabic": agency.owner_last_name_arabic,
+        "owner_date_of_birth": agency.owner_date_of_birth,
         "contact_email": agency.contact_email,
         "contact_phone_e164": agency.contact_phone_e164,
         "wilaya_code": agency.wilaya_code,
@@ -62,5 +74,29 @@ def agency_profile_route(user: User = Depends(get_current_user), db: Session = D
         "description": agency.description,
         "website_url": agency.website_url,
         "verification_status": agency.verification_status,
+        "verification_reminders_dismissed": agency.verification_reminders_dismissed,
         "logo_asset_id": agency.logo_asset_id,
     }
+
+
+@router.get("/agency/me/verification", response_model=AgencyVerificationStatusResponse)
+def agency_verification_route(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return verification_status(db, user)
+
+
+@router.post("/agency/me/verification", response_model=AgencyVerificationStatusResponse)
+def submit_agency_verification_route(
+    payload: AgencyVerificationSubmissionRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return submit_verification(db, user, payload)
+
+
+@router.patch("/agency/me/verification/reminder", response_model=AgencyVerificationStatusResponse)
+def agency_verification_reminder_route(
+    payload: AgencyVerificationReminderUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return set_reminder_dismissed(db, user, payload.dismissed)

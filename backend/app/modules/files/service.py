@@ -210,9 +210,13 @@ class CloudinaryFileService:
             raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
         elif request.purpose == "agency_logo" and user.account_type != "agency_owner":
             raise AppError("FORBIDDEN", "Only agency owners can upload an agency logo.", status_code=403)
+        elif request.purpose == "agency_verification" and user.account_type != "agency_owner":
+            raise AppError("FORBIDDEN", "Only agency owners can upload verification documents.", status_code=403)
 
         timestamp = int(time.time())
         public_id = f"{request.purpose}/{user.id}/{request.idempotency_key}"
+        if request.purpose == "agency_verification" and request.mime_type == "application/pdf":
+            public_id += ".pdf"
         if request.purpose == "reservation_upload" and request.prevent_overwrite:
             public_id = self._document_key(user.id, request.field_id, request.idempotency_key, request.mime_type)
         folder = self.settings.cloudinary_upload_folder.strip("/")
@@ -227,7 +231,7 @@ class CloudinaryFileService:
             "type": delivery_type,
             **({"context": f"trip_id={request.trip_id}|field_id={request.field_id}"} if request.purpose == "reservation_upload" else {}),
         }
-        if request.purpose == "reservation_upload" and request.prevent_overwrite:
+        if (request.purpose == "reservation_upload" and request.prevent_overwrite) or request.purpose == "agency_verification":
             params["overwrite"] = "false"
         signature = cloudinary.utils.api_sign_request(params, self.settings.cloudinary_api_secret)
         return {
@@ -264,7 +268,7 @@ class CloudinaryFileService:
                 self._owned_trip(user.id, payload.trip_id)
             return existing
 
-        if payload.purpose == "reservation_upload":
+        if payload.purpose in {"reservation_upload", "agency_verification"}:
             self._verify_reservation_upload(payload)
 
         now = datetime.now(UTC)
@@ -348,7 +352,7 @@ class CloudinaryFileService:
             raise AppError("FILE_NOT_FOUND", "File was not found.", status_code=404)
         if (asset.visibility != "public" or asset.purpose == "reservation_upload") and not self._private_asset_authorized(user, asset):
             raise AppError("FILE_ACCESS_DENIED", "You are not allowed to access this file.", status_code=403)
-        if asset.purpose == "reservation_upload":
+        if asset.purpose in {"reservation_upload", "agency_verification"}:
             expires_at = int(time.time()) + PRIVATE_URL_TTL_SECONDS
             return {"file_id": asset.id, "url": self._document_url(asset.object_key, asset.mime_type, expires_at),
                     "expires_at": expires_at, "visibility": "private"}
@@ -447,12 +451,14 @@ class CloudinaryFileService:
             raise AppError("UPLOAD_AUTHORIZATION_INVALID", "The upload authorization timestamp is invalid.", status_code=409)
         if now_timestamp - payload.upload_timestamp > UPLOAD_TTL_SECONDS:
             raise AppError("UPLOAD_AUTHORIZATION_EXPIRED", "The upload authorization has expired.", status_code=409)
-        if payload.purpose not in {"trip_image", "reservation_upload", "traveler_avatar", "agency_logo"}:
+        if payload.purpose not in {"trip_image", "reservation_upload", "traveler_avatar", "agency_logo", "agency_verification"}:
             raise AppError("FILE_PURPOSE_INVALID", "This file purpose is not supported.", status_code=422)
         expected_resource_type = "image" if payload.mime_type.startswith("image/") else "raw"
         if payload.resource_type != expected_resource_type:
             raise AppError("FILE_RESOURCE_TYPE_INVALID", "The resource type does not match the file type.", status_code=422)
         expected_suffix = f"{payload.purpose}/{user.id}/{payload.idempotency_key}"
+        if payload.purpose == "agency_verification" and payload.mime_type == "application/pdf":
+            expected_suffix += ".pdf"
         folder = self.settings.cloudinary_upload_folder.strip("/")
         if payload.purpose == "reservation_upload" and payload.prevent_overwrite:
             expected_suffix = self._document_key(user.id, payload.field_id, payload.idempotency_key, payload.mime_type)
@@ -471,6 +477,8 @@ class CloudinaryFileService:
             raise AppError("FORBIDDEN", "Only travelers can upload an avatar.", status_code=403)
         elif payload.purpose == "agency_logo" and user.account_type != "agency_owner":
             raise AppError("FORBIDDEN", "Only agency owners can upload an agency logo.", status_code=403)
+        elif payload.purpose == "agency_verification" and user.account_type != "agency_owner":
+            raise AppError("FORBIDDEN", "Only agency owners can upload verification documents.", status_code=403)
 
         delivery_type = "upload" if payload.purpose == "trip_image" else "authenticated"
         signed_params = {
@@ -481,7 +489,7 @@ class CloudinaryFileService:
             "type": delivery_type,
             **({"context": f"trip_id={payload.trip_id}|field_id={payload.field_id}"} if payload.purpose == "reservation_upload" else {}),
         }
-        if payload.purpose == "reservation_upload" and payload.prevent_overwrite:
+        if (payload.purpose == "reservation_upload" and payload.prevent_overwrite) or payload.purpose == "agency_verification":
             signed_params["overwrite"] = "false"
         expected_signature = cloudinary.utils.api_sign_request(signed_params, self.settings.cloudinary_api_secret)
         if payload.signature != expected_signature:

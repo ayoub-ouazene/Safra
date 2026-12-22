@@ -50,6 +50,8 @@ RegistrationPassword = Annotated[str, Field(min_length=6, max_length=128)]
 class TravelerRegistrationDetails(BaseModel):
     first_name: ProfileName
     last_name: ProfileName
+    first_name_arabic: ProfileName | None = None
+    last_name_arabic: ProfileName | None = None
     phone_e164: AlgerianPhone
     date_of_birth: TravelerRegistrationBirthDate
     home_wilaya_code: ResidenceWilaya
@@ -78,6 +80,11 @@ class TravelerRegistration(TravelerRegistrationDetails):
 class AgencyRegistrationDetails(AgencyLocationDetails):
     agency_name: AgencyName
     contact_phone_e164: AgencyPhone
+    owner_first_name_latin: ProfileName | None = None
+    owner_last_name_latin: ProfileName | None = None
+    owner_first_name_arabic: ProfileName | None = None
+    owner_last_name_arabic: ProfileName | None = None
+    owner_date_of_birth: BirthDate | None = None
 
 
 class AgencyRegistration(AgencyRegistrationDetails):

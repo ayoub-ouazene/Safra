@@ -23,7 +23,7 @@ class FileAsset(Base):
     __tablename__ = "file_assets"
     __table_args__ = (
         CheckConstraint("size_bytes > 0", name="file_assets_size_positive"),
-        CheckConstraint("purpose IN ('traveler_avatar', 'agency_logo', 'trip_image', 'reservation_upload')", name="file_assets_purpose_check"),
+        CheckConstraint("purpose IN ('traveler_avatar', 'agency_logo', 'trip_image', 'reservation_upload', 'agency_verification')", name="file_assets_purpose_check"),
         CheckConstraint("visibility IN ('public', 'private')", name="file_assets_visibility_check"),
         CheckConstraint("asset_status IN ('active', 'blocked', 'deleted')", name="file_assets_status_check"),
         UniqueConstraint("storage_provider", "bucket_name", "object_key"),

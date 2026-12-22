@@ -29,7 +29,7 @@ class UploadAuthorizationRequest(BaseModel):
     @field_validator("purpose")
     @classmethod
     def validate_purpose(cls, value: str) -> str:
-        if value not in {"trip_image", "reservation_upload", "traveler_avatar", "agency_logo"}:
+        if value not in {"trip_image", "reservation_upload", "traveler_avatar", "agency_logo", "agency_verification"}:
             raise ValueError("File purpose is not supported")
         return value
 

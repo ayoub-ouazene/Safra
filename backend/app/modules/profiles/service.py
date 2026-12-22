@@ -42,7 +42,14 @@ def update_traveler_profile(db: Session, user: User, changes: TravelerProfileUpd
     profile = get_traveler_profile(db, user)
     data = changes.model_dump(exclude_unset=True)
     if "full_name" in data and data["full_name"] is not None:
-        profile.full_name = data["full_name"].strip()
+        updated_name = data["full_name"].strip()
+        if updated_name != profile.full_name:
+            # A later manual edit supersedes the names read from the ID.
+            profile.first_name_latin = None
+            profile.last_name_latin = None
+            profile.first_name_arabic = None
+            profile.last_name_arabic = None
+        profile.full_name = updated_name
     if "home_wilaya_code" in data:
         profile.home_wilaya_code = data["home_wilaya_code"]
     if "home_city" in data:

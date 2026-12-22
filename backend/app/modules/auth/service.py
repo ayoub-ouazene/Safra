@@ -159,6 +159,10 @@ def _create_account(
             TravelerProfile(
                 user_id=user.id,
                 full_name=details.full_name,
+                first_name_latin=details.first_name,
+                last_name_latin=details.last_name,
+                first_name_arabic=details.first_name_arabic,
+                last_name_arabic=details.last_name_arabic,
                 date_of_birth=details.date_of_birth,
                 home_wilaya_code=details.home_wilaya_code,
                 created_at=verified_at,
@@ -170,6 +174,11 @@ def _create_account(
             AgencyProfile(
                 id=uuid4(),
                 owner_user_id=user.id,
+                owner_first_name_latin=details.owner_first_name_latin,
+                owner_last_name_latin=details.owner_last_name_latin,
+                owner_first_name_arabic=details.owner_first_name_arabic,
+                owner_last_name_arabic=details.owner_last_name_arabic,
+                owner_date_of_birth=details.owner_date_of_birth,
                 agency_name=details.agency_name,
                 contact_phone_e164=details.contact_phone_e164,
                 contact_email=email,

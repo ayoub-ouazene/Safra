@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from app.core.config import get_settings
@@ -6,6 +6,7 @@ from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
 from app.db.models import AgencyProfile, Base, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
+from app.db.models_agency_verification import AgencyVerificationSubmission, AgencyVerificationDocument
 from app.main import app
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -16,7 +17,7 @@ from sqlalchemy.pool import StaticPool
 @pytest.fixture
 def client(monkeypatch):
     engine = create_engine("sqlite+pysqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine, tables=[User.__table__, FileAsset.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__])
+    Base.metadata.create_all(engine, tables=[User.__table__, FileAsset.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__, AgencyVerificationSubmission.__table__, AgencyVerificationDocument.__table__])
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
     def override_get_db():
@@ -32,6 +33,63 @@ def client(monkeypatch):
     app.dependency_overrides.clear()
     get_settings.cache_clear()
     engine.dispose()
+
+
+def test_agency_verification_submission_requires_owned_private_document(client) -> None:
+    agency = register_verified(client, "agency", json={
+        "email": "agency@example.com", "password": "A-strong-test-password-123!",
+        "agency_name": "Agency", "contact_phone_e164": "+213555123456",
+        "owner_first_name_latin": "Sample", "owner_last_name_latin": "Owner",
+        "owner_first_name_arabic": "مثال", "owner_last_name_arabic": "مالك",
+        "owner_date_of_birth": "1995-03-12",
+    }).json()
+    headers = {"Authorization": f"Bearer {agency['access_token']}"}
+    profile = client.get("/api/v1/agency/me", headers=headers).json()
+    assert profile["owner_first_name_arabic"] == "مثال"
+    assert profile["verification_status"] == "unverified"
+
+    missing = client.post("/api/v1/agency/me/verification", headers=headers, json={
+        "documents": [{"file_asset_id": str(uuid4()), "kind": "business_registration"}],
+    })
+    assert missing.status_code == 422
+
+    asset_id, public_id = uuid4(), uuid4()
+    user_id = UUID(client.get("/api/v1/me", headers=headers).json()["user_id"])
+    session_generator = app.dependency_overrides[get_db]()
+    db = next(session_generator)
+    try:
+        db.add(FileAsset(
+            id=asset_id, uploaded_by_user_id=user_id,
+            storage_provider="cloudinary", bucket_name="test", object_key=str(asset_id),
+            original_filename="business.pdf", mime_type="application/pdf", size_bytes=123,
+            purpose="agency_verification", visibility="private", asset_status="active",
+        ))
+        db.add(FileAsset(
+            id=public_id, uploaded_by_user_id=user_id,
+            storage_provider="cloudinary", bucket_name="test", object_key=str(public_id),
+            original_filename="public.pdf", mime_type="application/pdf", size_bytes=123,
+            purpose="agency_verification", visibility="public", asset_status="active",
+        ))
+        db.commit()
+    finally:
+        session_generator.close()
+
+    assert client.post("/api/v1/agency/me/verification", headers=headers, json={
+        "documents": [{"file_asset_id": str(public_id), "kind": "other"}],
+    }).status_code == 422
+
+    submitted = client.post("/api/v1/agency/me/verification", headers=headers, json={
+        "documents": [{"file_asset_id": str(asset_id), "kind": "business_registration"}],
+    })
+    assert submitted.status_code == 200
+    assert submitted.json()["status"] == "under_review"
+    assert client.get("/api/v1/agency/me", headers=headers).json()["verification_status"] == "under_review"
+    assert client.post("/api/v1/agency/me/verification", headers=headers, json={
+        "documents": [{"file_asset_id": str(asset_id), "kind": "business_registration"}],
+    }).status_code == 409
+    dismissed = client.patch("/api/v1/agency/me/verification/reminder", headers=headers, json={"dismissed": True})
+    assert dismissed.status_code == 200
+    assert dismissed.json()["reminders_dismissed"] is True
 
 
 def register_traveler(client) -> dict[str, str]:
