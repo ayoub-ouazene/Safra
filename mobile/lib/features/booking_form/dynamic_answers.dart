@@ -17,7 +17,10 @@ import 'registration_question_control.dart';
 String? normalizedFormPhone(String raw) {
   final value = raw.trim().replaceAll(RegExp(r'[ ()-]'), '');
   return normalizedAlgerianPhone(value) ??
-      (RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value) ? value : null);
+      (!value.startsWith('+213') &&
+              RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value)
+          ? value
+          : null);
 }
 
 String? formPhoneAnswer(String raw) {

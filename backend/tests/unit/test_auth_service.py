@@ -15,6 +15,8 @@ from app.db.models import (
     User,
     UserSession,
 )
+from app.db.models_files import FileAsset
+from app.main import app  # Load the complete model registry for isolated test runs.
 from app.modules.auth import service
 from app.modules.auth.google_identity import GoogleIdentity
 from app.modules.auth.schemas import (
@@ -35,6 +37,7 @@ def db_session():
         engine,
         tables=[
             User.__table__,
+            FileAsset.__table__,
             TravelerProfile.__table__,
             AgencyProfile.__table__,
             UserSession.__table__,
@@ -66,6 +69,22 @@ def test_register_traveler_creates_account_profile_and_session(db_session) -> No
     assert user.traveler_profile.full_name == "Test Traveler"
     assert len(user.sessions) == 1
     assert user.sessions[0].refresh_token_hash != result["refresh_token"]
+
+
+def test_traveler_name_keeps_the_script_entered_by_user(db_session) -> None:
+    create_verified_account(
+        db_session,
+        TravelerRegistration(
+            email="arabic-name@example.com",
+            password="test-password-123",
+            first_name="ليلى",
+            last_name="بن عمر",
+            phone_e164="0555123456",
+            date_of_birth="1998-03-12",
+            home_wilaya_code="16",
+        ),
+    )
+    assert db_session.query(TravelerProfile).one().full_name == "ليلى بن عمر"
 
 
 def test_register_agency_defaults_unverified(db_session) -> None:

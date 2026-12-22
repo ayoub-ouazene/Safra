@@ -15,7 +15,7 @@ class AuthLayout extends StatelessWidget {
     super.key,
     this.eyebrow,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.form,
     this.footer,
     this.headingIcon,
@@ -24,7 +24,7 @@ class AuthLayout extends StatelessWidget {
 
   final String? eyebrow;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget form;
   final Widget? footer;
   final IconData? headingIcon;
@@ -76,12 +76,9 @@ class AuthLayout extends StatelessWidget {
                         ],
                       ),
                       SizedBox(
-                        height: (constraints.maxHeight * .055).clamp(
-                          36.0,
-                          56.0,
-                        ),
+                        height: (constraints.maxHeight * .11).clamp(52.0, 96.0),
                       ),
-                      if (eyebrow != null)
+                      if (eyebrow != null) ...[
                         Align(
                           alignment: Alignment.center,
                           child: Container(
@@ -93,17 +90,31 @@ class AuthLayout extends StatelessWidget {
                               color: SafraColors.sage,
                               borderRadius: BorderRadius.circular(30),
                             ),
-                            child: LocalizedText(
-                              eyebrow!,
-                              style: SafraTypography.secondary.copyWith(
-                                color: SafraColors.primary,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: .2,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.explore_outlined,
+                                  size: 18,
+                                  color: SafraColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: LocalizedText(
+                                    eyebrow!,
+                                    style: SafraTypography.secondary.copyWith(
+                                      color: SafraColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: .2,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        )
-                      else if (headingIcon != null)
+                        ),
+                        const SizedBox(height: 18),
+                      ] else if (headingIcon != null) ...[
                         Align(
                           alignment: Alignment.center,
                           child: CircleAvatar(
@@ -116,7 +127,8 @@ class AuthLayout extends StatelessWidget {
                             ),
                           ),
                         ),
-                      const SizedBox(height: 18),
+                        const SizedBox(height: 18),
+                      ],
                       LocalizedText(
                         title,
                         textAlign: TextAlign.center,
@@ -126,15 +138,17 @@ class AuthLayout extends StatelessWidget {
                           color: SafraColors.ink,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      LocalizedText(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: SafraTypography.body.copyWith(
-                          color: SafraColors.muted,
-                          height: 1.45,
+                      if (subtitle != null && subtitle!.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        LocalizedText(
+                          subtitle!,
+                          textAlign: TextAlign.center,
+                          style: SafraTypography.body.copyWith(
+                            color: SafraColors.muted,
+                            height: 1.45,
+                          ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: 28),
                       Material(
                         color: SafraColors.surface,

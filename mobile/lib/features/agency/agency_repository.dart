@@ -35,6 +35,21 @@ class AgencyRepository {
     return AgencyProfile.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<void> submitVerification(List<Map<String, String>> documents) async {
+    cache?.guardMutation();
+    await _client.post('/agency/me/verification', data: {'documents': documents});
+    await cache?.invalidateCollections(['agency_profile']);
+  }
+
+  Future<void> dismissVerificationReminder() async {
+    cache?.guardMutation();
+    await _client.patch(
+      '/agency/me/verification/reminder',
+      data: {'dismissed': true},
+    );
+    await cache?.invalidateCollections(['agency_profile']);
+  }
+
   Future<List<AgencyTrip>> fetchTrips() async {
     Future<dynamic> remote() async => (await _client.get('/agency/trips')).data;
     final payload = cache == null

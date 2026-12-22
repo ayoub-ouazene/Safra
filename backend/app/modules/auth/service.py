@@ -170,6 +170,11 @@ def _create_account(
             AgencyProfile(
                 id=uuid4(),
                 owner_user_id=user.id,
+                owner_first_name_latin=details.owner_first_name_latin,
+                owner_last_name_latin=details.owner_last_name_latin,
+                owner_first_name_arabic=details.owner_first_name_arabic,
+                owner_last_name_arabic=details.owner_last_name_arabic,
+                owner_date_of_birth=details.owner_date_of_birth,
                 agency_name=details.agency_name,
                 contact_phone_e164=details.contact_phone_e164,
                 contact_email=email,

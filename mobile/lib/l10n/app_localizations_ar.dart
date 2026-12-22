@@ -3051,4 +3051,153 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkinUseRoster => 'استخدام قائمة الحضور';
+
+  @override
+  String get idScanTitle => 'مسح بطاقة التعريف';
+
+  @override
+  String get idScanFront => 'امسح الوجه الأمامي للبطاقة';
+
+  @override
+  String get idScanBack => 'امسح الآن الوجه الخلفي';
+
+  @override
+  String get idScanGuide =>
+      'ضع البطاقة كاملة داخل الإطار، وتجنب اللمعان وثبّت هاتفك.';
+
+  @override
+  String get idScanOpeningCamera => 'جارٍ فتح الكاميرا…';
+
+  @override
+  String get idScanCameraUnavailable =>
+      'الكاميرا غير متاحة. اسمح بالوصول إليها من إعدادات الهاتف ثم حاول مجددًا.';
+
+  @override
+  String get idScanReading => 'جارٍ قراءة البطاقة على هذا الجهاز…';
+
+  @override
+  String get idScanCapture => 'التقاط صورة البطاقة';
+
+  @override
+  String get idScanRescan => 'إعادة المسح';
+
+  @override
+  String get idScanStartOver => 'البدء من جديد';
+
+  @override
+  String get idScanWrongDocument =>
+      'لا تبدو هذه بطاقة تعريف جزائرية. أعد مسح الوجهين.';
+
+  @override
+  String get idScanExpired =>
+      'انتهت صلاحية بطاقة التعريف. يلزم استعمال بطاقة سارية المفعول.';
+
+  @override
+  String get idScanInvalidDate =>
+      'تعذر التحقق من تاريخ الميلاد. أعد مسح البطاقة.';
+
+  @override
+  String get idScanUnreadable =>
+      'تعذرت قراءة بعض البيانات. حسّن الإضاءة وأعد مسح الوجهين.';
+
+  @override
+  String get idScanRegister => 'مسح بطاقة التعريف';
+
+  @override
+  String get idScanOwner => 'مسح بطاقة صاحب الوكالة';
+
+  @override
+  String get idScanPrivacy =>
+      'تبقى صور البطاقة على هذا الجهاز وتُحذف بعد القراءة.';
+
+  @override
+  String get idScanNames => 'الاسم المقروء من البطاقة';
+
+  @override
+  String get idScanRequired => 'امسح بطاقة التعريف قبل إنشاء الحساب.';
+
+  @override
+  String get idScanContinue => 'المتابعة إلى بيانات صاحب الوكالة';
+
+  @override
+  String get idScanBackToAgency => 'العودة إلى بيانات الوكالة';
+
+  @override
+  String get agencyVerificationTitle => 'توثيق الوكالة';
+
+  @override
+  String get agencyOwnerDetails => 'صاحب الوكالة';
+
+  @override
+  String get agencyVerificationVerified => 'وكالتك موثّقة.';
+
+  @override
+  String get agencyVerificationPending =>
+      'مستنداتك قيد المراجعة. سنحدّث الحالة بعد الانتهاء منها.';
+
+  @override
+  String get agencyVerificationRejected =>
+      'تحتاج المستندات إلى تعديل. أضف مستندات جديدة لطلب مراجعة أخرى.';
+
+  @override
+  String get agencyVerificationUnverified =>
+      'يمكنك نشر الرحلات، لكن سيظهر للمسافرين أن وكالتك غير موثّقة.';
+
+  @override
+  String get agencyVerificationDocumentType => 'نوع المستند';
+
+  @override
+  String get agencyVerificationBusinessRegistration => 'السجل التجاري';
+
+  @override
+  String get agencyVerificationOperatingLicense => 'رخصة ممارسة النشاط';
+
+  @override
+  String get agencyVerificationOther => 'مستند داعم آخر';
+
+  @override
+  String get agencyVerificationAddDocument => 'إضافة مستند';
+
+  @override
+  String get agencyVerificationDontRemind => 'لا تذكرني مرة أخرى';
+
+  @override
+  String get agencyVerificationRemoveDocument => 'إزالة المستند';
+
+  @override
+  String get agencyVerificationSubmit => 'إرسال للمراجعة';
+
+  @override
+  String get agencyVerificationFileInvalid =>
+      'اختر ملف PDF أو صورة لا تتجاوز 10 ميغابايت.';
+
+  @override
+  String get agencyVerificationUploadFailed =>
+      'تعذر رفع المستند. تحقق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get agencyVerificationSubmitFailed =>
+      'تعذر إرسال المستندات. حاول مجددًا.';
+
+  @override
+  String get agencyVerificationDocumentInvalid =>
+      'هذا المستند لم يعد متاحًا. أزله وارفعه من جديد.';
+
+  @override
+  String get registrationAccountTypeTitle => 'اختر نوع الحساب';
+
+  @override
+  String get registrationTravelerDetails => 'بيانات المسافر';
+
+  @override
+  String get registrationAgencyDetails => 'بيانات الوكالة';
+
+  @override
+  String get registrationAgencyOwner => 'صاحب الوكالة';
+
+  @override
+  String get idScanSectionTitle => 'بطاقة التعريف';
+
+  @override
+  String get idScanAction => 'مسح البطاقة';
 }

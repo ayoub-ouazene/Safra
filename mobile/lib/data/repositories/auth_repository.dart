@@ -67,6 +67,11 @@ class AuthRepository {
     required String email,
     required String password,
     required String agencyName,
+    String? ownerFirstNameLatin,
+    String? ownerLastNameLatin,
+    String? ownerFirstNameArabic,
+    String? ownerLastNameArabic,
+    String? ownerDateOfBirth,
     required String contactPhoneE164,
     String? wilayaCode,
     String? city,
@@ -78,6 +83,14 @@ class AuthRepository {
     'email': email,
     'password': password,
     'agency_name': agencyName,
+    if (ownerFirstNameLatin != null)
+      'owner_first_name_latin': ownerFirstNameLatin,
+    if (ownerLastNameLatin != null) 'owner_last_name_latin': ownerLastNameLatin,
+    if (ownerFirstNameArabic != null)
+      'owner_first_name_arabic': ownerFirstNameArabic,
+    if (ownerLastNameArabic != null)
+      'owner_last_name_arabic': ownerLastNameArabic,
+    if (ownerDateOfBirth != null) 'owner_date_of_birth': ownerDateOfBirth,
     'contact_phone_e164': contactPhoneE164,
     'wilaya_code': ?wilayaCode,
     if (city?.isNotEmpty == true) 'city': city!,
@@ -261,6 +274,11 @@ class AuthRepository {
     required String idToken,
     required AuthAttempt attempt,
     required String agencyName,
+    String? ownerFirstNameLatin,
+    String? ownerLastNameLatin,
+    String? ownerFirstNameArabic,
+    String? ownerLastNameArabic,
+    String? ownerDateOfBirth,
     required String contactPhoneE164,
     String? wilayaCode,
     String? city,
@@ -270,6 +288,14 @@ class AuthRepository {
   }) => _authenticate('/auth/google/register/agency', {
     'id_token': idToken,
     'agency_name': agencyName,
+    if (ownerFirstNameLatin != null)
+      'owner_first_name_latin': ownerFirstNameLatin,
+    if (ownerLastNameLatin != null) 'owner_last_name_latin': ownerLastNameLatin,
+    if (ownerFirstNameArabic != null)
+      'owner_first_name_arabic': ownerFirstNameArabic,
+    if (ownerLastNameArabic != null)
+      'owner_last_name_arabic': ownerLastNameArabic,
+    if (ownerDateOfBirth != null) 'owner_date_of_birth': ownerDateOfBirth,
     'contact_phone_e164': contactPhoneE164,
     'wilaya_code': ?wilayaCode,
     if (city?.isNotEmpty == true) 'city': city!,

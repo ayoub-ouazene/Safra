@@ -78,6 +78,11 @@ class TravelerRegistration(TravelerRegistrationDetails):
 class AgencyRegistrationDetails(AgencyLocationDetails):
     agency_name: AgencyName
     contact_phone_e164: AgencyPhone
+    owner_first_name_latin: ProfileName | None = None
+    owner_last_name_latin: ProfileName | None = None
+    owner_first_name_arabic: ProfileName | None = None
+    owner_last_name_arabic: ProfileName | None = None
+    owner_date_of_birth: BirthDate | None = None
 
 
 class AgencyRegistration(AgencyRegistrationDetails):

@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from app.modules.profiles.validation import (
@@ -110,6 +110,11 @@ class AgencyProfileUpdate(AgencyLocationDetails):
 class AgencyProfileResponse(BaseModel):
     agency_id: str
     agency_name: str
+    owner_first_name_latin: str | None = None
+    owner_last_name_latin: str | None = None
+    owner_first_name_arabic: str | None = None
+    owner_last_name_arabic: str | None = None
+    owner_date_of_birth: date | None = None
     contact_email: str | None = None
     contact_phone_e164: str
     wilaya_code: str | None = None
@@ -118,4 +123,27 @@ class AgencyProfileResponse(BaseModel):
     description: str | None = None
     website_url: str | None = None
     verification_status: str
+    verification_reminders_dismissed: bool = False
     logo_asset_id: UUID | None = None
+
+
+class AgencyVerificationDocumentInput(BaseModel):
+    file_asset_id: UUID
+    kind: Literal["business_registration", "operating_license", "other"]
+
+
+class AgencyVerificationSubmissionRequest(BaseModel):
+    documents: list[AgencyVerificationDocumentInput] = Field(min_length=1, max_length=5)
+    model_config = ConfigDict(extra="forbid")
+
+
+class AgencyVerificationReminderUpdate(BaseModel):
+    dismissed: bool
+    model_config = ConfigDict(extra="forbid")
+
+
+class AgencyVerificationStatusResponse(BaseModel):
+    status: str
+    reminders_dismissed: bool
+    submitted_at: str | None = None
+    review_note: str | None = None

@@ -205,9 +205,7 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-    eyebrow: 'DISCOVER ALGERIA TOGETHER',
-    title: 'Join the journey',
-    subtitle: 'Create your traveler account to discover trips and keep every request in one place.',
+    title: context.l10n.registrationTravelerDetails,
     form: Form(
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteractionIfError,
@@ -386,19 +384,9 @@ class _RegisterTravelerPageState extends ConsumerState<RegisterTravelerPage> {
         ],
       ),
     ),
-    footer: Column(
-      children: [
-        TextButton(
-          onPressed: () => context.go('/auth-method?mode=signin'),
-          child: const LocalizedText('Already have an account? Sign in'),
-        ),
-        TextButton(
-          onPressed: () => context.canPop()
-              ? context.pop()
-              : context.go('/register', extra: widget.google),
-          child: const LocalizedText('Choose a different account type'),
-        ),
-      ],
+    footer: TextButton(
+      onPressed: () => context.go('/auth-method?mode=signin'),
+      child: const LocalizedText('Already have an account? Sign in'),
     ),
   );
 }

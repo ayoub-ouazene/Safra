@@ -65,6 +65,12 @@ def test_traveler_register_login_refresh_and_logout(client, traveler_payload) ->
     assert authenticated.status_code == 200
     assert authenticated.json()["account_type"] == "traveler"
 
+    profile = client.get("/api/v1/me/traveler-profile", headers={"Authorization": f"Bearer {tokens['access_token']}"})
+    assert profile.status_code == 200
+    assert profile.json()["full_name"] == "Test Traveler"
+    assert "first_name_arabic" not in profile.json()
+    assert "first_name_latin" not in profile.json()
+
     login_response = client.post("/api/v1/auth/login", json={"email": "TRAVELER@example.com", "password": traveler_payload["password"]})
     assert login_response.status_code == 200
     old_refresh = login_response.json()["refresh_token"]
@@ -102,6 +108,9 @@ def test_google_registration_then_sign_in_uses_existing_safra_session(client, mo
     })
     assert registered.status_code == 201
     assert registered.json()["account_type"] == "traveler"
+    profile = client.get("/api/v1/me/traveler-profile", headers={"Authorization": f"Bearer {registered.json()['access_token']}"})
+    assert profile.status_code == 200
+    assert profile.json()["full_name"] == "Google Traveler"
     logged_in = client.post("/api/v1/auth/google", json={"id_token": "verified-token-placeholder"})
     assert logged_in.status_code == 200
     session = client.get("/api/v1/auth/session", headers={"Authorization": f"Bearer {logged_in.json()['access_token']}"})

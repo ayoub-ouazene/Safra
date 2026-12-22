@@ -19,7 +19,7 @@ String? normalizedAlgerianPhone(String raw) {
   } else if (value.startsWith('0')) {
     value = '+213${value.substring(1)}';
   }
-  return RegExp(r'^\+213(?:[1-4][0-9]{7}|[5-79][0-9]{8})$').hasMatch(value)
+  return RegExp(r'^\+213(?:[1-4][0-9]{7}|[5-7][0-9]{8})$').hasMatch(value)
       ? value
       : null;
 }
@@ -47,6 +47,7 @@ class TravelerContactFields extends ConsumerWidget {
     this.requiredFields = true,
     this.requirePhone = false,
     this.enabled = true,
+    this.birthDateEnabled = true,
     this.phoneError,
     this.birthDateError,
     this.wilayaError,
@@ -62,6 +63,7 @@ class TravelerContactFields extends ConsumerWidget {
   final bool requiredFields;
   final bool requirePhone;
   final bool enabled;
+  final bool birthDateEnabled;
   final String? phoneError;
   final String? birthDateError;
   final String? wilayaError;
@@ -112,6 +114,7 @@ class TravelerContactFields extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         FormField<DateTime>(
+          key: ValueKey(birthDate?.millisecondsSinceEpoch),
           initialValue: birthDate,
           validator: (date) {
             if (!requiredFields) return null;
@@ -126,7 +129,7 @@ class TravelerContactFields extends ConsumerWidget {
             return null;
           },
           builder: (field) => InkWell(
-            onTap: !enabled
+            onTap: !enabled || !birthDateEnabled
                 ? null
                 : () async {
                     final today = _algeriaToday(clock());

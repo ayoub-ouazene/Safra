@@ -13,7 +13,7 @@ def normalize_phone(value: str) -> str:
         number = "+" + number[2:]
     elif number.startswith("0"):
         number = "+213" + number[1:]
-    if not re.fullmatch(r"\+213(?:[1-4][0-9]{7}|[5-79][0-9]{8})", number):
+    if not re.fullmatch(r"\+213(?:[1-4][0-9]{7}|[5-7][0-9]{8})", number):
         raise ValueError("Enter a valid Algerian phone number")
     return number
 

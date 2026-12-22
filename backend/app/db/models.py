@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -92,6 +93,11 @@ class AgencyProfile(Base):
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
     owner_user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, unique=True)
+    owner_first_name_latin: Mapped[str | None] = mapped_column(String(160))
+    owner_last_name_latin: Mapped[str | None] = mapped_column(String(160))
+    owner_first_name_arabic: Mapped[str | None] = mapped_column(String(160))
+    owner_last_name_arabic: Mapped[str | None] = mapped_column(String(160))
+    owner_date_of_birth: Mapped[date | None] = mapped_column(Date)
     agency_name: Mapped[str] = mapped_column(String(180), nullable=False)
     contact_email: Mapped[str | None] = mapped_column(String(254))
     contact_phone_e164: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -103,6 +109,7 @@ class AgencyProfile(Base):
     logo_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("file_assets.id", ondelete="SET NULL"))
     verification_status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="unverified")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verification_reminders_dismissed: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 

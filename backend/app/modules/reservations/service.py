@@ -647,7 +647,10 @@ class ReservationService:
             if valid and kind == "email":
                 valid = re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value) is not None
             elif valid and kind == "phone":
-                valid = re.fullmatch(r"(?:0(?:[1-4][0-9]{7}|[5-79][0-9]{8})|\+[1-9][0-9]{7,14})", value) is not None
+                valid = re.fullmatch(
+                    r"(?:0(?:[1-4][0-9]{7}|[5-7][0-9]{8})|\+213(?:[1-4][0-9]{7}|[5-7][0-9]{8})|\+(?!213)[1-9][0-9]{7,14})",
+                    value,
+                ) is not None
             elif valid and kind == "date":
                 try:
                     date.fromisoformat(value)

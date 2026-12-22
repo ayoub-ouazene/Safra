@@ -3044,4 +3044,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkinUseRoster => 'Use attendance list';
+
+  @override
+  String get idScanTitle => 'Scan ID card';
+
+  @override
+  String get idScanFront => 'Scan the front of your ID';
+
+  @override
+  String get idScanBack => 'Now scan the back';
+
+  @override
+  String get idScanGuide =>
+      'Place the whole card inside the frame. Avoid glare and hold your phone steady.';
+
+  @override
+  String get idScanOpeningCamera => 'Opening camera…';
+
+  @override
+  String get idScanCameraUnavailable =>
+      'Camera unavailable. Allow camera access in device settings and try again.';
+
+  @override
+  String get idScanReading => 'Reading your card on this device…';
+
+  @override
+  String get idScanCapture => 'Capture card';
+
+  @override
+  String get idScanRescan => 'Scan again';
+
+  @override
+  String get idScanStartOver => 'Start over';
+
+  @override
+  String get idScanWrongDocument =>
+      'This does not appear to be an Algerian ID card. Scan both sides again.';
+
+  @override
+  String get idScanExpired =>
+      'This ID card has expired. A valid card is required.';
+
+  @override
+  String get idScanInvalidDate =>
+      'The birth date could not be checked. Scan the card again.';
+
+  @override
+  String get idScanUnreadable =>
+      'Some details could not be read. Check the light and scan both sides again.';
+
+  @override
+  String get idScanRegister => 'Scan your ID card';
+
+  @override
+  String get idScanOwner => 'Scan the agency owner\'s ID';
+
+  @override
+  String get idScanPrivacy =>
+      'Your card photos stay on this device and are deleted after scanning.';
+
+  @override
+  String get idScanNames => 'Name read from ID';
+
+  @override
+  String get idScanRequired =>
+      'Scan your ID card before creating your account.';
+
+  @override
+  String get idScanContinue => 'Continue to owner details';
+
+  @override
+  String get idScanBackToAgency => 'Back to agency details';
+
+  @override
+  String get agencyVerificationTitle => 'Verify your agency';
+
+  @override
+  String get agencyOwnerDetails => 'Agency owner';
+
+  @override
+  String get agencyVerificationVerified => 'Your agency is verified.';
+
+  @override
+  String get agencyVerificationPending =>
+      'Your documents are under review. We will update this status after the review.';
+
+  @override
+  String get agencyVerificationRejected =>
+      'Your documents need changes. Upload new documents to request another review.';
+
+  @override
+  String get agencyVerificationUnverified =>
+      'Your trips can be published, but travelers will see that your agency is unverified.';
+
+  @override
+  String get agencyVerificationDocumentType => 'Document type';
+
+  @override
+  String get agencyVerificationBusinessRegistration => 'Business registration';
+
+  @override
+  String get agencyVerificationOperatingLicense => 'Operating license';
+
+  @override
+  String get agencyVerificationOther => 'Other supporting document';
+
+  @override
+  String get agencyVerificationAddDocument => 'Add a document';
+
+  @override
+  String get agencyVerificationDontRemind => 'Don\'t remind me again';
+
+  @override
+  String get agencyVerificationRemoveDocument => 'Remove document';
+
+  @override
+  String get agencyVerificationSubmit => 'Submit for review';
+
+  @override
+  String get agencyVerificationFileInvalid =>
+      'Choose a PDF or image of at most 10 MB.';
+
+  @override
+  String get agencyVerificationUploadFailed =>
+      'Could not upload the document. Check your connection and try again.';
+
+  @override
+  String get agencyVerificationSubmitFailed =>
+      'Could not submit your documents. Try again.';
+
+  @override
+  String get agencyVerificationDocumentInvalid =>
+      'This document is no longer available. Remove it and upload it again.';
+
+  @override
+  String get registrationAccountTypeTitle => 'Choose an account type';
+
+  @override
+  String get registrationTravelerDetails => 'Traveler details';
+
+  @override
+  String get registrationAgencyDetails => 'Agency details';
+
+  @override
+  String get registrationAgencyOwner => 'Agency owner';
+
+  @override
+  String get idScanSectionTitle => 'ID card';
+
+  @override
+  String get idScanAction => 'Scan ID';
 }

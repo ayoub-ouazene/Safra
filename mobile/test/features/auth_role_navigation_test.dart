@@ -36,17 +36,16 @@ void main() {
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AuthMethodPage), findsOneWidget);
-    await tester.tap(find.text('Create an account with email'));
-    await tester.pumpAndSettle();
-
     expect(find.byType(AccountTypePage), findsOneWidget);
     expect(find.text('Traveler'), findsOneWidget);
     expect(find.text('Travel agency'), findsOneWidget);
 
     await tester.tap(find.text('Travel agency'));
     await tester.pumpAndSettle();
+    expect(find.byType(AuthMethodPage), findsOneWidget);
+    await tester.tap(find.text('Create an account with email'));
+    await tester.pumpAndSettle();
     expect(find.byType(RegisterAgencyPage), findsOneWidget);
-    expect(find.text('Create an agency account'), findsOneWidget);
+    expect(find.text('Agency details'), findsOneWidget);
   });
 }
