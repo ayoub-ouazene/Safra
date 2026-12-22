@@ -6,6 +6,7 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
 import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
 import '../auth/auth_atmosphere.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -18,6 +19,7 @@ class WelcomePage extends StatelessWidget {
       body: Stack(
         children: [
           const Positioned.fill(child: AuthAtmosphere()),
+          if (!reduceMotion) const Positioned.fill(child: _WelcomeMotion()),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -53,6 +55,11 @@ class WelcomePage extends StatelessWidget {
                         const Spacer(),
                         const SizedBox(height: 28),
                         ElevatedButton(
+                          onPressed: () => context.push('/guest'),
+                          child: Text(context.l10n.guestExploreTrips),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
                           onPressed: () => context.push('/register'),
                           child: const LocalizedText('Create an account'),
                         ),
@@ -76,6 +83,75 @@ class WelcomePage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WelcomeMotion extends StatefulWidget {
+  const _WelcomeMotion();
+
+  @override
+  State<_WelcomeMotion> createState() => _WelcomeMotionState();
+}
+
+class _WelcomeMotionState extends State<_WelcomeMotion>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _drift = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 7),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _drift.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _drift,
+        builder: (context, _) {
+          final progress = Curves.easeInOut.transform(_drift.value);
+          return Stack(
+            children: [
+              Align(
+                alignment: const Alignment(1.35, -.76),
+                child: Transform.translate(
+                  offset: Offset(-18 * progress, 14 * progress),
+                  child: Container(
+                    width: 178,
+                    height: 178,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: SafraColors.goldenYellow.withValues(alpha: .22),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Align(
+                alignment: const Alignment(-1.35, .62),
+                child: Transform.translate(
+                  offset: Offset(14 * progress, -18 * progress),
+                  child: Container(
+                    width: 126,
+                    height: 126,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: SafraColors.primary.withValues(alpha: .17),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class _WelcomeHero extends StatelessWidget {

@@ -1457,5 +1457,12 @@
   "billingCheckoutError": "تعذّر فتح صفحة الدفع. حاول مجددًا.",
   "billingStatusError": "تعذّر تحميل حالة الباقة. حاول مجددًا.",
   "billingExpiredNotificationTitle": "انتهت مدة سفرة برو",
-  "billingExpiredNotificationBody": "انتهت مدة برو. عادت وكالتك إلى الباقة العادية."
+  "billingExpiredNotificationBody": "انتهت مدة برو. عادت وكالتك إلى الباقة العادية.",
+  "guestExploreTrips": "استكشف الرحلات",
+  "guestBrowseHint": "تتصفّح الرحلات دون حساب",
+  "guestSignIn": "تسجيل الدخول",
+  "guestCreateAccount": "إنشاء حساب",
+  "guestJoinTitle": "هل ترغب في الانضمام إلى هذه الرحلة؟",
+  "guestJoinDescription": "سجّل الدخول أو أنشئ حسابًا لطلب مكانك في الرحلة.",
+  "guestTripUnavailable": "لم تعد هذه الرحلة متاحة. استكشف رحلات أخرى."
 }

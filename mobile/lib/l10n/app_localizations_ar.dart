@@ -3521,4 +3521,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get billingExpiredNotificationBody =>
       'انتهت مدة برو. عادت وكالتك إلى الباقة العادية.';
+
+  @override
+  String get guestExploreTrips => 'استكشف الرحلات';
+
+  @override
+  String get guestBrowseHint => 'تتصفّح الرحلات دون حساب';
+
+  @override
+  String get guestSignIn => 'تسجيل الدخول';
+
+  @override
+  String get guestCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get guestJoinTitle => 'هل ترغب في الانضمام إلى هذه الرحلة؟';
+
+  @override
+  String get guestJoinDescription =>
+      'سجّل الدخول أو أنشئ حسابًا لطلب مكانك في الرحلة.';
+
+  @override
+  String get guestTripUnavailable =>
+      'لم تعد هذه الرحلة متاحة. استكشف رحلات أخرى.';
 }

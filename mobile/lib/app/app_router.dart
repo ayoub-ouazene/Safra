@@ -8,6 +8,7 @@ import '../features/agency/presentation/agency_pages.dart';
 import '../features/agency/presentation/agency_published_trip_page.dart';
 import '../features/agency/checkin/checkin_page.dart';
 import '../features/agency/billing/billing_page.dart';
+import '../features/explore/explore_page.dart';
 import '../features/auth/account_type_page.dart';
 import '../features/auth/auth_method_page.dart';
 import '../features/auth/login_page.dart';
@@ -26,6 +27,7 @@ import '../features/shell/traveler_shell.dart';
 import '../features/profile/profile_page.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/trip_details/shared_trip_page.dart';
+import '../features/trip_details/guest_trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
 import 'session_gate.dart';
 import '../core/theme/safra_colors.dart';
@@ -203,6 +205,22 @@ GoRouter buildAppRouter(
       ),
       GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
       GoRoute(
+        path: '/guest',
+        builder: (context, state) => ExplorePage(
+          guestMode: true,
+          initialFilters: state.uri.queryParameters,
+        ),
+      ),
+      GoRoute(
+        path: '/guest/filters',
+        builder: (context, state) => const FilterPage(guestMode: true),
+      ),
+      GoRoute(
+        path: '/guest/trips/:tripId',
+        builder: (context, state) =>
+            GuestTripDetailsPage(tripId: state.pathParameters['tripId']!),
+      ),
+      GoRoute(
         path: '/auth-method',
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
@@ -374,9 +392,8 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: '/agency/trips/:tripId/published-details',
-        builder: (context, state) => AgencyPublishedTripPage(
-          tripId: state.pathParameters['tripId']!,
-        ),
+        builder: (context, state) =>
+            AgencyPublishedTripPage(tripId: state.pathParameters['tripId']!),
       ),
       GoRoute(
         path: '/agency/trips/:tripId/check-in',

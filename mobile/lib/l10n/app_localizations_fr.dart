@@ -3569,4 +3569,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get billingExpiredNotificationBody =>
       'Votre période Pro est terminée. Votre agence utilise maintenant l\'offre Simple.';
+
+  @override
+  String get guestExploreTrips => 'Explorer les voyages';
+
+  @override
+  String get guestBrowseHint => 'Vous explorez sans compte';
+
+  @override
+  String get guestSignIn => 'Se connecter';
+
+  @override
+  String get guestCreateAccount => 'Créer un compte';
+
+  @override
+  String get guestJoinTitle => 'Envie de participer à ce voyage ?';
+
+  @override
+  String get guestJoinDescription =>
+      'Connectez-vous ou créez un compte pour demander votre place.';
+
+  @override
+  String get guestTripUnavailable =>
+      'Ce voyage n\'est plus disponible. Explorez les autres voyages.';
 }

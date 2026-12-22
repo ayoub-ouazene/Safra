@@ -3524,4 +3524,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billingExpiredNotificationBody =>
       'Your Pro period has ended. Your agency is now on the Simple plan.';
+
+  @override
+  String get guestExploreTrips => 'Explore trips';
+
+  @override
+  String get guestBrowseHint => 'Browsing as a guest';
+
+  @override
+  String get guestSignIn => 'Sign in';
+
+  @override
+  String get guestCreateAccount => 'Create an account';
+
+  @override
+  String get guestJoinTitle => 'Ready to join this trip?';
+
+  @override
+  String get guestJoinDescription =>
+      'Sign in or create an account to request your place.';
+
+  @override
+  String get guestTripUnavailable =>
+      'This trip is no longer available. Explore other trips.';
 }
