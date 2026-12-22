@@ -38,11 +38,7 @@ Native autofill depends on the keyboard, operating system, and email client. Wid
 
 ## Verification screen
 
-Flutter widget tests rendered the screen at 360 logical pixels using a mock inbox and a sample code. The Arabic capture uses an Arabic-capable Windows font for the test renderer.
-
-| English | French | Arabic |
-| --- | --- | --- |
-| ![English verification screen](safra-2-phase-3b/verify-email-en.png) | ![French verification screen](safra-2-phase-3b/verify-email-fr.png) | ![Arabic verification screen with left-to-right code](safra-2-phase-3b/verify-email-ar.png) |
+Flutter widget tests rendered the screen at 360 logical pixels with a mock inbox and sample code. In Arabic, the code remains left to right.
 
 ## OAuth integration
 
@@ -98,7 +94,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$kit\Manage-SafraPhase3
 | Networking and storage | [api_client.dart](../mobile/lib/core/network/api_client.dart), [token_storage.dart](../mobile/lib/core/security/token_storage.dart) |
 | Localization | [app_en.arb](../mobile/lib/l10n/app_en.arb), [app_fr.arb](../mobile/lib/l10n/app_fr.arb), [app_ar.arb](../mobile/lib/l10n/app_ar.arb), [app_localizations.dart](../mobile/lib/l10n/app_localizations.dart), [English binding](../mobile/lib/l10n/app_localizations_en.dart), [French binding](../mobile/lib/l10n/app_localizations_fr.dart), [Arabic binding](../mobile/lib/l10n/app_localizations_ar.dart) |
 | Tests | [email_verification_test.dart](../mobile/test/features/email_verification_test.dart), [agency_auth_flow_test.dart](../mobile/test/features/agency/agency_auth_flow_test.dart), [agency_repository_test.dart](../mobile/test/features/agency/agency_repository_test.dart), [final_refinements_test.dart](../mobile/test/features/final_refinements_test.dart), [offline_cache_service_test.dart](../mobile/test/core/storage/offline_cache_service_test.dart), [registration_responses.dart](../mobile/test/support/registration_responses.dart) |
-| Documentation | This report and the three [verification screen captures](safra-2-phase-3b/) |
+| Documentation | This report |
 
 ## Remaining limitations
 

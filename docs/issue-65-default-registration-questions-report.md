@@ -35,16 +35,6 @@ Saving still requires **at least one custom question**. Publishing requires at l
 
 The automated checks exercise locked defaults and localized statuses, Arabic RTL and enlarged text, an empty-draft preview, companion eligibility, question order and scopes, choice and file controls, and the create, edit, reorder, delete and publish workflow. The payload assertion checks the exact draft body and revision passed to publish, including the unchanged custom phone question and attachment metadata. Traveler tests verify profile prefilling, required primary and companion names, an optional primary phone and existing group submission behavior.
 
-## Widget captures
-
-| English | French | Arabic |
-| --- | --- | --- |
-| [![English form builder](issue-65/builder-en.png)](issue-65/builder-en.png) | [![French form builder](issue-65/builder-fr.png)](issue-65/builder-fr.png) | [![Arabic form builder in RTL](issue-65/builder-ar.png)](issue-65/builder-ar.png) |
-
-[Primary registration preview](issue-65/preview-primary.png) · [Companion step preview](issue-65/preview-companion.png)
-
-The captures use Flutter’s widget runner with readable fonts loaded locally for each language.
-
 ## Physical Android verification
 
 The prepared PostgreSQL 17.12 cluster is at `backend/secrets/issue-65-android/data` and uses `127.0.0.1:55465`. The database is `safra65_android` at the existing migration head `20261221_0013`. FastAPI binds to `127.0.0.1:8065`. Both services were stopped after the smoke check. The fixture cluster is separate from the earlier SAFRA-4 Android cluster and uses an ignored workspace directory. It was seeded from the existing SAFRA-4 fixture code and extended with issue-specific data in the disposable database. [Existing fixture source](../backend/scripts/safra4_android.py)

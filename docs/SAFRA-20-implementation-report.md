@@ -66,12 +66,6 @@ The new titles, status messages, sections, readiness indicators, and unsaved-cha
 
 The brief referenced screenshots of the prior workflow. The supplied attachment and linked issue contained the written brief and Jira summary, so the existing Flutter screens served as the visual reference.
 
-| Draft preparation | Published management |
-| --- | --- |
-| ![Prepare Expedition rendered with a saved draft and missing publication requirements](safra-20/prepare-expedition.png) | ![Manage Expedition rendered with participant and expedition sections](safra-20/manage-expedition.png) |
-
-These screenshots were rendered by Flutter using mocked trip data.
-
 ## Automated verification
 
 | Check | Result |
@@ -117,11 +111,11 @@ flutter run --dart-define=SAFRA_API_URL=http://127.0.0.1:8000/api/v1
 
 ## Limits
 
-The preview review marker is local to the open screen and can reset on reopening. The requester reviewed the earlier SAFRA-20 flow on a physical Android device. Physical-device verification of these refinements and live PostgreSQL and Cloudinary verification remain pending. The backend suite used isolated SQLite fixtures, and the screenshots used mocked application data.
+The preview review marker is local to the open screen and can reset on reopening. The requester reviewed the earlier SAFRA-20 flow on a physical Android device. Physical-device verification of these refinements and live PostgreSQL and Cloudinary verification remain pending. The backend suite used isolated SQLite fixtures. Widget verification used mocked application data.
 
 ## Files and Git status
 
-The full SAFRA-20 implementation changes 25 existing files and adds six source or test files. The code diff totals **3,437 insertions and 687 deletions** when the new source and test files are included. This report and its two screenshots bring the total to nine new files. All changes are local and unstaged on `feature/s2-expedition-management`.
+The full SAFRA-20 implementation changes 25 existing files and adds six source or test files. The code diff totals **3,437 insertions and 687 deletions** when the new source and test files are included. The implementation added six source or test files and this report. All changes are local and unstaged on `feature/s2-expedition-management`.
 
 | Files | Change |
 | --- | --- |

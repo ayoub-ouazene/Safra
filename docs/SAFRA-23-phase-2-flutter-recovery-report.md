@@ -23,13 +23,7 @@ The email sign-in form now opens password recovery and prefills the address alre
 | Backend recovery and auth regressions | **172 passed** in Conda `cms` using disposable loopback PostgreSQL databases and test doubles. The separate manual FastAPI environment on port 8004 returned HTTP `200` from its health endpoint. |
 | Manual launcher | The loopback-only alternate entry point compiled as a Flutter debug bundle. |
 
-## Screenshots
-
-These Flutter widget renders use a 360 × 760 logical-pixel viewport and test data.
-
-| Request in English | Confirmation in French | Reset form in Arabic |
-| --- | --- | --- |
-| ![Forgot password form in English](safra-23-phase-2/forgot-en.png) | ![Generic confirmation and resend countdown in French](safra-23-phase-2/confirmation-fr.png) | ![Reset password form in Arabic with RTL layout](safra-23-phase-2/reset-ar.png) |
+Widget verification at 360 ? 760 logical pixels covered the English request form, French confirmation and resend countdown, and the Arabic reset form.
 
 ## Physical Android verification
 

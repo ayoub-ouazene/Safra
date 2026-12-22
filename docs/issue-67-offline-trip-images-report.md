@@ -20,7 +20,7 @@ Explore used `!offline` to switch from `Image.network` directly to a placeholder
 | Public cover loading and storage | [Cover widget](../mobile/lib/core/widgets/public_trip_cover.dart), [cache and downloader](../mobile/lib/core/storage/trip_cover_cache.dart), [store interface](../mobile/lib/core/storage/trip_cover_store.dart), [native disk store](../mobile/lib/core/storage/trip_cover_store_io.dart), [platform stub](../mobile/lib/core/storage/trip_cover_store_stub.dart) |
 | Screens | [Explore](../mobile/lib/features/explore/explore_page.dart), [trip card](../mobile/lib/features/explore/remote_trip_card.dart), [public listing sections](../mobile/lib/features/trip_details/trip_listing_sections.dart), [reservation details](../mobile/lib/features/reservations/reservation_details_page.dart), [agency draft preview](../mobile/lib/features/agency/presentation/agency_expedition_preview.dart) |
 | Tests | [Cache tests](../mobile/test/core/storage/trip_cover_cache_test.dart), [widget tests](../mobile/test/features/offline_trip_covers_test.dart), [ticket details regression](../mobile/test/features/reservation_passes_test.dart), [deterministic network fixtures](../mobile/test/support/trip_cover_fixtures.dart) |
-| Documentation and device kit | [Offline policy](OFFLINE_SYNC.md), [isolated fixture script](issue-67/fixture.py), and the two widget captures below |
+| Documentation and device kit | [Offline policy](OFFLINE_SYNC.md), [isolated fixture script](issue-67/fixture.py) |
 
 ## Automated verification
 
@@ -34,14 +34,6 @@ Explore used `!offline` to switch from `Image.network` directly to a placeholder
 | Loopback fixture smoke check | Three local password logins passed. Verified distinct JPEGs, listing/detail URL parity, a trip without a cover, a cover recovering from HTTP 503, and a replacement URL. Reset the cover fixtures after the smoke check. The three seeded reservations remained in place and the database had zero push deliveries. |
 
 The restart widget closes and recreates the database, image cache and provider container. It switches accounts and loads both Explore and a previously saved search with zero API calls and zero extra image downloads. Other checks cover misses, corruption, failure recovery, replacement keys, concurrent requests, bounded storage, translated layouts, and the traveler detail surfaces.
-
-## Widget captures
-
-| Online Explore | Explore after an offline restart |
-| --- | --- |
-| [![Online Explore with a trip cover](issue-67/explore-online.png)](issue-67/explore-online.png) | [![Offline Explore with the same trip cover](issue-67/explore-offline-restart.png)](issue-67/explore-offline-restart.png) |
-
-The captures use the same deterministic test cover. The offline test recreated the Flutter provider container and both local stores before capturing the page.
 
 ## Physical Android verification
 

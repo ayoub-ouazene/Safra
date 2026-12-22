@@ -20,19 +20,11 @@ Flutter now handles the three reservation conflicts introduced in Phase 2. When 
 | Rebook after rejection or completed cancellation | Trip Details allowed an eligible new booking. | Same eligibility with an explicit active-status set. A new draft uses a fresh key. |
 | Multiple travelers in one reservation | The group and its individual answers submit together. | Same behavior. The widget test checks both travelers, per-person answer order, the file reference and the resulting seat count. |
 
-## Screenshots
-
-These are Flutter widget captures of the same stale-review conflict. They show the booking draft, pending-review status and the action to open the existing reservation. Arabic uses right-to-left layout.
-
-| English | French | Arabic |
-| --- | --- | --- |
-| [![English conflict screen](safra-4/conflict-en.png)](safra-4/conflict-en.png) | [![French conflict screen](safra-4/conflict-fr.png)](safra-4/conflict-fr.png) | [![Arabic conflict screen in right-to-left layout](safra-4/conflict-ar.png)](safra-4/conflict-ar.png) |
-
 ## Verification
 
 | Check | Result |
 | --- | --- |
-| Focused Flutter tests | 27 passed, including widget captures in English, French and Arabic. |
+| Focused Flutter tests | 27 passed, including English, French and Arabic widget verification. |
 | Full Flutter suite | 309 passed with a loopback-only API base URL. |
 | Flutter 3.50.2 analysis | Zero errors or warnings. The SDK reported 123 informational diagnostics. Analysis exited successfully with `--no-fatal-infos`. |
 | Local Android API smoke | PostgreSQL 17.12 migrated to `20261220_0011` in Conda `cms`. Verified all three fixture logins, five published trips, active waitlist and cancellation conflicts, same-key replay and cross-trip key conflict over loopback HTTP. The test added no reservations and queued no push deliveries. |
@@ -110,11 +102,11 @@ Stop `flutter run` and remove each USB reverse mapping with `adb -s <serial> rev
 | Flutter submission and state | [Reservation repository](../mobile/lib/data/repositories/reservations_repository.dart), [reservation model](../mobile/lib/data/models/reservation_models.dart), [Review](../mobile/lib/features/reservations/review_reservation_page.dart), [booking form](../mobile/lib/features/booking_form/registration_form_page.dart), [participants](../mobile/lib/features/companions/participants_page.dart), [Trip Details](../mobile/lib/features/trip_details/trip_details_page.dart) |
 | Localization | [English](../mobile/lib/l10n/app_en.arb), [French](../mobile/lib/l10n/app_fr.arb), [Arabic](../mobile/lib/l10n/app_ar.arb) and the generated [base](../mobile/lib/l10n/app_localizations.dart), [English](../mobile/lib/l10n/app_localizations_en.dart), [French](../mobile/lib/l10n/app_localizations_fr.dart) and [Arabic](../mobile/lib/l10n/app_localizations_ar.dart) bindings |
 | Tests | [HTTP conflict parsing](../mobile/test/core/network/reservation_conflict_response_test.dart), [review and navigation](../mobile/test/features/reservation_conflict_test.dart), [trip eligibility](../mobile/test/features/trip_details_test.dart) |
-| Android setup and evidence | [Fixture launcher](../backend/scripts/safra4_android.py) and the screenshots above |
+| Android setup and evidence | [Fixture launcher](../backend/scripts/safra4_android.py) |
 
 ## Remaining risks and limitations
 
-- Physical Android testing is prepared and still pending. The screenshots come from the Flutter widget runner, with local fonts loaded for legible Arabic rendering. Cross-trip key reuse and the transient reservation state conflict are covered by HTTP-response tests because the normal UI does not offer a way to force those errors on a device.
+- Physical Android testing is prepared and still pending. Cross-trip key reuse and the transient reservation state conflict are covered by HTTP-response tests because the normal UI does not offer a way to force those errors on a device.
 - Draft answers and keys live in memory for the booking flow. Leaving the entire flow or restarting the process ends that draft. After an uncertain submission followed by an app restart, open My Reservations to check the outcome. PostgreSQL still enforces active uniqueness across devices and restarts.
 - Trip and reservation refresh can fall back to saved data if connectivity fails. The offline mutation guard still applies and the backend decides eligibility when the traveler can submit online.
 - Production rollout and historical reconciliation remain as described in Phase 2. Production Neon and Vercel were untouched, no real notifications were sent and the changes remain uncommitted and unpushed.
