@@ -31,10 +31,6 @@ class TravelerProfileResponse(BaseModel):
     date_of_birth: date | None = None
     phone_e164: str | None = None
     full_name: str
-    first_name_latin: str | None = None
-    last_name_latin: str | None = None
-    first_name_arabic: str | None = None
-    last_name_arabic: str | None = None
     home_wilaya_code: str | None = None
     home_city: str | None = None
     avatar_asset_id: UUID | None = None

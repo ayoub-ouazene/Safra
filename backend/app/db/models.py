@@ -75,10 +75,6 @@ class TravelerProfile(Base):
     date_of_birth: Mapped[date | None] = mapped_column(Date)
 
     full_name: Mapped[str] = mapped_column(String(160), nullable=False)
-    first_name_latin: Mapped[str | None] = mapped_column(String(160))
-    last_name_latin: Mapped[str | None] = mapped_column(String(160))
-    first_name_arabic: Mapped[str | None] = mapped_column(String(160))
-    last_name_arabic: Mapped[str | None] = mapped_column(String(160))
     home_wilaya_code: Mapped[str | None] = mapped_column(String(2))
     home_city: Mapped[str | None] = mapped_column(String(120))
     avatar_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("file_assets.id", ondelete="SET NULL"))

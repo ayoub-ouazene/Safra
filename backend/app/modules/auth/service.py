@@ -159,10 +159,6 @@ def _create_account(
             TravelerProfile(
                 user_id=user.id,
                 full_name=details.full_name,
-                first_name_latin=details.first_name,
-                last_name_latin=details.last_name,
-                first_name_arabic=details.first_name_arabic,
-                last_name_arabic=details.last_name_arabic,
                 date_of_birth=details.date_of_birth,
                 home_wilaya_code=details.home_wilaya_code,
                 created_at=verified_at,

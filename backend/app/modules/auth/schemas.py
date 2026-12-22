@@ -50,8 +50,6 @@ RegistrationPassword = Annotated[str, Field(min_length=6, max_length=128)]
 class TravelerRegistrationDetails(BaseModel):
     first_name: ProfileName
     last_name: ProfileName
-    first_name_arabic: ProfileName | None = None
-    last_name_arabic: ProfileName | None = None
     phone_e164: AlgerianPhone
     date_of_birth: TravelerRegistrationBirthDate
     home_wilaya_code: ResidenceWilaya

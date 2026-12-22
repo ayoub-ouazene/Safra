@@ -1,8 +1,9 @@
+import re
 from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ParticipantInput(BaseModel):
@@ -10,6 +11,18 @@ class ParticipantInput(BaseModel):
     phone_e164: str | None = Field(default=None, max_length=20)
     email: str | None = Field(default=None, max_length=254)
     date_of_birth: date | None = None
+
+    @field_validator("phone_e164")
+    @classmethod
+    def reject_nine_prefix(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        compact = re.sub(r"[ ()-]", "", value.strip())
+        if compact.startswith("00213"):
+            compact = "+" + compact[2:]
+        if compact.startswith("09") or compact.startswith("+2139"):
+            raise ValueError("09 numbers are not accepted")
+        return value
 
 
 class AnswerInput(BaseModel):
