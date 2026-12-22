@@ -24,6 +24,7 @@ import '../../providers/reservation_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
 import '../../providers/api_providers.dart';
 import '../announcements/trip_announcements_page.dart';
+import '../memories/trip_memories_page.dart';
 import 'reservation_details_page.dart';
 import 'withdraw_reservation_dialog.dart';
 
@@ -183,6 +184,16 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(reservationPassesProvider(widget.reservationId));
+    final booking = ref
+        .watch(reservationDetailsProvider(widget.reservationId))
+        .valueOrNull;
+    final memoriesAvailable =
+        booking != null &&
+        const {
+          'confirmed',
+          'cancellation_requested',
+        }.contains(booking.status) &&
+        booking.trip.endsAt.isBefore(DateTime.now());
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -410,7 +421,7 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
                 ),
               ),
             ),
-            if (state.valueOrNull != null)
+            if (state.valueOrNull != null || memoriesAvailable)
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(
@@ -426,12 +437,26 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (memoriesAvailable) ...[
+                      FilledButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => TravelerTripMemoriesPage(
+                              tripId: booking.trip.id,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.collections_outlined),
+                        label: Text(context.l10n.memoriesTitle),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
                     OutlinedButton.icon(
                       onPressed: _showDetails,
                       icon: const Icon(Icons.route_outlined),
                       label: Text(context.l10n.uiTripDetails),
                     ),
-                    if (state.valueOrNull!.state == 'active') ...[
+                    if (state.valueOrNull?.state == 'active') ...[
                       const SizedBox(height: 6),
                       OutlinedButton.icon(
                         onPressed: _showAnnouncements,

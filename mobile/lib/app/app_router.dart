@@ -18,6 +18,7 @@ import '../features/auth/verify_email_page.dart';
 import '../data/models/email_registration_models.dart';
 import '../features/filters/filter_page.dart';
 import '../features/announcements/trip_announcements_page.dart';
+import '../features/memories/trip_memories_page.dart';
 import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/profile/profile_page.dart';
@@ -307,6 +308,12 @@ GoRouter buildAppRouter(
             ),
           ),
           GoRoute(
+            path: 'trips/:tripId/memories',
+            builder: (context, state) => TravelerTripMemoriesPage(
+              tripId: state.pathParameters['tripId']!,
+            ),
+          ),
+          GoRoute(
             path: 'trip-details',
             pageBuilder: (context, state) => _pageTransition(
               key: state.pageKey,
@@ -417,6 +424,11 @@ GoRouter buildAppRouter(
         path: '/agency/trips/:tripId/announcements',
         builder: (context, state) =>
             AgencyAnnouncementPage(tripId: state.pathParameters['tripId']!),
+      ),
+      GoRoute(
+        path: '/agency/trips/:tripId/memories',
+        builder: (context, state) =>
+            AgencyTripMemoriesPage(tripId: state.pathParameters['tripId']!),
       ),
       GoRoute(
         path: '/agency/trips/:tripId/media',
