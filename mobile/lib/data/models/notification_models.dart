@@ -9,6 +9,7 @@ class AppNotification {
     this.relatedReservationId,
     this.relatedAnnouncementId,
     this.readAt,
+    this.data = const {},
   });
 
   final String id;
@@ -20,6 +21,7 @@ class AppNotification {
   final String? relatedReservationId;
   final String? relatedAnnouncementId;
   final DateTime? readAt;
+  final Map<String, dynamic> data;
 
   bool get isRead => readAt != null;
 
@@ -33,6 +35,7 @@ class AppNotification {
         relatedTripId: json['related_trip_id'] as String?,
         relatedReservationId: json['related_reservation_id'] as String?,
         relatedAnnouncementId: json['related_announcement_id'] as String?,
+        data: json['data_json'] as Map<String, dynamic>? ?? const {},
         readAt: json['read_at'] == null
             ? null
             : DateTime.parse(json['read_at'] as String),

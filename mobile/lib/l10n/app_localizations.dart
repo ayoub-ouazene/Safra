@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,186 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fr'),
   ];
+
+  /// No description provided for @publishedTripEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit trip details'**
+  String get publishedTripEdit;
+
+  /// No description provided for @publishedTripEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Update this published trip. Prices, seats, reservations and the registration form stay as agreed. Dates and times use Algeria time (UTC+1).'**
+  String get publishedTripEditHint;
+
+  /// No description provided for @publishedTripDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip description'**
+  String get publishedTripDescription;
+
+  /// No description provided for @publishedTripDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure date and time'**
+  String get publishedTripDeparture;
+
+  /// No description provided for @publishedTripReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return date and time'**
+  String get publishedTripReturn;
+
+  /// No description provided for @publishedTripDepartureWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure wilaya'**
+  String get publishedTripDepartureWilaya;
+
+  /// No description provided for @publishedTripDepartureCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure city'**
+  String get publishedTripDepartureCity;
+
+  /// No description provided for @publishedTripMeetingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure meeting point'**
+  String get publishedTripMeetingPoint;
+
+  /// No description provided for @publishedTripDestinationWilaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination wilaya'**
+  String get publishedTripDestinationWilaya;
+
+  /// No description provided for @publishedTripDestinationCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination city'**
+  String get publishedTripDestinationCity;
+
+  /// No description provided for @publishedTripDestinationLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination location'**
+  String get publishedTripDestinationLocation;
+
+  /// No description provided for @publishedTripReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get publishedTripReview;
+
+  /// No description provided for @publishedTripNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra will notify affected travelers about these changes.'**
+  String get publishedTripNotify;
+
+  /// No description provided for @publishedTripPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {value}'**
+  String publishedTripPrevious(String value);
+
+  /// No description provided for @publishedTripUpdatedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'After: {value}'**
+  String publishedTripUpdatedValue(String value);
+
+  /// No description provided for @publishedTripNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no changes to save.'**
+  String get publishedTripNoChanges;
+
+  /// No description provided for @publishedTripRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value.'**
+  String get publishedTripRequired;
+
+  /// No description provided for @publishedTripDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future departure and a return at or after departure.'**
+  String get publishedTripDateInvalid;
+
+  /// No description provided for @publishedTripTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'An expedition can last up to 365 calendar days.'**
+  String get publishedTripTooLong;
+
+  /// No description provided for @publishedTripOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to edit this trip.'**
+  String get publishedTripOffline;
+
+  /// No description provided for @publishedTripConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip changed while you were editing. Reload it to review the latest details.'**
+  String get publishedTripConflict;
+
+  /// No description provided for @publishedTripReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload trip'**
+  String get publishedTripReload;
+
+  /// No description provided for @publishedTripIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only edit an upcoming published trip.'**
+  String get publishedTripIneligible;
+
+  /// No description provided for @publishedTripOperationsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates, times and locations are locked once check-in starts.'**
+  String get publishedTripOperationsLocked;
+
+  /// No description provided for @publishedTripLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the published trip. Try again when connected.'**
+  String get publishedTripLoadFailed;
+
+  /// No description provided for @publishedTripSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the trip update. Try again.'**
+  String get publishedTripSaveFailed;
+
+  /// No description provided for @publishedTripSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details updated.'**
+  String get publishedTripSaved;
+
+  /// No description provided for @publishedTripNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip updated'**
+  String get publishedTripNotificationTitle;
+
+  /// No description provided for @publishedTripNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{trip} was updated. Changes: {fields}. Open to review the latest details.'**
+  String publishedTripNotificationBody(String trip, String fields);
+
+  /// No description provided for @publishedTripNotificationGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to review the latest details for {trip}.'**
+  String publishedTripNotificationGeneric(String trip);
 
   /// No description provided for @calendarAdd.
   ///

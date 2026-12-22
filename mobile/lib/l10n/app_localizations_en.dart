@@ -10,6 +10,114 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get publishedTripEdit => 'Edit trip details';
+
+  @override
+  String get publishedTripEditHint =>
+      'Update this published trip. Prices, seats, reservations and the registration form stay as agreed. Dates and times use Algeria time (UTC+1).';
+
+  @override
+  String get publishedTripDescription => 'Trip description';
+
+  @override
+  String get publishedTripDeparture => 'Departure date and time';
+
+  @override
+  String get publishedTripReturn => 'Return date and time';
+
+  @override
+  String get publishedTripDepartureWilaya => 'Departure wilaya';
+
+  @override
+  String get publishedTripDepartureCity => 'Departure city';
+
+  @override
+  String get publishedTripMeetingPoint => 'Departure meeting point';
+
+  @override
+  String get publishedTripDestinationWilaya => 'Destination wilaya';
+
+  @override
+  String get publishedTripDestinationCity => 'Destination city';
+
+  @override
+  String get publishedTripDestinationLocation => 'Destination location';
+
+  @override
+  String get publishedTripReview => 'Review changes';
+
+  @override
+  String get publishedTripNotify =>
+      'Safra will notify affected travelers about these changes.';
+
+  @override
+  String publishedTripPrevious(String value) {
+    return 'Before: $value';
+  }
+
+  @override
+  String publishedTripUpdatedValue(String value) {
+    return 'After: $value';
+  }
+
+  @override
+  String get publishedTripNoChanges => 'There are no changes to save.';
+
+  @override
+  String get publishedTripRequired => 'Enter a value.';
+
+  @override
+  String get publishedTripDateInvalid =>
+      'Choose a future departure and a return at or after departure.';
+
+  @override
+  String get publishedTripTooLong =>
+      'An expedition can last up to 365 calendar days.';
+
+  @override
+  String get publishedTripOffline =>
+      'Connect to the internet to edit this trip.';
+
+  @override
+  String get publishedTripConflict =>
+      'This trip changed while you were editing. Reload it to review the latest details.';
+
+  @override
+  String get publishedTripReload => 'Reload trip';
+
+  @override
+  String get publishedTripIneligible =>
+      'You can only edit an upcoming published trip.';
+
+  @override
+  String get publishedTripOperationsLocked =>
+      'Dates, times and locations are locked once check-in starts.';
+
+  @override
+  String get publishedTripLoadFailed =>
+      'Could not load the published trip. Try again when connected.';
+
+  @override
+  String get publishedTripSaveFailed =>
+      'Could not save the trip update. Try again.';
+
+  @override
+  String get publishedTripSaved => 'Trip details updated.';
+
+  @override
+  String get publishedTripNotificationTitle => 'Trip updated';
+
+  @override
+  String publishedTripNotificationBody(String trip, String fields) {
+    return '$trip was updated. Changes: $fields. Open to review the latest details.';
+  }
+
+  @override
+  String publishedTripNotificationGeneric(String trip) {
+    return 'Open to review the latest details for $trip.';
+  }
+
+  @override
   String get calendarAdd => 'Add to Google Calendar';
 
   @override

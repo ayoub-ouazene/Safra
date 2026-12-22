@@ -94,7 +94,9 @@ Concurrent same-key requests replay the winner. If a conflicting row changes aga
 | PATCH | `/agency/me` | Update agency profile/contact fields |
 | GET | `/agency/trips` | Agency's trips, including draft/published/completed/cancelled/archived |
 | POST | `/agency/trips` | Create draft trip |
-| PATCH | `/agency/trips/{trip_id}` | Update own trip |
+| PATCH | `/agency/trips/{trip_id}` | Update own draft trip |
+| GET | `/agency/trips/{trip_id}/published-details` | Read the editable published trip, its revision and check-in lock |
+| PATCH | `/agency/trips/{trip_id}/published-details` | Update permitted fields on an upcoming published trip and notify affected travelers |
 | POST | `/agency/trips/{trip_id}/publish` | Validate required details/media/form and publish |
 | POST | `/agency/trips/{trip_id}/cancel` | Cancel own trip and notify affected travelers |
 | GET | `/agency/trips/{trip_id}/cover` | Current cover as `{file_id, url}`, or JSON null. Requires the owning agency. |
@@ -110,6 +112,12 @@ Concurrent same-key requests replay the winner. If a conflicting row changes aga
 | POST | `/agency/trips/{trip_id}/announcements` | Create and publish a one-way announcement |
 
 A confirmed traveler's withdrawal sets `cancellation_requested`. Its whole group stays on the roster and consumes capacity. Agencies can filter the trip's reservations with `reservation_status=cancellation_requested`. The owning agency sends `{"decision":"approve_cancellation"}` to the existing decision endpoint. Approval records history, releases the group's seats and creates in-app notifications in one transaction. A repeat or invalid decision returns 409. There is no cancellation rejection transition or automatic waitlist confirmation.
+
+### Published trip details
+
+Both published-details endpoints require an authenticated agency owner with ownership of an upcoming `published` trip. The response is `{"trip": {…}, "revision": "…", "operations_locked": false}`. Treat `revision` as opaque and send it as `expected_revision` with the changed fields. The PATCH accepts `title`, `description`, `starts_at`, `ends_at`, `departure_wilaya_code`, `departure_city`, `departure_location`, `destination_wilaya_code`, `destination_city`, and `destination_location`. Timestamps require an offset and are normalized to UTC. The server recalculates inclusive Algeria calendar days for schedule edits. Unknown keys, explicit nulls, invalid wilayas and invalid dates return 422.
+
+Reopen the editor after a `409 TRIP_REVISION_CONFLICT`. An identical retry or an empty changeset returns the current details without another notification. `409 TRIP_STATE_CONFLICT` means the trip is no longer eligible. `operations_locked` indicates check-in has opened at least once. Location and schedule changes then return `409 TRIP_CHECKIN_STARTED`, including after check-in closes. Title and description remain editable until departure. Missing and non-owned trips return 404. Pricing, seats, forms, reservations, and pass identities are outside this endpoint's payload.
 
 ## Files
 
@@ -131,6 +139,8 @@ Cloudinary is the MVP object-storage provider. Use signed FastAPI uploads, persi
 | POST | `/me/notifications/read-all` | Mark all read |
 | PUT | `/me/push-devices` | Register/update FCM token and platform |
 | DELETE | `/me/push-devices/{device_id}` | Revoke device token on logout/disable |
+
+`trip_updated` notifications include `data_json.trip_title` and `data_json.changed_fields`. `related_trip_id` identifies the updated trip. `related_reservation_id` is present when the recipient owns an active reservation. Verified linked companions without ownership receive a trip-only target. Notifications and push outbox rows commit with the trip. Push uses the existing delivery and retry path after commit.
 
 ## Suggested response shapes
 

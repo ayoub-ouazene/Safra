@@ -149,6 +149,38 @@ class TripResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PublishedTripUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    expected_revision: str = Field(min_length=1, max_length=64)
+    title: str | None = Field(default=None, min_length=1, max_length=180)
+    description: str | None = Field(default=None, min_length=1)
+    starts_at: TripInstant | None = None
+    ends_at: TripInstant | None = None
+    departure_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    departure_city: str | None = Field(default=None, min_length=1, max_length=120)
+    departure_location: str | None = Field(default=None, min_length=1)
+    destination_wilaya_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    destination_city: str | None = Field(default=None, min_length=1, max_length=120)
+    destination_location: str | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def validate_operations(self):
+        for field in self.model_fields_set - {"expected_revision"}:
+            value = getattr(self, field)
+            if value is None:
+                raise ValueError(f"{field} cannot be null")
+            if field in {"departure_wilaya_code", "destination_wilaya_code"}:
+                setattr(self, field, _validate_wilaya_for_model(value))
+        return self
+
+
+class PublishedTripDetails(BaseModel):
+    trip: TripResponse
+    revision: str
+    operations_locked: bool
+
+
 class TripSearchResult(BaseModel):
     trip: TripResponse
     cover_image_url: str | None = None

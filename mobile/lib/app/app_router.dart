@@ -5,6 +5,7 @@ import '../l10n/localized_text.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
+import '../features/agency/presentation/agency_published_trip_page.dart';
 import '../features/agency/checkin/checkin_page.dart';
 import '../features/agency/billing/billing_page.dart';
 import '../features/auth/account_type_page.dart';
@@ -370,6 +371,12 @@ GoRouter buildAppRouter(
         path: '/agency/trips/:tripId/edit',
         builder: (context, state) =>
             AgencyTripEditorPage(tripId: state.pathParameters['tripId']!),
+      ),
+      GoRoute(
+        path: '/agency/trips/:tripId/published-details',
+        builder: (context, state) => AgencyPublishedTripPage(
+          tripId: state.pathParameters['tripId']!,
+        ),
       ),
       GoRoute(
         path: '/agency/trips/:tripId/check-in',

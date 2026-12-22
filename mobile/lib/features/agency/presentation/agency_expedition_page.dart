@@ -237,6 +237,7 @@ class _AgencyTripManagementPageState
     final published = trip.status == 'published';
     final shareable = published && trip.startsAt.isAfter(DateTime.now());
     final l10n = context.l10n;
+    final offline = ref.watch(connectionStatusProvider) == SafraConnection.offline;
     return [
       if (published || trip.publishedAt != null) ...[
         AgencySectionHeading(title: l10n.expeditionParticipantManagement),
@@ -278,6 +279,17 @@ class _AgencyTripManagementPageState
       ],
       AgencySectionHeading(title: l10n.expeditionManagement),
       const SizedBox(height: SafraSpacing.sm),
+      if (shareable) ...[
+        OutlinedButton.icon(
+          onPressed: _busy || offline
+              ? null
+              : () => context.push('$_path/published-details'),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.publishedTripEdit),
+        ),
+        if (offline) Text(l10n.publishedTripOffline),
+        const SizedBox(height: SafraSpacing.sm),
+      ],
       _actions([
         if (trip.endsAt.isBefore(DateTime.now()) &&
             const {'published', 'completed'}.contains(trip.status))
@@ -563,6 +575,12 @@ class _ExpeditionSummary extends StatelessWidget {
             ),
             style: SafraTypography.secondary,
           ),
+          if (trip.status == 'published') ...[
+            const SizedBox(height: SafraSpacing.sm),
+            Text('${l10n.publishedTripDeparture}\n${localizedDateTime(context, trip.startsAt)}'),
+            Text('${l10n.publishedTripReturn}\n${localizedDateTime(context, trip.endsAt)}'),
+            Text('${l10n.publishedTripMeetingPoint}\n${trip.departureLocation}'),
+          ],
           const SizedBox(height: SafraSpacing.sm),
           if (trip.status == 'published')
             _Occupancy(trip: trip)

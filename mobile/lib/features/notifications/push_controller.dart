@@ -43,7 +43,7 @@ bool pushChannelBlocked(List<AndroidNotificationChannel>? channels) =>
     ) ??
     false;
 
-@visibleForTesting
+/// Cache refresh targets shared by push delivery and the in-app inbox.
 Set<String> pushAffectedCollections(
   SessionState role,
   Map<String, dynamic> data, {

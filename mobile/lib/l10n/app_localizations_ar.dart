@@ -10,6 +10,113 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get publishedTripEdit => 'تعديل تفاصيل الرحلة';
+
+  @override
+  String get publishedTripEditHint =>
+      'حدّث هذه الرحلة المنشورة. تبقى الأسعار والمقاعد والحجوزات ونموذج التسجيل كما تم الاتفاق عليها. التواريخ والأوقات بتوقيت الجزائر (UTC+1).';
+
+  @override
+  String get publishedTripDescription => 'وصف الرحلة';
+
+  @override
+  String get publishedTripDeparture => 'تاريخ ووقت الانطلاق';
+
+  @override
+  String get publishedTripReturn => 'تاريخ ووقت العودة';
+
+  @override
+  String get publishedTripDepartureWilaya => 'ولاية الانطلاق';
+
+  @override
+  String get publishedTripDepartureCity => 'مدينة الانطلاق';
+
+  @override
+  String get publishedTripMeetingPoint => 'نقطة الالتقاء عند الانطلاق';
+
+  @override
+  String get publishedTripDestinationWilaya => 'ولاية الوجهة';
+
+  @override
+  String get publishedTripDestinationCity => 'مدينة الوجهة';
+
+  @override
+  String get publishedTripDestinationLocation => 'مكان الوجهة';
+
+  @override
+  String get publishedTripReview => 'مراجعة التعديلات';
+
+  @override
+  String get publishedTripNotify =>
+      'ستُبلغ سفرة المسافرين المعنيين بهذه التعديلات.';
+
+  @override
+  String publishedTripPrevious(String value) {
+    return 'سابقًا: $value';
+  }
+
+  @override
+  String publishedTripUpdatedValue(String value) {
+    return 'بعد التعديل: $value';
+  }
+
+  @override
+  String get publishedTripNoChanges => 'لا توجد تعديلات لحفظها.';
+
+  @override
+  String get publishedTripRequired => 'أدخل قيمة.';
+
+  @override
+  String get publishedTripDateInvalid =>
+      'اختر موعد انطلاق مستقبليًا وموعد عودة في وقت الانطلاق أو بعده.';
+
+  @override
+  String get publishedTripTooLong =>
+      'يمكن أن تستمر الرحلة حتى 365 يومًا تقويميًا.';
+
+  @override
+  String get publishedTripOffline => 'اتصل بالإنترنت لتعديل هذه الرحلة.';
+
+  @override
+  String get publishedTripConflict =>
+      'تغيّرت الرحلة أثناء التعديل. أعد تحميلها للاطّلاع على أحدث التفاصيل.';
+
+  @override
+  String get publishedTripReload => 'إعادة تحميل الرحلة';
+
+  @override
+  String get publishedTripIneligible =>
+      'يمكنك تعديل الرحلات المنشورة التي لم تنطلق بعد فقط.';
+
+  @override
+  String get publishedTripOperationsLocked =>
+      'تُقفل التواريخ والأوقات والأماكن بمجرد بدء تسجيل الحضور.';
+
+  @override
+  String get publishedTripLoadFailed =>
+      'تعذّر تحميل الرحلة المنشورة. حاول مجددًا بعد الاتصال بالإنترنت.';
+
+  @override
+  String get publishedTripSaveFailed =>
+      'تعذّر حفظ تعديل الرحلة. حاول مرة أخرى.';
+
+  @override
+  String get publishedTripSaved => 'تم تحديث تفاصيل الرحلة.';
+
+  @override
+  String get publishedTripNotificationTitle => 'تم تحديث الرحلة';
+
+  @override
+  String publishedTripNotificationBody(String trip, String fields) {
+    return 'تم تحديث رحلة $trip. التغييرات: $fields. افتح الإشعار للاطّلاع على أحدث التفاصيل.';
+  }
+
+  @override
+  String publishedTripNotificationGeneric(String trip) {
+    return 'افتح الإشعار للاطّلاع على أحدث تفاصيل رحلة $trip.';
+  }
+
+  @override
   String get calendarAdd => 'الإضافة إلى تقويم Google';
 
   @override

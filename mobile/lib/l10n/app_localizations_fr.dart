@@ -10,6 +10,114 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get publishedTripEdit => 'Modifier les détails du voyage';
+
+  @override
+  String get publishedTripEditHint =>
+      'Modifiez ce voyage publié. Les tarifs, les places, les réservations et le formulaire d’inscription restent tels que convenus. Les dates et heures sont indiquées à l’heure d’Algérie (UTC+1).';
+
+  @override
+  String get publishedTripDescription => 'Description du voyage';
+
+  @override
+  String get publishedTripDeparture => 'Date et heure de départ';
+
+  @override
+  String get publishedTripReturn => 'Date et heure de retour';
+
+  @override
+  String get publishedTripDepartureWilaya => 'Wilaya de départ';
+
+  @override
+  String get publishedTripDepartureCity => 'Ville de départ';
+
+  @override
+  String get publishedTripMeetingPoint => 'Point de rendez-vous au départ';
+
+  @override
+  String get publishedTripDestinationWilaya => 'Wilaya de destination';
+
+  @override
+  String get publishedTripDestinationCity => 'Ville de destination';
+
+  @override
+  String get publishedTripDestinationLocation => 'Lieu de destination';
+
+  @override
+  String get publishedTripReview => 'Vérifier les modifications';
+
+  @override
+  String get publishedTripNotify =>
+      'Safra informera les voyageurs concernés de ces modifications.';
+
+  @override
+  String publishedTripPrevious(String value) {
+    return 'Avant : $value';
+  }
+
+  @override
+  String publishedTripUpdatedValue(String value) {
+    return 'Après : $value';
+  }
+
+  @override
+  String get publishedTripNoChanges => 'Aucune modification à enregistrer.';
+
+  @override
+  String get publishedTripRequired => 'Saisissez une valeur.';
+
+  @override
+  String get publishedTripDateInvalid =>
+      'Choisissez un départ à venir et un retour à la même heure ou après le départ.';
+
+  @override
+  String get publishedTripTooLong =>
+      'Une expédition peut durer jusqu’à 365 jours calendaires.';
+
+  @override
+  String get publishedTripOffline =>
+      'Connectez-vous à Internet pour modifier ce voyage.';
+
+  @override
+  String get publishedTripConflict =>
+      'Ce voyage a changé pendant votre modification. Rechargez-le pour consulter les détails actuels.';
+
+  @override
+  String get publishedTripReload => 'Recharger le voyage';
+
+  @override
+  String get publishedTripIneligible =>
+      'Vous pouvez uniquement modifier un voyage publié dont le départ est à venir.';
+
+  @override
+  String get publishedTripOperationsLocked =>
+      'Les dates, heures et lieux sont verrouillés dès le début de l’enregistrement des voyageurs.';
+
+  @override
+  String get publishedTripLoadFailed =>
+      'Impossible de charger le voyage publié. Réessayez une fois connecté.';
+
+  @override
+  String get publishedTripSaveFailed =>
+      'Impossible d’enregistrer la modification du voyage. Réessayez.';
+
+  @override
+  String get publishedTripSaved => 'Détails du voyage mis à jour.';
+
+  @override
+  String get publishedTripNotificationTitle => 'Voyage modifié';
+
+  @override
+  String publishedTripNotificationBody(String trip, String fields) {
+    return 'Le voyage $trip a été modifié. Changements : $fields. Ouvrez la notification pour consulter les détails.';
+  }
+
+  @override
+  String publishedTripNotificationGeneric(String trip) {
+    return 'Ouvrez la notification pour consulter les dernières informations sur le voyage $trip.';
+  }
+
+  @override
   String get calendarAdd => 'Ajouter à Google Agenda';
 
   @override
