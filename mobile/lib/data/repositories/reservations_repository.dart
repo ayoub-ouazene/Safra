@@ -80,16 +80,20 @@ class ReservationsRepository {
         .toList(growable: false);
   }
 
+  Future<Map<String, dynamic>> _fetchDetailsPayload(String reservationId) async =>
+      (await _dio.get<Map<String, dynamic>>('/reservations/$reservationId'))
+          .data!;
+
+  Future<ReservationDetails> fetchLiveDetails(String reservationId) async =>
+      ReservationDetails.fromJson(await _fetchDetailsPayload(reservationId));
+
   Future<ReservationDetails> getDetails(String reservationId) async {
-    Future<dynamic> remote() async =>
-        (await _dio.get<Map<String, dynamic>>('/reservations/$reservationId'))
-            .data!;
     final payload = cache == null
-        ? await remote()
+        ? await _fetchDetailsPayload(reservationId)
         : await cache!.readThrough(
             collection: 'traveler_reservation_detail',
             scopeKey: reservationId,
-            remote: remote,
+            remote: () => _fetchDetailsPayload(reservationId),
             validate: (value) =>
                 validateCacheSnapshot('traveler_reservation_detail', value),
             sanitize: (value) => Map<String, dynamic>.from(value as Map)

@@ -100,6 +100,48 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @calendarAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Google Calendar'**
+  String get calendarAdd;
+
+  /// No description provided for @calendarConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Safra to verify your reservation before opening Google Calendar.'**
+  String get calendarConnect;
+
+  /// No description provided for @calendarVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra couldn’t verify this reservation. Try again.'**
+  String get calendarVerifyFailed;
+
+  /// No description provided for @calendarNoLongerConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed reservations can be added to Google Calendar.'**
+  String get calendarNoLongerConfirmed;
+
+  /// No description provided for @calendarInvalidTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip needs a valid departure and return time for Google Calendar.'**
+  String get calendarInvalidTrip;
+
+  /// No description provided for @calendarLaunchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar couldn’t be opened. Check that a browser is available and try again.'**
+  String get calendarLaunchFailed;
+
+  /// No description provided for @calendarTripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest trip details on Safra\n{url}'**
+  String calendarTripDetails(String url);
+
   /// No description provided for @profilePhotoAdd.
   ///
   /// In en, this message translates to:

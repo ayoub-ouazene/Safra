@@ -10,6 +10,34 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get calendarAdd => 'الإضافة إلى تقويم Google';
+
+  @override
+  String get calendarConnect =>
+      'اتصل بسفرة للتحقق من حجزك قبل فتح تقويم Google.';
+
+  @override
+  String get calendarVerifyFailed =>
+      'تعذّر على سفرة التحقق من هذا الحجز. حاول مجددًا.';
+
+  @override
+  String get calendarNoLongerConfirmed =>
+      'يمكن إضافة الحجوزات المؤكدة فقط إلى تقويم Google.';
+
+  @override
+  String get calendarInvalidTrip =>
+      'يلزم توفر وقت صالح للمغادرة والعودة لإضافة الرحلة إلى تقويم Google.';
+
+  @override
+  String get calendarLaunchFailed =>
+      'تعذّر فتح تقويم Google. تأكّد من توفر متصفّح ثم حاول مجددًا.';
+
+  @override
+  String calendarTripDetails(String url) {
+    return 'أحدث تفاصيل الرحلة في سفرة\n$url';
+  }
+
+  @override
   String get profilePhotoAdd => 'إضافة صورة';
 
   @override

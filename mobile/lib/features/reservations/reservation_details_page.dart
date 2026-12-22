@@ -33,6 +33,7 @@ import '../../app/startup_splash.dart';
 import '../announcements/trip_announcements_page.dart';
 import 'withdraw_reservation_dialog.dart';
 import 'reservation_passes_page.dart';
+import 'reservation_calendar_action.dart';
 import 'edit_reservation_page.dart';
 
 class ReservationDetailsPage extends ConsumerWidget {
@@ -477,7 +478,7 @@ class _ReservationContent extends ConsumerWidget {
             }.contains(details.status) &&
             showActions)
           const SizedBox(height: 12),
-        if (details.status == 'confirmed' && showActions)
+        if (details.status == 'confirmed' && showActions) ...[
           OutlinedButton.icon(
             icon: const Icon(Icons.campaign_outlined),
             onPressed: () => Navigator.of(context).push(
@@ -487,8 +488,12 @@ class _ReservationContent extends ConsumerWidget {
             ),
             label: const LocalizedText('Trip announcements'),
           ),
-        if (details.status == 'confirmed' && showActions)
           const SizedBox(height: 12),
+          ReservationCalendarAction(
+            key: ValueKey(details.id),
+            reservationId: details.id,
+          ),
+        ],
         if (const {'pending_review', 'waitlisted'}.contains(details.status) &&
             showActions &&
             details.form != null &&
