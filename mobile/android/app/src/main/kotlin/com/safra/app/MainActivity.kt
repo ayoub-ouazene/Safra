@@ -11,16 +11,20 @@ class MainActivity : FlutterActivity() {
     private var pendingRecoveryLink: String? = null
     private var tripChannel: MethodChannel? = null
     private var pendingTripLink: String? = null
+    private var billingChannel: MethodChannel? = null
+    private var pendingBillingLink: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         captureRecoveryLink(intent)
         captureTripLink(intent)
+        captureBillingLink(intent)
         super.onCreate(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
         captureRecoveryLink(intent)
         captureTripLink(intent)
+        captureBillingLink(intent)
         super.onNewIntent(intent)
     }
 
@@ -46,11 +50,24 @@ class MainActivity : FlutterActivity() {
             pendingTripLink = null
             reply.success(mapOf("host" to getString(R.string.safra_recovery_host), "link" to link))
         }
+        billingChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.safra.app/billing_links")
+        billingChannel?.setMethodCallHandler { call, reply ->
+            if (call.method != "takeLink") {
+                reply.notImplemented()
+                return@setMethodCallHandler
+            }
+            val link = pendingBillingLink
+            pendingBillingLink = null
+            reply.success(mapOf("host" to getString(R.string.safra_recovery_host), "link" to link))
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         recoveryChannel?.setMethodCallHandler(null)
         tripChannel?.setMethodCallHandler(null)
+        billingChannel?.setMethodCallHandler(null)
+        billingChannel = null
+        pendingBillingLink = null
         tripChannel = null
         pendingTripLink = null
         recoveryChannel = null
@@ -78,5 +95,15 @@ class MainActivity : FlutterActivity() {
         intent.data = null
         pendingTripLink = data.toString()
         tripChannel?.invokeMethod("linkAvailable", null)
+    }
+
+    private fun captureBillingLink(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return
+        val data = intent.data ?: return
+        val trustedHost = getString(R.string.safra_recovery_host)
+        if (data.scheme != "https" || data.host != trustedHost || data.port != -1 || data.path != "/billing/return") return
+        intent.data = null
+        pendingBillingLink = data.toString()
+        billingChannel?.invokeMethod("linkAvailable", null)
     }
 }

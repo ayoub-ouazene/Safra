@@ -17,6 +17,7 @@ import '../features/notifications/push_controller.dart';
 import '../features/auth/pending_registration_controller.dart';
 import '../features/auth/password_recovery_app_links.dart';
 import '../features/trip_details/trip_app_links.dart';
+import '../features/agency/billing/billing_app_links.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
@@ -61,6 +62,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   SessionGate? _gate;
   PasswordRecoveryAppLinks? _recoveryAppLinks;
   TripAppLinks? _tripAppLinks;
+  BillingAppLinks? _billingAppLinks;
   int _seenRefreshRequests = 0;
   String? _lastUser;
   bool _syncRunning = false;
@@ -84,6 +86,8 @@ class _SafraAppState extends ConsumerState<SafraApp> {
           _gate!,
         )..start();
         _tripAppLinks = TripAppLinks(ref.read(appRouterProvider), _gate!)
+          ..start();
+        _billingAppLinks = BillingAppLinks(ref.read(appRouterProvider), _gate!)
           ..start();
       }
     });
@@ -152,6 +156,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   void dispose() {
     _recoveryAppLinks?.dispose();
     _tripAppLinks?.dispose();
+    _billingAppLinks?.dispose();
     _connection?.removeListener(_connectionChanged);
     _gate?.removeListener(_sessionChanged);
     super.dispose();

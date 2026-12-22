@@ -764,7 +764,9 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     final announcementId = data['announcement_id'] as String?;
     if (_gate.state == SessionState.agency) {
       router.go(
-        reservationId != null
+        data['type'] == 'agency_plan_expired'
+            ? '/agency/billing'
+            : reservationId != null
             ? '/agency/reservations/$reservationId'
             : tripId != null
             ? '/agency/trips/$tripId'

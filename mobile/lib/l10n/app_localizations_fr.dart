@@ -3480,4 +3480,93 @@ class AppLocalizationsFr extends AppLocalizations {
   String memoriesNotificationBody(String agencyName, String tripTitle) {
     return '$agencyName a partagé les photos du voyage $tripTitle.';
   }
+
+  @override
+  String get billingTitle => 'Safra Pro';
+
+  @override
+  String get billingSubtitle =>
+      'Choisissez la durée de l\'offre Pro pour votre agence.';
+
+  @override
+  String get billingTestMode => 'Paiement d\'essai';
+
+  @override
+  String get billingManualRenewal =>
+      'Le renouvellement est manuel. Si vous payez maintenant, le mois ou l\'année choisi s\'ajoute à la fin de votre période Pro actuelle.';
+
+  @override
+  String get billingCurrentPlan => 'Offre actuelle';
+
+  @override
+  String get billingSimple => 'Simple';
+
+  @override
+  String get billingPro => 'Pro';
+
+  @override
+  String billingExpires(String date) {
+    return 'Active jusqu\'au $date';
+  }
+
+  @override
+  String get billingChoosePeriod => 'Choisissez une durée';
+
+  @override
+  String get billingMonthly => 'Mensuelle';
+
+  @override
+  String get billingYearly => 'Annuelle';
+
+  @override
+  String get billingOneMonth =>
+      'Un mois de Pro à partir du paiement ou de la fin de la période actuelle.';
+
+  @override
+  String get billingOneYear =>
+      'Un an de Pro à partir du paiement ou de la fin de la période actuelle.';
+
+  @override
+  String get billingPending =>
+      'Un paiement est en attente. Terminez-le dans le navigateur ; votre forfait sera mis à jour à votre retour.';
+
+  @override
+  String get billingNotReady =>
+      'Le tarif d\'essai ou la clé de paiement n\'est pas encore configuré.';
+
+  @override
+  String get billingUpgrade => 'Passer à Pro';
+
+  @override
+  String get billingExtend => 'Renouveler Pro';
+
+  @override
+  String get billingManage => 'Voir les offres Pro';
+
+  @override
+  String get billingOpening => 'Ouverture du paiement…';
+
+  @override
+  String get billingSecureCheckout =>
+      'Le paiement se fait sur la page sécurisée de Chargily Pay.';
+
+  @override
+  String get billingReturnHint =>
+      'Après le paiement, revenez ici pour voir votre statut Pro.';
+
+  @override
+  String get billingCheckoutError =>
+      'Impossible d\'ouvrir la page de paiement. Réessayez.';
+
+  @override
+  String get billingStatusError =>
+      'Impossible de charger votre offre. Réessayez.';
+
+  @override
+  String get billingExpiredNotificationTitle =>
+      'Votre période Safra Pro est terminée';
+
+  @override
+  String get billingExpiredNotificationBody =>
+      'Votre période Pro est terminée. Votre agence utilise maintenant l\'offre Simple.';
 }

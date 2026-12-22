@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     cloudinary_upload_folder: str = "safra"
     firebase_service_account_json: str = ""
     google_drive_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    chargily_secret_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    chargily_pro_monthly_amount_dzd: int | None = Field(default=None, ge=1)
+    chargily_pro_yearly_amount_dzd: int | None = Field(default=None, ge=1)
+    chargily_return_origin: str = "https://safra-travel-dz.vercel.app"
+    chargily_webhook_url: str = ""
     cron_secret: str = ""
     brevo_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     brevo_sender_email: str = ""
@@ -38,6 +43,11 @@ class Settings(BaseSettings):
     access_token_algorithm: str = "HS256"
     database_pool_size: int = Field(default=5, ge=1, le=20)
     database_max_overflow: int = Field(default=5, ge=0, le=20)
+
+    @field_validator("chargily_pro_monthly_amount_dzd", "chargily_pro_yearly_amount_dzd", mode="before")
+    @classmethod
+    def blank_chargily_amount_is_unset(cls, value):
+        return None if value == "" else value
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -12,7 +12,7 @@ from sqlalchemy.types import JSON, Text, TypeDecorator
 from app.core.config import get_settings
 from conftest import install_registration, register_verified
 from app.core.dependencies import get_db
-from app.db.models import AgencyProfile, Base, Notification, TravelerProfile, User, UserSession
+from app.db.models import AgencyPlanCheckout, AgencyProfile, Base, Notification, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
     Reservation,
@@ -67,7 +67,7 @@ def client(monkeypatch):
         column.type = JSON()
         column.server_default = None
     tables = [
-        User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
+        User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, AgencyPlanCheckout.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripMemories.__table__, TripFormVersion.__table__, TripFormField.__table__,
         Reservation.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
         ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,

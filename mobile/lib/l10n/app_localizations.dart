@@ -6072,6 +6072,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{agencyName} shared photos from {tripTitle}.'**
   String memoriesNotificationBody(String agencyName, String tripTitle);
+
+  /// No description provided for @billingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra Pro'**
+  String get billingTitle;
+
+  /// No description provided for @billingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how long you want Pro for your agency.'**
+  String get billingSubtitle;
+
+  /// No description provided for @billingTestMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Test payment'**
+  String get billingTestMode;
+
+  /// No description provided for @billingManualRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal is manual. If you pay again now, the selected month or year is added after your current Pro expiry date.'**
+  String get billingManualRenewal;
+
+  /// No description provided for @billingCurrentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get billingCurrentPlan;
+
+  /// No description provided for @billingSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get billingSimple;
+
+  /// No description provided for @billingPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get billingPro;
+
+  /// No description provided for @billingExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String billingExpires(String date);
+
+  /// No description provided for @billingChoosePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your period'**
+  String get billingChoosePeriod;
+
+  /// No description provided for @billingMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get billingMonthly;
+
+  /// No description provided for @billingYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get billingYearly;
+
+  /// No description provided for @billingOneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'One month of Pro from the payment date or current expiry.'**
+  String get billingOneMonth;
+
+  /// No description provided for @billingOneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'One year of Pro from the payment date or current expiry.'**
+  String get billingOneYear;
+
+  /// No description provided for @billingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment is pending. Complete it in your browser; your plan updates when you return.'**
+  String get billingPending;
+
+  /// No description provided for @billingNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The test price or payment key has not been configured yet.'**
+  String get billingNotReady;
+
+  /// No description provided for @billingUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get billingUpgrade;
+
+  /// No description provided for @billingExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew Pro'**
+  String get billingExtend;
+
+  /// No description provided for @billingManage.
+  ///
+  /// In en, this message translates to:
+  /// **'View Pro options'**
+  String get billingManage;
+
+  /// No description provided for @billingOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening checkout…'**
+  String get billingOpening;
+
+  /// No description provided for @billingSecureCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is completed on Chargily Pay\'s secure page.'**
+  String get billingSecureCheckout;
+
+  /// No description provided for @billingReturnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After payment, return here to see your Pro status.'**
+  String get billingReturnHint;
+
+  /// No description provided for @billingCheckoutError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the payment page. Try again.'**
+  String get billingCheckoutError;
+
+  /// No description provided for @billingStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your plan status. Try again.'**
+  String get billingStatusError;
+
+  /// No description provided for @billingExpiredNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safra Pro has ended'**
+  String get billingExpiredNotificationTitle;
+
+  /// No description provided for @billingExpiredNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Pro period has ended. Your agency is now on the Simple plan.'**
+  String get billingExpiredNotificationBody;
 }
 
 class _AppLocalizationsDelegate

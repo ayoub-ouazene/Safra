@@ -3437,4 +3437,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String memoriesNotificationBody(String agencyName, String tripTitle) {
     return '$agencyName shared photos from $tripTitle.';
   }
+
+  @override
+  String get billingTitle => 'Safra Pro';
+
+  @override
+  String get billingSubtitle => 'Choose how long you want Pro for your agency.';
+
+  @override
+  String get billingTestMode => 'Test payment';
+
+  @override
+  String get billingManualRenewal =>
+      'Renewal is manual. If you pay again now, the selected month or year is added after your current Pro expiry date.';
+
+  @override
+  String get billingCurrentPlan => 'Current plan';
+
+  @override
+  String get billingSimple => 'Simple';
+
+  @override
+  String get billingPro => 'Pro';
+
+  @override
+  String billingExpires(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get billingChoosePeriod => 'Choose your period';
+
+  @override
+  String get billingMonthly => 'Monthly';
+
+  @override
+  String get billingYearly => 'Yearly';
+
+  @override
+  String get billingOneMonth =>
+      'One month of Pro from the payment date or current expiry.';
+
+  @override
+  String get billingOneYear =>
+      'One year of Pro from the payment date or current expiry.';
+
+  @override
+  String get billingPending =>
+      'A payment is pending. Complete it in your browser; your plan updates when you return.';
+
+  @override
+  String get billingNotReady =>
+      'The test price or payment key has not been configured yet.';
+
+  @override
+  String get billingUpgrade => 'Upgrade to Pro';
+
+  @override
+  String get billingExtend => 'Renew Pro';
+
+  @override
+  String get billingManage => 'View Pro options';
+
+  @override
+  String get billingOpening => 'Opening checkout…';
+
+  @override
+  String get billingSecureCheckout =>
+      'Payment is completed on Chargily Pay\'s secure page.';
+
+  @override
+  String get billingReturnHint =>
+      'After payment, return here to see your Pro status.';
+
+  @override
+  String get billingCheckoutError =>
+      'Could not open the payment page. Try again.';
+
+  @override
+  String get billingStatusError =>
+      'Could not load your plan status. Try again.';
+
+  @override
+  String get billingExpiredNotificationTitle => 'Safra Pro has ended';
+
+  @override
+  String get billingExpiredNotificationBody =>
+      'Your Pro period has ended. Your agency is now on the Simple plan.';
 }

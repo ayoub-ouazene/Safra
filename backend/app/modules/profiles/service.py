@@ -95,6 +95,8 @@ def get_agency_profile(db: Session, user: User) -> AgencyProfile:
     profile = db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == user.id))
     if profile is None:
         raise AppError("PROFILE_NOT_FOUND", "Agency profile was not found.", status_code=404)
+    from app.modules.billing.service import ensure_current_plan
+    ensure_current_plan(db, profile)
     return profile
 
 

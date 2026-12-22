@@ -6,6 +6,8 @@ class AgencyProfile {
     required this.name,
     required this.phone,
     required this.verificationStatus,
+    this.planTier = 'simple',
+    this.planExpiresAt,
     this.verificationRemindersDismissed = false,
     this.ownerFirstNameLatin,
     this.ownerLastNameLatin,
@@ -26,6 +28,8 @@ class AgencyProfile {
     name: json['agency_name'] as String,
     phone: json['contact_phone_e164'] as String,
     verificationStatus: json['verification_status'] as String,
+    planTier: json['plan_tier'] as String? ?? 'simple',
+    planExpiresAt: DateTime.tryParse(json['plan_expires_at'] as String? ?? ''),
     verificationRemindersDismissed:
         json['verification_reminders_dismissed'] as bool? ?? false,
     ownerFirstNameLatin: json['owner_first_name_latin'] as String?,
@@ -48,6 +52,11 @@ class AgencyProfile {
   final String name;
   final String phone;
   final String verificationStatus;
+  final String planTier;
+  final DateTime? planExpiresAt;
+  bool get hasActivePro =>
+      planTier == 'pro' &&
+      (planExpiresAt == null || planExpiresAt!.isAfter(DateTime.now()));
   final bool verificationRemindersDismissed;
   final String? ownerFirstNameLatin;
   final String? ownerLastNameLatin;
