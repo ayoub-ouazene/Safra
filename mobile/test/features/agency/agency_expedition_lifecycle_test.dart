@@ -16,6 +16,7 @@ import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/agency_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
+import 'package:mobile/features/agency/presentation/agency_published_trip_page.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/providers/notification_providers.dart';
 
@@ -23,6 +24,213 @@ import '../../support/session_backend.dart';
 import '../../support/test_cover_picker.dart';
 
 void main() {
+  testWidgets(
+    'published details are prefilled and confirmed once using a partial patch',
+    (tester) async {
+      final api = _ExpeditionApi(
+        status: 'published',
+        verificationStatus: 'verified',
+      );
+      final router = await _open(tester, api);
+      await _tap(tester, 'Edit trip details');
+      expect(find.byType(AgencyPublishedTripPage), findsOneWidget);
+      expect(find.text('Desert circuit'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(6));
+      expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(2));
+      expect(find.text('Price (DZD)'), findsNothing);
+      expect(find.text('Capacity'), findsNothing);
+      await _tap(tester, 'Review changes');
+      expect(find.text('There are no changes to save.'), findsOneWidget);
+      final meeting = find.byKey(const ValueKey('departure_location'));
+      await tester.enterText(meeting, ' ');
+      await _tap(tester, 'Review changes');
+      expect(find.text('Enter a value.'), findsOneWidget);
+      await tester.enterText(meeting, ' Gate 4 ');
+      await _tap(tester, 'Review changes');
+      expect(find.textContaining('After: Gate 4'), findsOneWidget);
+      expect(find.textContaining('notify affected travelers'), findsOneWidget);
+      expect(api.publishedPatches, isEmpty);
+      await _tap(tester, 'Cancel');
+      expect(api.publishedPatches, isEmpty);
+      await _tap(tester, 'Review changes');
+      final pending = Completer<void>();
+      api.publishedPatchGate = pending.future;
+      await tester.tap(find.text('Save changes'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(api.publishedPatches, [
+        {'departure_location': 'Gate 4', 'expected_revision': 'revision-1'},
+      ]);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.descendant(
+                of: find.byType(Form),
+                matching: find.byType(FilledButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/agency/trips/draft',
+      );
+      expect(find.textContaining('Gate 4'), findsOneWidget);
+      expect(api.publishedPatches, hasLength(1));
+      expect(api.count('PATCH', '/agency/trips/draft'), 0);
+    },
+  );
+
+  testWidgets(
+    'server failure retains input and a revision conflict requires reload',
+    (tester) async {
+      final api = _ExpeditionApi(status: 'published');
+      await _open(
+        tester,
+        api,
+        initialLocation: '/agency/trips/draft/published-details',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('title')),
+        'My unsaved title',
+      );
+      api.publishedError = (503, _error('UNAVAILABLE'));
+      await _tap(tester, 'Review changes');
+      await _tapDialogSave(tester);
+      expect(
+        find.text('Could not save the trip update. Try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('My unsaved title'), findsOneWidget);
+      api.publishedError = (409, _error('TRIP_REVISION_CONFLICT'));
+      await _tap(tester, 'Review changes');
+      await _tapDialogSave(tester);
+      expect(
+        find.textContaining('This trip changed while you were editing.'),
+        findsOneWidget,
+      );
+      expect(find.text('Review changes'), findsNothing);
+      api.trip!['title'] = 'The current title';
+      api.operationsLocked = true;
+      await _tap(tester, 'Reload trip');
+      expect(find.text('The current title'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const ValueKey('departure_location')),
+            )
+            .enabled,
+        isTrue,
+      );
+      expect(
+        tester.widget<TextField>(_field('Departure meeting point')).readOnly,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<OutlinedButton>(find.byKey(const ValueKey('starts_at')))
+            .onPressed,
+        isNull,
+      );
+      expect(tester.widget<TextField>(_field('Trip title')).readOnly, isFalse);
+    },
+  );
+
+  testWidgets('rejects return before departure in the editor', (tester) async {
+    final tomorrow = DateTime.now().add(const Duration(days: 2));
+    final api = _ExpeditionApi(status: 'published');
+    api.trip!['starts_at'] = tomorrow
+        .add(const Duration(days: 1))
+        .toUtc()
+        .toIso8601String();
+    api.trip!['ends_at'] = tomorrow.toUtc().toIso8601String();
+    await _open(
+      tester,
+      api,
+      initialLocation: '/agency/trips/draft/published-details',
+    );
+    await tester.enterText(find.byKey(const ValueKey('title')), 'New name');
+    await _tap(tester, 'Review changes');
+    expect(find.textContaining('Choose a future departure'), findsOneWidget);
+    expect(api.publishedPatches, isEmpty);
+  });
+
+  for (final status in [
+    'draft',
+    'cancelled',
+    'completed',
+    'archived',
+    'started',
+  ]) {
+    testWidgets('has no published editor action for $status', (tester) async {
+      final api = _ExpeditionApi(status: status);
+      if (status == 'started') {
+        api.trip!['status'] = 'published';
+        api.trip!['starts_at'] = '2000-01-01T00:00:00Z';
+      }
+      await _open(tester, api);
+      expect(find.text('Edit trip details'), findsNothing);
+      expect(api.publishedPatches, isEmpty);
+    });
+  }
+
+  testWidgets('offline published management disables editing', (tester) async {
+    final api = _ExpeditionApi(status: 'published');
+    await _open(tester, api, connection: SafraConnection.offline);
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Edit trip details'),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      find.text('Connect to the internet to edit this trip.'),
+      findsOneWidget,
+    );
+    expect(api.count('GET', '/agency/trips/draft/published-details'), 0);
+  });
+
+  for (final language in ['en', 'fr', 'ar']) {
+    testWidgets(
+      '$language published editor and confirmation fit a compact layout',
+      (tester) async {
+        final api = _ExpeditionApi(status: 'published');
+        await _open(
+          tester,
+          api,
+          locale: Locale(language),
+          size: const Size(340, 640),
+          initialLocation: '/agency/trips/draft/published-details',
+        );
+        final context = tester.element(find.byType(AgencyPublishedTripPage));
+        final l10n = AppLocalizations.of(context)!;
+        expect(
+          Directionality.of(tester.element(find.byType(Form))),
+          language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('title')),
+          'New itinerary',
+        );
+        expect(find.text(l10n.publishedTripEdit), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text(l10n.publishedTripReview),
+          240,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await _tap(tester, l10n.publishedTripReview);
+        expect(find.text(l10n.publishedTripNotify), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _tap(tester, l10n.uiCancel);
+      },
+    );
+  }
+
   testWidgets(
     'readiness waits for a cover response and can recover after an error',
     (tester) async {
@@ -666,6 +874,10 @@ Future<GoRouter> _open(
         builder: (_, _) => const AgencyTripEditorPage(tripId: 'draft'),
       ),
       GoRoute(
+        path: '/agency/trips/draft/published-details',
+        builder: (_, _) => const AgencyPublishedTripPage(tripId: 'draft'),
+      ),
+      GoRoute(
         path: '/agency/trips/draft/form',
         builder: (_, _) => const AgencyFormBuilderPage(tripId: 'draft'),
       ),
@@ -716,6 +928,7 @@ class _ExpeditionApi {
     bool publicationReady = false,
     bool coverReady = false,
     String status = 'draft',
+    this.verificationStatus = 'unverified',
   }) : cover = coverReady || publicationReady
            ? {'file_id': 'cover', 'url': 'https://safra.example/cover.png'}
            : null,
@@ -723,6 +936,7 @@ class _ExpeditionApi {
        trip = hasTrip ? {..._draft, 'status': status} : null;
 
   Map<String, String>? cover;
+  final String verificationStatus;
   bool rejectCover = false;
   final coverUploadFields = <Map<String, String>>[];
   bool hasPublishedForm;
@@ -731,6 +945,10 @@ class _ExpeditionApi {
   bool rejectSave = false;
   Future<TestReply>? publishReply;
   Future<TestReply>? coverReply;
+  final publishedPatches = <Map<String, dynamic>>[];
+  Future<void>? publishedPatchGate;
+  TestReply? publishedError;
+  bool operationsLocked = false;
   Map<String, dynamic> form = {
     'id': null,
     'trip_id': 'draft',
@@ -741,6 +959,21 @@ class _ExpeditionApi {
     'is_current': false,
     'fields': [],
   };
+
+  Map<String, dynamic> get publishedDetails => {
+    'trip': trip,
+    'revision': 'revision-${publishedPatches.length + 1}',
+    'operations_locked': operationsLocked,
+  };
+
+  Future<TestReply> applyPublishedPatch(Map<String, dynamic> data) async {
+    publishedPatches.add(Map.of(data));
+    await publishedPatchGate;
+    final failure = publishedError;
+    if (failure != null) return failure;
+    trip = {...trip!, ...data}..remove('expected_revision');
+    return (200, publishedDetails);
+  }
 
   late final backend = SessionBackend((request) {
     final method = request.method;
@@ -757,7 +990,7 @@ class _ExpeditionApi {
             'agency_id': 'owner',
             'agency_name': 'Safra agency',
             'contact_phone_e164': '',
-            'verification_status': 'unverified',
+            'verification_status': verificationStatus,
           },
         );
       case ('POST', '/agency/trips'):
@@ -767,6 +1000,10 @@ class _ExpeditionApi {
         if (rejectSave) return (422, _error('TEST_FAILURE'));
         trip = {...trip!, ...data as Map<String, dynamic>};
         return (200, trip);
+      case ('GET', '/agency/trips/draft/published-details'):
+        return (200, publishedDetails);
+      case ('PATCH', '/agency/trips/draft/published-details'):
+        return applyPublishedPatch(data as Map<String, dynamic>);
       case ('POST', '/agency/trips/draft/publish'):
         return publishReply ?? (409, _error('TRIP_PUBLICATION_INCOMPLETE'));
       case ('POST', '/agency/trips/draft/cancel'):

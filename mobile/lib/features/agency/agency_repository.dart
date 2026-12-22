@@ -89,6 +89,35 @@ class AgencyRepository {
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<AgencyPublishedTripDetails> fetchPublishedTripDetails(String id) async {
+    cache?.guardMutation();
+    final response = await _client.get('/agency/trips/$id/published-details');
+    return AgencyPublishedTripDetails.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<AgencyPublishedTripDetails> updatePublishedTripDetails(
+    String id,
+    String revision,
+    Map<String, String> changes,
+  ) async {
+    cache?.guardMutation();
+    final response = await _client.patch(
+      '/agency/trips/$id/published-details',
+      data: {...changes, 'expected_revision': revision},
+    );
+    await cache?.invalidateCollections([
+      'agency_trips',
+      'agency_reservations',
+      'agency_reservation_detail',
+      'agency_waiting_list',
+      'public_trips',
+      'public_trip_detail',
+      'traveler_reservations',
+      'traveler_reservation_detail',
+    ]);
+    return AgencyPublishedTripDetails.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<AgencyTrip> publishTrip(String tripId) async {
     cache?.guardMutation();
     final response = await _client.post('/agency/trips/$tripId/publish');
