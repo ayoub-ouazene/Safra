@@ -27,7 +27,7 @@ from app.db.models_reservations import (
     TripFormField,
     TripFormVersion,
 )
-from app.db.models_trips import Trip, TripMedia
+from app.db.models_trips import Trip, TripMedia, TripMemories
 from app.db.models_announcements import TripAnnouncement
 from app.db.models_notifications import PushDelivery, PushDevice
 from app.main import app
@@ -68,7 +68,7 @@ def client(monkeypatch):
         column.server_default = None
     tables = [
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, UserSession.__table__,
-        FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripFormVersion.__table__, TripFormField.__table__,
+        FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripMemories.__table__, TripFormVersion.__table__, TripFormField.__table__,
         Reservation.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
         ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
@@ -89,6 +89,7 @@ def client(monkeypatch):
     monkeypatch.setenv("CLOUDINARY_UPLOAD_FOLDER", "safra")
     get_settings.cache_clear()
     app.dependency_overrides[get_db] = override_get_db
+    app.state.test_session_factory = factory
     install_registration(app, factory)
     with TestClient(app) as test_client:
         yield test_client

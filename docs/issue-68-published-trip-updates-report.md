@@ -2,6 +2,25 @@
 
 Agency owners can edit upcoming published trips and notify affected travelers. Travelers can open the updated reservation or public trip from their inbox. The existing registration form, seat allocation, reservation history, and QR passes carry through the update. [GitHub issue #68](https://github.com/ayoub-ouazene/Safra/issues/68)
 
+## Integration with trip memories
+
+The merge combines the issue #68 commit `7cee5685c19fc69c297b52e5cbed49895573d8fa` with `origin/main` at `b42f46c780b936f0fe68af0f7ccd0b1b4a9bab99`, the merge commit for PR #89. Git reported one conflict in `mobile/lib/l10n/notification_copy.dart`. It now handles both the structured published-trip update and the trip memories announcement. The separate agency and traveler routes, inbox destinations, and push refresh targets are retained. Published-trip editing remains available before departure and the memories editor becomes available after the trip ends. Calendar, QR tickets, check-in, agency verification, ID scanning, and offline trip covers use their existing flows.
+
+The merged English, French, and Arabic ARBs retain both sets of strings and placeholders. Flutter generated all four localization source files from those ARBs. The integration also adds a three-language memories inbox navigation test and coverage for both push cache targets. [Notification copy](../mobile/lib/l10n/notification_copy.dart) · [Widget tests](../mobile/test/features/trip_memories_integration_test.dart)
+
+The existing disposable Android database upgraded in place from `20261222_0017` to `20261222_0018`, the current Alembic head. The fixture kept the Djanet itinerary, bookings, and QR passes and added **Tikjda Memories Fixture**, a completed trip with a confirmed Amel reservation. The fixture rejects a non-empty `GOOGLE_DRIVE_API_KEY` and the existing external service settings. No hosted database was used. PR #89's optional `GOOGLE_DRIVE_API_KEY` enables the Drive access check and gallery in a configured environment. Issue #68 itself requires no additional variables. [Trip memories migration](../backend/alembic/versions/20261222_0018_trip_memories.py) · [Fixture script](issue-68/fixture.py)
+
+### Integration verification
+
+| Check | Fresh `b42f46c` baseline | Integrated working tree |
+| --- | --- | --- |
+| Full backend on disposable PostgreSQL at `20261222_0018` | 348 passed, 28 failed, 2 skipped | 361 passed, the same 28 failed, 2 skipped |
+| Focused backend for published updates and memories | | 24 passed, including all 13 published-trip cases and 11 memories cases |
+| Focused Flutter for notifications, memories, Calendar, QR passes, check-in, covers and localization | | 60 passed, including four new integration cases |
+| Disposable Android fixture API smoke | | Retained the edited Djanet itinerary and two active QR passes. Published, edited, and removed memories for the separate finished trip. Verified one inbox row, no-key gallery behavior, and both lifecycle gates. Cleared the smoke-test memories and notification for the next run. |
+
+The backend failure lists match exactly. They include existing registration and SQLite timestamp assertions, the expected table list in the database test, and the reservation migration test that upgrades to `head` but still asserts `20261220_0011`. The production Cloudinary integration and the PostgreSQL parallel-form test were skipped under the local configuration. The backend runs used separate loopback test databases for main and the integrated tree. Google Drive, Cloudinary, Brevo, and FCM credentials were absent throughout.
+
 ## Root cause and implementation
 
 The branch `feature/s2-published-trip-updates` started clean at `fc6283f`, which matched GitHub `main` at verification time. The source already contained PR #86 for Google Calendar and PR #87 for ID scanning. The existing `PATCH /agency/trips/{trip_id}` routes through `TripService.update_draft()`, which accepts drafts only. Published logistics were read-only in Flutter, and the existing trip notifications covered cancellation and agency announcements.
@@ -31,7 +50,7 @@ The branch `feature/s2-published-trip-updates` started clean at `fc6283f`, which
 | Automated verification | [`test_published_trip_updates_postgres.py`](../backend/tests/integration/test_published_trip_updates_postgres.py), [`agency_expedition_lifecycle_test.dart`](../mobile/test/features/agency/agency_expedition_lifecycle_test.dart), [`reservation_calendar_action_test.dart`](../mobile/test/features/reservation_calendar_action_test.dart) |
 | Documentation and device fixture | [`API_CONTRACT.md`](API_CONTRACT.md), [`OFFLINE_SYNC.md`](OFFLINE_SYNC.md), [`fixture.py`](issue-68/fixture.py), this report |
 
-## Automated verification
+## Original issue #68 verification
 
 | Check | Baseline at `fc6283f` | With issue #68 |
 | --- | --- | --- |
@@ -75,7 +94,7 @@ The backend has no configured static type-checking command. The PostgreSQL retry
 
 ## Physical Android verification
 
-The fixture is isolated at `C:\Ayyoub\Safra\backend\secrets\issue-68-android`. PostgreSQL 17 uses local port `55468` and database `safra68_android`. FastAPI uses loopback port `8068`. The fixture uses the existing Alembic head and disables external email, Firebase push, and Cloudinary uploads. It contains test identities and data only.
+The fixture is isolated at `C:\Ayyoub\Safra\backend\secrets\issue-68-android`. PostgreSQL 17 uses local port `55468` and database `safra68_android`. FastAPI uses loopback port `8068`. The fixture uses Alembic head `20261222_0018` and disables Drive API access, external email, Firebase push delivery, and Cloudinary uploads. It contains test identities and data only.
 
 | Role or reservation on Djanet and the Tassili | Email |
 | --- | --- |
@@ -120,6 +139,7 @@ $env:SECRET_KEY = 'safra68-device-fixture-key-0123456789-abcdef'
 $env:BREVO_API_KEY = ''
 $env:FIREBASE_SERVICE_ACCOUNT_JSON = ''
 $env:GOOGLE_APPLICATION_CREDENTIALS = ''
+$env:GOOGLE_DRIVE_API_KEY = ''
 $env:CLOUDINARY_CLOUD_NAME = ''
 $env:CLOUDINARY_API_KEY = ''
 $env:CLOUDINARY_API_SECRET = ''
@@ -145,6 +165,7 @@ flutter run -d $device --debug --dart-define=SAFRA_API_URL=http://127.0.0.1:8068
 2. Sign in as Amel. Check for a new unread **Trip updated** notification. Open it, verify the updated details and confirmed status, and open the QR tickets. Check the Calendar template for the new time and meeting point. Google manages saving and reminders on its own review screen. Repeat the inbox check as Yacine, Nadia and Samir.
 3. Check that Lina and Karim received no new trip update. Confirm that the unrelated agency cannot access the editor. Sign back in as the owner, review without changes, and check that the inbox notification count does not increase. Disable Wi-Fi and mobile data while keeping the USB connection and verify that Safra blocks the edit.
 4. Repeat with English, French and Arabic and a larger Android system font. Verify RTL labels, scrolling with the keyboard, date and time pickers, and the confirmation. Open agency check-in last. Once it starts, confirm that dates and locations are locked while the title and description remain editable until departure.
+5. As the owning agency, open **Tikjda Memories Fixture** and publish `https://drive.google.com/drive/folders/SafraFixtureOnly2026`. The test link uses the unchecked access state. As Amel, open the resulting inbox notification or the completed reservation's memories action. Confirm that the page shows the agency message and the gallery-unavailable guidance. Leave the external Drive button unopened for this synthetic link. As Karim, confirm the completed trip's memories are unavailable.
 
 Stop the debug run, remove the reverse mapping with `& $adb -s $device reverse --remove tcp:8068`, and stop FastAPI with Ctrl+C. Stop PostgreSQL with `& "$pg\pg_ctl.exe" -D "$kit\data" -m fast -w stop` to retain the data. To reset only the Android fixture, leave local PostgreSQL running, stop FastAPI, and use the `cms` connection below. Rerun `prepare` afterward.
 
@@ -153,7 +174,7 @@ Stop the debug run, remove the reverse mapping with `& $adb -s $device reverse -
 & $conda run -n cms --no-capture-output python $fixture prepare
 ```
 
-## Production rollout
+## Original issue #68 production rollout
 
 | Requirement | Result |
 | --- | --- |
@@ -168,6 +189,6 @@ Stop the debug run, remove the reverse mapping with `& $adb -s $device reverse -
 - Offline clients can display stale data until their next successful refresh. Android and iOS system push previews use the existing English fallback while the Safra inbox localizes the notification.
 - Existing Calendar events are managed in Google Calendar. The trip's public website may reflect changes after its existing cache revalidates.
 
-## Final working tree
+## Original issue #68 working tree
 
 `feature/s2-published-trip-updates` has 22 modified tracked files and five new files, with an empty index. Both `git diff --check` and `git diff --cached --check` passed. Flutter's incidental plugin registrations and dependency resolution changes were excluded. The branch was left local with no commit, push, merge, deployment, PR, or APK publication.

@@ -11,6 +11,7 @@ BACKEND = ROOT / "backend"
 KIT = BACKEND / "secrets" / "issue-68-android"
 DATABASE = "postgresql+psycopg://safra68_local@127.0.0.1:55468/safra68_android"
 TRIP = "Djanet and the Tassili"
+MEMORIES_TRIP = "Tikjda Memories Fixture"
 TRAVELERS = (
     ("pending", "Nadia Ait Ali", "pending_review"),
     ("waitlisted", "Samir Kadri", "waitlisted"),
@@ -24,6 +25,7 @@ def guard() -> None:
         "BREVO_API_KEY",
         "FIREBASE_SERVICE_ACCOUNT_JSON",
         "GOOGLE_APPLICATION_CREDENTIALS",
+        "GOOGLE_DRIVE_API_KEY",
         "CLOUDINARY_CLOUD_NAME",
         "CLOUDINARY_API_KEY",
         "CLOUDINARY_API_SECRET",
@@ -56,6 +58,7 @@ def prepare() -> None:
         PASSWORD,
         TRAVELER_EMAIL,
         seed,
+        seed_trip,
     )
     from sqlalchemy import create_engine, select
     from sqlalchemy.engine import make_url
@@ -215,6 +218,69 @@ def prepare() -> None:
                     service.decide(owner.id, result["id"], decisions[target], None)
                 print(f"{email} {target}")
             print(f"Trip {trip.id} starts {trip.starts_at.isoformat()}")
+
+            memories_trip = db.scalar(
+                select(Trip).where(
+                    Trip.title == MEMORIES_TRIP, Trip.created_by_user_id == owner.id
+                )
+            )
+            amel = db.execute(
+                select(User.id).where(User.email == TRAVELER_EMAIL)
+            ).scalar_one()
+            if memories_trip is None:
+                seed_trip(
+                    db.connection(),
+                    owner.id,
+                    amel,
+                    trip.agency_id,
+                    now,
+                    0,
+                    (MEMORIES_TRIP, "hiking", "10", "Tikjda", 2, 8, None),
+                )
+                memories_trip = db.execute(
+                    select(Trip).where(
+                        Trip.title == MEMORIES_TRIP, Trip.created_by_user_id == owner.id
+                    )
+                ).scalar_one()
+            memories_key = uuid5(NAMESPACE_URL, "local.safra/issue-68/memories-amel")
+            reservation = db.scalar(
+                select(Reservation).where(Reservation.idempotency_key == memories_key)
+            )
+            if reservation is None:
+                memories_form, memories_field = db.execute(
+                    select(TripFormVersion.id, TripFormField.id)
+                    .join(TripFormField)
+                    .where(TripFormVersion.trip_id == memories_trip.id)
+                ).one()
+                result = service.submit(
+                    amel,
+                    memories_trip.id,
+                    ReservationCreateRequest.model_validate(
+                        {
+                            "form_version_id": memories_form,
+                            "idempotency_key": memories_key,
+                            "participants": [{"full_name": "Amel Benali"}],
+                            "participant_answers": [
+                                {
+                                    "participant_order": 1,
+                                    "field_id": memories_field,
+                                    "value": "Vegetarian",
+                                }
+                            ],
+                        }
+                    ),
+                )
+                reservation = db.get(Reservation, result["id"])
+            if reservation.status == "pending_review":
+                service.decide(owner.id, reservation.id, "confirm", None)
+            if memories_trip.status == "published":
+                memories_trip.starts_at = now - timedelta(days=4)
+                memories_trip.ends_at = now - timedelta(days=3)
+                memories_trip.published_at = now - timedelta(days=5)
+                memories_trip.status = "completed"
+            db.commit()
+            print(f"Memories trip {memories_trip.id} · {memories_trip.status}")
+        command.current(config, check_heads=True)
     finally:
         engine.dispose()
 

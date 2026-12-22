@@ -16,6 +16,9 @@ String localizedNotificationTitle(
   if (type == 'trip_updated') {
     return context.l10n.publishedTripNotificationTitle;
   }
+  if (type == 'trip_memories') {
+    return AppLocalizations.of(context)?.memoriesTitle ?? title;
+  }
   return translateUi(context, title);
 }
 
@@ -42,6 +45,12 @@ String localizedNotificationBody(
             title,
             fields.join(l10n.localeName == 'ar' ? '، ' : ', '),
           );
+  }
+  if (type == 'trip_memories') {
+    final match = RegExp(r'^(.+) shared photos from (.+)\.$').firstMatch(body);
+    if (match != null && l10n.localeName != 'en') {
+      return l10n.memoriesNotificationBody(match.group(1)!, match.group(2)!);
+    }
   }
   if (type == 'reservation_submitted') {
     final legacy = RegExp(r'^([A-Z0-9]+) was submitted for (.+)\.$')

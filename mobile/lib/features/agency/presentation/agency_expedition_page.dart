@@ -291,6 +291,14 @@ class _AgencyTripManagementPageState
         const SizedBox(height: SafraSpacing.sm),
       ],
       _actions([
+        if (trip.endsAt.isBefore(DateTime.now()) &&
+            const {'published', 'completed'}.contains(trip.status))
+          AgencyActionRow(
+            icon: Icons.collections_outlined,
+            title: l10n.memoriesAgencyAction,
+            subtitle: l10n.memoriesAgencySubtitle,
+            onTap: () => context.push('$_path/memories'),
+          ),
         if (shareable)
           AgencyActionRow(
             icon: Icons.ios_share_outlined,

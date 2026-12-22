@@ -64,3 +64,22 @@ class TripMedia(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
     trip: Mapped[Trip] = relationship(back_populates="media")
+
+
+class TripMemories(Base):
+    __tablename__ = "trip_memories"
+
+    trip_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("trips.id", ondelete="CASCADE"), primary_key=True)
+    folder_url: Mapped[str] = mapped_column(Text, nullable=False)
+    folder_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    resource_key: Mapped[str | None] = mapped_column(String(256))
+    message: Mapped[str | None] = mapped_column(String(500))
+    access_status: Mapped[str] = mapped_column(String(24), nullable=False, server_default="unchecked")
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    trip: Mapped[Trip] = relationship()
+
+    @property
+    def trip_title(self) -> str:
+        return self.trip.title

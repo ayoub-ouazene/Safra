@@ -3342,4 +3342,142 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get idScanAction => 'Scanner la carte';
+
+  @override
+  String get memoriesTitle => 'Souvenirs du voyage';
+
+  @override
+  String get memoriesAgencySubtitle =>
+      'Partagez les moments de votre voyage terminé.';
+
+  @override
+  String get memoriesTravelerSubtitle =>
+      'Photos partagées par l\'organisateur du voyage.';
+
+  @override
+  String get memoriesAgencyAction => 'Partager les souvenirs';
+
+  @override
+  String get memoriesAgencyHint =>
+      'Collez le lien d\'un dossier Google Drive. Les photos restent sur Drive.';
+
+  @override
+  String get memoriesFolderLink => 'Lien du dossier Google Drive';
+
+  @override
+  String get memoriesMessage => 'Un mot pour les voyageurs (facultatif)';
+
+  @override
+  String get memoriesPublish => 'Partager les souvenirs';
+
+  @override
+  String get memoriesCheckLink => 'Vérifier l\'accès au dossier';
+
+  @override
+  String get memoriesClearLink => 'Effacer le lien';
+
+  @override
+  String get memoriesCheckError => 'Impossible de vérifier ce lien de dossier.';
+
+  @override
+  String get memoriesSharingTip =>
+      'Pour faciliter l\'accès, réglez le dossier Drive sur Tous les utilisateurs disposant du lien · Lecteur. Un dossier privé est autorisé, mais les voyageurs peuvent avoir besoin d\'une autorisation.';
+
+  @override
+  String get memoriesSave => 'Enregistrer les modifications';
+
+  @override
+  String get memoriesRemove => 'Retirer les souvenirs partagés';
+
+  @override
+  String get memoriesRemoveConfirm =>
+      'Retirer ce lien de Safra ? Les voyageurs ne le trouveront plus ici.';
+
+  @override
+  String get memoriesOpenDrive => 'Ouvrir dans Google Drive';
+
+  @override
+  String get memoriesViewPhotos => 'Voir les photos';
+
+  @override
+  String get memoriesRestricted =>
+      'Ce dossier peut nécessiter un accès Google. Accordez l\'accès Lecteur aux voyageurs ou choisissez Tous les utilisateurs disposant du lien.';
+
+  @override
+  String get memoriesPublic => 'Ce dossier est accessible avec son lien.';
+
+  @override
+  String get memoriesUnchecked =>
+      'Nous n\'avons pas pu vérifier l\'accès au dossier. Vérifiez le lien avant de le partager.';
+
+  @override
+  String get memoriesNoPhotos =>
+      'Aucune photo n\'est encore disponible dans la galerie. Vous pouvez ouvrir le dossier dans Drive.';
+
+  @override
+  String get memoriesUnavailable =>
+      'Les souvenirs du voyage n\'ont pas encore été partagés.';
+
+  @override
+  String get memoriesLoadError =>
+      'Impossible de charger les souvenirs. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get memoriesSaveError =>
+      'Impossible d\'enregistrer les souvenirs. Vérifiez le lien et réessayez.';
+
+  @override
+  String get memoriesSaved => 'Les souvenirs sont prêts pour les voyageurs.';
+
+  @override
+  String get memoriesRemoved => 'Les souvenirs du voyage ont été retirés.';
+
+  @override
+  String get memoriesPhotoError =>
+      'Impossible de charger les photos. Ouvrez plutôt le dossier dans Drive.';
+
+  @override
+  String get memoriesSavePhoto => 'Enregistrer la photo';
+
+  @override
+  String get memoriesPhotoSaved => 'Photo enregistrée dans la galerie.';
+
+  @override
+  String get memoriesPhotoSaveFailed =>
+      'Impossible d\'enregistrer cette photo. Réessayez.';
+
+  @override
+  String get memoriesOriginalLoadFailed =>
+      'Impossible de charger la photo en haute qualité. Ouvrez-la dans Drive.';
+
+  @override
+  String get memoriesGalleryUnavailable =>
+      'Ouvrez le dossier dans Drive pour voir les photos.';
+
+  @override
+  String get memoriesOpenError =>
+      'Impossible d\'ouvrir Google Drive sur cet appareil.';
+
+  @override
+  String get memoriesMore => 'Charger plus de photos';
+
+  @override
+  String get memoriesAfterTrip => 'Disponible après la fin du voyage';
+
+  @override
+  String get memoriesInvalidLink =>
+      'Collez un lien valide vers un dossier Google Drive, pas vers un fichier.';
+
+  @override
+  String get memoriesTripUnavailable =>
+      'Ce voyage est introuvable pour votre agence.';
+
+  @override
+  String get memoriesServerUnavailable =>
+      'Les souvenirs ne sont pas encore disponibles sur le serveur. Mettez à jour ou redémarrez le backend.';
+
+  @override
+  String memoriesNotificationBody(String agencyName, String tripTitle) {
+    return '$agencyName a partagé les photos du voyage $tripTitle.';
+  }
 }

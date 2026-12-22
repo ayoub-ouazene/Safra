@@ -3302,4 +3302,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idScanAction => 'Scan ID';
+
+  @override
+  String get memoriesTitle => 'Trip memories';
+
+  @override
+  String get memoriesAgencySubtitle =>
+      'Share the moments from your finished trip.';
+
+  @override
+  String get memoriesTravelerSubtitle =>
+      'Photos shared by your trip organizer.';
+
+  @override
+  String get memoriesAgencyAction => 'Share trip memories';
+
+  @override
+  String get memoriesAgencyHint =>
+      'Paste a Google Drive folder link. Photos stay in Drive.';
+
+  @override
+  String get memoriesFolderLink => 'Google Drive folder link';
+
+  @override
+  String get memoriesMessage => 'A note for travelers (optional)';
+
+  @override
+  String get memoriesPublish => 'Share memories';
+
+  @override
+  String get memoriesCheckLink => 'Check folder access';
+
+  @override
+  String get memoriesClearLink => 'Clear link';
+
+  @override
+  String get memoriesCheckError => 'Could not check this folder link.';
+
+  @override
+  String get memoriesSharingTip =>
+      'For easy access, set the Drive folder to Anyone with the link · Viewer. A restricted folder is allowed, but travelers may need permission.';
+
+  @override
+  String get memoriesSave => 'Save changes';
+
+  @override
+  String get memoriesRemove => 'Remove shared memories';
+
+  @override
+  String get memoriesRemoveConfirm =>
+      'Remove this link from Safra? Travelers will no longer find it here.';
+
+  @override
+  String get memoriesOpenDrive => 'Open in Google Drive';
+
+  @override
+  String get memoriesViewPhotos => 'View photos';
+
+  @override
+  String get memoriesRestricted =>
+      'This folder may require Google access. Give travelers Viewer access, or choose Anyone with the link.';
+
+  @override
+  String get memoriesPublic => 'The folder can be opened with its link.';
+
+  @override
+  String get memoriesUnchecked =>
+      'We could not verify folder access. Check the link before sharing.';
+
+  @override
+  String get memoriesNoPhotos =>
+      'No photos are available in the gallery yet. You can still open the folder in Drive.';
+
+  @override
+  String get memoriesUnavailable => 'Trip memories have not been shared yet.';
+
+  @override
+  String get memoriesLoadError =>
+      'Could not load trip memories. Check your connection and try again.';
+
+  @override
+  String get memoriesSaveError =>
+      'Could not save trip memories. Check the link and try again.';
+
+  @override
+  String get memoriesSaved => 'Trip memories are ready for travelers.';
+
+  @override
+  String get memoriesRemoved => 'Trip memories were removed.';
+
+  @override
+  String get memoriesPhotoError =>
+      'Photos could not be loaded. Open the folder in Drive instead.';
+
+  @override
+  String get memoriesSavePhoto => 'Save photo';
+
+  @override
+  String get memoriesPhotoSaved => 'Photo saved to your gallery.';
+
+  @override
+  String get memoriesPhotoSaveFailed => 'Could not save this photo. Try again.';
+
+  @override
+  String get memoriesOriginalLoadFailed =>
+      'Could not load the full-size photo. Open it in Drive instead.';
+
+  @override
+  String get memoriesGalleryUnavailable =>
+      'Open the folder in Drive to see the photos.';
+
+  @override
+  String get memoriesOpenError => 'Could not open Google Drive on this device.';
+
+  @override
+  String get memoriesMore => 'Load more photos';
+
+  @override
+  String get memoriesAfterTrip => 'Available after the trip ends';
+
+  @override
+  String get memoriesInvalidLink =>
+      'Paste a valid Google Drive folder link, not a file link.';
+
+  @override
+  String get memoriesTripUnavailable =>
+      'This trip could not be found for your agency.';
+
+  @override
+  String get memoriesServerUnavailable =>
+      'Trip memories are not available from the server yet. Update or restart the backend.';
+
+  @override
+  String memoriesNotificationBody(String agencyName, String tripTitle) {
+    return '$agencyName shared photos from $tripTitle.';
+  }
 }

@@ -22,6 +22,7 @@ import '../../core/widgets/last_synced_label.dart';
 import '../../app/startup_splash.dart';
 import '../../app/session_gate.dart';
 import '../announcements/trip_announcements_page.dart';
+import '../memories/trip_memories_page.dart';
 import '../reservations/reservation_details_page.dart';
 import 'push_controller.dart';
 
@@ -105,7 +106,15 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       widget.onOpen!(item);
       return;
     }
-    if (item.relatedAnnouncementId != null && item.relatedTripId != null) {
+    if (item.notificationType == 'trip_memories' &&
+        item.relatedTripId != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TravelerTripMemoriesPage(tripId: item.relatedTripId!),
+        ),
+      );
+    } else if (item.relatedAnnouncementId != null &&
+        item.relatedTripId != null) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => TripAnnouncementsPage(

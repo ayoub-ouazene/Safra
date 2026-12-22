@@ -3307,4 +3307,136 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get idScanAction => 'مسح البطاقة';
+
+  @override
+  String get memoriesTitle => 'ذكريات الرحلة';
+
+  @override
+  String get memoriesAgencySubtitle => 'شارك لحظات الرحلة بعد انتهائها.';
+
+  @override
+  String get memoriesTravelerSubtitle => 'صور شاركتها الوكالة المنظمة للرحلة.';
+
+  @override
+  String get memoriesAgencyAction => 'مشاركة ذكريات الرحلة';
+
+  @override
+  String get memoriesAgencyHint =>
+      'ألصق رابط مجلد Google Drive. تبقى الصور محفوظة في Drive.';
+
+  @override
+  String get memoriesFolderLink => 'رابط مجلد Google Drive';
+
+  @override
+  String get memoriesMessage => 'رسالة للمسافرين (اختيارية)';
+
+  @override
+  String get memoriesPublish => 'مشاركة الذكريات';
+
+  @override
+  String get memoriesCheckLink => 'التحقق من إمكانية فتح المجلد';
+
+  @override
+  String get memoriesClearLink => 'مسح الرابط';
+
+  @override
+  String get memoriesCheckError => 'تعذّر التحقق من رابط هذا المجلد.';
+
+  @override
+  String get memoriesSharingTip =>
+      'لتسهيل الوصول، اضبط مجلد Drive على أي شخص لديه الرابط · عارض. يُسمح بالمجلد الخاص، لكن قد يحتاج المسافرون إلى إذن.';
+
+  @override
+  String get memoriesSave => 'حفظ التغييرات';
+
+  @override
+  String get memoriesRemove => 'إزالة الذكريات المشتركة';
+
+  @override
+  String get memoriesRemoveConfirm =>
+      'هل تريد إزالة هذا الرابط من سفرة؟ لن يجده المسافرون هنا بعد ذلك.';
+
+  @override
+  String get memoriesOpenDrive => 'فتح في Google Drive';
+
+  @override
+  String get memoriesViewPhotos => 'عرض الصور';
+
+  @override
+  String get memoriesRestricted =>
+      'قد يتطلب هذا المجلد إذنًا من Google. امنح المسافرين صلاحية العرض أو اختر أي شخص لديه الرابط.';
+
+  @override
+  String get memoriesPublic => 'يمكن فتح المجلد باستخدام رابطه.';
+
+  @override
+  String get memoriesUnchecked =>
+      'تعذّر التحقق من صلاحية الوصول إلى المجلد. تحقّق من الرابط قبل مشاركته.';
+
+  @override
+  String get memoriesNoPhotos =>
+      'لا توجد صور متاحة في المعرض بعد. يمكنك فتح المجلد في Drive.';
+
+  @override
+  String get memoriesUnavailable => 'لم تُشارك ذكريات الرحلة بعد.';
+
+  @override
+  String get memoriesLoadError =>
+      'تعذّر تحميل ذكريات الرحلة. تحقّق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get memoriesSaveError =>
+      'تعذّر حفظ ذكريات الرحلة. تحقّق من الرابط وحاول مجددًا.';
+
+  @override
+  String get memoriesSaved => 'أصبحت ذكريات الرحلة متاحة للمسافرين.';
+
+  @override
+  String get memoriesRemoved => 'أُزيلت ذكريات الرحلة.';
+
+  @override
+  String get memoriesPhotoError =>
+      'تعذّر تحميل الصور. افتح المجلد في Drive بدلًا من ذلك.';
+
+  @override
+  String get memoriesSavePhoto => 'حفظ الصورة';
+
+  @override
+  String get memoriesPhotoSaved => 'حُفظت الصورة في معرض الصور.';
+
+  @override
+  String get memoriesPhotoSaveFailed => 'تعذّر حفظ الصورة. حاول مجددًا.';
+
+  @override
+  String get memoriesOriginalLoadFailed =>
+      'تعذّر تحميل الصورة بحجمها الكامل. افتحها في Drive.';
+
+  @override
+  String get memoriesGalleryUnavailable => 'افتح المجلد في Drive لعرض الصور.';
+
+  @override
+  String get memoriesOpenError => 'تعذّر فتح Google Drive على هذا الجهاز.';
+
+  @override
+  String get memoriesMore => 'تحميل المزيد من الصور';
+
+  @override
+  String get memoriesAfterTrip => 'متاحة بعد انتهاء الرحلة';
+
+  @override
+  String get memoriesInvalidLink =>
+      'ألصق رابطًا صالحًا لمجلد Google Drive، وليس رابط ملف.';
+
+  @override
+  String get memoriesTripUnavailable =>
+      'تعذّر العثور على هذه الرحلة ضمن رحلات وكالتك.';
+
+  @override
+  String get memoriesServerUnavailable =>
+      'ذكريات الرحلة غير متاحة على الخادم بعد. حدّث الخادم أو أعد تشغيله.';
+
+  @override
+  String memoriesNotificationBody(String agencyName, String tripTitle) {
+    return 'شاركت $agencyName صور رحلة $tripTitle.';
+  }
 }

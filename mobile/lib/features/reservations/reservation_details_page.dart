@@ -31,6 +31,7 @@ import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/last_synced_label.dart';
 import '../../app/startup_splash.dart';
 import '../announcements/trip_announcements_page.dart';
+import '../memories/trip_memories_page.dart';
 import 'withdraw_reservation_dialog.dart';
 import 'reservation_passes_page.dart';
 import 'reservation_calendar_action.dart';
@@ -457,6 +458,23 @@ class _ReservationContent extends ConsumerWidget {
           ),
         ],
         if (showActions) const SizedBox(height: 20),
+        if (showActions && const {
+              'confirmed',
+              'cancellation_requested',
+            }.contains(details.status) &&
+            details.trip.endsAt.isBefore(DateTime.now())) ...[
+          OutlinedButton.icon(
+            icon: const Icon(Icons.collections_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    TravelerTripMemoriesPage(tripId: details.trip.id),
+              ),
+            ),
+            label: Text(context.l10n.memoriesTitle),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (const {
               'confirmed',
               'cancellation_requested',
