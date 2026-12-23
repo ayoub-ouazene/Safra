@@ -1393,5 +1393,8 @@
   "guestCreateAccount": "Créer un compte",
   "guestJoinTitle": "Envie de participer à ce voyage ?",
   "guestJoinDescription": "Connectez-vous ou créez un compte pour demander votre place.",
-  "guestTripUnavailable": "Ce voyage n'est plus disponible. Explorez les autres voyages."
+  "guestTripUnavailable": "Ce voyage n'est plus disponible. Explorez les autres voyages.",
+  "contactCall": "Appeler",
+  "contactWhatsApp": "WhatsApp",
+  "contactOpenFailed": "Impossible d'ouvrir une application d'appel ou de messagerie."
 }

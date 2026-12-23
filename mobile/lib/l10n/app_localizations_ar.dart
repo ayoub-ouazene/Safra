@@ -3544,4 +3544,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guestTripUnavailable =>
       'لم تعد هذه الرحلة متاحة. استكشف رحلات أخرى.';
+
+  @override
+  String get contactCall => 'اتصال';
+
+  @override
+  String get contactWhatsApp => 'واتساب';
+
+  @override
+  String get contactOpenFailed => 'تعذّر فتح تطبيق الاتصال أو المراسلة.';
 }

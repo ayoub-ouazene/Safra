@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/widgets/profile_logout_button.dart';
+import '../../../core/widgets/contact_actions.dart';
 import '../../../core/widgets/language_setting_tile.dart';
 import '../../../core/widgets/push_setting_tile.dart';
 import '../../../l10n/l10n.dart';
@@ -43,6 +44,7 @@ import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_editor_exit.dart';
+import 'agency_participant_avatar.dart';
 import 'agency_expedition_preview.dart';
 import 'agency_forms.dart';
 import 'agency_widgets.dart';
@@ -628,9 +630,8 @@ class AgencyProfilePage extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         context.l10n.billingExpires(
-                          MaterialLocalizations.of(
-                            context,
-                          ).formatShortDate(agency.planExpiresAt!.toLocal()),
+                          MaterialLocalizations.of(context)
+                              .formatShortDate(agency.planExpiresAt!.toLocal()),
                         ),
                         style: SafraTypography.caption,
                       ),
@@ -929,19 +930,7 @@ class _AgencyReservationsPageState
         ?.availableSeats;
     final mutation = ref.watch(agencyReservationMutationProvider);
     return Scaffold(
-      appBar: AgencyTopBar(
-        title: 'Requests',
-        actions: [
-          IconButton(
-            tooltip: translateUi(context, 'Refresh requests'),
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              ref.invalidate(agencyReservationsProvider(query));
-              ref.invalidate(tripDetailsProvider(widget.tripId));
-            },
-          ),
-        ],
-      ),
+      appBar: const AgencyTopBar(title: 'Requests'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: reservations.when(
         skipLoadingOnRefresh: true,
@@ -967,79 +956,94 @@ class _AgencyReservationsPageState
                     ),
               )
               .toList();
-          return ListView(
-            padding: const EdgeInsets.all(SafraSpacing.screen),
-            children: [
-              LocalizedText(
-                '${items.length} Requests',
-                style: SafraTypography.sectionHeading,
-              ),
-              const SizedBox(height: SafraSpacing.sm),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.event_seat_outlined,
-                    size: 18,
-                    color: SafraColors.muted,
-                  ),
-                  const SizedBox(width: 6),
-                  LocalizedText(
-                    'Capacity remaining',
-                    style: SafraTypography.secondary,
-                  ),
-                  const Spacer(),
-                  LocalizedText(
-                    available?.toString() ?? '\u2014',
-                    style: SafraTypography.cardTitle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: SafraSpacing.md),
-              AgencySearchField(
-                hintText: translateUi(context, 'Search traveler name…'),
-                onChanged: (value) => setState(() => _search = value),
-              ),
-              const SizedBox(height: SafraSpacing.md),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(agencyReservationsProvider(query));
+              ref.invalidate(tripDetailsProvider(widget.tripId));
+              try {
+                await ref.read(agencyReservationsProvider(query).future);
+              } catch (_) {
+                // The provider displays the retry state.
+              }
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(SafraSpacing.screen),
+              children: [
+                LocalizedText(
+                  '${items.length} Requests',
+                  style: SafraTypography.sectionHeading,
+                ),
+                const SizedBox(height: SafraSpacing.sm),
+                Row(
                   children: [
-                    for (final status in const [
-                      null,
-                      'pending_review',
-                      'confirmed',
-                      'waitlisted',
-                      'cancellation_requested',
-                      'rejected',
-                    ])
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: SafraSpacing.sm,
-                        ),
-                        child: ChoiceChip(
-                          label: LocalizedText(
-                            status == null ? 'All' : _titleCase(status),
-                          ),
-                          selected: _status == status,
-                          onSelected: (_) => setState(() => _status = status),
-                        ),
-                      ),
+                    const Icon(
+                      Icons.event_seat_outlined,
+                      size: 18,
+                      color: SafraColors.muted,
+                    ),
+                    const SizedBox(width: 6),
+                    LocalizedText(
+                      'Capacity remaining',
+                      style: SafraTypography.secondary,
+                    ),
+                    const Spacer(),
+                    LocalizedText(
+                      available?.toString() ?? '\u2014',
+                      style: SafraTypography.cardTitle,
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: SafraSpacing.lg),
-              if (filtered.isEmpty)
-                const SafraEmptyCard(message: 'No reservation requests found.')
-              else
-                for (final reservation in filtered)
-                  _ReservationCard(
-                    reservation: reservation,
-                    busy: mutation[reservation.id] == true,
-                    onTap: () =>
-                        context.push('/agency/reservations/${reservation.id}'),
-                    onDecision: (decision) => _decide(reservation, decision),
+                const SizedBox(height: SafraSpacing.md),
+                AgencySearchField(
+                  hintText: translateUi(context, 'Search traveler name…'),
+                  onChanged: (value) => setState(() => _search = value),
+                ),
+                const SizedBox(height: SafraSpacing.md),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final status in const [
+                        null,
+                        'pending_review',
+                        'confirmed',
+                        'waitlisted',
+                        'cancellation_requested',
+                        'rejected',
+                      ])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: SafraSpacing.sm,
+                          ),
+                          child: ChoiceChip(
+                            label: LocalizedText(
+                              status == null ? 'All' : _titleCase(status),
+                            ),
+                            selected: _status == status,
+                            onSelected: (_) => setState(() => _status = status),
+                          ),
+                        ),
+                    ],
                   ),
-            ],
+                ),
+                const SizedBox(height: SafraSpacing.lg),
+                if (filtered.isEmpty)
+                  const SafraEmptyCard(
+                    message: 'No reservation requests found.',
+                  )
+                else
+                  for (final reservation in filtered)
+                    _ReservationCard(
+                      reservation: reservation,
+                      busy: mutation[reservation.id] == true,
+                      onTap: () => context.push(
+                        '/agency/reservations/${reservation.id}',
+                      ),
+                      onDecision: (decision) => _decide(reservation, decision),
+                    ),
+              ],
+            ),
           );
         },
       ),
@@ -1112,19 +1116,13 @@ class AgencyReservationDetailPage extends ConsumerWidget {
           padding: const EdgeInsets.all(SafraSpacing.screen),
           children: [
             LocalizedText(
-              item.participants.isEmpty
-                  ? (item.tripTitle ?? 'Reservation request')
-                  : item.participants.first.fullName,
+              item.tripTitle ?? 'Reservation request',
               style: SafraTypography.pageTitle,
             ),
             const SizedBox(height: SafraSpacing.sm),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: AgencyStatusBadge(status: item.status),
-            ),
-            ExpansionTile(
-              title: const LocalizedText('Booking reference'),
-              children: [SelectableText(item.referenceCode)],
             ),
             const SizedBox(height: SafraSpacing.section),
             LocalizedText(
@@ -1141,46 +1139,107 @@ class AgencyReservationDetailPage extends ConsumerWidget {
               ),
             const SizedBox(height: SafraSpacing.lg),
             for (final participant in item.participants)
-              Card(
-                elevation: 0,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    child: LocalizedText('${participant.order}'),
-                  ),
-                  title: LocalizedText(participant.fullName, translate: false),
-                  subtitle: LocalizedText(
-                    [
-                      participant.phone == null
-                          ? null
-                          : displayAlgerianPhone(participant.phone),
-                      participant.email,
-                    ].whereType<String>().join(' · '),
+              Padding(
+                padding: const EdgeInsets.only(bottom: SafraSpacing.sm),
+                child: AgencyCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AgencyParticipantAvatar(
+                            name: participant.fullName,
+                            assetId: participant.isPrimary
+                                ? item.primaryAvatarAssetId
+                                : null,
+                            radius: 24,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                LocalizedText(
+                                  participant.fullName,
+                                  translate: false,
+                                  style: SafraTypography.cardTitle,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  participant.isPrimary
+                                      ? context.l10n.checkinPrimary
+                                      : context.l10n.checkinCompanion(
+                                          participant.order,
+                                        ),
+                                  style: SafraTypography.secondary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (participant.email?.isNotEmpty == true) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          participant.email!,
+                          style: SafraTypography.secondary,
+                        ),
+                      ],
+                      if (participant.phone?.isNotEmpty == true) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          displayAlgerianPhone(participant.phone),
+                          style: SafraTypography.secondary,
+                        ),
+                      ],
+                      if (participant.dateOfBirth != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          '${context.l10n.uiDateOfBirth}: ${MaterialLocalizations.of(context).formatMediumDate(participant.dateOfBirth!)}',
+                          style: SafraTypography.secondary,
+                        ),
+                      ],
+                      for (final answer in item.answers.where(
+                        (answer) =>
+                            answer.participantOrder == participant.order,
+                      ))
+                        _RegistrationAnswerDetail(
+                          answer: answer,
+                          label:
+                              item.questionLabels[answer.fieldId] ??
+                              'Registration answer',
+                        ),
+                      if (contactPhoneE164(participant.phone) != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: ContactActions(
+                            phone: participant.phone,
+                            compact: true,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-            for (final answer in item.answers)
+            if (item.answers.any((answer) => answer.participantOrder == null))
               AgencyCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.questionLabels[answer.fieldId] ??
-                          'Registration answer',
-                      style: SafraTypography.cardTitle,
+                      context.l10n.registrationBookingQuestions,
+                      style: SafraTypography.sectionHeading,
                     ),
-                    if (answer.participantOrder != null)
-                      Text(
-                        'Participant ${answer.participantOrder}',
-                        style: SafraTypography.caption,
+                    for (final answer in item.answers.where(
+                      (answer) => answer.participantOrder == null,
+                    ))
+                      _RegistrationAnswerDetail(
+                        answer: answer,
+                        label:
+                            item.questionLabels[answer.fieldId] ??
+                            'Registration answer',
                       ),
-                    if (answer.value != null)
-                      Text(
-                        answer.value is List
-                            ? (answer.value as List).join(', ')
-                            : answer.value.toString(),
-                      ),
-                    for (final file in answer.files)
-                      _AttachmentTile(file: file),
                   ],
                 ),
               ),
@@ -1308,6 +1367,39 @@ class AgencyReservationDetailPage extends ConsumerWidget {
     controller.dispose();
     return result;
   }
+}
+
+class _RegistrationAnswerDetail extends StatelessWidget {
+  const _RegistrationAnswerDetail({required this.answer, required this.label});
+
+  final ReservationAnswer answer;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: SafraSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: SafraTypography.secondary.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (answer.value != null) ...[
+          const SizedBox(height: 3),
+          Text(
+            answer.value is List
+                ? (answer.value as List).join(', ')
+                : answer.value.toString(),
+            style: SafraTypography.body,
+          ),
+        ],
+        for (final file in answer.files) _AttachmentTile(file: file),
+      ],
+    ),
+  );
 }
 
 class _AttachmentTile extends ConsumerStatefulWidget {
@@ -1503,6 +1595,10 @@ class _AgencyParticipantsPageState
   @override
   Widget build(BuildContext context) {
     final participants = ref.watch(agencyParticipantsProvider(widget.tripId));
+    final capacity = ref
+        .watch(agencyTripProvider(widget.tripId))
+        .valueOrNull
+        ?.capacity;
     return Scaffold(
       appBar: const AgencyTopBar(title: 'Participants Roster'),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
@@ -1524,68 +1620,82 @@ class _AgencyParticipantsPageState
                 ),
               )
               .toList();
-          return ListView(
+          return ListView.builder(
             padding: const EdgeInsets.all(SafraSpacing.screen),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: LocalizedText(
-                      '${items.length} Confirmed Travelers',
-                      style: SafraTypography.sectionHeading,
+            itemCount: 3 + (filtered.isEmpty ? 1 : filtered.length),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: LocalizedText(
+                        '${items.length} Confirmed Travelers',
+                        style: SafraTypography.sectionHeading,
+                      ),
                     ),
+                    Text(
+                      capacity == null ? '—' : '${items.length} / $capacity',
+                      textDirection: TextDirection.ltr,
+                      style: SafraTypography.cardTitle,
+                    ),
+                  ],
+                );
+              }
+              if (index == 1) return const SizedBox(height: SafraSpacing.md);
+              if (index == 2) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: SafraSpacing.lg),
+                  child: AgencySearchField(
+                    hintText: translateUi(context, 'Search traveler name...'),
+                    onChanged: (value) => setState(() => _query = value),
                   ),
-                  LocalizedText('Capacity', style: SafraTypography.secondary),
-                ],
-              ),
-              const SizedBox(height: SafraSpacing.md),
-              AgencySearchField(
-                hintText: translateUi(context, 'Search traveler name...'),
-                onChanged: (value) => setState(() => _query = value),
-              ),
-              const SizedBox(height: SafraSpacing.lg),
-              if (filtered.isEmpty)
-                const SafraEmptyCard(message: 'No confirmed participants yet.')
-              else
-                for (final participant in filtered)
-                  AgencyCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundColor: SafraColors.neutralSurface,
-                          foregroundColor: SafraColors.neutralText,
-                          child: LocalizedText('${participant.order}'),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              LocalizedText(
-                                participant.fullName,
-                                style: SafraTypography.cardTitle,
-                              ),
-                              const SizedBox(height: 3),
-                              LocalizedText(
-                                participant.phone == null
-                                    ? translateUi(context, 'No phone')
-                                    : displayAlgerianPhone(participant.phone),
-                                translate: false,
-                                style: SafraTypography.secondary,
-                              ),
-                            ],
+                );
+              }
+              if (filtered.isEmpty) {
+                return const SafraEmptyCard(
+                  message: 'No confirmed participants yet.',
+                );
+              }
+              final participant = filtered[index - 3];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: SafraSpacing.sm),
+                child: AgencyCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          AgencyParticipantAvatar(
+                            name: participant.fullName,
+                            assetId: participant.avatarAssetId,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: LocalizedText(
+                              participant.fullName,
+                              translate: false,
+                              style: SafraTypography.cardTitle,
+                            ),
+                          ),
+                          const AgencyStatusBadge(status: 'confirmed'),
+                        ],
+                      ),
+                      if (contactPhoneE164(participant.phone) != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: ContactActions(
+                            phone: participant.phone,
+                            compact: true,
                           ),
                         ),
-                        const AgencyStatusBadge(status: 'confirmed'),
-                      ],
-                    ),
+                    ],
                   ),
-            ],
+                ),
+              );
+            },
           );
         },
       ),

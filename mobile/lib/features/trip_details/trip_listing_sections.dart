@@ -6,6 +6,7 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../core/widgets/contact_actions.dart';
 import '../../data/models/trip_models.dart';
 import '../../l10n/formatters.dart';
 import '../../l10n/localized_text.dart';
@@ -16,6 +17,7 @@ List<Widget> tripListingSections(
   Trip trip, {
   Widget? afterDescription,
   bool cachePublicCover = true,
+  bool showAgencyContact = false,
 }) => [
   SafraSurfaceCard(
     padding: EdgeInsets.zero,
@@ -71,6 +73,7 @@ List<Widget> tripListingSections(
     _AgencyCard(
       name: trip.agencyName!,
       verificationStatus: trip.agencyVerificationStatus ?? 'unverified',
+      phone: showAgencyContact ? trip.agencyContactPhone : null,
     ),
   const SizedBox(height: 12),
   if (trip.includedServices.isNotEmpty)
@@ -183,35 +186,49 @@ class _InfoCard extends StatelessWidget {
 }
 
 class _AgencyCard extends StatelessWidget {
-  const _AgencyCard({required this.name, required this.verificationStatus});
+  const _AgencyCard({
+    required this.name,
+    required this.verificationStatus,
+    this.phone,
+  });
   final String name;
   final String verificationStatus;
+  final String? phone;
   @override
   Widget build(BuildContext context) => SafraSurfaceCard(
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.business_outlined, color: SafraColors.muted),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              LocalizedText(
-                name,
-                translate: false,
-                style: SafraTypography.cardTitle,
+        Row(
+          children: [
+            const Icon(Icons.business_outlined, color: SafraColors.muted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LocalizedText(
+                    name,
+                    translate: false,
+                    style: SafraTypography.cardTitle,
+                  ),
+                  LocalizedText(
+                    'Agency status: $verificationStatus',
+                    style: SafraTypography.secondary,
+                  ),
+                ],
               ),
-              LocalizedText(
-                'Agency status: $verificationStatus',
-                style: SafraTypography.secondary,
-              ),
-            ],
-          ),
+            ),
+            SafraStatusBadge(
+              verificationStatus,
+              tone: SafraStatusTone.fromStatus(verificationStatus),
+            ),
+          ],
         ),
-        SafraStatusBadge(
-          verificationStatus,
-          tone: SafraStatusTone.fromStatus(verificationStatus),
-        ),
+        if (contactPhoneE164(phone) != null) ...[
+          const SizedBox(height: 10),
+          ContactActions(phone: phone),
+        ],
       ],
     ),
   );

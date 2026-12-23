@@ -1464,5 +1464,8 @@
   "guestCreateAccount": "إنشاء حساب",
   "guestJoinTitle": "هل ترغب في الانضمام إلى هذه الرحلة؟",
   "guestJoinDescription": "سجّل الدخول أو أنشئ حسابًا لطلب مكانك في الرحلة.",
-  "guestTripUnavailable": "لم تعد هذه الرحلة متاحة. استكشف رحلات أخرى."
+  "guestTripUnavailable": "لم تعد هذه الرحلة متاحة. استكشف رحلات أخرى.",
+  "contactCall": "اتصال",
+  "contactWhatsApp": "واتساب",
+  "contactOpenFailed": "تعذّر فتح تطبيق الاتصال أو المراسلة."
 }

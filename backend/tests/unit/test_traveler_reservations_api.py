@@ -168,6 +168,7 @@ def test_companion_seats_remain_occupied_until_owner_approves(client):
     assert client.get(f"/api/v1/trips/{trip}").json()["available_seats"] == 2
     assert client.get(roster_url, headers=owner).json() == []
     details = client.get(f"/api/v1/reservations/{booking}", headers=booker).json()
+    assert details["trip"]["agency_contact_phone_e164"] == "+213555123456"
     assert details["status"] == "cancelled_by_traveler"
     assert details["status_history"][-1]["from_status"] == "cancellation_requested"
     assert (

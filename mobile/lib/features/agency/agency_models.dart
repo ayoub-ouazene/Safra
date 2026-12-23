@@ -168,7 +168,11 @@ class AgencyTrip {
 }
 
 class AgencyPublishedTripDetails {
-  const AgencyPublishedTripDetails(this.trip, this.revision, this.operationsLocked);
+  const AgencyPublishedTripDetails(
+    this.trip,
+    this.revision,
+    this.operationsLocked,
+  );
 
   factory AgencyPublishedTripDetails.fromJson(Map<String, dynamic> json) =>
       AgencyPublishedTripDetails(
@@ -194,6 +198,7 @@ class AgencyReservation {
     this.nextAction,
     this.tripTitle,
     this.primaryName,
+    this.primaryAvatarAssetId,
     this.participants = const [],
     this.statusHistory = const [],
     this.answers = const [],
@@ -224,6 +229,7 @@ class AgencyReservation {
       tripId: trip['id'] as String,
       tripTitle: trip['title'] as String?,
       nextAction: json['next_action'] as String?,
+      primaryAvatarAssetId: json['primary_avatar_asset_id'] as String?,
       participants: (json['participants'] as List<dynamic>? ?? [])
           .map(
             (item) => AgencyParticipant.fromJson(item as Map<String, dynamic>),
@@ -256,6 +262,7 @@ class AgencyReservation {
   final String? nextAction;
   final String? tripTitle;
   final String? primaryName;
+  final String? primaryAvatarAssetId;
   final List<AgencyParticipant> participants;
   final List<AgencyStatusHistory> statusHistory;
   final List<ReservationAnswer> answers;
@@ -279,6 +286,7 @@ class AgencyParticipant {
     required this.fullName,
     this.phone,
     this.email,
+    this.dateOfBirth,
   });
 
   factory AgencyParticipant.fromJson(Map<String, dynamic> json) =>
@@ -289,6 +297,7 @@ class AgencyParticipant {
         fullName: json['full_name'] as String,
         phone: json['phone_e164'] as String?,
         email: json['email'] as String?,
+        dateOfBirth: DateTime.tryParse(json['date_of_birth'] as String? ?? ''),
       );
 
   final String id;
@@ -297,6 +306,7 @@ class AgencyParticipant {
   final String fullName;
   final String? phone;
   final String? email;
+  final DateTime? dateOfBirth;
 }
 
 class AgencyStatusHistory {
@@ -463,6 +473,7 @@ class AgencyRosterParticipant {
     required this.order,
     required this.isPrimary,
     required this.fullName,
+    this.avatarAssetId,
     this.phone,
     this.email,
   });
@@ -475,6 +486,7 @@ class AgencyRosterParticipant {
         order: json['participant_order'] as int,
         isPrimary: json['is_primary'] as bool,
         fullName: json['full_name'] as String,
+        avatarAssetId: json['avatar_asset_id'] as String?,
         phone: json['phone_e164'] as String?,
         email: json['email'] as String?,
       );
@@ -485,6 +497,7 @@ class AgencyRosterParticipant {
   final int order;
   final bool isPrimary;
   final String fullName;
+  final String? avatarAssetId;
   final String? phone;
   final String? email;
 }

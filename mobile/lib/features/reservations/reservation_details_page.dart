@@ -18,6 +18,7 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/safra_surface_card.dart';
+import '../../core/widgets/contact_actions.dart';
 import '../../data/models/reservation_models.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/reservation_detail_providers.dart';
@@ -203,6 +204,17 @@ class _ReservationContent extends ConsumerWidget {
                   icon: Icons.business_outlined,
                   text: 'Agency: ${details.trip.agencyName}',
                 ),
+              if (contactPhoneE164(
+                    details.trip.agencyContactPhone ?? trip?.agencyContactPhone,
+                  ) !=
+                  null) ...[
+                const SizedBox(height: 12),
+                ContactActions(
+                  phone:
+                      details.trip.agencyContactPhone ??
+                      trip?.agencyContactPhone,
+                ),
+              ],
               if (details.trip.description?.isNotEmpty == true) ...[
                 const SizedBox(height: 12),
                 LocalizedText(
@@ -458,7 +470,8 @@ class _ReservationContent extends ConsumerWidget {
           ),
         ],
         if (showActions) const SizedBox(height: 20),
-        if (showActions && const {
+        if (showActions &&
+            const {
               'confirmed',
               'cancellation_requested',
             }.contains(details.status) &&

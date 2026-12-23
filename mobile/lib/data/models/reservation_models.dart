@@ -104,6 +104,7 @@ class ReservationTripSummary {
     this.departureLocation,
     this.destinationLocation,
     this.agencyName,
+    this.agencyContactPhone,
     this.description,
     this.pricePerPersonDzd,
     this.scheduleDescription,
@@ -120,6 +121,7 @@ class ReservationTripSummary {
   final String? departureLocation;
   final String? destinationLocation;
   final String? agencyName;
+  final String? agencyContactPhone;
   final String? description;
   final String? pricePerPersonDzd;
   final String? scheduleDescription;
@@ -137,6 +139,7 @@ class ReservationTripSummary {
         departureLocation: json['departure_location'] as String?,
         destinationLocation: json['destination_location'] as String?,
         agencyName: json['agency_name'] as String?,
+        agencyContactPhone: json['agency_contact_phone_e164'] as String?,
         description: json['description'] as String?,
         pricePerPersonDzd: json['price_per_person_dzd']?.toString(),
         scheduleDescription: json['schedule_description'] as String?,

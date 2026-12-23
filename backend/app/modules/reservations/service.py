@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
 from app.core.errors import AppError
-from app.db.models import AgencyProfile, Notification
+from app.db.models import AgencyProfile, Notification, TravelerProfile
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
     ACTIVE_RESERVATION_INDEX,
@@ -330,7 +330,12 @@ class ReservationService:
                 Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
             )
             .order_by(Reservation.created_at, ReservationParticipant.participant_order)
-        )
+        ).all()
+        booker_ids = {reservation.booker_user_id for reservation, _ in rows}
+        avatars = dict(self.db.execute(
+            select(TravelerProfile.user_id, TravelerProfile.avatar_asset_id)
+            .where(TravelerProfile.user_id.in_(booker_ids))
+        ).all()) if booker_ids else {}
         return [{
             "reservation_id": reservation.id,
             "reservation_reference_code": reservation.reference_code,
@@ -338,6 +343,7 @@ class ReservationService:
             "participant_order": participant.participant_order,
             "is_primary": participant.is_primary,
             "full_name": participant.full_name,
+            "avatar_asset_id": avatars.get(reservation.booker_user_id) if participant.is_primary else None,
             "phone_e164": participant.phone_e164,
             "email": participant.email,
         } for reservation, participant in rows]
@@ -723,6 +729,10 @@ class ReservationService:
 
     def _response(self, reservation: Reservation) -> dict:
         trip = self.db.get(Trip, reservation.trip_id)
+        primary_avatar_asset_id = self.db.scalar(
+            select(TravelerProfile.avatar_asset_id)
+            .where(TravelerProfile.user_id == reservation.booker_user_id)
+        )
         participants = list(self.db.scalars(
             select(ReservationParticipant)
             .where(ReservationParticipant.reservation_id == reservation.id)
@@ -779,6 +789,7 @@ class ReservationService:
             "status": reservation.status,
             "seat_count": reservation.seat_count,
             "submitted_at": reservation.submitted_at,
+            "primary_avatar_asset_id": primary_avatar_asset_id,
             "trip": {
                 "id": trip.id,
                 "title": trip.title,
@@ -788,6 +799,7 @@ class ReservationService:
                 "destination_location": trip.destination_location,
                 "price_per_person_dzd": str(trip.price_per_person_dzd),
                 "agency_name": agency.agency_name if agency else "",
+                "agency_contact_phone_e164": agency.contact_phone_e164 if agency else None,
                 "description": trip.description,
                 "schedule_description": trip.schedule_description,
                 "requirements_description": trip.requirements_description,

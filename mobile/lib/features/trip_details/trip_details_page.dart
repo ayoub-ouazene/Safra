@@ -98,6 +98,7 @@ class _TripDetailsContent extends ConsumerWidget {
               ...tripListingSections(
                 context,
                 trip,
+                showAgencyContact: true,
                 afterDescription: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

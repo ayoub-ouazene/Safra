@@ -1405,5 +1405,8 @@
   "guestCreateAccount": "Create an account",
   "guestJoinTitle": "Ready to join this trip?",
   "guestJoinDescription": "Sign in or create an account to request your place.",
-  "guestTripUnavailable": "This trip is no longer available. Explore other trips."
+  "guestTripUnavailable": "This trip is no longer available. Explore other trips.",
+  "contactCall": "Call",
+  "contactWhatsApp": "WhatsApp",
+  "contactOpenFailed": "Could not open a calling or messaging app."
 }

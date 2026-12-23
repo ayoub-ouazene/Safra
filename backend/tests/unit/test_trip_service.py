@@ -250,7 +250,9 @@ def test_public_search_excludes_departed_trips_from_results_and_facets(client):
     assert result["min_price_dzd"] == "2000.00"
     assert result["max_price_dzd"] == "2000.00"
     # Historical details remain available to existing bookings and agency records.
-    assert client.get(f"/api/v1/trips/{departed['id']}").status_code == 200
+    trip_detail = client.get(f"/api/v1/trips/{departed['id']}")
+    assert trip_detail.status_code == 200
+    assert trip_detail.json()["agency"]["contact_phone_e164"] == "+213555123456"
     assert len(client.get("/api/v1/agency/trips", headers=agency).json()) == 2
 
 

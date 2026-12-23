@@ -263,13 +263,13 @@ class TripService:
             or 0
         )
         row = self.db.execute(
-            select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status)
+            select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status, AgencyProfile.contact_phone_e164)
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
             .where(Trip.id == trip_id, Trip.status == "published")
         ).first()
         if row is None:
             raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)
-        trip, agency_name, verification_status = row
+        trip, agency_name, verification_status, contact_phone_e164 = row
         media_rows = self.db.execute(
             select(TripMedia, FileAsset)
             .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
@@ -288,7 +288,7 @@ class TripService:
         confirmed_seats = int(confirmed)
         return {
             "trip": trip,
-            "agency": {"name": agency_name, "verification_status": verification_status},
+            "agency": {"name": agency_name, "verification_status": verification_status, "contact_phone_e164": contact_phone_e164},
             "confirmed_seats": confirmed_seats,
             "available_seats": max(0, trip.capacity - confirmed_seats),
             "media": media,
