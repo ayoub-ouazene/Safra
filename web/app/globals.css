@@ -59,7 +59,7 @@ body { margin: 0; background: var(--canvas); color: var(--light); font: 1rem/1.6
 .recovery-content { width: min(100% - 2rem, 38rem); }
 .recovery-content h1 { margin: 2.5rem 0 1rem; font-size: clamp(2.1rem, 7vw, 4rem); font-weight: 630; line-height: 1.08; }
 .recovery-content p { max-width: 34rem; }
-.recovery-content .button { margin-block: 1.5rem; white-space: normal; }
+.recovery-content .apk-downloads { margin-block: 1.5rem; }
 [hidden] { display: none !important; }
 img { display: block; max-width: 100%; }
 figure, h1, h2, h3, p { margin: 0; }
@@ -250,12 +250,16 @@ details p, .preview-step p { max-width: 32rem; padding: 0 .7rem 1.1rem 0; color:
 .download-card .brand-symbol { width: 3.1rem; margin-bottom: 1.05rem; color: var(--accent); }
 .download-card h2 { margin-bottom: 1.6rem; font-size: clamp(3.05rem, 5.85vw, 5.75rem); text-wrap: initial; }
 .download-orbit { position: absolute; z-index: -1; top: -22%; right: -42%; width: 103%; aspect-ratio: 1; border-radius: 50%; opacity: .6; background: repeating-radial-gradient(ellipse, transparent 0 20px, var(--light-line) 20px 21px, transparent 21px 31px); transform: rotate(-28deg) scaleY(.78); }
-.apk-link:disabled { border-color: var(--light-line); color: var(--light-muted); background: transparent; cursor: default; transform: none; }
-.apk-status { margin-top: .7rem; min-height: 1.5rem; color: var(--light-muted); font-size: .85rem; }
+.apk-downloads .apk-primary { gap: .65rem; max-width: 100%; text-align: start; white-space: normal; }
+.apk-primary-details { display: flex; flex-wrap: wrap; gap: 0 .65rem; font-size: .82rem; font-weight: 500; }
+.apk-alternatives { margin-block-start: .7rem; font-size: .85rem; }
+.apk-downloads .apk-alternatives ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .1rem 0 0; padding: 0; list-style: none; font-size: inherit; color: inherit; }
+.apk-alternatives a { display: inline-flex; align-items: center; gap: .3em; min-height: 1.75rem; text-decoration: underline; text-underline-offset: .23em; }
+.apk-alternatives a:hover { text-decoration-thickness: .13em; }
 .install { --line: var(--light-line); --muted: var(--light-muted); --focus: var(--accent); }
 .install h2 { font-size: clamp(2.55rem, 3.65vw, 4.1rem); text-wrap: initial; }
-.install ol { padding-left: 1.45rem; margin-block: 1.4rem 1.2rem; }
-.install li { padding: .45rem 0 .45rem .5rem; color: var(--light-muted); }
+.install ol { padding-inline-start: 1.45rem; margin-block: 1.4rem 1.2rem; }
+.install li { padding-block: .45rem; padding-inline-start: .5rem; color: var(--light-muted); }
 .install li::marker, .install strong { color: var(--light); font-weight: 640; }
 .install details { border-top: 1px solid var(--light-line); }
 .install summary { padding-block: .95rem; font-weight: 600; }
