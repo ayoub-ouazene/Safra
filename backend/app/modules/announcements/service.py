@@ -22,6 +22,7 @@ class AnnouncementService:
             select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
                 Trip.id == trip_id,
                 AgencyProfile.owner_user_id == owner_user_id,
+                AgencyProfile.removed_at.is_(None), Trip.removed_at.is_(None),
             ).with_for_update()
         )
         if trip is None:
@@ -69,6 +70,9 @@ class AnnouncementService:
         return announcement
 
     def list_for_traveler(self, traveler_user_id: UUID, trip_id: UUID) -> list[TripAnnouncement]:
+        trip = self.db.get(Trip, trip_id)
+        if trip is None or trip.removed_at is not None:
+            raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         confirmed = self.db.scalar(select(Reservation.id).where(
             Reservation.trip_id == trip_id,
             Reservation.booker_user_id == traveler_user_id,

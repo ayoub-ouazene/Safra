@@ -47,6 +47,7 @@ class Trip(Base):
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     agency: Mapped[AgencyProfile] = relationship(back_populates="trips")
     media: Mapped[list["TripMedia"]] = relationship(back_populates="trip", cascade="all, delete-orphan")

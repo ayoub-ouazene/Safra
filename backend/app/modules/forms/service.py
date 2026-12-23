@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.db.models import AgencyProfile
+from app.db.models import AgencyProfile, User
 from app.db.models_reservations import TripFormField, TripFormVersion
 from app.db.models_trips import Trip
 from app.modules.forms.schemas import FormDraftUpdate
@@ -20,6 +20,7 @@ class RegistrationFormService:
             select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
                 Trip.id == trip_id,
                 AgencyProfile.owner_user_id == owner_user_id,
+                AgencyProfile.removed_at.is_(None), Trip.removed_at.is_(None),
             )
         )
         trip = self.db.scalar(query.with_for_update(of=Trip) if lock else query)
@@ -173,7 +174,11 @@ class RegistrationFormService:
         return result
 
     def get_public_form(self, trip_id: UUID) -> dict[str, object]:
-        trip = self.db.scalar(select(Trip).where(Trip.id == trip_id, Trip.status == "published"))
+        trip = self.db.scalar(select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
+            .join(User, User.id == AgencyProfile.owner_user_id).where(
+                Trip.id == trip_id, Trip.status == "published", Trip.removed_at.is_(None),
+                AgencyProfile.removed_at.is_(None), User.deleted_at.is_(None), User.account_status == "active",
+            ))
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)
         version = self._current_published_version(trip_id)

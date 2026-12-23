@@ -92,6 +92,7 @@ class MemoriesService:
     def _owned_trip(self, owner_user_id: UUID, trip_id: UUID, *, lock: bool = False) -> Trip:
         query = select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
             Trip.id == trip_id, AgencyProfile.owner_user_id == owner_user_id,
+            Trip.removed_at.is_(None), AgencyProfile.removed_at.is_(None),
         )
         trip = self.db.scalar(query.with_for_update() if lock else query)
         if trip is None:
@@ -100,7 +101,7 @@ class MemoriesService:
 
     def _traveler_memories(self, traveler_user_id: UUID, trip_id: UUID) -> TripMemories:
         trip = self.db.get(Trip, trip_id)
-        if trip is None or trip.status == "cancelled":
+        if trip is None or trip.removed_at is not None or trip.status == "cancelled":
             raise AppError("MEMORIES_NOT_FOUND", "Trip memories are unavailable.", status_code=404)
         permitted = self.db.scalar(select(Reservation.id).where(
             Reservation.trip_id == trip_id,

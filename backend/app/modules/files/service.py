@@ -524,6 +524,7 @@ class CloudinaryFileService:
         query = select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
             Trip.id == trip_id,
             AgencyProfile.owner_user_id == owner_id,
+            AgencyProfile.removed_at.is_(None), Trip.removed_at.is_(None),
         )
         if lock:
             query = query.with_for_update()
