@@ -1179,24 +1179,10 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      if (participant.email?.isNotEmpty == true) ...[
+                      if (participant.phone?.isNotEmpty == true) ...[
                         const SizedBox(height: 12),
                         Text(
-                          participant.email!,
-                          style: SafraTypography.secondary,
-                        ),
-                      ],
-                      if (participant.phone?.isNotEmpty == true) ...[
-                        const SizedBox(height: 4),
-                        Text(
                           displayAlgerianPhone(participant.phone),
-                          style: SafraTypography.secondary,
-                        ),
-                      ],
-                      if (participant.dateOfBirth != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          '${context.l10n.uiDateOfBirth}: ${MaterialLocalizations.of(context).formatMediumDate(participant.dateOfBirth!)}',
                           style: SafraTypography.secondary,
                         ),
                       ],
@@ -1206,9 +1192,10 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                       ))
                         _RegistrationAnswerDetail(
                           answer: answer,
-                          label:
-                              item.questionLabels[answer.fieldId] ??
-                              'Registration answer',
+                          label: item.ageQuestionIds.contains(answer.fieldId)
+                              ? context.l10n.registrationAge
+                              : item.questionLabels[answer.fieldId] ??
+                                    'Registration answer',
                         ),
                       if (contactPhoneE164(participant.phone) != null)
                         Align(
@@ -1236,9 +1223,10 @@ class AgencyReservationDetailPage extends ConsumerWidget {
                     ))
                       _RegistrationAnswerDetail(
                         answer: answer,
-                        label:
-                            item.questionLabels[answer.fieldId] ??
-                            'Registration answer',
+                        label: item.ageQuestionIds.contains(answer.fieldId)
+                            ? context.l10n.registrationAge
+                            : item.questionLabels[answer.fieldId] ??
+                                  'Registration answer',
                       ),
                   ],
                 ),

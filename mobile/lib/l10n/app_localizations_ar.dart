@@ -3553,4 +3553,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactOpenFailed => 'تعذّر فتح تطبيق الاتصال أو المراسلة.';
+
+  @override
+  String get registrationAge => 'العمر';
 }

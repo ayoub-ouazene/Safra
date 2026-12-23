@@ -1467,5 +1467,6 @@
   "guestTripUnavailable": "لم تعد هذه الرحلة متاحة. استكشف رحلات أخرى.",
   "contactCall": "اتصال",
   "contactWhatsApp": "واتساب",
-  "contactOpenFailed": "تعذّر فتح تطبيق الاتصال أو المراسلة."
+  "contactOpenFailed": "تعذّر فتح تطبيق الاتصال أو المراسلة.",
+  "registrationAge": "العمر"
 }

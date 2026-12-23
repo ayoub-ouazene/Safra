@@ -58,15 +58,14 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
     final profile = ref.read(travelerProfileProvider).valueOrNull;
     if (profile == null) return;
     final email = ref.read(identityProvider).valueOrNull?.email;
+    final birthDate = profile.birthDate == null
+        ? null
+        : calendarDate(profile.birthDate!);
     setState(() {
       _nameController.text = profile.fullName;
       _phoneController.text = displayAlgerianPhone(profile.phone);
       primary.fullName = profile.fullName;
       primary.phone = profile.phone;
-      primary.email = email;
-      primary.dateOfBirth = profile.birthDate == null
-          ? null
-          : calendarDate(profile.birthDate!);
       for (final (fields, draft) in [
         (participantFields, primary),
         (bookingFields, booking),
@@ -85,11 +84,11 @@ class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
                   label.contains('هاتف'))) {
             draft.answers[field.id] = formPhoneAnswer(profile.phone!);
           } else if (field.fieldType == 'date' &&
-              primary.dateOfBirth != null &&
+              birthDate != null &&
               (label.contains('birth') ||
                   label.contains('naissance') ||
                   label.contains('ميلاد'))) {
-            draft.answers[field.id] = primary.dateOfBirth;
+            draft.answers[field.id] = birthDate;
           } else if (field.fieldType == 'text' &&
               (label.contains('full name') ||
                   label.contains('identity name') ||

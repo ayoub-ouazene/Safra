@@ -3602,4 +3602,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get contactOpenFailed =>
       'Impossible d\'ouvrir une application d\'appel ou de messagerie.';
+
+  @override
+  String get registrationAge => 'Âge';
 }

@@ -3556,4 +3556,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactOpenFailed => 'Could not open a calling or messaging app.';
+
+  @override
+  String get registrationAge => 'Age';
 }

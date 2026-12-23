@@ -1408,5 +1408,6 @@
   "guestTripUnavailable": "This trip is no longer available. Explore other trips.",
   "contactCall": "Call",
   "contactWhatsApp": "WhatsApp",
-  "contactOpenFailed": "Could not open a calling or messaging app."
+  "contactOpenFailed": "Could not open a calling or messaging app.",
+  "registrationAge": "Age"
 }
