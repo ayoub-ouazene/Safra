@@ -1,7 +1,13 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
+
+from app.db.models import TravelerProfile
+from app.db.models_files import FileAsset
+from app.db.models_reservations import Reservation, ReservationParticipant, TripFormVersion
+from app.main import app
 
 from test_reservations_api import (
     agency_token,
+    create_trip,
     publish_trip_with_form,
     reservation_payload,
     traveler_token,
@@ -17,6 +23,54 @@ def submit(client, trip_id, form, traveler):
     )
     assert response.status_code == 201, response.text
     return response.json()
+
+
+def test_agency_sees_booker_photo_only_for_its_reservation(client):
+    agency = agency_token(client)
+    other_agency = agency_token(client)
+    traveler = traveler_token(client)
+    other_traveler = traveler_token(client)
+    trip = create_trip(client, agency).json()
+    agency_user_id = UUID(client.get('/api/v1/me', headers=agency).json()['user_id'])
+    traveler_user_id = UUID(client.get('/api/v1/me', headers=traveler).json()['user_id'])
+    avatar_id, form_id, reservation_id = uuid4(), uuid4(), uuid4()
+
+    with app.state.test_session_factory() as db:
+        db.add(FileAsset(
+            id=avatar_id, uploaded_by_user_id=traveler_user_id,
+            storage_provider='cloudinary', bucket_name='safra-test',
+            object_key=f'avatar/{avatar_id}', original_filename='avatar.jpg',
+            mime_type='image/jpeg', size_bytes=1024, purpose='traveler_avatar',
+            visibility='private', asset_status='active',
+        ))
+        db.get(TravelerProfile, traveler_user_id).avatar_asset_id = avatar_id
+        db.add(TripFormVersion(
+            id=form_id, trip_id=UUID(trip['id']), version_number=1,
+            title='Registration', version_status='draft', is_current=False,
+            created_by_user_id=agency_user_id,
+        ))
+        db.add(Reservation(
+            id=reservation_id, reference_code='PHOTO-TEST', trip_id=UUID(trip['id']),
+            booker_user_id=traveler_user_id, form_version_id=form_id,
+            seat_count=1, status='confirmed',
+        ))
+        db.add(ReservationParticipant(
+            id=uuid4(), reservation_id=reservation_id, participant_order=1,
+            is_primary=True, full_name='Test Traveler',
+        ))
+        db.commit()
+
+    detail = client.get(f'/api/v1/agency/reservations/{reservation_id}', headers=agency)
+    assert detail.status_code == 200, detail.text
+    assert detail.json()['primary_avatar_asset_id'] == str(avatar_id)
+    roster = client.get(f"/api/v1/agency/trips/{trip['id']}/participants", headers=agency)
+    assert roster.status_code == 200, roster.text
+    assert roster.json()[0]['avatar_asset_id'] == str(avatar_id)
+
+    access_url = f'/api/v1/files/{avatar_id}/access'
+    assert client.get(access_url, headers=agency).status_code == 200
+    assert client.get(access_url, headers=other_agency).status_code == 403
+    assert client.get(access_url, headers=other_traveler).status_code == 403
 
 
 def test_agency_lists_and_decides_reservation(client):

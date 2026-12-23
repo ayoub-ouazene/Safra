@@ -24,6 +24,7 @@ class Trip {
     required this.status,
     required this.publishedAt,
     this.agencyName,
+    this.agencyContactPhone,
     this.agencyVerificationStatus,
     this.confirmedSeats,
     this.availableSeats,
@@ -54,6 +55,7 @@ class Trip {
   final String status;
   final DateTime? publishedAt;
   final String? agencyName;
+  final String? agencyContactPhone;
   final String? agencyVerificationStatus;
   final int? confirmedSeats;
   final int? availableSeats;
@@ -93,6 +95,9 @@ class Trip {
     agencyName:
         (json['agency'] as Map<String, dynamic>?)?['name'] as String? ??
         json['agency_name'] as String?,
+    agencyContactPhone:
+        (json['agency'] as Map<String, dynamic>?)?['contact_phone_e164']
+            as String?,
     agencyVerificationStatus:
         (json['agency'] as Map<String, dynamic>?)?['verification_status']
             as String? ??

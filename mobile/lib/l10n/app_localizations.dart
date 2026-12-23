@@ -6267,6 +6267,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This trip is no longer available. Explore other trips.'**
   String get guestTripUnavailable;
+
+  /// No description provided for @contactCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get contactCall;
+
+  /// No description provided for @contactWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get contactWhatsApp;
+
+  /// No description provided for @contactOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a calling or messaging app.'**
+  String get contactOpenFailed;
 }
 
 class _AppLocalizationsDelegate

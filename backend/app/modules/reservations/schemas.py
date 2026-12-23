@@ -78,6 +78,7 @@ class TripSummary(BaseModel):
     destination_location: str
     price_per_person_dzd: str
     agency_name: str
+    agency_contact_phone_e164: str | None = None
     description: str
     schedule_description: str | None
     requirements_description: str | None
@@ -108,6 +109,7 @@ class ReservationResponse(BaseModel):
     status: str
     seat_count: int
     submitted_at: datetime
+    primary_avatar_asset_id: UUID | None = None
     trip: TripSummary
     participants: list[ParticipantResponse]
     status_history: list[StatusHistoryEntry]
@@ -204,5 +206,6 @@ class ConfirmedParticipantResponse(BaseModel):
     participant_order: int
     is_primary: bool
     full_name: str
+    avatar_asset_id: UUID | None = None
     phone_e164: str | None
     email: str | None

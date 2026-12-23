@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/connectivity_service.dart';
+import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_spacing.dart';
+import '../../../core/theme/safra_typography.dart';
 import '../../../l10n/l10n.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_forms.dart';
+import 'agency_design.dart';
 
 enum _TripField {
   title('title'),
@@ -70,7 +73,7 @@ class _AgencyPublishedTripPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.publishedTripEdit)),
+    appBar: AgencyTopBar(title: context.l10n.publishedTripEdit),
     body: SafeArea(
       child: FutureBuilder(
         future: _loaded,
@@ -171,41 +174,81 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         child: Form(
           key: _form,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(SafraSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.publishedTripEditHint),
+                _notice(
+                  l10n.publishedTripEditHint,
+                  Icons.info_outline_rounded,
+                  SafraColors.sage,
+                  SafraColors.successText,
+                ),
                 if (widget.details.operationsLocked) ...[
                   const SizedBox(height: SafraSpacing.sm),
-                  Text(l10n.publishedTripOperationsLocked),
+                  _notice(
+                    l10n.publishedTripOperationsLocked,
+                    Icons.lock_outline_rounded,
+                    SafraColors.softGold,
+                    SafraColors.noticeText,
+                  ),
                 ],
-                for (final field in _TripField.values) ...[
-                  const SizedBox(height: SafraSpacing.md),
-                  _input(field),
-                ],
+                const SizedBox(height: SafraSpacing.lg),
+                _section(
+                  l10n.expeditionTripInformation,
+                  Icons.edit_note_outlined,
+                  [_input(_TripField.title), _input(_TripField.description)],
+                ),
+                const SizedBox(height: SafraSpacing.md),
+                _section(l10n.uiRoute, Icons.route_outlined, [
+                  _subheading(l10n.uiDeparture2),
+                  _input(_TripField.departureWilaya),
+                  _input(_TripField.departureCity),
+                  _input(_TripField.meetingPoint),
+                  const Divider(height: SafraSpacing.lg),
+                  _subheading(l10n.uiDestination2),
+                  _input(_TripField.destinationWilaya),
+                  _input(_TripField.destinationCity),
+                  _input(_TripField.destinationLocation),
+                ]),
+                const SizedBox(height: SafraSpacing.md),
+                _section(l10n.uiSchedule, Icons.event_outlined, [
+                  _input(_TripField.departure),
+                  _input(_TripField.returning),
+                ]),
                 const SizedBox(height: SafraSpacing.lg),
                 if (_offline || _error != null) ...[
                   Semantics(
                     liveRegion: true,
-                    child: Text(_offline ? l10n.publishedTripOffline : _error!),
+                    child: _notice(
+                      _offline ? l10n.publishedTripOffline : _error!,
+                      Icons.error_outline_rounded,
+                      SafraColors.errorSurface,
+                      SafraColors.error,
+                    ),
                   ),
                   const SizedBox(height: SafraSpacing.sm),
                 ],
                 if (_reloadRequired)
-                  OutlinedButton(
-                    onPressed: _offline ? null : widget.onReload,
-                    child: Text(l10n.publishedTripReload),
+                  SizedBox(
+                    height: 52,
+                    child: OutlinedButton(
+                      onPressed: _offline ? null : widget.onReload,
+                      child: Text(l10n.publishedTripReload),
+                    ),
                   )
                 else
-                  FilledButton(
-                    onPressed: _busy || _offline ? null : _review,
-                    child: _saving
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.publishedTripReview),
+                  SizedBox(
+                    height: 52,
+                    child: FilledButton(
+                      onPressed: _busy || _offline ? null : _review,
+                      child: _saving
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.publishedTripReview),
+                    ),
                   ),
               ],
             ),
@@ -215,6 +258,57 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
     );
   }
 
+  Widget _notice(String message, IconData icon, Color surface, Color ink) =>
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: ink),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: SafraTypography.secondary.copyWith(color: ink),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _section(String title, IconData icon, List<Widget> fields) =>
+      AgencyCard(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 20, color: SafraColors.primary),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(title, style: SafraTypography.sectionHeading),
+                ),
+              ],
+            ),
+            const SizedBox(height: SafraSpacing.md),
+            for (var index = 0; index < fields.length; index++) ...[
+              if (index > 0) const SizedBox(height: SafraSpacing.md),
+              fields[index],
+            ],
+          ],
+        ),
+      );
+
+  Widget _subheading(String label) => Text(
+    label,
+    style: SafraTypography.body.copyWith(fontWeight: FontWeight.w600),
+  );
+
   Widget _input(_TripField field) {
     final key = ValueKey(field.apiName);
     final label = field.label(context);
@@ -223,9 +317,42 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
       _TripField.departure || _TripField.returning => OutlinedButton(
         key: key,
         onPressed: enabled ? () => _pickInstant(field) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: SafraSpacing.sm),
-          child: Text('$label\n${_display(field, _values[field]!)}'),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calendar_month_outlined,
+              size: 20,
+              color: enabled ? SafraColors.primary : SafraColors.muted,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: SafraTypography.caption),
+                  const SizedBox(height: 2),
+                  Text(
+                    _display(field, _values[field]!),
+                    style: SafraTypography.body.copyWith(
+                      color: enabled ? SafraColors.ink : SafraColors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (enabled)
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                size: 20,
+                color: SafraColors.muted,
+              ),
+          ],
         ),
       ),
       _TripField.departureWilaya ||

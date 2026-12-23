@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.db.models import AgencyProfile, User
+from app.db.models import AgencyProfile, TravelerProfile, User
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
     Reservation,
@@ -544,6 +544,17 @@ class CloudinaryFileService:
         agency_id = self.db.scalar(select(AgencyProfile.id).where(AgencyProfile.owner_user_id == user.id))
         if agency_id is None:
             return False
+        if asset.purpose == "traveler_avatar":
+            return self.db.scalar(
+                select(Reservation.id)
+                .join(Trip, Trip.id == Reservation.trip_id)
+                .join(TravelerProfile, TravelerProfile.user_id == Reservation.booker_user_id)
+                .where(
+                    Trip.agency_id == agency_id,
+                    TravelerProfile.avatar_asset_id == asset.id,
+                )
+                .limit(1)
+            ) is not None
         if asset.purpose != "reservation_upload":
             trip_media_access = self.db.scalar(
                 select(TripMedia.trip_id)

@@ -3592,4 +3592,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get guestTripUnavailable =>
       'Ce voyage n\'est plus disponible. Explorez les autres voyages.';
+
+  @override
+  String get contactCall => 'Appeler';
+
+  @override
+  String get contactWhatsApp => 'WhatsApp';
+
+  @override
+  String get contactOpenFailed =>
+      'Impossible d\'ouvrir une application d\'appel ou de messagerie.';
 }
