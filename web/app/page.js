@@ -120,7 +120,7 @@ export default async function Home() {
           <div className="install" id="install" data-reveal>
             <h2>{t("Install on Android")}</h2>
             <ol>
-              <li>{t("Download")} <strong>safra.apk</strong> {t("on your Android phone.")}</li>
+              <li>{t("Download the APK that matches your Android device.")}</li>
               <li>{t("Open the downloaded file. If Android prompts you, allow your browser or file manager to install it.")}</li>
               <li>{t("Tap")} <strong>{t("Install")}</strong>, {t("then open Safra and choose your account type.")}</li>
             </ol>

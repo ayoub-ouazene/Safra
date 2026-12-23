@@ -18,11 +18,19 @@ To preview a share card without deploying, open `/trips/{trip-id}/opengraph-imag
 
 ## Add the Android release
 
-Place your finished APK at **`web/public/downloads/safra.apk`**, using that exact filename. Reload the site to enable **Download Android APK**. Until the file is available, the page shows a coming-soon message.
+The home page, password recovery fallback, and shared trip pages offer the same direct APK downloads from [Safra Android Build 4](https://github.com/ayoub-ouazene/Safra/releases/tag/android-build-4).
 
-Run `npm run build` from `web/` to build the production site. Deploy the Next.js project root on Vercel; public trip pages require server rendering and cannot use a static `out/` export. The APK remains available at `/downloads/safra.apk`. The host must serve `/.well-known/assetlinks.json` publicly as JSON so Android can verify Safra's trip links. The association lists the release certificate and the two team debug certificates; a different developer's debug certificate must be added separately before their build can claim this domain.
+| Download | Android ABI | Size |
+| --- | --- | --- |
+| [ARM64](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-4/app-arm64-v8a-release.apk) (recommended) | `arm64-v8a` | 96.37 MiB |
+| [ARM32](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-4/app-armeabi-v7a-release.apk) | `armeabi-v7a` | 78.34 MiB |
+| [x86-64](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-4/app-x86_64-release.apk) | `x86_64` | 109.06 MiB |
 
-Before testing shared trip links in production, replace the bundled APK with a release build that includes the Android `/trips/` intent filter and is signed by the certificate listed in `public/.well-known/assetlinks.json`. The currently bundled APK predates trip links. Once Android verifies the domain, tapping the normal HTTPS share URL can open Safra directly. The trip page's **Open this trip in Safra** button provides an explicit Android app-opening action when the link first lands in a browser; **Download Safra for Android** is a separate fallback.
+For the next release, run `gh release list` and `gh release view <tag> --json assets` from the repository. Update `lib/android-apks.js` with the asset URLs and byte counts, and update the table and download tests. Keep ARM64 first so the legacy `/downloads/safra.apk` path returns a 307 redirect to the current recommended APK. The download links work as ordinary browser navigation, without a client-side availability probe.
+
+Run `npm test` and `npm run build` from `web/`. Deploy the Next.js project root on Vercel. Public trip pages require server rendering. Serve `/.well-known/assetlinks.json` publicly as JSON so Android can verify Safra's trip links. The association lists the release certificate and both team debug certificates. A build signed with a different debug certificate needs its certificate added before it can claim the domain.
+
+To test shared trip links, use a signed release build that includes the Android `/trips/` intent filter and matches the release certificate in `public/.well-known/assetlinks.json`. Once Android verifies the domain, tapping the HTTPS share URL can open Safra directly. The trip page's **Open this trip in Safra** button opens the app from the browser, and its download options let visitors choose their device's architecture.
 
 ## Project map
 
