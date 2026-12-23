@@ -1,4 +1,4 @@
-import { apkPath } from "../../components/apk-path";
+import ApkDownload from "../../components/apk-download";
 import LanguageSwitcher from "../../components/language-switcher";
 import { getSiteLocale } from "../../lib/site-locale";
 import { translate } from "../../lib/site-i18n";
@@ -26,9 +26,7 @@ export default async function PasswordRecoveryFallback() {
         <LanguageSwitcher locale={locale} />
         <h1 id="recovery-title">{t("Reset your password in the Safra app")}</h1>
         <p>{t("Download or update Safra on Android, then reopen the original recovery email and tap the reset link again.")}</p>
-        <a className="button button-primary" href={apkPath} download="safra.apk">
-          {t("Download Safra for Android")}
-        </a>
+        <ApkDownload locale={locale} />
         <p>{t("If your link has expired, open Safra and choose")} <strong>{t("Forgot password?")}</strong> {t("to request a fresh link.")}</p>
       </div>
     </main>

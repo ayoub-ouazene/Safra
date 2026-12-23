@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { apkPath } from "../../../components/apk-path";
+import ApkDownload from "../../../components/apk-download";
 import { getPublicTrip, tripImage } from "../../../lib/public-trip";
 import { androidTripIntentUrl } from "../../../lib/app-link";
 import { getSiteLocale } from "../../../lib/site-locale";
@@ -45,7 +45,7 @@ export default async function TripPage({ params }) {
       <Link className="trip-brand" href="/" aria-label={t("Safra home")}><Image src="/assets/safra-mark.svg" width={36} height={36} alt="" /> <span>safra</span></Link>
       <span className="trip-topbar-note">{t("YOUR NEXT JOURNEY STARTS HERE")}</span>
       <LanguageSwitcher locale={locale} />
-      <a className="trip-topbar-link" href={openApp || apkPath}>{trip ? t("Open in Safra") : t("Get the app")} <span aria-hidden="true">↗</span></a>
+      <a className="trip-topbar-link" href={openApp || "/#download"}>{trip ? t("Open in Safra") : t("Get the app")} <span aria-hidden="true">↗</span></a>
     </header>
     {!trip ? <section className="trip-unavailable" id="trip-content">
       <span className="trip-eyebrow">SAFRA / EXPEDITIONS</span>
@@ -77,7 +77,7 @@ export default async function TripPage({ params }) {
             <p>{t("Open this expedition in Safra to see the details and request your place.")}</p>
             <div className="trip-journey-actions">
               <a className="trip-cta trip-cta-main" href={openApp}>{t("Open this trip in Safra")} <span aria-hidden="true">↗</span></a>
-              <a className="trip-download" href={apkPath} download="safra.apk">{t("Download Safra for Android")}</a>
+              <ApkDownload locale={locale} primaryClassName="trip-download" />
             </div>
           </div>
           {trip.schedule_description && <><h3>{t("The plan")}</h3><p>{trip.schedule_description}</p></>}

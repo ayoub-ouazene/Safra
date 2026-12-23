@@ -1,22 +1,19 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { apkPath } from "../components/apk-path.js";
 import { translate } from "../lib/site-i18n.js";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const readJson = async (path) => JSON.parse(await read(path));
 
-test("the localized recovery page keeps users in the app and offers the existing APK", async () => {
+test("the localized recovery page keeps users in the app and offers all Android downloads", async () => {
   const page = await read("app/reset-password/page.js");
   assert.match(page, /Reset your password in the Safra app/);
   assert.match(page, /reopen the original recovery email/);
-  assert.match(page, /href=\{apkPath\} download="safra\.apk"/);
+  assert.match(page, /<ApkDownload locale=\{locale\} \/>/);
   assert.match(page, /referrer: "no-referrer"/);
   assert.doesNotMatch(page, /<(?:form|input|iframe)\b|location\.hash/i);
-  assert.equal(apkPath, "/downloads/safra.apk");
-  assert.ok((await stat(new URL(`public${apkPath}`, root))).size > 0);
   for (const locale of ["fr", "ar"]) {
     assert.notEqual(translate(locale, "Reset your password in the Safra app"), "Reset your password in the Safra app");
     assert.notEqual(translate(locale, "Forgot password?"), "Forgot password?");
