@@ -293,19 +293,27 @@ def accounts(kind: str = "all", q: str = "", db: Session = Depends(get_db)) -> l
 
 @router.get("/trips", dependencies=[Depends(_admin_key)])
 def trips(status: str = "all", q: str = "", db: Session = Depends(get_db)) -> list[dict]:
-    query = select(Trip, AgencyProfile.agency_name).join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
+    query = select(Trip, AgencyProfile, User).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).join(
+        User, User.id == AgencyProfile.owner_user_id
+    )
     if status == "removed":
         query = query.where(Trip.removed_at.is_not(None))
     elif status != "all":
         query = query.where(Trip.status == status, Trip.removed_at.is_(None))
     if q.strip():
         query = query.where(Trip.title.ilike(f"%{q.strip()[:80]}%"))
-    return [{"id": str(trip.id), "title": trip.title, "agency": agency_name,
+    now = datetime.now(UTC)
+    return [{"id": str(trip.id), "title": trip.title, "agency": agency.agency_name,
              "status": "removed" if trip.removed_at else trip.status,
              "removed_at": trip.removed_at.isoformat() if trip.removed_at else None,
+             "publicly_available": (
+                 trip.status == "published" and trip.removed_at is None and agency.removed_at is None
+                 and owner.deleted_at is None and owner.account_status == "active"
+                 and (trip.starts_at if trip.starts_at.tzinfo else trip.starts_at.replace(tzinfo=UTC)) > now
+             ),
              "capacity": trip.capacity,
              "price": str(trip.price_per_person_dzd),
              "starts_at": trip.starts_at.isoformat(), "ends_at": trip.ends_at.isoformat(),
-             "created_at": trip.created_at.isoformat()} for trip, agency_name in db.execute(
+             "created_at": trip.created_at.isoformat()} for trip, agency, owner in db.execute(
         query.order_by(Trip.created_at.desc()).limit(200)
     )]

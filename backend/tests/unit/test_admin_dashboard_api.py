@@ -109,6 +109,9 @@ def test_admin_removing_published_trip_invalidates_tickets_and_notifies_bookers(
     agency = agency_token(client)
     traveler = traveler_token(client)
     trip_id, form = publish_trip_with_form(client, agency)
+    listed = client.get('/api/v1/admin/trips', headers=admin)
+    assert listed.status_code == 200, listed.text
+    assert next(row for row in listed.json() if row['id'] == trip_id)['publicly_available'] is True
     submitted = client.post(f'/api/v1/trips/{trip_id}/reservations', headers=traveler,
                             json=reservation_payload(form))
     assert submitted.status_code == 201, submitted.text
@@ -122,6 +125,8 @@ def test_admin_removing_published_trip_invalidates_tickets_and_notifies_bookers(
 
     removed = client.post(f'/api/v1/admin/trips/{trip_id}/remove', headers=admin)
     assert removed.status_code == 200, removed.text
+    listed_after = client.get('/api/v1/admin/trips', headers=admin)
+    assert next(row for row in listed_after.json() if row['id'] == trip_id)['publicly_available'] is False
     assert client.get(f'/api/v1/trips/{trip_id}').status_code == 404
     assert client.get(ticket_path, headers=traveler).json()['state'] == 'inactive'
     with app.state.test_session_factory() as db:

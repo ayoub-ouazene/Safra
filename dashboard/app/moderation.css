@@ -1,4 +1,5 @@
 .row-actions,.moderation-controls{display:flex;align-items:center;gap:7px}
+.trip-link-row td:not(:last-child){padding:0}.trip-cell-link,.trip-cell-static{display:flex;align-items:center;min-height:72px;padding:17px 21px;color:inherit}.trip-cell-link:hover{color:var(--green)}.trip-cell-link:focus-visible{outline:2px solid var(--green);outline-offset:-3px}.trip-link-row{cursor:pointer}
 .quiet-action,.quiet-danger{border:0;background:transparent;display:inline-flex;align-items:center;gap:5px;padding:6px 7px;border-radius:8px;font-weight:690;font-size:.73rem;white-space:nowrap}
 .quiet-action{color:var(--green)}.quiet-action:hover{background:#e6f2e9}
 .quiet-danger{color:#ad5a50}.quiet-danger:hover{background:#fbeae6}

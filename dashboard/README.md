@@ -1,6 +1,8 @@
 # Safra Control
 
-Private Next.js operations dashboard, separate from the public `web` site. It reads Safra's existing backend and does not need a database migration.
+Private Next.js operations dashboard, separate from the public `web` site. It reads Safra's existing backend; moderation uses migration `20261223_0020`.
+
+Production dashboard: [https://safra-dashboard.vercel.app](https://safra-dashboard.vercel.app)
 
 ## Configure locally
 
@@ -16,13 +18,15 @@ Generate a strong secret in PowerShell with `[Convert]::ToHexString([Security.Cr
 
 Create a **separate Vercel project** with Root Directory `dashboard`. Configure the dashboard environment variables there. Add `ADMIN_DASHBOARD_API_KEY` with the same value to the existing backend Vercel project. Apply the backend migrations through `20261223_0020` before deploying the new backend and dashboard. Keep the dashboard on its own private URL. The API key is used only in server code; the browser receives an HttpOnly, SameSite cookie after login.
 
+Trip rows link to the public Safra website when the trip is published and still available. Set `SAFRA_PUBLIC_SITE_URL` in the dashboard project if the website uses a custom domain; otherwise it defaults to `https://safra-travel-dz.vercel.app`. Other rows show “Not public” because the website does not publish those trip details.
+
 The dashboard currently supports one administrator configured through environment variables. Use a unique strong password; rotate it by changing the bcrypt hash and session secret. A future team account system can replace this bootstrap login when separate administrator identities and audit attribution are needed.
 
 ## Included views
 
 - Overview: account, agency, trip, reservation, and 30-day growth counts.
 - Agency reviews: submitted documents, review history, approval and rejection with notes.
-- Accounts and trips: searchable, read-only listings.
+- Accounts and trips: searchable listings with moderation controls. Available trip rows open their public website page in a new tab.
 - Reports: verification, Pro, publishing, and recent growth metrics.
 - Moderation: suspend and reactivate accounts, or remove accounts, trips, and agencies. Removal keeps database records for audit and hides the entity from the app. Removing an agency also removes its trips and blocks its owner. Active trip bookers receive a notification when their trip is removed.
 
