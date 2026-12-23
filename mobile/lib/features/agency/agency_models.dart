@@ -203,6 +203,7 @@ class AgencyReservation {
     this.statusHistory = const [],
     this.answers = const [],
     this.questionLabels = const {},
+    this.ageQuestionIds = const {},
   });
 
   factory AgencyReservation.fromListJson(Map<String, dynamic> json) =>
@@ -243,6 +244,10 @@ class AgencyReservation {
         for (final field in json['form']?['fields'] ?? [])
           field['id'] as String: field['label'] as String,
       },
+      ageQuestionIds: {
+        for (final field in json['form']?['fields'] ?? [])
+          if (field['display_as_age'] == true) field['id'] as String,
+      },
       statusHistory: (json['status_history'] as List<dynamic>? ?? [])
           .map(
             (item) =>
@@ -267,6 +272,7 @@ class AgencyReservation {
   final List<AgencyStatusHistory> statusHistory;
   final List<ReservationAnswer> answers;
   final Map<String, String> questionLabels;
+  final Set<String> ageQuestionIds;
 }
 
 extension AgencyReservationOccupancy on Iterable<AgencyReservation> {
@@ -285,8 +291,6 @@ class AgencyParticipant {
     required this.isPrimary,
     required this.fullName,
     this.phone,
-    this.email,
-    this.dateOfBirth,
   });
 
   factory AgencyParticipant.fromJson(Map<String, dynamic> json) =>
@@ -296,8 +300,6 @@ class AgencyParticipant {
         isPrimary: json['is_primary'] as bool,
         fullName: json['full_name'] as String,
         phone: json['phone_e164'] as String?,
-        email: json['email'] as String?,
-        dateOfBirth: DateTime.tryParse(json['date_of_birth'] as String? ?? ''),
       );
 
   final String id;
@@ -305,8 +307,6 @@ class AgencyParticipant {
   final bool isPrimary;
   final String fullName;
   final String? phone;
-  final String? email;
-  final DateTime? dateOfBirth;
 }
 
 class AgencyStatusHistory {

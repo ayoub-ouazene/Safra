@@ -108,8 +108,6 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
             (person) => {
               'full_name': person.fullName.trim(),
               'phone_e164': person.phone,
-              'email': person.email,
-              'date_of_birth': person.dateOfBirth,
             },
           )
           .toList(growable: false);

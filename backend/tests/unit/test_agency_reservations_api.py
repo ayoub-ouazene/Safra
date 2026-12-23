@@ -1,8 +1,11 @@
+from datetime import date
 from uuid import UUID, uuid4
 
 from app.db.models import TravelerProfile
 from app.db.models_files import FileAsset
-from app.db.models_reservations import Reservation, ReservationParticipant, TripFormVersion
+from app.db.models_reservations import (
+    Reservation, ReservationAnswer, ReservationParticipant, TripFormField, TripFormVersion,
+)
 from app.main import app
 
 from test_reservations_api import (
@@ -71,6 +74,77 @@ def test_agency_sees_booker_photo_only_for_its_reservation(client):
     assert client.get(access_url, headers=agency).status_code == 200
     assert client.get(access_url, headers=other_agency).status_code == 403
     assert client.get(access_url, headers=other_traveler).status_code == 403
+
+
+def test_agency_registration_details_include_only_form_answers_and_age(client):
+    agency = agency_token(client)
+    traveler = traveler_token(client)
+    second_traveler = traveler_token(client)
+    trip = create_trip(client, agency).json()
+    agency_user_id = UUID(client.get('/api/v1/me', headers=agency).json()['user_id'])
+    traveler_user_id = UUID(client.get('/api/v1/me', headers=traveler).json()['user_id'])
+    second_traveler_user_id = UUID(client.get('/api/v1/me', headers=second_traveler).json()['user_id'])
+    form_without_age, form_with_age = uuid4(), uuid4()
+    first_reservation, second_reservation = uuid4(), uuid4()
+    birth_field, second_person = uuid4(), uuid4()
+    with app.state.test_session_factory() as db:
+        for form_id, version in ((form_without_age, 1), (form_with_age, 2)):
+            db.add(TripFormVersion(
+                id=form_id, trip_id=UUID(trip['id']), version_number=version,
+                title='Registration', version_status='draft', is_current=False,
+                created_by_user_id=agency_user_id,
+            ))
+        db.add(TripFormField(
+            id=birth_field, form_version_id=form_with_age, field_key='birth_date',
+            label='Date of birth', field_type='date', answer_scope='participant',
+            options_json=[], validation_json={}, allowed_mime_types=[], sort_order=0,
+            is_active=True, is_required=True,
+        ))
+        for reservation_id, form_id, booker_user_id in (
+            (first_reservation, form_without_age, traveler_user_id),
+            (second_reservation, form_with_age, second_traveler_user_id),
+        ):
+            db.add(Reservation(
+                id=reservation_id, reference_code=f'PRIV-{form_id.hex[:4]}',
+                trip_id=UUID(trip['id']), booker_user_id=booker_user_id,
+                form_version_id=form_id, seat_count=1, status='confirmed',
+            ))
+        db.add(ReservationParticipant(
+            id=uuid4(), reservation_id=first_reservation, participant_order=1,
+            is_primary=True, full_name='Requested Traveler', phone_e164='+213555123456',
+            email='private@example.com', date_of_birth=date(2000, 7, 2),
+        ))
+        db.add(ReservationParticipant(
+            id=second_person, reservation_id=second_reservation, participant_order=1,
+            is_primary=True, full_name='Requested Traveler', phone_e164='+213555123456',
+            email='private@example.com', date_of_birth=date(2000, 7, 2),
+        ))
+        db.add(ReservationAnswer(
+            id=uuid4(), reservation_id=second_reservation, form_version_id=form_with_age,
+            form_field_id=birth_field, participant_id=second_person,
+            answer_value='2000-07-02',
+        ))
+        db.commit()
+
+    detail = client.get(f'/api/v1/agency/reservations/{first_reservation}', headers=agency)
+    assert detail.status_code == 200, detail.text
+    participant = detail.json()["participants"][0]
+    assert participant["full_name"] == "Requested Traveler"
+    assert participant["phone_e164"] == "+213555123456"
+    assert participant["email"] is None
+    assert participant["date_of_birth"] is None
+    assert not any(field["display_as_age"] for field in detail.json()["form"]["fields"])
+
+    agency_detail = client.get(f'/api/v1/agency/reservations/{second_reservation}', headers=agency)
+    assert agency_detail.status_code == 200, agency_detail.text
+    assert next(
+        field for field in agency_detail.json()["form"]["fields"] if field["id"] == str(birth_field)
+    )["display_as_age"] is True
+    expected_age = date.today().year - 2000 - ((date.today().month, date.today().day) < (7, 2))
+    assert next(
+        answer for answer in agency_detail.json()["answers"] if answer["field_id"] == str(birth_field)
+    )["value"] == expected_age
+    assert "2000-07-02" not in agency_detail.text
 
 
 def test_agency_lists_and_decides_reservation(client):

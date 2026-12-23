@@ -6285,6 +6285,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open a calling or messaging app.'**
   String get contactOpenFailed;
+
+  /// No description provided for @registrationAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get registrationAge;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@
 import math
 import re
 import secrets
+import unicodedata
 from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
@@ -34,6 +35,26 @@ from psycopg.errors import UniqueViolation
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
+
+def _is_birth_date_question(field: TripFormField) -> bool:
+    if field.field_type != "date":
+        return False
+    words = unicodedata.normalize("NFKD", f"{field.field_key} {field.label}").casefold()
+    words = "".join(character for character in words if not unicodedata.combining(character))
+    return any(marker in words for marker in (
+        "birth", "naissance", "dob", "ميلاد", "ازدياد", "ولادة",
+    ))
+
+
+def _age_from_birth_date(value: object, today: date) -> int | None:
+    try:
+        born = date.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
+    if born > today:
+        return None
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
 
 class ReservationService:
@@ -152,8 +173,9 @@ class ReservationService:
                 linked_user_id=traveler_user_id if index == 1 else None,
                 full_name=item.full_name.strip(),
                 phone_e164=item.phone_e164,
-                email=item.email,
-                date_of_birth=item.date_of_birth,
+                # Email and birth date are only shared through explicit form answers.
+                email=None,
+                date_of_birth=None,
                 created_at=now,
             )
             self.db.add(participant)
@@ -245,8 +267,8 @@ class ReservationService:
         for participant, incoming in zip(participants, data.participants, strict=True):
             participant.full_name = incoming.full_name.strip()
             participant.phone_e164 = incoming.phone_e164
-            participant.email = incoming.email
-            participant.date_of_birth = incoming.date_of_birth
+            participant.email = None
+            participant.date_of_birth = None
         old_answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
         for answer in old_answers:
             for attached in self.db.scalars(select(ReservationAnswerFile).where(ReservationAnswerFile.answer_id == answer.id)):
@@ -345,7 +367,7 @@ class ReservationService:
             "full_name": participant.full_name,
             "avatar_asset_id": avatars.get(reservation.booker_user_id) if participant.is_primary else None,
             "phone_e164": participant.phone_e164,
-            "email": participant.email,
+            "email": None,
         } for reservation, participant in rows]
 
     def list_waiting_list(self, owner_user_id: UUID, trip_id: UUID) -> list[dict]:
@@ -383,7 +405,7 @@ class ReservationService:
 
     def get_for_agency(self, owner_user_id: UUID, reservation_id: UUID) -> dict:
         reservation = self._agency_reservation(owner_user_id, reservation_id)
-        return self._response(reservation)
+        return self._response(reservation, for_agency=True)
 
     def decide(self, owner_user_id: UUID, reservation_id: UUID, decision: str, reason: str | None) -> dict:
         reservation = self._agency_reservation(owner_user_id, reservation_id, lock=True)
@@ -407,7 +429,7 @@ class ReservationService:
             self._notify_traveler(reservation, trip, "cancelled_by_traveler", reason, now)
             self.db.commit()
             self.db.refresh(reservation)
-            return self._response(reservation)
+            return self._response(reservation, for_agency=True)
         previous_status = reservation.status
         if previous_status != "pending_review" and not (
             previous_status == "waitlisted" and decision == "confirm"
@@ -461,7 +483,7 @@ class ReservationService:
         self._notify_traveler(reservation, trip, new_status, reason, now)
         self.db.commit()
         self.db.refresh(reservation)
-        return self._response(reservation)
+        return self._response(reservation, for_agency=True)
 
     def _owned_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
         trip = self.db.scalar(
@@ -727,7 +749,7 @@ class ReservationService:
         ))
         return name or "A traveler"
 
-    def _response(self, reservation: Reservation) -> dict:
+    def _response(self, reservation: Reservation, *, for_agency: bool = False) -> dict:
         trip = self.db.get(Trip, reservation.trip_id)
         primary_avatar_asset_id = self.db.scalar(
             select(TravelerProfile.avatar_asset_id)
@@ -744,6 +766,7 @@ class ReservationService:
             .order_by(ReservationStatusHistory.created_at)
         ))
         fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id).order_by(TripFormField.sort_order)))
+        age_question_ids = {field.id for field in fields if _is_birth_date_question(field)} if for_agency else set()
         form = self.db.get(TripFormVersion, reservation.form_version_id)
         answers = list(self.db.scalars(select(ReservationAnswer).where(ReservationAnswer.reservation_id == reservation.id)))
         files_by_answer = {}
@@ -779,10 +802,13 @@ class ReservationService:
                             "field_type": f.field_type, "answer_scope": f.answer_scope, "is_required": f.is_required,
                             "is_active": f.is_active, "options_json": f.options_json, "validation_json": f.validation_json,
                             "allowed_mime_types": f.allowed_mime_types, "max_file_count": f.max_file_count,
-                            "help_text": f.help_text, "placeholder": f.placeholder} for f in fields],
+                            "help_text": f.help_text, "placeholder": f.placeholder,
+                            "display_as_age": f.id in age_question_ids} for f in fields],
             },
             "answers": [{"field_id": a.form_field_id, "participant_order": orders.get(a.participant_id),
-                         "value": a.answer_value, "files": files_by_answer.get(a.id, []),
+                         "value": _age_from_birth_date(a.answer_value, date.today())
+                         if a.form_field_id in age_question_ids else a.answer_value,
+                         "files": files_by_answer.get(a.id, []),
                          "file_ids": [f["id"] for f in files_by_answer.get(a.id, [])]} for a in answers],
             "id": reservation.id,
             "reference_code": reservation.reference_code,
@@ -808,7 +834,15 @@ class ReservationService:
                 "starts_at": trip.starts_at,
                 "ends_at": trip.ends_at,
             },
-            "participants": participants,
+            "participants": [{
+                "id": person.id,
+                "participant_order": person.participant_order,
+                "is_primary": person.is_primary,
+                "full_name": person.full_name,
+                "phone_e164": person.phone_e164,
+                "email": None,
+                "date_of_birth": None,
+            } for person in participants] if for_agency else participants,
             "status_history": history,
             "next_action": {
                 "pending_review": "Wait for agency review. You may edit or withdraw this request.",
