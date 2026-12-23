@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     chargily_return_origin: str = "https://safra-travel-dz.vercel.app"
     chargily_webhook_url: str = ""
     cron_secret: str = ""
+    admin_dashboard_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     brevo_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     brevo_sender_email: str = ""
     brevo_sender_name: str = ""

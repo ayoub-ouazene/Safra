@@ -26,6 +26,8 @@ def pass_code(pass_id: UUID) -> str:
 
 
 def _state(reservation: Reservation, trip: Trip, now: datetime) -> str:
+    if trip.removed_at is not None:
+        return "inactive"
     if reservation.status == "cancellation_requested":
         return "suspended"
     if reservation.status != "confirmed" or trip.status == "cancelled":

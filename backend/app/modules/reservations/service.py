@@ -8,7 +8,7 @@ from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
 from app.core.errors import AppError
-from app.db.models import AgencyProfile, Notification, TravelerProfile
+from app.db.models import AgencyProfile, Notification, TravelerProfile, User
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
     ACTIVE_RESERVATION_INDEX,
@@ -71,14 +71,19 @@ class ReservationService:
         replay = self._idempotent_response(traveler_user_id, trip_id, data.idempotency_key)
         if replay is not None:
             return replay
-        if trip is None:
+        if trip is None or trip.removed_at is not None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         if trip.status == "cancelled":
             raise AppError("TRIP_CANCELLED", "This trip has been cancelled.", status_code=409)
         if trip.status != "published":
             raise AppError("TRIP_NOT_PUBLISHED", "Reservations require a published trip.", status_code=409)
-        if trip.starts_at <= datetime.now(timezone.utc):
+        starts_at = trip.starts_at if trip.starts_at.tzinfo else trip.starts_at.replace(tzinfo=timezone.utc)
+        if starts_at <= datetime.now(timezone.utc):
             raise AppError("TRIP_STARTED", "Reservations close when the trip departs.", status_code=409)
+        agency = self.db.get(AgencyProfile, trip.agency_id)
+        owner = self.db.get(User, agency.owner_user_id) if agency else None
+        if agency is None or agency.removed_at is not None or owner is None or owner.deleted_at is not None or owner.account_status != "active":
+            raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
 
         self._reject_active_duplicate(traveler_user_id, trip_id)
 
@@ -489,6 +494,7 @@ class ReservationService:
         trip = self.db.scalar(
             select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
                 Trip.id == trip_id, AgencyProfile.owner_user_id == owner_user_id,
+                Trip.removed_at.is_(None), AgencyProfile.removed_at.is_(None),
             )
         )
         if trip is None:
@@ -498,7 +504,8 @@ class ReservationService:
     def _agency_reservation(self, owner_user_id: UUID, reservation_id: UUID, lock: bool = False) -> Reservation:
         query = select(Reservation).join(Trip, Trip.id == Reservation.trip_id).join(
             AgencyProfile, AgencyProfile.id == Trip.agency_id
-        ).where(Reservation.id == reservation_id, AgencyProfile.owner_user_id == owner_user_id)
+        ).where(Reservation.id == reservation_id, AgencyProfile.owner_user_id == owner_user_id,
+                Trip.removed_at.is_(None), AgencyProfile.removed_at.is_(None))
         if lock:
             query = query.with_for_update()
         reservation = self.db.scalar(query)

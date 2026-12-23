@@ -413,6 +413,11 @@ def test_two_step_registration_creates_account_profile_and_session_only_after_ot
                 "address_text": None,
                 "description": None,
                 "website_url": None,
+                "owner_first_name_latin": None,
+                "owner_last_name_latin": None,
+                "owner_first_name_arabic": None,
+                "owner_last_name_arabic": None,
+                "owner_date_of_birth": None,
             }
         )
         assert (

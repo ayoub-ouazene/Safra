@@ -13,6 +13,7 @@ def test_new_reservation_is_rejected_after_trip_departure():
     db = Mock()
     db.scalar.return_value = SimpleNamespace(
         status="published",
+        removed_at=None,
         starts_at=datetime.now(timezone.utc) - timedelta(seconds=1),
     )
     service = ReservationService(db)

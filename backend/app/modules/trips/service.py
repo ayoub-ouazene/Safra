@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.db.models import AgencyProfile, Notification
+from app.db.models import AgencyProfile, Notification, User
 from app.db.models_files import FileAsset
 from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
 from app.db.models_reservations import Reservation, TripFormVersion
@@ -20,7 +20,7 @@ class TripService:
 
     def create_draft(self, owner_user_id: UUID, payload: TripCreate) -> Trip:
         agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
-        if agency is None:
+        if agency is None or agency.removed_at is not None:
             raise AppError("AGENCY_PROFILE_REQUIRED", "Create an agency profile before creating trips.", status_code=409)
         now = datetime.now(timezone.utc)
         trip = Trip(id=uuid4(), agency_id=agency.id, created_by_user_id=owner_user_id,
@@ -38,6 +38,7 @@ class TripService:
         statement = (
             select(Trip).join(AgencyProfile, AgencyProfile.id == Trip.agency_id).where(
                 Trip.id == trip_id, AgencyProfile.owner_user_id == owner_user_id,
+                Trip.removed_at.is_(None), AgencyProfile.removed_at.is_(None),
             )
         )
         if for_update:
@@ -150,9 +151,11 @@ class TripService:
 
     def list_agency_trips(self, owner_user_id: UUID) -> list[Trip]:
         agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
-        if agency is None:
+        if agency is None or agency.removed_at is not None:
             raise AppError("AGENCY_PROFILE_REQUIRED", "Agency profile was not found.", status_code=404)
-        return list(self.db.scalars(select(Trip).where(Trip.agency_id == agency.id).order_by(Trip.starts_at.desc())))
+        return list(self.db.scalars(select(Trip).where(
+            Trip.agency_id == agency.id, Trip.removed_at.is_(None)
+        ).order_by(Trip.starts_at.desc())))
 
     def list_public_trips(self, filters: TripSearchFilters) -> dict[str, object]:
         confirmed = (
@@ -166,7 +169,10 @@ class TripService:
         statement = (
             select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status, confirmed.label("confirmed_seats"))
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
-            .where(Trip.status == "published", Trip.starts_at > datetime.now(timezone.utc))
+            .join(User, User.id == AgencyProfile.owner_user_id)
+            .where(Trip.status == "published", Trip.removed_at.is_(None),
+                   AgencyProfile.removed_at.is_(None), User.deleted_at.is_(None),
+                   User.account_status == "active", Trip.starts_at > datetime.now(timezone.utc))
         )
         if filters.query:
             pattern = f"%{filters.query}%"
@@ -265,7 +271,9 @@ class TripService:
         row = self.db.execute(
             select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status, AgencyProfile.contact_phone_e164)
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
-            .where(Trip.id == trip_id, Trip.status == "published")
+            .join(User, User.id == AgencyProfile.owner_user_id)
+            .where(Trip.id == trip_id, Trip.status == "published", Trip.removed_at.is_(None),
+                   AgencyProfile.removed_at.is_(None), User.deleted_at.is_(None), User.account_status == "active")
         ).first()
         if row is None:
             raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)

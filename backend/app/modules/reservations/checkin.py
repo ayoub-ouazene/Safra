@@ -31,7 +31,8 @@ class CheckinService:
         statement = (
             select(Trip)
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
-            .where(Trip.id == trip_id, AgencyProfile.owner_user_id == owner_id)
+            .where(Trip.id == trip_id, AgencyProfile.owner_user_id == owner_id,
+                   Trip.removed_at.is_(None), AgencyProfile.removed_at.is_(None))
         )
         if lock:
             statement = statement.with_for_update(of=Trip)

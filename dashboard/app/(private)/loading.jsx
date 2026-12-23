@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="loading-view" aria-label="Loading dashboard"><div className="skeleton skeleton-title"/><div className="skeleton skeleton-hero"/><div className="loading-cards">{[1,2,3,4].map(n=><div className="skeleton skeleton-card" key={n}/>)}</div></div>; }
