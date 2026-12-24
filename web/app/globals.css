@@ -265,8 +265,12 @@ details p, .preview-step p { max-width: 32rem; padding: 0 .7rem 1.1rem 0; color:
 .install summary { padding-block: .95rem; font-weight: 600; }
 .install summary:hover { color: var(--accent); }
 .site-footer { border-top: 1px solid var(--light-line); background: var(--canvas); color: var(--light); }
-.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 5.6rem; align-items: center; gap: .75rem 1.25rem; padding-block: .7rem; }
+.footer-inner { display: flex; min-height: 5.6rem; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding-block: .65rem; }
 .footer-inner p { color: var(--light-muted); font-size: .9rem; }
+.footer-guide-links { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.15rem; margin-inline-start: auto; font-size: .8rem; color: var(--light-muted); }
+.footer-guide-links a { white-space: nowrap; }
+.footer-guide-links a { text-underline-offset: .3em; text-decoration-color: transparent; }
+.footer-guide-links a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .footer-top { display: inline-flex; align-items: center; justify-self: end; gap: .6rem; padding-block: .7rem; font-size: .87rem; text-underline-offset: .28em; }
 .footer-top .icon { transform: rotate(-90deg); }
 .footer-top:hover .icon { transform: translateY(-3px) rotate(-90deg); }
@@ -365,8 +369,17 @@ details p, .preview-step p { max-width: 32rem; padding: 0 .7rem 1.1rem 0; color:
   .essentials-inner > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .27rem .85rem; padding: 0; border-left: 0; }
   .essentials h3, .essentials p { margin: 0; }
   .essentials p { grid-column: 2; }
-  .footer-inner { grid-template-columns: minmax(0, 1fr) auto; }
-  .footer-inner p { grid-row: 2; grid-column: 1 / -1; }
+  .footer-inner { flex-wrap: wrap; }
+  .footer-inner p { display: none; }
+}
+
+@media (max-width: 74rem) { .footer-inner p { display: none; } }
+@media (max-width: 36rem) {
+  .footer-inner { gap: .35rem 1rem; }
+  .footer-inner .brand { font-size: 1.35rem; }
+  .footer-guide-links { flex: 1; justify-content: flex-end; gap: .3rem .8rem; font-size: .72rem; }
+  .footer-top { padding-block: .3rem; }
+  .footer-top > span { display: none; }
 }
 
 @media (max-width: 22rem) {

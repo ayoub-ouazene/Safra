@@ -20,6 +20,7 @@ import 'profile_photo_editor.dart';
 import '../../core/widgets/profile_logout_button.dart';
 import '../../core/widgets/language_setting_tile.dart';
 import '../../core/widgets/push_setting_tile.dart';
+import '../../core/widgets/safra_guide_tile.dart';
 import '../../l10n/localized_text.dart';
 import '../../l10n/translation_lookup.dart';
 
@@ -173,17 +174,7 @@ class ProfilePage extends ConsumerWidget {
                   ),
                   const LanguageSettingTile(),
                   const PushSettingTile(),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.help_outline),
-                    title: const LocalizedText(_Copy.help),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const _HelpPage(),
-                      ),
-                    ),
-                  ),
+                  const SafraGuideTile(),
                   const SizedBox(height: 24),
                   const ProfileLogoutButton(),
                 ],
@@ -391,23 +382,6 @@ class _TravelerEditProfileState extends ConsumerState<TravelerEditProfilePage> {
   );
 }
 
-class _HelpPage extends StatelessWidget {
-  const _HelpPage();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: const SafraPageAppBar(title: _Copy.help),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: const [
-          LocalizedText(_Copy.helpBody, style: SafraTypography.body),
-        ],
-      ),
-    ),
-  );
-}
-
 abstract final class _Copy {
   static const title = 'Traveler Profile';
   static const loadError =
@@ -421,9 +395,6 @@ abstract final class _Copy {
   static const saving = 'Saving…';
   static const edit = 'Change information';
   static const settings = 'Device settings';
-  static const help = 'How Safra works';
-  static const helpBody =
-      'Safra connects travelers with domestic trip organizers in Algeria.\n\nReservation requests are reviewed manually by the agency. Pending requests do not hold seats.\n\nConfirmed travelers can read one-way trip announcements. There is no participant chat.\n\nSafra does not process trip payments or refunds in the app.\n\nProfile changes require a connection. Push notifications can be enabled in device settings.';
   static const saveError =
       'Profile was not saved. Check your connection and try again.';
 }

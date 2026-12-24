@@ -3775,4 +3775,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicAgencyViewTrip => 'View trip';
+
+  @override
+  String get guideOpenFailed =>
+      'Could not open the Safra guide. Check that a browser is available.';
 }

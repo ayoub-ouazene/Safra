@@ -16,7 +16,34 @@ Open [the local Safra site](http://localhost:3000/). The home page previews live
 
 To preview a share card without deploying, open `/trips/{trip-id}/opengraph-image` in the local site and inspect the page HTML for `og:title`, `og:description`, and `og:image`. Set `SAFRA_PUBLIC_SITE_URL=http://localhost:3000` when testing local metadata so its image URL points to your local server. A social platform's own link preview needs a publicly reachable HTTPS URL; a temporary HTTPS tunnel can expose the local Next server for that test. Use a future published trip ID.
 
-## Add the Android release
+## Guide, usage terms, and privacy information
+
+`/guide` contains the traveler and agency guides, booking and ticket rules,
+cancellations, memories, Pro payment behavior, usage terms, and a description of
+stored data, service providers, permissions, retention, and privacy requests.
+The shared footer links to the guide and its `#terms` and `#privacy` sections;
+the main navbar remains unchanged. The app opens `/guide?lang=en`, `fr`, or `ar`
+from both profile pages. The website language switcher also works on these links.
+
+Maintain all three versions in `lib/guide-content.js` and update their displayed
+revision dates when behavior or policy changes. Support and privacy requests go
+to `safra.contactme@gmail.com`. Content describes the current implementation,
+including Chargily **test mode** and retained records after administrative removal.
+Review the terms and privacy wording with the responsible Safra operator before
+publication; this page does not implement a consent workflow or certify legal
+compliance. Update it before enabling real payments or changing retention,
+providers, or how data is shared.
+
+Deploy this website update before distributing the app with the new guide link.
+
+The guide hero uses its own generated Mediterranean coastal illustration at
+`public/assets/guide-coast.webp`; it is illustrative, not a photograph of a verified
+location. Its traveler, agency, and privacy tabs link to existing guide chapters,
+support keyboard navigation, and respect reduced-motion preferences. The Sahara
+hero remains on the landing page; trip pages use agency covers or the mountain
+fallback. Footer guide links share the brand row where space allows.
+
+## Android releases
 
 The home page, password recovery fallback, and shared trip pages offer the same direct APK downloads from [Safra Android Build 4](https://github.com/ayoub-ouazene/Safra/releases/tag/android-build-4).
 

@@ -56,7 +56,7 @@ export default async function TripPage({ params }) {
       <section className="trip-hero" aria-labelledby="trip-title">
         {/* The backend supplies a public cover URL; a plain image permits its CDN host. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="trip-hero-image" src={cover || "/assets/sahara.webp"} alt="" />
+        <img className="trip-hero-image" src={cover || "/assets/preview-mountain-cover.webp"} alt="" />
         <div className="trip-hero-shade" aria-hidden="true" />
         <div className="trip-hero-inner">
           <span className="trip-eyebrow">SAFRA / {t("CURATED EXPEDITIONS")}</span>
