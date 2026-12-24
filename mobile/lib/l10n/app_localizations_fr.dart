@@ -3207,6 +3207,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Placez toute la carte dans le cadre, évitez les reflets et tenez le téléphone immobile.';
 
   @override
+  String get idScanLightOn => 'Allumer la lampe de l’appareil photo';
+
+  @override
+  String get idScanLightOff => 'Éteindre la lampe de l’appareil photo';
+
+  @override
+  String get idScanLightUnavailable =>
+      'La lampe de l’appareil photo n’est pas disponible sur cet appareil.';
+
+  @override
   String get idScanOpeningCamera => 'Ouverture de la caméra…';
 
   @override

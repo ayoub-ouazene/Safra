@@ -3173,6 +3173,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'ضع البطاقة كاملة داخل الإطار، وتجنب اللمعان وثبّت هاتفك.';
 
   @override
+  String get idScanLightOn => 'تشغيل ضوء الكاميرا';
+
+  @override
+  String get idScanLightOff => 'إطفاء ضوء الكاميرا';
+
+  @override
+  String get idScanLightUnavailable => 'ضوء الكاميرا غير متاح على هذا الجهاز.';
+
+  @override
   String get idScanOpeningCamera => 'جارٍ فتح الكاميرا…';
 
   @override
