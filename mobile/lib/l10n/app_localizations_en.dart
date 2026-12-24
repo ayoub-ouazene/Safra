@@ -3710,4 +3710,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationAge => 'Age';
+
+  @override
+  String get publicAgencyTitle => 'Agency profile';
+
+  @override
+  String get publicAgencyAbout => 'About the agency';
+
+  @override
+  String get publicAgencyPreviousTrips => 'Previous trips';
+
+  @override
+  String get publicAgencyNoPreviousTrips => 'No completed trips to show yet.';
+
+  @override
+  String get publicAgencySocial => 'Find us online';
+
+  @override
+  String get publicAgencyWebsite => 'Website';
+
+  @override
+  String get publicAgencyFacebookUrl => 'Facebook profile URL';
+
+  @override
+  String get publicAgencyInstagramUrl => 'Instagram profile URL';
+
+  @override
+  String get publicAgencyInvalidSocialUrl =>
+      'Enter a valid HTTPS link to this platform.';
+
+  @override
+  String get publicAgencyLoadMore => 'Show more trips';
+
+  @override
+  String get publicAgencyUnavailable => 'Could not load this agency profile.';
+
+  @override
+  String get publicAgencyOpenFailed => 'Could not open this link.';
+
+  @override
+  String get publicAgencyViewProfile => 'View agency profile';
+
+  @override
+  String get publicAgencyCurrentTrips => 'Available trips';
+
+  @override
+  String get publicAgencyNoCurrentTrips =>
+      'No other available trips right now.';
+
+  @override
+  String get publicAgencyDeparture => 'Departure';
+
+  @override
+  String get publicAgencyDestination => 'Destination';
+
+  @override
+  String get publicAgencyDate => 'Date';
+
+  @override
+  String get publicAgencyPricePerTraveler => 'Price per traveler';
+
+  @override
+  String get publicAgencyPlaces => 'places';
+
+  @override
+  String get publicAgencyViewTrip => 'View trip';
 }

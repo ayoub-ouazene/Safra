@@ -3760,4 +3760,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get registrationAge => 'Âge';
+
+  @override
+  String get publicAgencyTitle => 'Profil de l?agence';
+
+  @override
+  String get publicAgencyAbout => '? propos de l?agence';
+
+  @override
+  String get publicAgencyPreviousTrips => 'Voyages pr?c?dents';
+
+  @override
+  String get publicAgencyNoPreviousTrips =>
+      'Aucun voyage termin? ? afficher pour le moment.';
+
+  @override
+  String get publicAgencySocial => 'Retrouvez-nous en ligne';
+
+  @override
+  String get publicAgencyWebsite => 'Site web';
+
+  @override
+  String get publicAgencyFacebookUrl => 'Lien du profil Facebook';
+
+  @override
+  String get publicAgencyInstagramUrl => 'Lien du profil Instagram';
+
+  @override
+  String get publicAgencyInvalidSocialUrl =>
+      'Saisissez un lien HTTPS valide vers cette plateforme.';
+
+  @override
+  String get publicAgencyLoadMore => 'Voir plus de voyages';
+
+  @override
+  String get publicAgencyUnavailable =>
+      'Impossible de charger le profil de cette agence.';
+
+  @override
+  String get publicAgencyOpenFailed => 'Impossible d?ouvrir ce lien.';
+
+  @override
+  String get publicAgencyViewProfile => 'Voir le profil de l?agence';
+
+  @override
+  String get publicAgencyCurrentTrips => 'Voyages disponibles';
+
+  @override
+  String get publicAgencyNoCurrentTrips =>
+      'Aucun autre voyage disponible pour le moment.';
+
+  @override
+  String get publicAgencyDeparture => 'D?part';
+
+  @override
+  String get publicAgencyDestination => 'Destination';
+
+  @override
+  String get publicAgencyDate => 'Date';
+
+  @override
+  String get publicAgencyPricePerTraveler => 'Prix par voyageur';
+
+  @override
+  String get publicAgencyPlaces => 'places';
+
+  @override
+  String get publicAgencyViewTrip => 'Voir le voyage';
 }

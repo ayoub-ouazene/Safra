@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
+from urllib.parse import urlsplit
 
 from app.modules.profiles.validation import (
     AlgerianPhone,
@@ -92,8 +93,26 @@ class AgencyProfileUpdate(AgencyLocationDetails):
     contact_email: ContactEmail | None = None
     contact_phone_e164: AgencyPhone | None = None
     logo_asset_id: UUID | None = None
+    facebook_url: str | None = Field(default=None, max_length=500)
+    instagram_url: str | None = Field(default=None, max_length=500)
 
     model_config = ConfigDict(extra="forbid")
+
+    @field_validator("facebook_url", "instagram_url")
+    @classmethod
+    def validate_social_link(cls, value: str | None, info) -> str | None:
+        if value is None or not value.strip():
+            return None
+        value = value.strip()
+        parsed = urlsplit(value)
+        allowed = (
+            {"facebook.com", "www.facebook.com", "m.facebook.com", "fb.com"}
+            if info.field_name == "facebook_url"
+            else {"instagram.com", "www.instagram.com"}
+        )
+        if parsed.scheme != "https" or parsed.hostname not in allowed or parsed.username or parsed.password:
+            raise ValueError("Use a valid HTTPS link to the selected social platform")
+        return value
 
     @model_validator(mode="after")
     def require_at_least_one_change(self):
@@ -124,9 +143,45 @@ class AgencyProfileResponse(BaseModel):
     address_text: str | None = None
     description: str | None = None
     website_url: str | None = None
+    facebook_url: str | None = None
+    instagram_url: str | None = None
     verification_status: str
     verification_reminders_dismissed: bool = False
     logo_asset_id: UUID | None = None
+
+
+class PublicAgencyTrip(BaseModel):
+    id: UUID
+    title: str
+    description: str
+    departure_city: str
+    departure_location: str
+    destination_city: str
+    destination_location: str
+    starts_at: datetime
+    ends_at: datetime
+    price_per_person_dzd: str
+    capacity: int
+    cover_image_url: str | None = None
+
+
+class PublicAgencyProfileResponse(BaseModel):
+    agency_id: UUID
+    agency_name: str
+    verification_status: str
+    description: str | None = None
+    wilaya_code: str | None = None
+    city: str | None = None
+    website_url: str | None = None
+    facebook_url: str | None = None
+    instagram_url: str | None = None
+    logo_url: str | None = None
+    previous_trips: list[PublicAgencyTrip]
+    previous_trips_total: int
+    previous_trips_has_more: bool
+    current_trips: list[PublicAgencyTrip]
+    current_trips_total: int
+    current_trips_has_more: bool
 
 
 class AgencyVerificationDocumentInput(BaseModel):

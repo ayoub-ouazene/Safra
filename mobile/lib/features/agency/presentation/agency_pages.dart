@@ -533,6 +533,8 @@ class AgencyProfilePage extends ConsumerWidget {
                       ('Address', agency.address),
                       ('Description', agency.description),
                       ('Website', agency.website),
+                      ('Facebook', agency.facebookUrl),
+                      ('Instagram', agency.instagramUrl),
                     ].indexed) ...[
                       if (index > 0) const Divider(),
                       Padding(
@@ -665,6 +667,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
   late final TextEditingController _address;
   late final TextEditingController _description;
   late final TextEditingController _website;
+  late final TextEditingController _facebook;
+  late final TextEditingController _instagram;
   String? _wilaya;
   late AgencyProfile _original;
   bool _initialized = false;
@@ -680,6 +684,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     _address = TextEditingController();
     _description = TextEditingController();
     _website = TextEditingController();
+    _facebook = TextEditingController();
+    _instagram = TextEditingController();
   }
 
   @override
@@ -692,6 +698,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
       _address,
       _description,
       _website,
+      _facebook,
+      _instagram,
     ]) {
       controller.dispose();
     }
@@ -730,6 +738,8 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
             _address.text = value.address ?? '';
             _description.text = value.description ?? '';
             _website.text = value.website ?? '';
+            _facebook.text = value.facebookUrl ?? '';
+            _instagram.text = value.instagramUrl ?? '';
             _wilaya = value.wilayaCode;
           }
           return Form(
@@ -784,6 +794,18 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                 _field(
                   _website,
                   'Website URL',
+                  keyboardType: TextInputType.url,
+                ),
+                const SizedBox(height: SafraSpacing.lg),
+                _field(
+                  _facebook,
+                  context.l10n.publicAgencyFacebookUrl,
+                  keyboardType: TextInputType.url,
+                ),
+                const SizedBox(height: SafraSpacing.lg),
+                _field(
+                  _instagram,
+                  context.l10n.publicAgencyInstagramUrl,
                   keyboardType: TextInputType.url,
                 ),
                 const SizedBox(height: SafraSpacing.section),
@@ -844,6 +866,17 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
           !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
         return 'Enter a valid email address';
       }
+      if (controller == _facebook || controller == _instagram) {
+        if (text.isNotEmpty) {
+          final uri = Uri.tryParse(text);
+          final allowed = controller == _facebook
+              ? {'facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com'}
+              : {'instagram.com', 'www.instagram.com'};
+          if (uri?.scheme != 'https' || !allowed.contains(uri?.host)) {
+            return context.l10n.publicAgencyInvalidSocialUrl;
+          }
+        }
+      }
       return null;
     },
   );
@@ -871,6 +904,12 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
         'website_url': _website.text.trim().isEmpty
             ? null
             : _website.text.trim(),
+        'facebook_url': _facebook.text.trim().isEmpty
+            ? null
+            : _facebook.text.trim(),
+        'instagram_url': _instagram.text.trim().isEmpty
+            ? null
+            : _instagram.text.trim(),
       });
       if (mounted && ModalRoute.of(context)!.isCurrent) {
         ScaffoldMessenger.of(context)

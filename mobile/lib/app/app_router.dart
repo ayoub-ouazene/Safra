@@ -5,6 +5,7 @@ import '../l10n/localized_text.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
+import '../features/agency/public_agency_profile_page.dart';
 import '../features/agency/presentation/agency_published_trip_page.dart';
 import '../features/agency/checkin/checkin_page.dart';
 import '../features/agency/billing/billing_page.dart';
@@ -216,6 +217,13 @@ GoRouter buildAppRouter(
         ),
       ),
       GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
+      GoRoute(
+        path: '/agencies/:agencyId',
+        builder: (context, state) => PublicAgencyProfilePage(
+          agencyId: state.pathParameters['agencyId']!,
+          sourceTripId: state.uri.queryParameters['from_trip'],
+        ),
+      ),
       GoRoute(
         path: '/guest',
         builder: (context, state) => ExplorePage(

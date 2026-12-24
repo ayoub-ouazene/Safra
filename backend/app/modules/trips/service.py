@@ -177,7 +177,7 @@ class TripService:
             for trip in trips
         ]
 
-    def list_public_trips(self, filters: TripSearchFilters) -> dict[str, object]:
+    def list_public_trips(self, filters: TripSearchFilters, traveler_user_id: UUID | None = None) -> dict[str, object]:
         confirmed = (
             select(func.coalesce(func.sum(Reservation.seat_count), 0))
             .where(
@@ -194,6 +194,12 @@ class TripService:
                    AgencyProfile.removed_at.is_(None), User.deleted_at.is_(None),
                    User.account_status == "active", Trip.starts_at > datetime.now(timezone.utc))
         )
+        if traveler_user_id is not None:
+            statement = statement.where(~select(Reservation.id).where(
+                Reservation.trip_id == Trip.id,
+                Reservation.booker_user_id == traveler_user_id,
+                Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+            ).exists())
         if filters.query:
             pattern = f"%{filters.query}%"
             statement = statement.where(or_(
@@ -279,6 +285,7 @@ class TripService:
         }
 
     def public_trip_detail(self, trip_id: UUID) -> dict[str, object]:
+        from app.modules.profiles.public_agency import agency_logo_url
         confirmed = (
             self.db.scalar(
                 select(func.coalesce(func.sum(Reservation.seat_count), 0)).where(
@@ -289,7 +296,7 @@ class TripService:
             or 0
         )
         row = self.db.execute(
-            select(Trip, AgencyProfile.agency_name, AgencyProfile.verification_status, AgencyProfile.contact_phone_e164)
+            select(Trip, AgencyProfile)
             .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
             .join(User, User.id == AgencyProfile.owner_user_id)
             .where(Trip.id == trip_id, Trip.status == "published", Trip.removed_at.is_(None),
@@ -297,7 +304,7 @@ class TripService:
         ).first()
         if row is None:
             raise AppError("TRIP_NOT_FOUND", "Published trip was not found.", status_code=404)
-        trip, agency_name, verification_status, contact_phone_e164 = row
+        trip, agency = row
         media_rows = self.db.execute(
             select(TripMedia, FileAsset)
             .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
@@ -316,7 +323,10 @@ class TripService:
         confirmed_seats = int(confirmed)
         return {
             "trip": trip,
-            "agency": {"name": agency_name, "verification_status": verification_status, "contact_phone_e164": contact_phone_e164},
+            "agency": {"id": str(agency.id), "name": agency.agency_name,
+                       "verification_status": agency.verification_status,
+                       "contact_phone_e164": agency.contact_phone_e164,
+                       "logo_url": agency_logo_url(self.db, agency)},
             "confirmed_seats": confirmed_seats,
             "available_seats": max(0, trip.capacity - confirmed_seats),
             "media": media,

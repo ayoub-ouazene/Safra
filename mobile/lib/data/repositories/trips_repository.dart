@@ -22,6 +22,7 @@ class TripsRepository {
     String? minPriceDzd,
     String? maxPriceDzd,
     bool availableOnly = false,
+    bool excludeJoined = false,
     int limit = 20,
     int offset = 0,
   }) async {
@@ -38,6 +39,7 @@ class TripsRepository {
       'min_price_dzd': ?minPriceDzd,
       'max_price_dzd': ?maxPriceDzd,
       'available_only': availableOnly,
+      if (excludeJoined) 'exclude_joined': true,
       'limit': limit,
       'offset': offset,
     };
@@ -58,7 +60,7 @@ class TripsRepository {
                 (key, value) => MapEntry(key, value.toString()),
               ),
             ).query,
-            isPublic: true,
+            isPublic: !excludeJoined,
             remote: remote,
             validate: (value) =>
                 TripSearchPage.fromJson(value as Map<String, dynamic>),

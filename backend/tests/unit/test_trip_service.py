@@ -192,6 +192,94 @@ def test_company_signup_and_login_open_the_same_private_portal(client):
         assert trips.json() == []
 
 
+def test_public_agency_profile_shows_only_completed_published_trips(client, monkeypatch):
+    headers = agency_token(client)
+    agency_id = client.get("/api/v1/agency/me", headers=headers).json()["agency_id"]
+    updated = client.patch("/api/v1/agency/me", headers=headers, json={
+        "description": "Guided journeys in Algeria",
+        "facebook_url": "https://www.facebook.com/safra.test",
+        "instagram_url": "https://www.instagram.com/safra.test/",
+    })
+    assert updated.status_code == 200, updated.text
+    for field, link in (
+        ("facebook_url", "https://evil.example/safra"),
+        ("instagram_url", "http://www.instagram.com/safra"),
+    ):
+        assert client.patch("/api/v1/agency/me", headers=headers, json={field: link}).status_code == 422
+
+    old_ids = [create_trip(client, headers).json()["id"] for _ in range(2)]
+    future_id = create_trip(client, headers).json()["id"]
+    other_future_id = create_trip(client, headers).json()["id"]
+    cancelled_id = create_trip(client, headers).json()["id"]
+    now = datetime.now(timezone.utc)
+    monkeypatch.setenv("CLOUDINARY_CLOUD_NAME", "test-cloud")
+    monkeypatch.setenv("CLOUDINARY_API_SECRET", "test-signing-secret")
+    get_settings.cache_clear()
+    with app.state.test_session_factory() as db:
+        profile = db.get(AgencyProfile, UUID(agency_id))
+        logo_id = uuid4()
+        db.add(FileAsset(
+            id=logo_id, uploaded_by_user_id=profile.owner_user_id,
+            storage_provider="cloudinary", bucket_name="test-cloud",
+            object_key="agency_logo/test/avatar", original_filename="avatar.jpg",
+            mime_type="image/jpeg", size_bytes=1024, purpose="agency_logo",
+            visibility="private", asset_status="active",
+        ))
+        profile.logo_asset_id = logo_id
+        for index, trip_id in enumerate(old_ids):
+            trip = db.get(Trip, UUID(trip_id))
+            trip.status = "published" if index == 0 else "completed"
+            trip.starts_at = now - timedelta(days=5 + index)
+            trip.ends_at = now - timedelta(days=3 + index)
+            trip.published_at = now - timedelta(days=8)
+        future = db.get(Trip, UUID(future_id))
+        future.status = "published"
+        future.published_at = now
+        other_future = db.get(Trip, UUID(other_future_id))
+        other_future.status = "published"
+        other_future.published_at = now
+        cancelled = db.get(Trip, UUID(cancelled_id))
+        cancelled.status = "cancelled"
+        cancelled.starts_at = now - timedelta(days=4)
+        cancelled.ends_at = now - timedelta(days=2)
+        db.commit()
+
+    first = client.get(f"/api/v1/agencies/{agency_id}/profile", params={
+        "limit": 1, "source_trip_id": future_id,
+    })
+    assert first.status_code == 200, first.text
+    body = first.json()
+    assert body["agency_name"] == "Agency"
+    assert body["description"] == "Guided journeys in Algeria"
+    assert body["facebook_url"].startswith("https://www.facebook.com/")
+    assert "/image/authenticated/" in body["logo_url"]
+    assert body["previous_trips_total"] == 2
+    assert body["previous_trips_has_more"] is True
+    assert body["previous_trips"][0]["id"] in old_ids
+    assert body["previous_trips"][0]["departure_location"] == "Station"
+    assert body["previous_trips"][0]["destination_location"] == "Town"
+    assert body["previous_trips"][0]["capacity"] == 12
+    assert body["previous_trips"][0]["price_per_person_dzd"] == "10000.00"
+    assert body["current_trips_total"] == 1
+    assert [trip["id"] for trip in body["current_trips"]] == [other_future_id]
+    trip_detail = client.get(f"/api/v1/trips/{other_future_id}")
+    assert trip_detail.status_code == 200
+    assert "/image/authenticated/" in trip_detail.json()["agency"]["logo_url"]
+    assert not {"contact_phone_e164", "contact_email", "owner_date_of_birth", "logo_asset_id"} & body.keys()
+    second = client.get(f"/api/v1/agencies/{agency_id}/profile", params={
+        "limit": 1, "offset": 1, "source_trip_id": future_id,
+    })
+    assert second.status_code == 200
+    assert second.json()["previous_trips"][0]["id"] != body["previous_trips"][0]["id"]
+    assert second.json()["previous_trips_has_more"] is False
+    assert client.get(f"/api/v1/agencies/{uuid4()}/profile").status_code == 404
+    with app.state.test_session_factory() as db:
+        profile = db.get(AgencyProfile, UUID(agency_id))
+        profile.removed_at = now
+        db.commit()
+    assert client.get(f"/api/v1/agencies/{agency_id}/profile").status_code == 404
+
+
 def test_agency_can_create_update_and_list_own_drafts(client):
     agency = agency_token(client)
     created = create_trip(client, agency)
@@ -204,6 +292,55 @@ def test_agency_can_create_update_and_list_own_drafts(client):
     listed = client.get("/api/v1/agency/trips", headers=agency)
     assert listed.status_code == 200
     assert len(listed.json()) == 1
+
+
+def test_explore_excludes_only_travelers_joined_trips_before_pagination(client):
+    headers = agency_token(client)
+    traveler = register_verified(client, "traveler", json={
+        "email": "explorer@example.com", "password": "A-strong-test-password-123!",
+        "first_name": "Test", "last_name": "Explorer", "phone_e164": "0555123457",
+        "date_of_birth": "1998-03-12", "home_wilaya_code": "16",
+    })
+    assert traveler.status_code == 201, traveler.text
+    traveler_headers = {"Authorization": f"Bearer {traveler.json()['access_token']}"}
+    traveler_id = UUID(client.get("/api/v1/me", headers=traveler_headers).json()["user_id"])
+    owner_id = UUID(client.get("/api/v1/me", headers=headers).json()["user_id"])
+    statuses = ["confirmed", "cancellation_requested", "pending_review", "waitlisted", "cancelled_by_traveler"]
+    trip_ids = [UUID(create_trip(client, headers).json()["id"]) for _ in statuses]
+    with app.state.test_session_factory() as db:
+        for trip_id, status in zip(trip_ids, statuses):
+            trip = db.get(Trip, trip_id)
+            trip.status = "published"
+            trip.published_at = datetime.now(timezone.utc)
+            form_id = uuid4()
+            db.add(TripFormVersion(
+                id=form_id, trip_id=trip_id, version_number=1,
+                title="Registration", version_status="draft", is_current=False,
+                created_by_user_id=owner_id,
+            ))
+            db.add(Reservation(
+                id=uuid4(), reference_code=f"EXP-{status}", trip_id=trip_id,
+                booker_user_id=traveler_id, form_version_id=form_id,
+                seat_count=1, status=status,
+                waitlisted_at=datetime.now(timezone.utc) if status == "waitlisted" else None,
+                cancelled_at=datetime.now(timezone.utc) if status == "cancelled_by_traveler" else None,
+            ))
+        db.commit()
+    assert client.get("/api/v1/trips").json()["total"] == 5
+    assert client.get("/api/v1/trips?exclude_joined=true").status_code == 401
+    assert client.get("/api/v1/trips?exclude_joined=true", headers=headers).status_code == 403
+    visible = []
+    for offset in range(3):
+        response = client.get("/api/v1/trips", headers=traveler_headers, params={
+            "exclude_joined": True, "limit": 1, "offset": offset,
+        })
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["total"] == 3
+        assert body["has_more"] == (offset < 2)
+        visible.extend(UUID(item["trip"]["id"]) for item in body["items"])
+    assert set(visible) == set(trip_ids[2:])
+    assert client.get("/api/v1/trips", headers=traveler_headers).json()["total"] == 5
 
 
 def test_schedule_patch_recalculates_and_persists_inclusive_algerian_dates(client):
@@ -300,6 +437,7 @@ def test_public_search_excludes_departed_trips_from_results_and_facets(client):
     trip_detail = client.get(f"/api/v1/trips/{departed['id']}")
     assert trip_detail.status_code == 200
     assert trip_detail.json()["agency"]["contact_phone_e164"] == "+213555123456"
+    assert trip_detail.json()["agency"]["id"] == client.get("/api/v1/agency/me", headers=agency).json()["agency_id"]
     assert len(client.get("/api/v1/agency/trips", headers=agency).json()) == 2
 
 

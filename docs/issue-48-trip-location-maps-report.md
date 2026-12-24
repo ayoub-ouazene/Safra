@@ -2,6 +2,14 @@
 
 ## Starting point
 
+**Integration note (25 December 2026):** the agency profile branch also used revision
+`20261224_0022`. The merged chain retains main's coordinate migration at that ID and
+adds `20261225_0023` for agency social links. Revision 0023 inspects the existing
+schema and adds missing social fields or map fields/constraints, so a database
+previously stamped 0022 by either branch converges safely. Use `alembic upgrade head`
+to apply the complete merged schema. The SQL and test results below describe the
+original coordinate implementation before this integration.
+
 GitHub issue #48 calls for independent optional pins alongside the existing route descriptions. The working tree was clean on `feature/s2-trip-location-maps`. GitHub's `main`, local `origin/main`, and the branch all pointed to `d3ae1d0e7b318aa6e072ad2150b18eb638089b60` before implementation. Alembic reported a sole head of `20261224_0021`, which introduced offline QR check-in receipts. [GitHub issue #48](https://github.com/ayoub-ouazene/Safra/issues/48)
 
 The trip model and API already held wilaya, free-text city, and location descriptions. The bundled catalog supplied 58 wilaya codes and localized names without geocoding coordinates. Drafts use the agency trip create and update API. Upcoming published trips use the unified revision-checked editor and its multipart cover endpoint. Traveler, guest, shared-link, and agency preview pages share the same listing sections. Existing offline repositories cache trip API JSON, so coordinate fields travel with the cached records through the same paths. Verification extends the existing trip API, published update, agency lifecycle, and traveler details tests.

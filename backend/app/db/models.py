@@ -107,6 +107,8 @@ class AgencyProfile(Base):
     address_text: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     website_url: Mapped[str | None] = mapped_column(Text)
+    facebook_url: Mapped[str | None] = mapped_column(Text)
+    instagram_url: Mapped[str | None] = mapped_column(Text)
     logo_asset_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("file_assets.id", ondelete="SET NULL"))
     verification_status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="unverified")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
