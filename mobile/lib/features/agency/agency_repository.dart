@@ -106,7 +106,7 @@ class AgencyRepository {
   Future<AgencyPublishedTripDetails> updatePublishedTripDetails(
     String id,
     String revision,
-    Map<String, String> changes,
+    Map<String, Object?> changes,
   ) async {
     cache?.guardMutation();
     final response = await _client.patch(
@@ -122,7 +122,7 @@ class AgencyRepository {
   Future<AgencyPublishedTripDetails> updatePublishedTripWithCover(
     String id,
     String revision,
-    Map<String, String> changes, {
+    Map<String, Object?> changes, {
     required Uint8List bytes,
     required String filename,
     required String mimeType,

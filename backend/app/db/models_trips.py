@@ -2,7 +2,7 @@
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, Numeric, SmallInteger, String, Text, func, text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Double, ForeignKey, Integer, Numeric, SmallInteger, String, Text, func, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,6 +19,18 @@ class Trip(Base):
         CheckConstraint("starts_at <= ends_at", name="trips_date_order"),
         CheckConstraint("status IN ('draft', 'published', 'cancelled', 'completed', 'archived')", name="trips_status_check"),
         CheckConstraint("status <> 'published' OR published_at IS NOT NULL", name="trip_publish_timestamp"),
+        CheckConstraint(
+            "(departure_latitude IS NULL AND departure_longitude IS NULL) OR "
+            "(departure_latitude IS NOT NULL AND departure_longitude IS NOT NULL AND "
+            "departure_latitude BETWEEN -90 AND 90 AND departure_longitude BETWEEN -180 AND 180)",
+            name="trips_departure_coordinates_check",
+        ),
+        CheckConstraint(
+            "(destination_latitude IS NULL AND destination_longitude IS NULL) OR "
+            "(destination_latitude IS NOT NULL AND destination_longitude IS NOT NULL AND "
+            "destination_latitude BETWEEN -90 AND 90 AND destination_longitude BETWEEN -180 AND 180)",
+            name="trips_destination_coordinates_check",
+        ),
     )
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))
     agency_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("agency_profiles.id", ondelete="RESTRICT"), nullable=False)
@@ -29,9 +41,13 @@ class Trip(Base):
     departure_wilaya_code: Mapped[str] = mapped_column(String(2), nullable=False)
     departure_city: Mapped[str] = mapped_column(String(120), nullable=False)
     departure_location: Mapped[str] = mapped_column(Text, nullable=False)
+    departure_latitude: Mapped[float | None] = mapped_column(Double)
+    departure_longitude: Mapped[float | None] = mapped_column(Double)
     destination_wilaya_code: Mapped[str] = mapped_column(String(2), nullable=False)
     destination_city: Mapped[str] = mapped_column(String(120), nullable=False)
     destination_location: Mapped[str] = mapped_column(Text, nullable=False)
+    destination_latitude: Mapped[float | None] = mapped_column(Double)
+    destination_longitude: Mapped[float | None] = mapped_column(Double)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     duration_days: Mapped[int] = mapped_column(SmallInteger, nullable=False)

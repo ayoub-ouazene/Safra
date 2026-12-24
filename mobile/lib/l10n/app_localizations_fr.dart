@@ -10,6 +10,51 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get tripMapDeparture => 'Lieu précis de départ';
+
+  @override
+  String get tripMapDestination => 'Lieu précis de destination';
+
+  @override
+  String get tripMapSelect => 'Placer un repère sur la carte';
+
+  @override
+  String get tripMapEdit => 'Modifier le repère';
+
+  @override
+  String get tripMapRemove => 'Supprimer le repère';
+
+  @override
+  String get tripMapConfirm => 'Confirmer le repère';
+
+  @override
+  String get tripMapView => 'Voir sur la carte';
+
+  @override
+  String get tripMapDirections => 'Obtenir l’itinéraire';
+
+  @override
+  String get tripMapProvided => 'Lieu précis renseigné';
+
+  @override
+  String get tripMapNoPin => 'Aucun repère';
+
+  @override
+  String get tripMapLoading => 'Chargement de la carte…';
+
+  @override
+  String get tripMapUnavailable =>
+      'Les fonds de carte sont indisponibles. Les coordonnées et descriptions enregistrées restent accessibles.';
+
+  @override
+  String get tripMapTapHint =>
+      'Touchez la carte pour placer ou déplacer le repère.';
+
+  @override
+  String get tripMapLaunchFailed =>
+      'Impossible d’ouvrir le lien. Vous pouvez copier les coordonnées depuis la carte.';
+
+  @override
   String get checkinOfflineAvailable => 'Pointage hors ligne disponible';
 
   @override

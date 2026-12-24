@@ -32,6 +32,8 @@ void main() {
       'departure_wilaya_code': '16',
       'departure_city': 'Algiers',
       'departure_location': 'Station',
+      'departure_latitude': 36.75,
+      'departure_longitude': 3.06,
       'destination_wilaya_code': '01',
       'destination_city': 'Adrar',
       'destination_location': 'Camp',
@@ -62,6 +64,8 @@ void main() {
       ),
     );
     await tester.pump();
+    expect(find.text('View on map'), findsOneWidget);
+    expect(find.text('Get directions'), findsOneWidget);
     final headerTop = tester.getTopLeft(find.byType(SafraPageAppBar)).dy;
     await tester.scrollUntilVisible(find.text('Retry reservation check'), 300);
     expect(tester.getTopLeft(find.byType(SafraPageAppBar)).dy, headerTop);

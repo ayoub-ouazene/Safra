@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate
+from app.modules.trips.schemas import PublishedTripUpdate, TripCreate, TripSearchFilters, TripUpdate
 
 
 def trip_payload(**changes):
@@ -23,6 +23,29 @@ def test_trip_create_validates_and_normalizes_codes() -> None:
     trip = TripCreate(**trip_payload())
     assert trip.category_code == "sahara"
     assert trip.departure_wilaya_code == "16"
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"departure_latitude": 1},
+        {"destination_longitude": None},
+        {"departure_latitude": 1, "departure_longitude": None},
+        {"departure_latitude": -90.1, "departure_longitude": 0},
+        {"destination_latitude": 0, "destination_longitude": 180.1},
+        {"departure_latitude": "35.8", "departure_longitude": 0},
+        {"departure_latitude": True, "departure_longitude": 0},
+        {"departure_latitude": float("nan"), "departure_longitude": 0},
+        {"destination_latitude": 0, "destination_longitude": float("inf")},
+    ],
+)
+def test_bad_coordinate_pairs_are_rejected_by_every_write_schema(values) -> None:
+    with pytest.raises(ValidationError):
+        TripCreate(**trip_payload(**values))
+    with pytest.raises(ValidationError):
+        TripUpdate(**values)
+    with pytest.raises(ValidationError):
+        PublishedTripUpdate(expected_revision="revision", **values)
 
 
 def test_trip_create_allows_same_start_and_end_date() -> None:

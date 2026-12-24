@@ -10,6 +10,50 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get tripMapDeparture => 'موقع الانطلاق الدقيق';
+
+  @override
+  String get tripMapDestination => 'موقع الوصول الدقيق';
+
+  @override
+  String get tripMapSelect => 'تحديد نقطة على الخريطة';
+
+  @override
+  String get tripMapEdit => 'تعديل النقطة';
+
+  @override
+  String get tripMapRemove => 'إزالة النقطة';
+
+  @override
+  String get tripMapConfirm => 'تأكيد النقطة';
+
+  @override
+  String get tripMapView => 'عرض على الخريطة';
+
+  @override
+  String get tripMapDirections => 'الحصول على الاتجاهات';
+
+  @override
+  String get tripMapProvided => 'تم تحديد موقع دقيق';
+
+  @override
+  String get tripMapNoPin => 'لا توجد نقطة';
+
+  @override
+  String get tripMapLoading => 'جارٍ تحميل الخريطة…';
+
+  @override
+  String get tripMapUnavailable =>
+      'طبقات الخريطة غير متاحة. تظل الإحداثيات والأوصاف المحفوظة متاحة.';
+
+  @override
+  String get tripMapTapHint => 'اضغط على الخريطة لوضع النقطة أو تحريكها.';
+
+  @override
+  String get tripMapLaunchFailed =>
+      'تعذر فتح الرابط. يمكنك نسخ الإحداثيات من الخريطة.';
+
+  @override
   String get checkinOfflineAvailable => 'تسجيل الحضور دون اتصال متاح';
 
   @override

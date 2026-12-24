@@ -363,6 +363,74 @@ def test_checkin_locks_operations_even_after_closing(client, booking, accounts):
     assert result.status_code == 200, result.text
 
 
+def test_precise_locations_follow_published_edit_rules(
+    client, engine, booking, accounts
+):
+    _, (owner, traveler, _) = accounts
+    created(submit(client, booking, traveler))
+    revision = details(client, booking.trip, owner)["revision"]
+    points = {
+        "departure_latitude": 36.75,
+        "departure_longitude": 3.06,
+        "destination_latitude": 27.87,
+        "destination_longitude": -0.29,
+    }
+    assert edit(client, booking.trip, traveler, revision, **points).status_code == 403
+    result = edit(client, booking.trip, owner, revision, **points)
+    assert result.status_code == 200, result.text
+    error(
+        edit(
+            client,
+            booking.trip,
+            owner,
+            revision,
+            departure_latitude=0,
+            departure_longitude=0,
+        ),
+        "TRIP_REVISION_CONFLICT",
+    )
+
+    public = client.get(f"{API}/trips/{booking.trip}")
+    assert public.status_code == 200, public.text
+    assert {key: public.json()["trip"][key] for key in points} == points
+    search = client.get(f"{API}/trips", params={"query": "Desert tour", "limit": 100})
+    item = next(
+        row["trip"]
+        for row in search.json()["items"]
+        if row["trip"]["id"] == str(booking.trip)
+    )
+    assert {key: item[key] for key in points} == points
+    agency = client.get(f"{API}/agency/trips", headers=headers(owner))
+    item = next(row for row in agency.json() if row["id"] == str(booking.trip))
+    assert {key: item[key] for key in points} == points
+    with Session(engine) as db:
+        (notice,) = notices(db, booking.trip)
+        assert set(notice.data_json["changed_fields"]) == points.keys()
+        assert notice.body.count("precise departure location") == 1
+
+    revision = result.json()["revision"]
+    unrelated = edit(
+        client, booking.trip, owner, revision, departure_location="New gate"
+    )
+    assert unrelated.status_code == 200, unrelated.text
+    assert {key: unrelated.json()["trip"][key] for key in points} == points
+    revision = unrelated.json()["revision"]
+    clear = {"departure_latitude": None, "departure_longitude": None}
+    removed = edit(client, booking.trip, owner, revision, **clear)
+    assert removed.status_code == 200, removed.text
+    assert {key: removed.json()["trip"][key] for key in points} == points | clear
+    assert removed.json()["trip"]["departure_location"] == "New gate"
+
+    checkin = client.post(
+        f"{API}/agency/trips/{booking.trip}/check-in/start", headers=headers(owner)
+    )
+    assert checkin.status_code == 200, checkin.text
+    error(
+        edit(client, booking.trip, owner, removed.json()["revision"], **points),
+        "TRIP_CHECKIN_STARTED",
+    )
+
+
 def test_competing_edits_have_one_winner(client, engine, booking, accounts):
     _, (owner, traveler, _) = accounts
     created(submit(client, booking, traveler))

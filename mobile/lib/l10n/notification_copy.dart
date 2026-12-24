@@ -41,8 +41,8 @@ String localizedNotificationBody(
               .whereType<String>()
               .map(l10n.publishedTripField)
               .whereType<String>()
-              .toList()
-        : <String>[];
+              .toSet()
+        : <String>{};
     return fields.isEmpty
         ? l10n.publishedTripNotificationGeneric(title)
         : l10n.publishedTripNotificationBody(

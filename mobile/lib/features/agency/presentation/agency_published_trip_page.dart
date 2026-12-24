@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../data/models/trip_coordinates.dart';
+import '../../trip_details/trip_location_map.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -136,6 +140,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
   final _form = GlobalKey<FormState>();
   late final Map<_TripField, String> _original;
   late final Map<_TripField, String> _values;
+  late TripCoordinates? _departurePoint = _trip.departureCoordinates;
+  late TripCoordinates? _destinationPoint = _trip.destinationCoordinates;
   bool _busy = false;
   bool _saving = false;
   bool _reloadRequired = false;
@@ -214,11 +220,29 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                   _input(_TripField.departureWilaya),
                   _input(_TripField.departureCity),
                   _input(_TripField.meetingPoint),
+                  TripLocationPinField(
+                    key: const ValueKey('departure-pin'),
+                    title: l10n.tripMapDeparture,
+                    wilayaCode: _values[_TripField.departureWilaya],
+                    point: _departurePoint,
+                    onChanged: _enabled(_TripField.meetingPoint)
+                        ? (point) => setState(() => _departurePoint = point)
+                        : null,
+                  ),
                   const Divider(height: SafraSpacing.lg),
                   _subheading(l10n.uiDestination2),
                   _input(_TripField.destinationWilaya),
                   _input(_TripField.destinationCity),
                   _input(_TripField.destinationLocation),
+                  TripLocationPinField(
+                    key: const ValueKey('destination-pin'),
+                    title: l10n.tripMapDestination,
+                    wilayaCode: _values[_TripField.destinationWilaya],
+                    point: _destinationPoint,
+                    onChanged: _enabled(_TripField.destinationLocation)
+                        ? (point) => setState(() => _destinationPoint = point)
+                        : null,
+                  ),
                 ]),
                 const SizedBox(height: SafraSpacing.md),
                 _section(l10n.uiSchedule, Icons.event_outlined, [
@@ -464,7 +488,7 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         ],
         onChanged: enabled
             ? (value) {
-                if (value != null) _values[field] = value;
+                if (value != null) setState(() => _values[field] = value);
               }
             : null,
       ),
@@ -551,10 +575,26 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         if (entry.value.trim() != _original[entry.key]!.trim())
           entry.key: entry.value.trim(),
     };
+    final pointChanges = [
+      if (_departurePoint != _trip.departureCoordinates)
+        (
+          'departure',
+          l10n.tripMapDeparture,
+          _trip.departureCoordinates,
+          _departurePoint,
+        ),
+      if (_destinationPoint != _trip.destinationCoordinates)
+        (
+          'destination',
+          l10n.tripMapDestination,
+          _trip.destinationCoordinates,
+          _destinationPoint,
+        ),
+    ];
     final start = DateTime.parse(_values[_TripField.departure]!);
     final end = DateTime.parse(_values[_TripField.returning]!);
     final cover = _cover;
-    final error = changes.isEmpty && cover == null
+    final error = changes.isEmpty && pointChanges.isEmpty && cover == null
         ? l10n.publishedTripNoChanges
         : !start.isAfter(DateTime.now()) || end.isBefore(start)
         ? l10n.publishedTripDateInvalid
@@ -578,7 +618,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (changes.isNotEmpty) Text(l10n.publishedTripNotify),
+              if (changes.isNotEmpty || pointChanges.isNotEmpty)
+                Text(l10n.publishedTripNotify),
               if (cover != null) Text(l10n.publishedCoverReview),
               for (final entry in changes.entries)
                 Padding(
@@ -587,6 +628,15 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                     '${entry.key.label(context)}\n'
                     '${l10n.publishedTripPrevious(_display(entry.key, _original[entry.key]!))}\n'
                     '${l10n.publishedTripUpdatedValue(_display(entry.key, entry.value))}',
+                  ),
+                ),
+              for (final (_, label, previous, updated) in pointChanges)
+                Padding(
+                  padding: const EdgeInsets.only(top: SafraSpacing.md),
+                  child: Text(
+                    '$label\n'
+                    '${l10n.publishedTripPrevious(previous == null ? l10n.tripMapNoPin : tripPointLabel(previous))}\n'
+                    '${l10n.publishedTripUpdatedValue(updated == null ? l10n.tripMapNoPin : tripPointLabel(updated))}',
                   ),
                 ),
             ],
@@ -606,9 +656,11 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
       if (!mounted || confirmed != true || _offline) return;
       setState(() => _saving = true);
       final repository = ref.read(agencyRepositoryProvider);
-      final fields = changes.map(
-        (field, value) => MapEntry(field.apiName, value),
-      );
+      final fields = <String, Object?>{
+        for (final entry in changes.entries) entry.key.apiName: entry.value,
+        for (final (name, _, _, updated) in pointChanges)
+          ...tripCoordinateFields(name, updated),
+      };
       if (cover == null) {
         await repository.updatePublishedTripDetails(
           _trip.id,
