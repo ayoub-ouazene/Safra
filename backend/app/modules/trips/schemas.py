@@ -9,6 +9,13 @@ from app.modules.trips.catalog import categories_by_code, wilayas_by_code
 
 
 TripInstant = Annotated[AwareDatetime, AfterValidator(lambda instant: instant.astimezone(timezone.utc))]
+Latitude = Annotated[float, Field(strict=True, allow_inf_nan=False, ge=-90, le=90)]
+Longitude = Annotated[float, Field(strict=True, allow_inf_nan=False, ge=-180, le=180)]
+COORDINATE_FIELDS = {
+    f"{endpoint}_{axis}"
+    for endpoint in ("departure", "destination")
+    for axis in ("latitude", "longitude")
+}
 ALGERIA_TIME = timezone(timedelta(hours=1))
 
 
@@ -37,7 +44,24 @@ def _validate_category_for_model(code: str) -> str:
     return normalized
 
 
-class TripCreate(BaseModel):
+class TripCoordinates(BaseModel):
+    departure_latitude: Latitude | None = None
+    departure_longitude: Longitude | None = None
+    destination_latitude: Latitude | None = None
+    destination_longitude: Longitude | None = None
+
+    @model_validator(mode="after")
+    def validate_coordinate_pairs(self):
+        for endpoint in ("departure", "destination"):
+            latitude = f"{endpoint}_latitude"
+            longitude = f"{endpoint}_longitude"
+            fields = self.model_fields_set & {latitude, longitude}
+            if len(fields) == 1 or (getattr(self, latitude) is None) != (getattr(self, longitude) is None):
+                raise ValueError(f"Send {latitude} and {longitude} together, both numeric or both null")
+        return self
+
+
+class TripCreate(TripCoordinates):
     title: str = Field(min_length=1, max_length=180)
     description: str = Field(min_length=1)
     category_code: str = Field(min_length=1, max_length=40)
@@ -75,7 +99,7 @@ class TripCreate(BaseModel):
         return self
 
 
-class TripUpdate(BaseModel):
+class TripUpdate(TripCoordinates):
     title: str | None = Field(default=None, min_length=1, max_length=180)
     description: str | None = Field(default=None, min_length=1)
     category_code: str | None = Field(default=None, min_length=1, max_length=40)
@@ -120,7 +144,7 @@ class TripUpdate(BaseModel):
         return self
 
 
-class TripResponse(BaseModel):
+class TripResponse(TripCoordinates):
     id: UUID
     agency_id: UUID
     title: str
@@ -149,7 +173,7 @@ class TripResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class PublishedTripUpdate(BaseModel):
+class PublishedTripUpdate(TripCoordinates):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     expected_revision: str = Field(min_length=1, max_length=64)
@@ -166,7 +190,7 @@ class PublishedTripUpdate(BaseModel):
 
     @model_validator(mode="after")
     def validate_operations(self):
-        for field in self.model_fields_set - {"expected_revision"}:
+        for field in self.model_fields_set - {"expected_revision"} - COORDINATE_FIELDS:
             value = getattr(self, field)
             if value is None:
                 raise ValueError(f"{field} cannot be null")

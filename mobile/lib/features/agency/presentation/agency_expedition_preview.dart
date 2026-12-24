@@ -82,6 +82,8 @@ class AgencyExpeditionListing extends ConsumerWidget {
       destinationWilayaCode: trip.destinationWilayaCode,
       destinationCity: trip.destinationCity,
       destinationLocation: trip.destinationLocation,
+      departureCoordinates: trip.departureCoordinates,
+      destinationCoordinates: trip.destinationCoordinates,
       startsAt: trip.startsAt,
       endsAt: trip.endsAt,
       durationDays: trip.durationDays,

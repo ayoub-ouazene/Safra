@@ -10,6 +10,50 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get tripMapDeparture => 'Precise departure location';
+
+  @override
+  String get tripMapDestination => 'Precise destination location';
+
+  @override
+  String get tripMapSelect => 'Select pin on map';
+
+  @override
+  String get tripMapEdit => 'Edit pin';
+
+  @override
+  String get tripMapRemove => 'Remove pin';
+
+  @override
+  String get tripMapConfirm => 'Confirm pin';
+
+  @override
+  String get tripMapView => 'View on map';
+
+  @override
+  String get tripMapDirections => 'Get directions';
+
+  @override
+  String get tripMapProvided => 'Precise location provided';
+
+  @override
+  String get tripMapNoPin => 'No pin';
+
+  @override
+  String get tripMapLoading => 'Loading map…';
+
+  @override
+  String get tripMapUnavailable =>
+      'Map tiles are unavailable. Saved coordinates and descriptions are still available.';
+
+  @override
+  String get tripMapTapHint => 'Tap the map to place or move the pin.';
+
+  @override
+  String get tripMapLaunchFailed =>
+      'Could not open the link. You can copy the coordinates from the map.';
+
+  @override
   String get checkinOfflineAvailable => 'Offline check-in available';
 
   @override

@@ -19,6 +19,7 @@ import 'package:mobile/features/agency/agency_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/agency/presentation/agency_published_trip_page.dart';
+import 'package:mobile/features/trip_details/trip_location_map.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/providers/notification_providers.dart';
 
@@ -26,6 +27,74 @@ import '../../support/session_backend.dart';
 import '../../support/test_cover_picker.dart';
 
 void main() {
+  testWidgets('published editor clears departure and keeps destination', (
+    tester,
+  ) async {
+    final api = _ExpeditionApi(status: 'published');
+    api.trip!.addAll({
+      'departure_latitude': 36.75,
+      'departure_longitude': 3.06,
+      'destination_latitude': 27.87,
+      'destination_longitude': -0.29,
+    });
+    await _open(
+      tester,
+      api,
+      initialLocation: '/agency/trips/draft/published-details',
+    );
+    final departure = find.byKey(const ValueKey('departure-pin'));
+    final destination = find.byKey(const ValueKey('destination-pin'));
+    await tester.ensureVisible(departure);
+    expect(
+      tester.widget<TripLocationPinField>(destination).point!.longitude,
+      -.29,
+    );
+    final edit = find.descendant(
+      of: departure,
+      matching: find.text('Edit pin'),
+    );
+    await tester.tap(edit);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final picker = tester.widget<TripLocationMap>(find.byType(TripLocationMap));
+    expect(picker.point!.latitude, 36.75);
+    Navigator.of(tester.element(find.byType(TripLocationMap))).pop();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TripLocationPinField>(departure).point!.latitude,
+      36.75,
+    );
+    await tester.tap(
+      find.descendant(of: departure, matching: find.text('Remove pin')),
+    );
+    await _tap(tester, 'Review changes');
+    expect(find.textContaining('No pin'), findsOneWidget);
+    await _tapDialogSave(tester);
+    expect(api.publishedPatches, [
+      {
+        'departure_latitude': null,
+        'departure_longitude': null,
+        'expected_revision': 'revision-1',
+      },
+    ]);
+  });
+
+  testWidgets(
+    'public listing preview shows actions only for a pinned endpoint',
+    (tester) async {
+      final api = _ExpeditionApi();
+      api.trip!.addAll({
+        'destination_latitude': 27.87,
+        'destination_longitude': -.29,
+      });
+      await _open(tester, api, initialLocation: '/agency/trips/draft/preview');
+      expect(find.text('View on map'), findsOneWidget);
+      expect(find.text('Get directions'), findsOneWidget);
+      expect(find.textContaining('Station'), findsOneWidget);
+      expect(api.count('GET', '/trips/draft'), 0);
+    },
+  );
+
   testWidgets(
     'published details are prefilled and confirmed once using a partial patch',
     (tester) async {
@@ -305,8 +374,31 @@ void main() {
         await _tap(tester, label);
         await _tap(tester, 'OK');
       }
+      for (final (endpoint, latitude, longitude) in [
+        ('departure', 36.75, 3.06),
+        ('destination', 27.87, -.29),
+      ]) {
+        final field = find.byKey(ValueKey('$endpoint-pin'));
+        final select = find.descendant(
+          of: field,
+          matching: find.text('Select pin on map'),
+        );
+        await tester.ensureVisible(select);
+        await tester.tap(select);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        final map = find.byType(TripLocationMap);
+        expect(tester.widget<TripLocationMap>(map).point, isNull);
+        Navigator.of(tester.element(map))
+            .pop((latitude: latitude, longitude: longitude));
+        await tester.pumpAndSettle();
+      }
       await _tap(tester, 'Create draft');
       expect(api.count('POST', '/agency/trips'), 1);
+      expect(api.trip!['departure_latitude'], 36.75);
+      expect(api.trip!['destination_longitude'], -.29);
+      expect(api.trip!['departure_location'], 'Station');
+      expect(api.trip!['destination_location'], 'Centre');
       expect(
         router.routeInformationProvider.value.uri.path,
         '/agency/trips/draft',

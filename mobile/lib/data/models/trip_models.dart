@@ -1,3 +1,5 @@
+import 'trip_coordinates.dart';
+
 class Trip {
   const Trip({
     required this.id,
@@ -10,6 +12,8 @@ class Trip {
     required this.destinationWilayaCode,
     required this.destinationCity,
     required this.destinationLocation,
+    this.departureCoordinates,
+    this.destinationCoordinates,
     required this.startsAt,
     required this.endsAt,
     required this.durationDays,
@@ -41,6 +45,8 @@ class Trip {
   final String destinationWilayaCode;
   final String destinationCity;
   final String destinationLocation;
+  final TripCoordinates? departureCoordinates;
+  final TripCoordinates? destinationCoordinates;
   final DateTime startsAt;
   final DateTime endsAt;
   final int durationDays;
@@ -72,6 +78,8 @@ class Trip {
     destinationWilayaCode: json['destination_wilaya_code'] as String,
     destinationCity: json['destination_city'] as String,
     destinationLocation: json['destination_location'] as String,
+    departureCoordinates: readTripCoordinates(json, 'departure'),
+    destinationCoordinates: readTripCoordinates(json, 'destination'),
     startsAt: DateTime.parse(json['starts_at'] as String),
     endsAt: DateTime.parse(json['ends_at'] as String),
     durationDays: (json['duration_days'] as num).toInt(),

@@ -9,6 +9,8 @@ import '../../../core/network/api_client.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
 
 import '../../../core/theme/safra_spacing.dart';
+import '../../../data/models/trip_coordinates.dart';
+import '../../trip_details/trip_location_map.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_trip_price.dart';
@@ -35,6 +37,10 @@ class AgencyTripFormData {
     required this.destinationWilayaCode,
     required this.destinationCity,
     required this.destinationLocation,
+    this.departureCoordinates,
+    this.destinationCoordinates,
+    this.clearDepartureCoordinates = false,
+    this.clearDestinationCoordinates = false,
     required this.startsAt,
     required this.endsAt,
     required this.price,
@@ -56,6 +62,10 @@ class AgencyTripFormData {
   final String destinationWilayaCode;
   final String destinationCity;
   final String destinationLocation;
+  final TripCoordinates? departureCoordinates;
+  final TripCoordinates? destinationCoordinates;
+  final bool clearDepartureCoordinates;
+  final bool clearDestinationCoordinates;
   final DateTime startsAt;
   final DateTime endsAt;
   int get durationDays => expeditionDurationDays(startsAt, endsAt);
@@ -78,6 +88,10 @@ class AgencyTripFormData {
     'destination_wilaya_code': destinationWilayaCode,
     'destination_city': destinationCity.trim(),
     'destination_location': destinationLocation.trim(),
+    if (departureCoordinates != null || clearDepartureCoordinates)
+      ...tripCoordinateFields('departure', departureCoordinates),
+    if (destinationCoordinates != null || clearDestinationCoordinates)
+      ...tripCoordinateFields('destination', destinationCoordinates),
     'starts_at': startsAt.toUtc().toIso8601String(),
     'ends_at': endsAt.toUtc().toIso8601String(),
     'duration_days': durationDays,
@@ -133,6 +147,8 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   late final TextEditingController _excluded;
   String? _departureWilaya;
   String? _destinationWilaya;
+  TripCoordinates? _departurePoint;
+  TripCoordinates? _destinationPoint;
   String? _category;
   DateTime? _startsAt;
   DateTime? _endsAt;
@@ -172,6 +188,8 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     _excluded = TextEditingController(text: trip?.excludedServices.join('\n'));
     _departureWilaya = trip?.departureWilayaCode;
     _destinationWilaya = trip?.destinationWilayaCode;
+    _departurePoint = trip?.departureCoordinates;
+    _destinationPoint = trip?.destinationCoordinates;
     _category = trip?.categoryCode;
     _startsAt = trip?.startsAt;
     _endsAt = trip?.endsAt;
@@ -276,6 +294,18 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
             _departureLocation,
             (value) => setState(() => _departureWilaya = value),
           ),
+          TripLocationPinField(
+            key: const ValueKey('departure-pin'),
+            title: context.l10n.tripMapDeparture,
+            wilayaCode: _departureWilaya,
+            point: _departurePoint,
+            onChanged: _submitting
+                ? null
+                : (point) {
+                    setState(() => _departurePoint = point);
+                    _setDirty(true);
+                  },
+          ),
           const SizedBox(height: SafraSpacing.lg),
           _locationSection(
             'Destination',
@@ -283,6 +313,18 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
             _destinationCity,
             _destinationLocation,
             (value) => setState(() => _destinationWilaya = value),
+          ),
+          TripLocationPinField(
+            key: const ValueKey('destination-pin'),
+            title: context.l10n.tripMapDestination,
+            wilayaCode: _destinationWilaya,
+            point: _destinationPoint,
+            onChanged: _submitting
+                ? null
+                : (point) {
+                    setState(() => _destinationPoint = point);
+                    _setDirty(true);
+                  },
           ),
           const SizedBox(height: SafraSpacing.lg),
           Row(
@@ -642,6 +684,20 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
           destinationWilayaCode: destinationWilaya,
           destinationCity: _destinationCity.text,
           destinationLocation: _destinationLocation.text,
+          departureCoordinates:
+              _departurePoint == widget.trip?.departureCoordinates
+              ? null
+              : _departurePoint,
+          destinationCoordinates:
+              _destinationPoint == widget.trip?.destinationCoordinates
+              ? null
+              : _destinationPoint,
+          clearDepartureCoordinates:
+              widget.trip?.departureCoordinates != null &&
+              _departurePoint == null,
+          clearDestinationCoordinates:
+              widget.trip?.destinationCoordinates != null &&
+              _destinationPoint == null,
           startsAt: startsAt,
           endsAt: endsAt,
           price: price,
