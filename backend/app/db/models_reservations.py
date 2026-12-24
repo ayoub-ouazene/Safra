@@ -167,6 +167,16 @@ class CheckinEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
+class OfflineCheckinReceipt(Base):
+    __tablename__ = "offline_checkin_receipts"
+
+    trip_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("trips.id", ondelete="CASCADE"), primary_key=True)
+    operation_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    actor_user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    request_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    result: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
 class ReservationAnswer(Base):
     __tablename__ = "reservation_answers"
     __table_args__ = (

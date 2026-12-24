@@ -107,4 +107,20 @@ class CheckinRepository {
   Future<void> undo(String tripId, String personId) async {
     await client.post('${_path(tripId)}/participants/$personId/undo', data: {});
   }
+
+  Future<Map<String, dynamic>> prepareOffline(String tripId) async {
+    final response = await client.get('${_path(tripId)}/offline-roster');
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<String> synchronizeOffline(
+    String tripId,
+    Map<String, dynamic> operation,
+  ) async {
+    final response = await client.post(
+      '${_path(tripId)}/offline-sync',
+      data: operation,
+    );
+    return (response.data as Map<String, dynamic>)['result'] as String;
+  }
 }

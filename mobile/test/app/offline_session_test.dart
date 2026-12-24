@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/security/offline_checkin_store.dart';
 import 'package:mobile/core/security/offline_session_store.dart';
 import 'package:mobile/core/security/token_storage.dart';
 import 'package:mobile/data/models/auth_models.dart';
@@ -148,4 +150,66 @@ void main() {
     expect(parsed!.difference(expiry).inSeconds.abs(), lessThan(2));
     expect(OfflineSessionStore.expirationOf('invalid'), isNull);
   });
+
+  test(
+    'an expired agency login restores only prepared offline check-in',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      FlutterSecureStorage.setMockInitialValues({});
+      const identity = OfflineSessionStore();
+      final checkin = OfflineCheckinStore();
+      final now = DateTime.now().toUtc();
+      final payload = base64Url.encode(
+        utf8.encode(
+          jsonEncode({
+            'sub': 'owner',
+            'exp':
+                now
+                    .subtract(const Duration(minutes: 2))
+                    .millisecondsSinceEpoch ~/
+                1000,
+          }),
+        ),
+      );
+      final tokens = _Tokens('header.$payload.signature');
+      final client = ApiClient(tokenStorage: tokens);
+      await identity.save(
+        const SessionInfo(
+          userId: 'owner',
+          accountType: 'agency_owner',
+          accountStatus: 'active',
+        ),
+      );
+      final gate = SessionGate(
+        client,
+        _UnavailableAuth(client),
+        checkOnStart: false,
+        tokenStorage: tokens,
+        offlineStore: identity,
+        checkinStore: checkin,
+      );
+      addTearDown(client.close);
+      addTearDown(gate.dispose);
+      await gate.check();
+      expect(gate.state, SessionState.unavailable);
+      await checkin.update('other', 'trip', (data) {
+        data['expires_at'] = now
+            .add(const Duration(hours: 1))
+            .toIso8601String();
+      });
+      await gate.check();
+      expect(gate.state, SessionState.unavailable);
+      await checkin.update('owner', 'trip', (data) {
+        data['expires_at'] = now
+            .add(const Duration(hours: 1))
+            .toIso8601String();
+      });
+      await gate.check();
+      expect(gate.state, SessionState.agencyCheckin);
+      expect(gate.userId, 'owner');
+      await client.clearSession();
+      expect(gate.state, SessionState.guest);
+      expect(gate.userId, isNull);
+    },
+  );
 }

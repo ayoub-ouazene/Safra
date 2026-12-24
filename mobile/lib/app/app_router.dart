@@ -116,6 +116,13 @@ GoRouter buildAppRouter(
           path == '/register' ||
           path.startsWith('/register/');
 
+      if (gate.state == SessionState.agencyCheckin) {
+        final checkinRoute = RegExp(r'^/agency/trips/[^/]+/check-in$');
+        return path == '/agency/offline-check-in' || checkinRoute.hasMatch(path)
+            ? null
+            : '/agency/offline-check-in';
+      }
+
       if (gate.state == SessionState.checking ||
           gate.state == SessionState.unavailable) {
         return path == '/session'
@@ -155,6 +162,7 @@ GoRouter buildAppRouter(
       }
 
       if (gate.state == SessionState.agency) {
+        if (path == '/agency/offline-check-in') return '/agency/trips';
         if (travelerRoute) return '/';
         if (path == '/' || publicAuthRoute) {
           return _roleDestination(state.uri, '/agency');
@@ -179,6 +187,10 @@ GoRouter buildAppRouter(
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/agency/offline-check-in',
+        builder: (context, state) => const OfflineCheckinTripsPage(),
+      ),
       GoRoute(
         path: '/session',
         builder: (context, state) => ListenableBuilder(

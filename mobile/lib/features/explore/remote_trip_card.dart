@@ -57,6 +57,7 @@ class RemoteTripCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   PublicTripCover(
+                    tripId: trip.id,
                     url: result.coverImageUrl,
                     placeholder: const _CoverPlaceholder(),
                   ),

@@ -10,7 +10,7 @@ from app.db.models_files import FileAsset
 from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
 from app.db.models_reservations import Reservation, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
-from app.modules.trips.schemas import TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
+from app.modules.trips.schemas import AgencyTripResponse, TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
 from app.modules.notifications.enqueue import add_notification
 
 
@@ -50,6 +50,9 @@ class TripService:
 
     def get_cover(self, owner_user_id: UUID, trip_id: UUID) -> dict | None:
         self.get_owned_trip(owner_user_id, trip_id)
+        return self.cover(trip_id)
+
+    def cover(self, trip_id: UUID) -> dict | None:
         asset = self.db.scalar(
             select(FileAsset)
             .join(TripMedia, TripMedia.file_asset_id == FileAsset.id)
@@ -149,13 +152,30 @@ class TripService:
         self.db.refresh(trip)
         return trip
 
-    def list_agency_trips(self, owner_user_id: UUID) -> list[Trip]:
+    def list_agency_trips(self, owner_user_id: UUID) -> list[AgencyTripResponse]:
         agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
         if agency is None or agency.removed_at is not None:
             raise AppError("AGENCY_PROFILE_REQUIRED", "Agency profile was not found.", status_code=404)
-        return list(self.db.scalars(select(Trip).where(
+        trips = list(self.db.scalars(select(Trip).where(
             Trip.agency_id == agency.id, Trip.removed_at.is_(None)
         ).order_by(Trip.starts_at.desc())))
+        covers = dict(self.db.execute(
+            select(TripMedia.trip_id, FileAsset)
+            .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
+            .where(
+                TripMedia.trip_id.in_([trip.id for trip in trips]),
+                TripMedia.is_cover.is_(True),
+                FileAsset.purpose == "trip_image",
+                FileAsset.visibility == "public",
+                FileAsset.asset_status == "active",
+            )
+        ).all())
+        return [
+            AgencyTripResponse.model_validate(trip).model_copy(
+                update={"cover_image_url": self._public_asset_url(covers[trip.id]) if trip.id in covers else None}
+            )
+            for trip in trips
+        ]
 
     def list_public_trips(self, filters: TripSearchFilters) -> dict[str, object]:
         confirmed = (

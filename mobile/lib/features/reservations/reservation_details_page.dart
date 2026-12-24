@@ -186,6 +186,7 @@ class _ReservationContent extends ConsumerWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: PublicTripCover(
+                    tripId: details.trip.id,
                     url: coverUrl,
                     height: 180,
                     width: double.infinity,

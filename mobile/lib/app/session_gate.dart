@@ -7,6 +7,7 @@ import '../core/network/api_client.dart';
 import '../core/network/api_client_provider.dart';
 import '../core/security/token_storage.dart';
 import '../core/security/offline_session_store.dart';
+import '../core/security/offline_checkin_store.dart';
 import '../data/repositories/auth_repository.dart';
 import '../features/auth/google_auth_service.dart';
 import '../providers/api_providers.dart'
@@ -19,13 +20,21 @@ final sessionGateProvider = Provider<SessionGate>((ref) {
     ref.watch(apiClientProvider),
     ref.watch(authRepositoryProvider),
     tokenStorage: ref.watch(tokenStorageProvider),
+    checkinStore: ref.watch(offlineCheckinStoreProvider),
     google: ref.watch(googleAuthProvider),
   );
   ref.onDispose(gate.dispose);
   return gate;
 });
 
-enum SessionState { checking, guest, traveler, agency, unavailable }
+enum SessionState {
+  checking,
+  guest,
+  traveler,
+  agency,
+  agencyCheckin,
+  unavailable,
+}
 
 class SessionGate extends ChangeNotifier {
   SessionGate(
@@ -34,6 +43,7 @@ class SessionGate extends ChangeNotifier {
     bool checkOnStart = true,
     TokenStorage? tokenStorage,
     OfflineSessionStore? offlineStore,
+    OfflineCheckinStore? checkinStore,
     this.google,
   }) : _client = clientOrTokens is ApiClient
            ? clientOrTokens
@@ -43,7 +53,8 @@ class SessionGate extends ChangeNotifier {
            (clientOrTokens is TokenStorage
                ? clientOrTokens
                : const TokenStorage()),
-       _offlineStore = offlineStore ?? const OfflineSessionStore() {
+       _offlineStore = offlineStore ?? const OfflineSessionStore(),
+       _checkinStore = checkinStore ?? OfflineCheckinStore() {
     _changes = _client.sessionChanges.listen((signedIn) {
       if (signedIn) {
         unawaited(check());
@@ -62,6 +73,7 @@ class SessionGate extends ChangeNotifier {
   final AuthRepository _auth;
   final TokenStorage _tokens;
   final OfflineSessionStore _offlineStore;
+  final OfflineCheckinStore _checkinStore;
   final GoogleAuthService? google;
   Timer? _expiryTimer;
   late final StreamSubscription<bool> _changes;
@@ -125,10 +137,42 @@ class SessionGate extends ChangeNotifier {
   Future<void> _restoreOffline(int id) async {
     try {
       final token = await _tokens.readAccessToken();
-      final session = await _offlineStore.readForAccessToken(token);
+      final expiry = token == null
+          ? null
+          : OfflineSessionStore.expirationOf(token);
+      final now = DateTime.now().toUtc();
+      final expired = expiry != null && !expiry.isAfter(now);
+      final session = await (expired
+          ? _offlineStore.readAgencyForExpiredAccessToken(token)
+          : _offlineStore.readForAccessToken(token));
       if (id != _checkId) return;
       if (session == null || token == null) {
         _setState(SessionState.unavailable);
+        return;
+      }
+      if (expired) {
+        final trips = await _checkinStore.trips(session.userId);
+        if (id != _checkId) return;
+        final active =
+            trips.values
+                .map(
+                  (trip) =>
+                      DateTime.tryParse(trip['expires_at'] as String? ?? ''),
+                )
+                .whereType<DateTime>()
+                .where((end) => end.isAfter(now))
+                .toList()
+              ..sort();
+        if (active.isEmpty) {
+          _setState(SessionState.unavailable);
+          return;
+        }
+        _setState(SessionState.agencyCheckin, session.userId);
+        _expiryTimer?.cancel();
+        _expiryTimer = Timer(
+          active.last.difference(now),
+          () => unawaited(check()),
+        );
         return;
       }
       _setState(
@@ -138,12 +182,8 @@ class SessionGate extends ChangeNotifier {
         session.userId,
       );
       _expiryTimer?.cancel();
-      final expiry = OfflineSessionStore.expirationOf(token);
       if (expiry != null) {
-        final remaining = expiry.difference(DateTime.now().toUtc());
-        if (remaining > Duration.zero) {
-          _expiryTimer = Timer(remaining, () => unawaited(check()));
-        }
+        _expiryTimer = Timer(expiry.difference(now), () => unawaited(check()));
       }
     } catch (_) {
       if (id == _checkId) _setState(SessionState.unavailable);

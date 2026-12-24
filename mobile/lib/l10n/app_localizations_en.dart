@@ -10,6 +10,103 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get checkinOfflineAvailable => 'Offline check-in available';
+
+  @override
+  String get checkinOfflineNotPrepared => 'Not prepared for offline check-in';
+
+  @override
+  String get checkinOfflineExpired =>
+      'The saved roster is no longer usable. Reconnect to refresh it.';
+
+  @override
+  String checkinOfflineRefreshed(String date) {
+    return 'Roster refreshed $date';
+  }
+
+  @override
+  String get checkinOfflinePrepare => 'Prepare offline check-in';
+
+  @override
+  String get checkinOfflineRefresh => 'Refresh offline roster';
+
+  @override
+  String checkinOfflineRosterCount(int count, int total) {
+    return 'Server-confirmed when saved: $count of $total';
+  }
+
+  @override
+  String get checkinOfflineRecorded => 'Recorded on this device · pending sync';
+
+  @override
+  String get checkinOfflineDuplicate =>
+      'Already checked in according to this device';
+
+  @override
+  String get checkinOfflineUnavailable =>
+      'Connect to use live check-in or refresh the offline roster.';
+
+  @override
+  String get checkinSyncNow => 'Sync check-ins';
+
+  @override
+  String checkinSyncPending(int count) {
+    return 'Pending synchronization: $count';
+  }
+
+  @override
+  String checkinSyncCompleted(int count) {
+    return 'Successfully synchronized: $count';
+  }
+
+  @override
+  String checkinSyncConflicts(int count) {
+    return 'Synchronization conflicts: $count';
+  }
+
+  @override
+  String get checkinSyncRetry =>
+      'Synchronization could not finish. Pending check-ins are saved.';
+
+  @override
+  String get checkinSyncTripUnavailable =>
+      'The trip is no longer available to this account.';
+
+  @override
+  String get checkinSyncAttendanceChanged =>
+      'Attendance was reversed on the server after this roster was saved.';
+
+  @override
+  String get checkinLocalStorageError =>
+      'Could not access offline check-in data on this device.';
+
+  @override
+  String get publishedCoverCurrent => 'Current cover picture';
+
+  @override
+  String get publishedCoverPreview => 'Replacement cover preview';
+
+  @override
+  String get publishedCoverChoose => 'Choose cover picture';
+
+  @override
+  String get publishedCoverDiscard => 'Discard replacement';
+
+  @override
+  String get publishedCoverUploading => 'Uploading cover picture…';
+
+  @override
+  String get publishedCoverInvalid =>
+      'Choose a valid JPEG, PNG or WebP image up to 10 MB.';
+
+  @override
+  String get publishedCoverReview => 'Replace the published cover picture.';
+
+  @override
+  String get publishedCoverUploadFailed =>
+      'Could not save the cover picture. You can retry with the selected image.';
+
+  @override
   String get publishedTripEdit => 'Edit trip details';
 
   @override

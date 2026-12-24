@@ -10,6 +10,103 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get checkinOfflineAvailable => 'تسجيل الحضور دون اتصال متاح';
+
+  @override
+  String get checkinOfflineNotPrepared => 'لم يُجهّز تسجيل الحضور دون اتصال';
+
+  @override
+  String get checkinOfflineExpired =>
+      'لم تعد قائمة الحضور المحفوظة صالحة. أعد الاتصال لتحديثها.';
+
+  @override
+  String checkinOfflineRefreshed(String date) {
+    return 'آخر تحديث للقائمة: $date';
+  }
+
+  @override
+  String get checkinOfflinePrepare => 'تجهيز تسجيل الحضور دون اتصال';
+
+  @override
+  String get checkinOfflineRefresh => 'تحديث قائمة الحضور دون اتصال';
+
+  @override
+  String checkinOfflineRosterCount(int count, int total) {
+    return 'الحضور المؤكد عند الحفظ: $count من $total';
+  }
+
+  @override
+  String get checkinOfflineRecorded =>
+      'سُجّل على هذا الجهاز · بانتظار المزامنة';
+
+  @override
+  String get checkinOfflineDuplicate => 'الحضور مسجّل مسبقًا على هذا الجهاز';
+
+  @override
+  String get checkinOfflineUnavailable =>
+      'اتصل بالإنترنت لتسجيل الحضور مباشرة أو تحديث القائمة المحفوظة.';
+
+  @override
+  String get checkinSyncNow => 'مزامنة تسجيل الحضور';
+
+  @override
+  String checkinSyncPending(int count) {
+    return 'بانتظار المزامنة: $count';
+  }
+
+  @override
+  String checkinSyncCompleted(int count) {
+    return 'تمت المزامنة بنجاح: $count';
+  }
+
+  @override
+  String checkinSyncConflicts(int count) {
+    return 'تعارضات المزامنة: $count';
+  }
+
+  @override
+  String get checkinSyncRetry =>
+      'تعذّر إكمال المزامنة. حُفظت عمليات تسجيل الحضور المعلّقة.';
+
+  @override
+  String get checkinSyncTripUnavailable =>
+      'لم تعد هذه الرحلة متاحة لهذا الحساب.';
+
+  @override
+  String get checkinSyncAttendanceChanged =>
+      'أُلغي تسجيل الحضور على الخادم بعد حفظ هذه القائمة.';
+
+  @override
+  String get checkinLocalStorageError =>
+      'تعذّر الوصول إلى بيانات تسجيل الحضور المحفوظة على هذا الجهاز.';
+
+  @override
+  String get publishedCoverCurrent => 'صورة الغلاف الحالية';
+
+  @override
+  String get publishedCoverPreview => 'معاينة صورة الغلاف البديلة';
+
+  @override
+  String get publishedCoverChoose => 'اختيار صورة الغلاف';
+
+  @override
+  String get publishedCoverDiscard => 'إلغاء استبدال الصورة';
+
+  @override
+  String get publishedCoverUploading => 'جارٍ رفع صورة الغلاف…';
+
+  @override
+  String get publishedCoverInvalid =>
+      'اختر صورة JPEG أو PNG أو WebP صالحة لا تتجاوز 10 ميغابايت.';
+
+  @override
+  String get publishedCoverReview => 'استبدال صورة الغلاف المنشورة.';
+
+  @override
+  String get publishedCoverUploadFailed =>
+      'تعذّر حفظ صورة الغلاف. يمكنك إعادة المحاولة بالصورة المحدّدة.';
+
+  @override
   String get publishedTripEdit => 'تعديل تفاصيل الرحلة';
 
   @override

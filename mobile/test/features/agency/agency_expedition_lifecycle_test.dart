@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart' show FormData;
 import 'package:drift/native.dart';
@@ -12,6 +13,7 @@ import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/core/storage/local_cache_database.dart';
 import 'package:mobile/core/storage/offline_cache_service.dart';
 import 'package:mobile/core/theme/safra_theme.dart';
+import 'package:mobile/core/widgets/public_trip_cover.dart';
 import 'package:mobile/features/agency/agency_provider.dart';
 import 'package:mobile/features/agency/agency_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
@@ -218,6 +220,7 @@ void main() {
           'New itinerary',
         );
         expect(find.text(l10n.publishedTripEdit), findsOneWidget);
+        expect(find.text(l10n.publishedCoverChoose), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text(l10n.publishedTripReview),
           240,
@@ -630,30 +633,21 @@ void main() {
   );
 
   testWidgets(
-    'published logistics are read-only and cancellation keeps its confirmation',
+    'published management has one editor and cancellation keeps its confirmation',
     (tester) async {
-      final api = _ExpeditionApi(status: 'published', publicationReady: true);
+      final api = _ExpeditionApi(
+        status: 'published',
+        publicationReady: true,
+        verificationStatus: 'verified',
+      );
       await _open(tester, api, initialLocation: '/agency/trips');
       await _tap(tester, 'Desert circuit');
       expect(find.text('Manage Expedition'), findsOneWidget);
-      await _tap(tester, 'Edit Trip Logistics & Inclusions');
-      expect(
-        find.text('Trip details are read-only after the draft stage.'),
-        findsOneWidget,
-      );
-      expect(find.text('Save changes'), findsNothing);
-      expect(find.text('Manage cover image'), findsOneWidget);
-      await _tap(tester, 'Manage cover image');
-      expect(find.byType(AgencyMediaPage), findsOneWidget);
-      expect(
-        tester
-            .widget<AgencyMediaPage>(find.byType(AgencyMediaPage))
-            .returnToPreparation,
-        isFalse,
-      );
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.text('Manage cover image'), findsOneWidget);
+      expect(find.text('Edit Trip Logistics & Inclusions'), findsNothing);
+      expect(find.text('Edit trip details'), findsOneWidget);
+      await _tap(tester, 'Edit trip details');
+      expect(find.byType(AgencyPublishedTripPage), findsOneWidget);
+      expect(find.byType(AgencyMediaPage), findsNothing);
       await _tap(tester, 'Back');
       await _tap(tester, 'Cancel trip');
       expect(find.text('Cancel trip?'), findsOneWidget);
@@ -674,6 +668,79 @@ void main() {
       expect(find.text('Waiting List'), findsNothing);
       expect(find.text('Registration Form Builder'), findsNothing);
       expect(find.text('Cancel trip'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'published cover previews, discards, retries and sends one save',
+    (tester) async {
+      installTestCoverPicker();
+      final api = _ExpeditionApi(
+        publicationReady: true,
+        status: 'published',
+        verificationStatus: 'verified',
+      )..operationsLocked = true;
+      await _open(
+        tester,
+        api,
+        initialLocation: '/agency/trips/draft/published-details',
+      );
+      expect(
+        tester.widget<PublicTripCover>(find.byType(PublicTripCover)).url,
+        api.cover!['url'],
+      );
+      await _tap(tester, 'Choose cover picture');
+      expect(
+        find.bySemanticsLabel('Replacement cover preview'),
+        findsOneWidget,
+      );
+      await _tap(tester, 'Discard replacement');
+      expect(find.byType(PublicTripCover), findsOneWidget);
+      expect(api.coverUploadFields, isEmpty);
+
+      await _tap(tester, 'Choose cover picture');
+      await _tap(tester, 'Review changes');
+      expect(find.text('Replace the published cover picture.'), findsOneWidget);
+      expect(find.textContaining('notify affected travelers'), findsNothing);
+      await _tap(tester, 'Cancel');
+      expect(api.coverUploadFields, isEmpty);
+      await _tap(tester, 'Review changes');
+      api.publishedCoverGate = Future.value((
+        502,
+        _error('FILE_UPLOAD_FAILED'),
+      ));
+      await _tapDialogSave(tester);
+      expect(
+        find.textContaining('Could not save the cover picture'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Replacement cover preview'),
+        findsOneWidget,
+      );
+      expect(api.cover!['file_id'], 'cover');
+
+      final pending = Completer<TestReply?>();
+      api.publishedCoverGate = pending.future;
+      await _tap(tester, 'Review changes');
+      await tester.tap(find.text('Save changes').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(api.coverUploadFields, hasLength(2));
+      expect(find.text('Uploading cover picture…'), findsOneWidget);
+      final rejectedPresses = find.widgetWithText(
+        OutlinedButton,
+        'Choose cover picture',
+      );
+      expect(tester.widget<OutlinedButton>(rejectedPresses).onPressed, isNull);
+      final sent = api.coverUploadFields.last;
+      expect(sent['replace_cover_id'], 'cover');
+      expect(jsonDecode(sent['changes']!), {'expected_revision': 'revision-1'});
+      pending.complete(null);
+      await tester.pumpAndSettle();
+      expect(api.coverUploadFields, hasLength(2));
+      expect(api.cover!['file_id'], 'new-cover');
+      expect(find.text('Manage Expedition'), findsOneWidget);
     },
   );
 
@@ -947,6 +1014,7 @@ class _ExpeditionApi {
   Future<TestReply>? coverReply;
   final publishedPatches = <Map<String, dynamic>>[];
   Future<void>? publishedPatchGate;
+  Future<TestReply?>? publishedCoverGate;
   TestReply? publishedError;
   bool operationsLocked = false;
   Map<String, dynamic> form = {
@@ -964,6 +1032,7 @@ class _ExpeditionApi {
     'trip': trip,
     'revision': 'revision-${publishedPatches.length + 1}',
     'operations_locked': operationsLocked,
+    'cover': cover,
   };
 
   Future<TestReply> applyPublishedPatch(Map<String, dynamic> data) async {
@@ -972,6 +1041,18 @@ class _ExpeditionApi {
     final failure = publishedError;
     if (failure != null) return failure;
     trip = {...trip!, ...data}..remove('expected_revision');
+    return (200, publishedDetails);
+  }
+
+  Future<TestReply> applyPublishedCover(FormData data) async {
+    final fields = Map<String, String>.fromEntries(data.fields);
+    coverUploadFields.add(fields);
+    final failure = await publishedCoverGate;
+    if (failure != null) return failure;
+    cover = {
+      'file_id': 'new-cover',
+      'url': 'https://safra.example/new-cover.png',
+    };
     return (200, publishedDetails);
   }
 
@@ -1004,6 +1085,8 @@ class _ExpeditionApi {
         return (200, publishedDetails);
       case ('PATCH', '/agency/trips/draft/published-details'):
         return applyPublishedPatch(data as Map<String, dynamic>);
+      case ('POST', '/agency/trips/draft/published-details/cover'):
+        return applyPublishedCover(data as FormData);
       case ('POST', '/agency/trips/draft/publish'):
         return publishReply ?? (409, _error('TRIP_PUBLICATION_INCOMPLETE'));
       case ('POST', '/agency/trips/draft/cancel'):

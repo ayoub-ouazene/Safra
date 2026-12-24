@@ -10,6 +10,7 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_theme.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
+import '../../../core/widgets/public_trip_cover.dart';
 import '../../../l10n/formatters.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/localized_text.dart';
@@ -237,7 +238,8 @@ class _AgencyTripManagementPageState
     final published = trip.status == 'published';
     final shareable = published && trip.startsAt.isAfter(DateTime.now());
     final l10n = context.l10n;
-    final offline = ref.watch(connectionStatusProvider) == SafraConnection.offline;
+    final offline =
+        ref.watch(connectionStatusProvider) == SafraConnection.offline;
     return [
       if (published || trip.publishedAt != null) ...[
         AgencySectionHeading(title: l10n.expeditionParticipantManagement),
@@ -313,8 +315,7 @@ class _AgencyTripManagementPageState
             subtitle: 'Send an update to confirmed travelers',
             onTap: () => context.push('$_path/announcements'),
           ),
-        _logistics(trip),
-        if (published) _form(),
+        if (published) _form() else _logistics(trip),
         _preview(),
       ]),
       if (published) ...[
@@ -576,10 +577,29 @@ class _ExpeditionSummary extends StatelessWidget {
             style: SafraTypography.secondary,
           ),
           if (trip.status == 'published') ...[
+            if (trip.coverImageUrl != null) ...[
+              const SizedBox(height: SafraSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: PublicTripCover(
+                  tripId: trip.id,
+                  url: trip.coverImageUrl,
+                  height: 140,
+                  width: double.infinity,
+                  placeholder: const SizedBox.shrink(),
+                ),
+              ),
+            ],
             const SizedBox(height: SafraSpacing.sm),
-            Text('${l10n.publishedTripDeparture}\n${localizedDateTime(context, trip.startsAt)}'),
-            Text('${l10n.publishedTripReturn}\n${localizedDateTime(context, trip.endsAt)}'),
-            Text('${l10n.publishedTripMeetingPoint}\n${trip.departureLocation}'),
+            Text(
+              '${l10n.publishedTripDeparture}\n${localizedDateTime(context, trip.startsAt)}',
+            ),
+            Text(
+              '${l10n.publishedTripReturn}\n${localizedDateTime(context, trip.endsAt)}',
+            ),
+            Text(
+              '${l10n.publishedTripMeetingPoint}\n${trip.departureLocation}',
+            ),
           ],
           const SizedBox(height: SafraSpacing.sm),
           if (trip.status == 'published')

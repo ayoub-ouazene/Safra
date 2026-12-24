@@ -33,6 +33,7 @@ from app.modules.files.schemas import (
     UploadCompleteRequest,
 )
 from app.modules.trips.catalog import validate_upload_policy
+from app.modules.trips.published_updates import PublishedTripUpdates
 
 UPLOAD_TTL_SECONDS = 15 * 60
 PRIVATE_URL_TTL_SECONDS = 5 * 60
@@ -63,6 +64,7 @@ class CloudinaryFileService:
         trip_id: UUID | None = None,
         is_cover: bool = False,
         replace_cover_id: UUID | None = None,
+        published_details: bool = False,
     ) -> ImageUploadResponse:
         mime_type = (upload.content_type or "").lower().split(";", 1)[0].strip()
         if mime_type not in IMAGE_MIME_TYPES:
@@ -79,7 +81,7 @@ class CloudinaryFileService:
         if purpose == "trip_image":
             if user.account_type != "agency_owner" or trip_id is None:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an agency-owned trip.", status_code=403)
-            self._owned_trip(user.id, trip_id, lock=True)
+            trip = self._owned_trip(user.id, trip_id, lock=True)
             existing_cover = self.db.scalar(
                 select(TripMedia).where(
                     TripMedia.trip_id == trip_id, TripMedia.is_cover.is_(True)
@@ -95,6 +97,10 @@ class CloudinaryFileService:
                     "The cover changed. Reload it before replacing it.",
                     status_code=409,
                 )
+            if is_cover and trip.status == "published" and not published_details:
+                now = datetime.now(UTC)
+                PublishedTripUpdates._require_upcoming(trip, now)
+                PublishedTripUpdates.bump_revision(trip, now)
         elif purpose == "agency_logo" and user.account_type != "agency_owner":
             raise AppError("FORBIDDEN", "Only agency owners can upload an agency logo.", status_code=403)
         elif purpose == "traveler_avatar" and user.account_type != "traveler":
@@ -160,12 +166,12 @@ class CloudinaryFileService:
                 trip_id=trip_id,
                 file_asset_id=asset.id,
                 sort_order=int(next_sort_order),
-                is_cover=existing_cover is None,
+                is_cover=existing_cover is None and (is_cover or trip.status == "draft"),
                 alt_text=None,
                 created_at=now,
             ))
         try:
-            self.db.commit()
+            self.db.flush()
         except Exception as exc:
             self.db.rollback()
             _logger.exception(
@@ -182,6 +188,14 @@ class CloudinaryFileService:
             except Exception:
                 _logger.exception("cloudinary_image_cleanup_failed")
             raise AppError("FILE_METADATA_PERSIST_FAILED", "The image metadata could not be saved.", status_code=500) from exc
+        try:
+            self.db.commit()
+        except Exception as exc:
+            self.db.rollback()
+            # A lost commit response may mean the database already references
+            # the image. Keep the object when the commit outcome is uncertain.
+            _logger.exception("image_metadata_commit_unconfirmed", extra={"purpose": purpose})
+            raise AppError("FILE_METADATA_PERSIST_FAILED", "The image save could not be confirmed.", status_code=500) from exc
         self.db.refresh(asset)
         return ImageUploadResponse(
             file_id=asset.id,
@@ -290,7 +304,7 @@ class CloudinaryFileService:
         if payload.purpose == "trip_image":
             if payload.trip_id is None:
                 raise AppError("FILE_ACCESS_DENIED", "Trip images require an owned trip.", status_code=403)
-            self._owned_trip(user.id, payload.trip_id, lock=True)
+            trip = self._owned_trip(user.id, payload.trip_id, lock=True)
             existing_media = self.db.scalar(
                 select(TripMedia).where(
                     TripMedia.trip_id == payload.trip_id,
@@ -316,7 +330,7 @@ class CloudinaryFileService:
                 trip_id=payload.trip_id,
                 file_asset_id=asset.id,
                 sort_order=int(next_sort_order),
-                is_cover=existing_cover is None,
+                is_cover=existing_cover is None and trip.status == "draft",
                 alt_text=None,
                 created_at=now,
             ))
@@ -527,7 +541,7 @@ class CloudinaryFileService:
             AgencyProfile.removed_at.is_(None), Trip.removed_at.is_(None),
         )
         if lock:
-            query = query.with_for_update()
+            query = query.with_for_update(of=Trip)
         trip = self.db.scalar(query)
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)

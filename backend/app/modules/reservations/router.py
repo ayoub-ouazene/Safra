@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_account_type
@@ -17,11 +17,15 @@ from app.modules.reservations.schemas import (
     CheckinUndoRequest,
     CheckinResultResponse,
     CheckinSummaryResponse,
+    OfflineCheckinOperation,
+    OfflineCheckinResult,
+    OfflineCheckinRoster,
     ReservationWithdrawalRequest,
 )
 from app.modules.reservations.service import ReservationService
 from app.modules.reservations.passes import passes_for_traveler
 from app.modules.reservations.checkin import CheckinService
+from app.modules.reservations.offline_checkin import OfflineCheckinService
 from app.modules.notifications.push_delivery import dispatch_pending_notifications
 
 router = APIRouter(tags=["reservations"])
@@ -163,6 +167,27 @@ def end_checkin(trip_id: UUID, user: User = Depends(require_account_type("agency
 @router.post("/agency/trips/{trip_id}/check-in/scan", response_model=CheckinResultResponse)
 def scan_checkin(trip_id: UUID, data: CheckinScanRequest, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
     return CheckinService(db).scan(user.id, trip_id, data.code)
+
+
+@router.get("/agency/trips/{trip_id}/check-in/offline-roster", response_model=OfflineCheckinRoster)
+def prepare_offline_checkin(
+    trip_id: UUID,
+    response: Response,
+    user: User = Depends(require_account_type("agency_owner")),
+    db: Session = Depends(get_db),
+) -> dict:
+    response.headers["Cache-Control"] = "no-store"
+    return OfflineCheckinService(db).prepare(user.id, trip_id)
+
+
+@router.post("/agency/trips/{trip_id}/check-in/offline-sync", response_model=OfflineCheckinResult)
+def sync_offline_checkin(
+    trip_id: UUID,
+    data: OfflineCheckinOperation,
+    user: User = Depends(require_account_type("agency_owner")),
+    db: Session = Depends(get_db),
+) -> dict:
+    return {"result": OfflineCheckinService(db).synchronize(user.id, trip_id, data)}
 
 
 @router.post("/agency/trips/{trip_id}/check-in/participants/{participant_id}", response_model=CheckinResultResponse)
