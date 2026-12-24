@@ -17,6 +17,7 @@ import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../data/models/trip_models.dart';
 import '../../providers/api_providers.dart';
+import '../../providers/reservation_providers.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../core/network/connectivity_service.dart';
@@ -173,6 +174,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             maxPriceDzd: _maxPrice,
             sortBy: sortBy,
             availableOnly: false,
+            excludeJoined: !widget.guestMode,
             futureOnly: true,
             limit: 20,
             offset: offset,
@@ -279,6 +281,38 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   @override
   Widget build(BuildContext context) {
     ref.watch(connectionStatusProvider);
+    if (!widget.guestMode) {
+      ref.listen(myReservationsProvider, (previous, next) async {
+        final before = previous?.valueOrNull
+            ?.where(
+              (r) =>
+                  r.status == 'confirmed' ||
+                  r.status == 'cancellation_requested',
+            )
+            .map((r) => r.tripId)
+            .toSet();
+        final after = next.valueOrNull
+            ?.where(
+              (r) =>
+                  r.status == 'confirmed' ||
+                  r.status == 'cancellation_requested',
+            )
+            .map((r) => r.tripId)
+            .toSet();
+        if (after != null &&
+            (before == null ||
+                before.length != after.length ||
+                !before.containsAll(after)) &&
+            !_loading) {
+          await ref.read(offlineCacheProvider).invalidateCollections([
+            'public_trips',
+          ], discardSaved: false);
+          if (mounted && !_loading) {
+            _loadTrips(reset: true, keepVisible: true);
+          }
+        }
+      });
+    }
     ref.listen<int>(cacheCollectionRevisionProvider('public_trips'), (_, _) {
       if (!_manualRefresh && !_loading && mounted) {
         _loadTrips(reset: true, keepVisible: true);
@@ -303,6 +337,23 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   }
 
   Widget _tripList() {
+    final joined = widget.guestMode
+        ? const <String>{}
+        : (ref.watch(myReservationsProvider).valueOrNull ?? [])
+              .where(
+                (r) =>
+                    r.status == 'confirmed' ||
+                    r.status == 'cancellation_requested',
+              )
+              .map((r) => r.tripId)
+              .toSet();
+    final visibleItems = _items
+        .where((item) => !joined.contains(item.trip.id))
+        .toList();
+    final visibleTotal = (_total - (_items.length - visibleItems.length)).clamp(
+      0,
+      _total,
+    );
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification.metrics.extentAfter < 300 &&
@@ -472,9 +523,11 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     listenable: ref.read(connectivityServiceProvider),
                     builder: (context, _) => LocalizedText(
                       !ref.read(connectivityServiceProvider).showingSavedData
-                          ? (_total == 1 ? '1 trip' : '$_total trips')
+                          ? (visibleTotal == 1
+                                ? '1 trip'
+                                : '$visibleTotal trips')
                           : context.l10n.integrationSavedTripCount(
-                              _items.length,
+                              visibleItems.length,
                             ),
                       style: SafraTypography.sectionHeading,
                     ),
@@ -540,7 +593,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   ),
                 ],
               )
-            else if (_items.isEmpty)
+            else if (visibleItems.isEmpty)
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32),
@@ -551,7 +604,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 ),
               )
             else ...[
-              ..._items.map(
+              ...visibleItems.map(
                 (result) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: RemoteTripCard(

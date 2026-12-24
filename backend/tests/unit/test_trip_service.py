@@ -247,6 +247,55 @@ def test_agency_can_create_update_and_list_own_drafts(client):
     assert len(listed.json()) == 1
 
 
+def test_explore_excludes_only_travelers_joined_trips_before_pagination(client):
+    headers = agency_token(client)
+    traveler = register_verified(client, "traveler", json={
+        "email": "explorer@example.com", "password": "A-strong-test-password-123!",
+        "first_name": "Test", "last_name": "Explorer", "phone_e164": "0555123457",
+        "date_of_birth": "1998-03-12", "home_wilaya_code": "16",
+    })
+    assert traveler.status_code == 201, traveler.text
+    traveler_headers = {"Authorization": f"Bearer {traveler.json()['access_token']}"}
+    traveler_id = UUID(client.get("/api/v1/me", headers=traveler_headers).json()["user_id"])
+    owner_id = UUID(client.get("/api/v1/me", headers=headers).json()["user_id"])
+    statuses = ["confirmed", "cancellation_requested", "pending_review", "waitlisted", "cancelled_by_traveler"]
+    trip_ids = [UUID(create_trip(client, headers).json()["id"]) for _ in statuses]
+    with app.state.test_session_factory() as db:
+        for trip_id, status in zip(trip_ids, statuses):
+            trip = db.get(Trip, trip_id)
+            trip.status = "published"
+            trip.published_at = datetime.now(timezone.utc)
+            form_id = uuid4()
+            db.add(TripFormVersion(
+                id=form_id, trip_id=trip_id, version_number=1,
+                title="Registration", version_status="draft", is_current=False,
+                created_by_user_id=owner_id,
+            ))
+            db.add(Reservation(
+                id=uuid4(), reference_code=f"EXP-{status}", trip_id=trip_id,
+                booker_user_id=traveler_id, form_version_id=form_id,
+                seat_count=1, status=status,
+                waitlisted_at=datetime.now(timezone.utc) if status == "waitlisted" else None,
+                cancelled_at=datetime.now(timezone.utc) if status == "cancelled_by_traveler" else None,
+            ))
+        db.commit()
+    assert client.get("/api/v1/trips").json()["total"] == 5
+    assert client.get("/api/v1/trips?exclude_joined=true").status_code == 401
+    assert client.get("/api/v1/trips?exclude_joined=true", headers=headers).status_code == 403
+    visible = []
+    for offset in range(3):
+        response = client.get("/api/v1/trips", headers=traveler_headers, params={
+            "exclude_joined": True, "limit": 1, "offset": offset,
+        })
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["total"] == 3
+        assert body["has_more"] == (offset < 2)
+        visible.extend(UUID(item["trip"]["id"]) for item in body["items"])
+    assert set(visible) == set(trip_ids[2:])
+    assert client.get("/api/v1/trips", headers=traveler_headers).json()["total"] == 5
+
+
 def test_schedule_patch_recalculates_and_persists_inclusive_algerian_dates(client):
     headers = agency_token(client)
     schedule = {

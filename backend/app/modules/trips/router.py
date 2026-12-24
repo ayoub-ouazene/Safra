@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from app.core.dependencies import require_account_type
+from app.core.dependencies import get_current_user, require_account_type
 from app.core.errors import AppError
 from app.db.models import User
 from app.db.session import get_db
@@ -23,10 +23,24 @@ from app.modules.trips.schemas import (
 )
 from app.modules.trips.service import TripService
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 router = APIRouter(tags=["trips"])
+
+
+def explore_traveler(
+    exclude_joined: bool = False,
+    credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if not exclude_joined:
+        return None
+    user = get_current_user(credentials, db)
+    if user.account_type != "traveler":
+        raise AppError("FORBIDDEN", "This filter is for travelers.", status_code=403)
+    return user
 
 
 @router.get("/trips", response_model=TripSearchResponse)
@@ -45,6 +59,7 @@ def list_public_trips(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
+    traveler: User | None = Depends(explore_traveler),
 ):
     filters = TripSearchFilters(
         departure_wilaya_code=departure_wilaya_code,
@@ -61,7 +76,7 @@ def list_public_trips(
         limit=limit,
         offset=offset,
     )
-    return TripService(db).list_public_trips(filters)
+    return TripService(db).list_public_trips(filters, traveler_user_id=traveler.id if traveler else None)
 
 
 @router.get("/trips/{trip_id}")

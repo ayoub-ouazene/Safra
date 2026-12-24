@@ -177,7 +177,7 @@ class TripService:
             for trip in trips
         ]
 
-    def list_public_trips(self, filters: TripSearchFilters) -> dict[str, object]:
+    def list_public_trips(self, filters: TripSearchFilters, traveler_user_id: UUID | None = None) -> dict[str, object]:
         confirmed = (
             select(func.coalesce(func.sum(Reservation.seat_count), 0))
             .where(
@@ -194,6 +194,12 @@ class TripService:
                    AgencyProfile.removed_at.is_(None), User.deleted_at.is_(None),
                    User.account_status == "active", Trip.starts_at > datetime.now(timezone.utc))
         )
+        if traveler_user_id is not None:
+            statement = statement.where(~select(Reservation.id).where(
+                Reservation.trip_id == Trip.id,
+                Reservation.booker_user_id == traveler_user_id,
+                Reservation.status.in_(OCCUPIED_SEAT_STATUSES),
+            ).exists())
         if filters.query:
             pattern = f"%{filters.query}%"
             statement = statement.where(or_(

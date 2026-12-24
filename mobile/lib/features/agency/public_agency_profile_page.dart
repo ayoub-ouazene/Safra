@@ -268,7 +268,7 @@ class _PublicAgencyProfilePageState
             ),
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
@@ -282,7 +282,7 @@ class _PublicAgencyProfilePageState
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     CircleAvatar(
-                      radius: 38,
+                      radius: 28,
                       backgroundColor: SafraColors.surface,
                       foregroundImage: agency.logoUrl == null
                           ? null
@@ -322,14 +322,20 @@ class _PublicAgencyProfilePageState
                                 ),
                               ],
                             ),
-                          const SizedBox(height: 7),
-                          SafraStatusBadge(
-                            agency.verificationStatus,
-                            tone: SafraStatusTone.fromStatus(
-                              agency.verificationStatus,
-                            ),
-                          ),
                         ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 100),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SafraStatusBadge(
+                          agency.verificationStatus,
+                          tone: SafraStatusTone.fromStatus(
+                            agency.verificationStatus,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -390,73 +396,64 @@ class _PublicAgencyProfilePageState
                   ],
                 ),
               ],
-              const SizedBox(height: 24),
-              Text(
-                context.l10n.publicAgencyCurrentTrips,
-                style: SafraTypography.sectionHeading,
-              ),
-              const SizedBox(height: 10),
-              if (currentTrips.isEmpty)
-                SafraSurfaceCard(
-                  child: Text(
-                    context.l10n.publicAgencyNoCurrentTrips,
-                    style: SafraTypography.secondary,
+              if (currentTrips.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.publicAgencyCurrentTrips,
+                  style: SafraTypography.sectionHeading,
+                ),
+                const SizedBox(height: 10),
+                for (final trip in currentTrips) ...[
+                  _AgencyTripCard(
+                    trip: trip,
+                    current: true,
+                    onTap: () {
+                      final state = ref.read(sessionGateProvider).state;
+                      final path = switch (state) {
+                        SessionState.agency =>
+                          '/agency/shared-trips/${trip.id}',
+                        SessionState.traveler =>
+                          '/traveler/trip-details?trip_id=${trip.id}',
+                        _ => '/guest/trips/${trip.id}',
+                      };
+                      context.push(path);
+                    },
                   ),
-                ),
-              for (final trip in currentTrips) ...[
-                _AgencyTripCard(
-                  trip: trip,
-                  current: true,
-                  onTap: () {
-                    final state = ref.read(sessionGateProvider).state;
-                    final path = switch (state) {
-                      SessionState.agency => '/agency/shared-trips/${trip.id}',
-                      SessionState.traveler =>
-                        '/traveler/trip-details?trip_id=${trip.id}',
-                      _ => '/guest/trips/${trip.id}',
-                    };
-                    context.push(path);
-                  },
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (hasMoreCurrent)
-                TextButton(
-                  onPressed: _loadingCurrent
-                      ? null
-                      : () => _loadMore(
-                          current: true,
-                          firstPageCount: agency.currentTrips.length,
-                        ),
-                  child: Text(context.l10n.publicAgencyLoadMore),
-                ),
-              const SizedBox(height: 24),
-              Text(
-                context.l10n.publicAgencyPreviousTrips,
-                style: SafraTypography.sectionHeading,
-              ),
-              const SizedBox(height: 10),
-              if (previousTrips.isEmpty)
-                SafraSurfaceCard(
-                  child: Text(
-                    context.l10n.publicAgencyNoPreviousTrips,
-                    style: SafraTypography.secondary,
+                  const SizedBox(height: 12),
+                ],
+                if (hasMoreCurrent)
+                  TextButton(
+                    onPressed: _loadingCurrent
+                        ? null
+                        : () => _loadMore(
+                            current: true,
+                            firstPageCount: agency.currentTrips.length,
+                          ),
+                    child: Text(context.l10n.publicAgencyLoadMore),
                   ),
-                ),
-              for (final trip in previousTrips) ...[
-                _AgencyTripCard(trip: trip, current: false),
-                const SizedBox(height: 12),
               ],
-              if (hasMorePrevious)
-                TextButton(
-                  onPressed: _loadingPrevious
-                      ? null
-                      : () => _loadMore(
-                          current: false,
-                          firstPageCount: agency.previousTrips.length,
-                        ),
-                  child: Text(context.l10n.publicAgencyLoadMore),
+              if (previousTrips.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.publicAgencyPreviousTrips,
+                  style: SafraTypography.sectionHeading,
                 ),
+                const SizedBox(height: 10),
+                for (final trip in previousTrips) ...[
+                  _AgencyTripCard(trip: trip, current: false),
+                  const SizedBox(height: 12),
+                ],
+                if (hasMorePrevious)
+                  TextButton(
+                    onPressed: _loadingPrevious
+                        ? null
+                        : () => _loadMore(
+                            current: false,
+                            firstPageCount: agency.previousTrips.length,
+                          ),
+                    child: Text(context.l10n.publicAgencyLoadMore),
+                  ),
+              ],
             ],
           );
         },
