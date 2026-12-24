@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -37,7 +38,10 @@ class AgencyRepository {
 
   Future<void> submitVerification(List<Map<String, String>> documents) async {
     cache?.guardMutation();
-    await _client.post('/agency/me/verification', data: {'documents': documents});
+    await _client.post(
+      '/agency/me/verification',
+      data: {'documents': documents},
+    );
     await cache?.invalidateCollections(['agency_profile']);
   }
 
@@ -89,10 +93,14 @@ class AgencyRepository {
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<AgencyPublishedTripDetails> fetchPublishedTripDetails(String id) async {
+  Future<AgencyPublishedTripDetails> fetchPublishedTripDetails(
+    String id,
+  ) async {
     cache?.guardMutation();
     final response = await _client.get('/agency/trips/$id/published-details');
-    return AgencyPublishedTripDetails.fromJson(response.data as Map<String, dynamic>);
+    return AgencyPublishedTripDetails.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   Future<AgencyPublishedTripDetails> updatePublishedTripDetails(
@@ -105,7 +113,45 @@ class AgencyRepository {
       '/agency/trips/$id/published-details',
       data: {...changes, 'expected_revision': revision},
     );
+    await _invalidatePublishedDetails();
+    return AgencyPublishedTripDetails.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+  }
+
+  Future<AgencyPublishedTripDetails> updatePublishedTripWithCover(
+    String id,
+    String revision,
+    Map<String, String> changes, {
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+    required String? replaceCoverId,
+    ProgressCallback? onSendProgress,
+  }) async {
+    cache?.guardMutation();
+    final response = await _client.uploadMultipart(
+      '/agency/trips/$id/published-details/cover',
+      data: FormData.fromMap({
+        'changes': jsonEncode({...changes, 'expected_revision': revision}),
+        'image': MultipartFile.fromBytes(
+          bytes,
+          filename: filename,
+          contentType: DioMediaType.parse(mimeType),
+        ),
+        'replace_cover_id': ?replaceCoverId,
+      }),
+      onSendProgress: onSendProgress,
+    );
+    await _invalidatePublishedDetails(discardSaved: changes.isNotEmpty);
+    return AgencyPublishedTripDetails.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> _invalidatePublishedDetails({bool discardSaved = true}) async {
     await cache?.invalidateCollections([
+      'agency_cover',
       'agency_trips',
       'agency_reservations',
       'agency_reservation_detail',
@@ -114,8 +160,7 @@ class AgencyRepository {
       'public_trip_detail',
       'traveler_reservations',
       'traveler_reservation_detail',
-    ]);
-    return AgencyPublishedTripDetails.fromJson(response.data as Map<String, dynamic>);
+    ], discardSaved: discardSaved);
   }
 
   Future<AgencyTrip> publishTrip(String tripId) async {
@@ -410,7 +455,11 @@ class AgencyRepository {
     final response = await _client.uploadMultipart(
       '/files/upload-image',
       data: FormData.fromMap({
-        'image': MultipartFile.fromBytes(bytes, filename: filename),
+        'image': MultipartFile.fromBytes(
+          bytes,
+          filename: filename,
+          contentType: DioMediaType.parse(mimeType),
+        ),
         'purpose': 'trip_image',
         'trip_id': tripId,
         'is_cover': isCover,

@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,162 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fr'),
   ];
+
+  /// No description provided for @checkinOfflineAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline check-in available'**
+  String get checkinOfflineAvailable;
+
+  /// No description provided for @checkinOfflineNotPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not prepared for offline check-in'**
+  String get checkinOfflineNotPrepared;
+
+  /// No description provided for @checkinOfflineExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved roster is no longer usable. Reconnect to refresh it.'**
+  String get checkinOfflineExpired;
+
+  /// No description provided for @checkinOfflineRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster refreshed {date}'**
+  String checkinOfflineRefreshed(String date);
+
+  /// No description provided for @checkinOfflinePrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare offline check-in'**
+  String get checkinOfflinePrepare;
+
+  /// No description provided for @checkinOfflineRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh offline roster'**
+  String get checkinOfflineRefresh;
+
+  /// No description provided for @checkinOfflineRosterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Server-confirmed when saved: {count} of {total}'**
+  String checkinOfflineRosterCount(int count, int total);
+
+  /// No description provided for @checkinOfflineRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on this device · pending sync'**
+  String get checkinOfflineRecorded;
+
+  /// No description provided for @checkinOfflineDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already checked in according to this device'**
+  String get checkinOfflineDuplicate;
+
+  /// No description provided for @checkinOfflineUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to use live check-in or refresh the offline roster.'**
+  String get checkinOfflineUnavailable;
+
+  /// No description provided for @checkinSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync check-ins'**
+  String get checkinSyncNow;
+
+  /// No description provided for @checkinSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending synchronization: {count}'**
+  String checkinSyncPending(int count);
+
+  /// No description provided for @checkinSyncCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully synchronized: {count}'**
+  String checkinSyncCompleted(int count);
+
+  /// No description provided for @checkinSyncConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization conflicts: {count}'**
+  String checkinSyncConflicts(int count);
+
+  /// No description provided for @checkinSyncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization could not finish. Pending check-ins are saved.'**
+  String get checkinSyncRetry;
+
+  /// No description provided for @checkinSyncTripUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is no longer available to this account.'**
+  String get checkinSyncTripUnavailable;
+
+  /// No description provided for @checkinSyncAttendanceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance was reversed on the server after this roster was saved.'**
+  String get checkinSyncAttendanceChanged;
+
+  /// No description provided for @checkinLocalStorageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access offline check-in data on this device.'**
+  String get checkinLocalStorageError;
+
+  /// No description provided for @publishedCoverCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current cover picture'**
+  String get publishedCoverCurrent;
+
+  /// No description provided for @publishedCoverPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement cover preview'**
+  String get publishedCoverPreview;
+
+  /// No description provided for @publishedCoverChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose cover picture'**
+  String get publishedCoverChoose;
+
+  /// No description provided for @publishedCoverDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard replacement'**
+  String get publishedCoverDiscard;
+
+  /// No description provided for @publishedCoverUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading cover picture…'**
+  String get publishedCoverUploading;
+
+  /// No description provided for @publishedCoverInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid JPEG, PNG or WebP image up to 10 MB.'**
+  String get publishedCoverInvalid;
+
+  /// No description provided for @publishedCoverReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the published cover picture.'**
+  String get publishedCoverReview;
+
+  /// No description provided for @publishedCoverUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the cover picture. You can retry with the selected image.'**
+  String get publishedCoverUploadFailed;
 
   /// No description provided for @publishedTripEdit.
   ///

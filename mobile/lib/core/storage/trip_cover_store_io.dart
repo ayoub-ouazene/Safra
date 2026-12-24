@@ -78,25 +78,26 @@ class TripCoverDiskStore implements TripCoverStore {
   });
 
   @override
-  Future<void> write(String key, Uint8List bytes) => _serialized(() async {
-    if (bytes.isEmpty ||
-        bytes.length > _maxBytes ||
-        bytes.length > tripCoverMaxImageBytes) {
-      return;
-    }
-    final root = await (await _open()).create(recursive: true);
-    final file = File('${root.path}/$key.img');
-    if (await file.exists()) return;
-    await _prune(root, reservedBytes: bytes.length, reservedEntries: 1);
-    final staged = File('${root.path}/$key.part');
-    try {
-      await staged.writeAsBytes(bytes, flush: true);
-      await staged.setLastModified(_now());
-      await staged.rename(file.path);
-    } finally {
-      if (await staged.exists()) await staged.delete();
-    }
-  });
+  Future<void> write(String key, Uint8List bytes, {bool replace = false}) =>
+      _serialized(() async {
+        if (bytes.isEmpty ||
+            bytes.length > _maxBytes ||
+            bytes.length > tripCoverMaxImageBytes) {
+          return;
+        }
+        final root = await (await _open()).create(recursive: true);
+        final file = File('${root.path}/$key.img');
+        if (!replace && await file.exists()) return;
+        await _prune(root, reservedBytes: bytes.length, reservedEntries: 1);
+        final staged = File('${root.path}/$key.part');
+        try {
+          await staged.writeAsBytes(bytes, flush: true);
+          await staged.setLastModified(_now());
+          await staged.rename(file.path);
+        } finally {
+          if (await staged.exists()) await staged.delete();
+        }
+      });
 
   Future<void> _prune(
     Directory root, {

@@ -53,90 +53,107 @@ class PublishedTripUpdates:
     def read(self, owner: UUID, trip_id: UUID) -> PublishedTripDetails:
         trip = TripService(self.db).get_owned_trip(owner, trip_id)
         self._require_upcoming(trip, datetime.now(UTC))
-        return self._details(trip, self._checkin_started(trip.id))
+        return self.details(trip, self._checkin_started(trip.id))
 
     def update(
         self, owner: UUID, trip_id: UUID, payload: PublishedTripUpdate
     ) -> tuple[PublishedTripDetails, bool]:
         try:
-            # Booking, cancellation and check-in take this same row lock.
-            # Reservation rows are only read here, so agency decisions that
-            # already hold a reservation lock can safely wait for the trip.
-            trip = TripService(self.db).get_owned_trip(owner, trip_id, for_update=True)
-            now = datetime.now(UTC)
-            self._require_upcoming(trip, now)
-            checkin_started = self._checkin_started(trip.id)
-            changes = {
-                field: value
-                for field, value in payload.model_dump(
-                    exclude_unset=True, exclude={"expected_revision"}
-                ).items()
-                if value
-                != (
-                    _utc(getattr(trip, field))
-                    if field in SCHEDULE
-                    else getattr(trip, field)
-                )
-            }
-            if not changes:
-                return self._details(trip, checkin_started), False
-            if payload.expected_revision != _revision(trip):
-                raise AppError(
-                    "TRIP_REVISION_CONFLICT",
-                    "Reload the trip before editing it again.",
-                    status_code=409,
-                )
-            if checkin_started and changes.keys() - DESCRIPTIVE:
-                raise AppError(
-                    "TRIP_CHECKIN_STARTED",
-                    "The trip schedule and locations are locked after check-in starts.",
-                    status_code=409,
-                )
-
-            if changes.keys() & SCHEDULE:
-                start = changes.get("starts_at", _utc(trip.starts_at))
-                end = changes.get("ends_at", _utc(trip.ends_at))
-                if start <= now:
-                    raise AppError(
-                        "TRIP_DATE_INVALID",
-                        "Departure must be in the future.",
-                        status_code=422,
-                    )
-                try:
-                    duration = trip_duration_days(start, end, None)
-                except ValueError as error:
-                    raise AppError(
-                        "TRIP_DATE_INVALID", str(error), status_code=422
-                    ) from error
-                trip.duration_days = duration
-            for field, value in changes.items():
-                setattr(trip, field, value)
-            trip.updated_at = max(
-                now, _utc(trip.updated_at) + timedelta(microseconds=1)
+            trip, checkin_started, changed, has_notifications = self.apply(
+                owner, trip_id, payload
             )
-            recipients = self._recipients(trip.id)
-            fields = list(changes)
-            changed = ", ".join(FIELD_LABELS[field] for field in fields)
-            for user_id, reservation_id in recipients.items():
-                add_notification(
-                    self.db,
-                    Notification(
-                        recipient_user_id=user_id,
-                        notification_type="trip_updated",
-                        title="Trip updated",
-                        body=f"{trip.title} was updated. Changed details: {changed}. Open Safra for the latest information.",
-                        data_json={"trip_title": trip.title, "changed_fields": fields},
-                        related_trip_id=trip.id,
-                        related_reservation_id=reservation_id,
-                        created_at=now,
-                    ),
-                )
-            result = self._details(trip, checkin_started)
-            self.db.commit()
-            return result, bool(recipients)
+            result = self.details(trip, checkin_started)
+            if changed:
+                self.db.commit()
+            return result, has_notifications
         except Exception:
             self.db.rollback()
             raise
+
+    def apply(
+        self,
+        owner: UUID,
+        trip_id: UUID,
+        payload: PublishedTripUpdate,
+        *,
+        cover_change: bool = False,
+    ) -> tuple[Trip, bool, bool, bool]:
+        """Apply under the trip lock. The caller commits with any media changes."""
+        # Booking, cancellation and check-in take this same row lock.
+        trip = TripService(self.db).get_owned_trip(owner, trip_id, for_update=True)
+        now = datetime.now(UTC)
+        self._require_upcoming(trip, now)
+        checkin_started = self._checkin_started(trip.id)
+        changes = {
+            field: value
+            for field, value in payload.model_dump(
+                exclude_unset=True, exclude={"expected_revision"}
+            ).items()
+            if value
+            != (
+                _utc(getattr(trip, field))
+                if field in SCHEDULE
+                else getattr(trip, field)
+            )
+        }
+        if not changes and not cover_change:
+            return trip, checkin_started, False, False
+        if payload.expected_revision != _revision(trip):
+            raise AppError(
+                "TRIP_REVISION_CONFLICT",
+                "Reload the trip before editing it again.",
+                status_code=409,
+            )
+        if checkin_started and changes.keys() - DESCRIPTIVE:
+            raise AppError(
+                "TRIP_CHECKIN_STARTED",
+                "The trip schedule and locations are locked after check-in starts.",
+                status_code=409,
+            )
+
+        if changes.keys() & SCHEDULE:
+            start = changes.get("starts_at", _utc(trip.starts_at))
+            end = changes.get("ends_at", _utc(trip.ends_at))
+            if start <= now:
+                raise AppError(
+                    "TRIP_DATE_INVALID",
+                    "Departure must be in the future.",
+                    status_code=422,
+                )
+            try:
+                duration = trip_duration_days(start, end, None)
+            except ValueError as error:
+                raise AppError(
+                    "TRIP_DATE_INVALID", str(error), status_code=422
+                ) from error
+            trip.duration_days = duration
+        for field, value in changes.items():
+            setattr(trip, field, value)
+        self.bump_revision(trip, now)
+        if not changes:
+            return trip, checkin_started, True, False
+        recipients = self._recipients(trip.id)
+        fields = list(changes)
+        changed = ", ".join(FIELD_LABELS[field] for field in fields)
+        for user_id, reservation_id in recipients.items():
+            add_notification(
+                self.db,
+                Notification(
+                    recipient_user_id=user_id,
+                    notification_type="trip_updated",
+                    title="Trip updated",
+                    body=f"{trip.title} was updated. Changed details: {changed}. Open Safra for the latest information.",
+                    data_json={"trip_title": trip.title, "changed_fields": fields},
+                    related_trip_id=trip.id,
+                    related_reservation_id=reservation_id,
+                    created_at=now,
+                ),
+            )
+        return trip, checkin_started, True, bool(recipients)
+
+    @staticmethod
+    def bump_revision(trip: Trip, now: datetime) -> None:
+        trip.updated_at = max(now, _utc(trip.updated_at) + timedelta(microseconds=1))
 
     def _checkin_started(self, trip_id: UUID) -> bool:
         return self.db.get(TripCheckinSession, trip_id) is not None
@@ -150,12 +167,12 @@ class PublishedTripUpdates:
                 status_code=409,
             )
 
-    @staticmethod
-    def _details(trip: Trip, checkin_started: bool) -> PublishedTripDetails:
+    def details(self, trip: Trip, checkin_started: bool) -> PublishedTripDetails:
         return PublishedTripDetails(
             trip=trip,
             revision=_revision(trip),
             operations_locked=checkin_started,
+            cover=TripService(self.db).cover(trip.id),
         )
 
     def _recipients(self, trip_id: UUID) -> dict[UUID, UUID | None]:

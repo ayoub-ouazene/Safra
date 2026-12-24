@@ -10,6 +10,106 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get checkinOfflineAvailable => 'Pointage hors ligne disponible';
+
+  @override
+  String get checkinOfflineNotPrepared => 'Pointage hors ligne non préparé';
+
+  @override
+  String get checkinOfflineExpired =>
+      'La liste enregistrée est périmée. Reconnectez-vous pour l’actualiser.';
+
+  @override
+  String checkinOfflineRefreshed(String date) {
+    return 'Liste actualisée le $date';
+  }
+
+  @override
+  String get checkinOfflinePrepare => 'Préparer le pointage hors ligne';
+
+  @override
+  String get checkinOfflineRefresh => 'Actualiser la liste hors ligne';
+
+  @override
+  String checkinOfflineRosterCount(int count, int total) {
+    return 'Confirmés par le serveur lors de l’enregistrement : $count sur $total';
+  }
+
+  @override
+  String get checkinOfflineRecorded =>
+      'Enregistré sur cet appareil · synchronisation en attente';
+
+  @override
+  String get checkinOfflineDuplicate => 'Déjà pointé selon cet appareil';
+
+  @override
+  String get checkinOfflineUnavailable =>
+      'Connectez-vous pour pointer en direct ou actualiser la liste hors ligne.';
+
+  @override
+  String get checkinSyncNow => 'Synchroniser le pointage';
+
+  @override
+  String checkinSyncPending(int count) {
+    return 'En attente de synchronisation : $count';
+  }
+
+  @override
+  String checkinSyncCompleted(int count) {
+    return 'Synchronisations réussies : $count';
+  }
+
+  @override
+  String checkinSyncConflicts(int count) {
+    return 'Conflits de synchronisation : $count';
+  }
+
+  @override
+  String get checkinSyncRetry =>
+      'La synchronisation a échoué. Les pointages en attente sont conservés.';
+
+  @override
+  String get checkinSyncTripUnavailable =>
+      'Ce voyage n’est plus accessible à ce compte.';
+
+  @override
+  String get checkinSyncAttendanceChanged =>
+      'Le pointage a été annulé sur le serveur après l’enregistrement de cette liste.';
+
+  @override
+  String get checkinLocalStorageError =>
+      'Impossible d’accéder aux données de pointage hors ligne sur cet appareil.';
+
+  @override
+  String get publishedCoverCurrent => 'Photo de couverture actuelle';
+
+  @override
+  String get publishedCoverPreview =>
+      'Aperçu de la nouvelle photo de couverture';
+
+  @override
+  String get publishedCoverChoose => 'Choisir une photo de couverture';
+
+  @override
+  String get publishedCoverDiscard => 'Annuler le remplacement';
+
+  @override
+  String get publishedCoverUploading =>
+      'Téléversement de la photo de couverture…';
+
+  @override
+  String get publishedCoverInvalid =>
+      'Choisissez une image JPEG, PNG ou WebP valide de 10 Mo maximum.';
+
+  @override
+  String get publishedCoverReview =>
+      'Remplacer la photo de couverture publiée.';
+
+  @override
+  String get publishedCoverUploadFailed =>
+      'Impossible d’enregistrer la photo de couverture. Vous pouvez réessayer avec l’image sélectionnée.';
+
+  @override
   String get publishedTripEdit => 'Modifier les détails du voyage';
 
   @override

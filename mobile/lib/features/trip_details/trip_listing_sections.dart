@@ -24,6 +24,7 @@ List<Widget> tripListingSections(
     child: ClipRRect(
       borderRadius: SafraShapes.cardRadius,
       child: _TripListingCover(
+        tripId: trip.id,
         url: trip.media.where((item) => item.isCover).firstOrNull?.url,
         cachePublicCover: cachePublicCover,
       ),
@@ -107,8 +108,13 @@ List<Widget> tripBookingSummary(BuildContext context, Trip trip) => [
 ];
 
 class _TripListingCover extends StatelessWidget {
-  const _TripListingCover({required this.url, required this.cachePublicCover});
+  const _TripListingCover({
+    required this.tripId,
+    required this.url,
+    required this.cachePublicCover,
+  });
 
+  final String tripId;
   final String? url;
   final bool cachePublicCover;
 
@@ -117,6 +123,7 @@ class _TripListingCover extends StatelessWidget {
     const placeholder = _TripImagePlaceholder();
     if (cachePublicCover) {
       return PublicTripCover(
+        tripId: tripId,
         url: url,
         placeholder: placeholder,
         height: 220,

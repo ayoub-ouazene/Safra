@@ -88,6 +88,7 @@ class TripAppLinks {
         case SessionState.guest:
           _router.go('/auth-method?mode=signin');
         case SessionState.checking:
+        case SessionState.agencyCheckin:
         case SessionState.unavailable:
           _pending = id;
       }

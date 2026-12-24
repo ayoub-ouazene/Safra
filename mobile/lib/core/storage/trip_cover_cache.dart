@@ -66,13 +66,62 @@ class TripCoverCache {
   final TripCoverStore? _store;
   final int _maxImageBytes;
   final _pending = <String, (CancelToken, Future<Uint8List?>)>{};
+  final _tripLoads = <String, Object>{};
+  static final _coverKeyPattern = RegExp(r'^[0-9a-f]{64}$');
+
+  String _key(String value) => sha256.convert(utf8.encode(value)).toString();
+
+  Future<Uint8List?> previous(String tripId) async {
+    try {
+      final marker = await _store?.read(
+        _key('trip:$tripId'),
+        validate: (bytes) => Future.value(
+          bytes.length == 64 &&
+              _coverKeyPattern.hasMatch(String.fromCharCodes(bytes)),
+        ),
+      );
+      if (marker != null) return await _read(String.fromCharCodes(marker));
+    } catch (_) {
+      // The URL-based cache still works if the trip marker is unavailable.
+    }
+    return null;
+  }
 
   Future<Uint8List?> load(
     Uri uri, {
     required bool Function() canDownload,
+    String? tripId,
   }) async {
     if (publicTripCoverUri(uri.toString()) == null) return null;
-    final key = sha256.convert(utf8.encode(uri.toString())).toString();
+    final key = _key(uri.toString());
+    if (tripId == null) return _loadUrl(key, uri, canDownload);
+    final request = Object();
+    _tripLoads[tripId] = request;
+    try {
+      final bytes = await _loadUrl(key, uri, canDownload);
+      if (bytes == null) return await previous(tripId);
+      if (await _read(key) != null && _tripLoads[tripId] == request) {
+        try {
+          await _store?.write(
+            _key('trip:$tripId'),
+            Uint8List.fromList(key.codeUnits),
+            replace: true,
+          );
+        } catch (_) {
+          // A failed marker update leaves the preceding fallback available.
+        }
+      }
+      return bytes;
+    } finally {
+      if (_tripLoads[tripId] == request) _tripLoads.remove(tripId);
+    }
+  }
+
+  Future<Uint8List?> _loadUrl(
+    String key,
+    Uri uri,
+    bool Function() canDownload,
+  ) async {
     if (!canDownload()) return _read(key);
 
     final pending = _pending[key];

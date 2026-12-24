@@ -1,6 +1,6 @@
 import re
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -139,6 +139,33 @@ class ReservationPassesResponse(BaseModel):
 
 class CheckinScanRequest(BaseModel):
     code: str = Field(min_length=1, max_length=200)
+
+
+class OfflineCheckinTicket(BaseModel):
+    fingerprint: str
+    checked_in: bool
+
+
+class OfflineCheckinRoster(BaseModel):
+    trip_title: str
+    snapshot: str
+    prepared_at: datetime
+    expires_at: datetime
+    tickets: list[OfflineCheckinTicket]
+
+
+class OfflineCheckinOperation(BaseModel):
+    operation_id: UUID
+    pass_id: UUID
+    snapshot: str = Field(min_length=1, max_length=1024)
+    proof: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class OfflineCheckinResult(BaseModel):
+    result: Literal[
+        "checked_in", "already_checked_in", "invalid_snapshot", "session_closed",
+        "ticket_inactive", "attendance_changed",
+    ]
 
 
 class CheckinUndoRequest(BaseModel):

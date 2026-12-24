@@ -1,4 +1,4 @@
-"""Agency-owned, online trip attendance. QR values are never persisted."""
+"""Agency-owned trip attendance. QR values are never persisted."""
 
 from datetime import datetime, timezone
 from uuid import UUID
@@ -52,7 +52,7 @@ class CheckinService:
         return "ended" if session.ended_at is not None else "open"
 
     def _event(self, trip_id: UUID, actor_id: UUID, action: str, participant_id: UUID | None = None, reason: str | None = None) -> None:
-        self.db.add(CheckinEvent(trip_id=trip_id, actor_user_id=actor_id, action=action, participant_id=participant_id, reason=reason))
+        self.db.add(CheckinEvent(trip_id=trip_id, actor_user_id=actor_id, action=action, participant_id=participant_id, reason=reason, created_at=datetime.now(timezone.utc)))
 
     def start(self, owner_id: UUID, trip_id: UUID) -> dict:
         trip = self._owned_trip(owner_id, trip_id, lock=True)
@@ -108,9 +108,14 @@ class CheckinService:
 
     def _mark(self, owner_id: UUID, trip_id: UUID, participant_id: UUID, method: str) -> dict:
         person, reservation = self._participant(trip_id, participant_id)
+        result, row = self._record(owner_id, trip_id, participant_id, method)
+        self.db.commit()
+        return self._result(result, person, reservation, row)
+
+    def _record(self, owner_id: UUID, trip_id: UUID, participant_id: UUID, method: str) -> tuple[str, ParticipantCheckin]:
         row = self.db.get(ParticipantCheckin, participant_id)
         if row is not None and row.checked_in_at is not None:
-            return self._result("already_checked_in", person, reservation, row)
+            return "already_checked_in", row
         now = datetime.now(timezone.utc)
         if row is None:
             row = ParticipantCheckin(participant_id=participant_id, trip_id=trip_id)
@@ -119,8 +124,7 @@ class CheckinService:
         row.checked_in_by_user_id = owner_id
         row.method = method
         self._event(trip_id, owner_id, "checked_in", participant_id)
-        self.db.commit()
-        return self._result("checked_in", person, reservation, row)
+        return "checked_in", row
 
     @staticmethod
     def _result(result: str, person: ReservationParticipant, reservation: Reservation, row: ParticipantCheckin) -> dict:

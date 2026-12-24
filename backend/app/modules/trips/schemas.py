@@ -175,10 +175,20 @@ class PublishedTripUpdate(BaseModel):
         return self
 
 
+class TripCover(BaseModel):
+    file_id: UUID
+    url: str
+
+
+class AgencyTripResponse(TripResponse):
+    cover_image_url: str | None = None
+
+
 class PublishedTripDetails(BaseModel):
     trip: TripResponse
     revision: str
     operations_locked: bool
+    cover: TripCover | None = None
 
 
 class TripSearchResult(BaseModel):
@@ -198,11 +208,6 @@ class TripSearchResponse(BaseModel):
     min_price_dzd: Decimal | None
     max_price_dzd: Decimal | None
     has_more: bool
-
-
-class TripCover(BaseModel):
-    file_id: UUID
-    url: str
 
 
 class TripSearchFilters(BaseModel):

@@ -1,18 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../core/network/api_client_provider.dart';
+import '../../../app/session_gate.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/connectivity_service.dart';
 import '../../../core/theme/safra_colors.dart';
 import '../../../core/widgets/safra_page_header.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/formatters.dart';
 import 'checkin_repository.dart';
+import 'offline_checkin.dart';
 
-final checkinRepositoryProvider = Provider<CheckinRepository>(
-  (ref) => CheckinRepository(ref.watch(apiClientProvider)),
-);
+export 'offline_checkin.dart' show checkinRepositoryProvider;
 
 class AgencyCheckinPage extends ConsumerStatefulWidget {
   const AgencyCheckinPage({required this.tripId, super.key});
@@ -25,12 +28,19 @@ class AgencyCheckinPage extends ConsumerStatefulWidget {
 class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
   final _search = TextEditingController();
   CheckinSummary? _summary;
+  String? _summaryOwner;
   String? _error;
   String? _attendance;
   int _offset = 0;
   bool _loading = true;
   bool _busy = false;
   int _loadVersion = 0;
+  Timer? _expiration;
+
+  bool get _restricted =>
+      ref.read(sessionGateProvider).state == SessionState.agencyCheckin;
+  bool get _offline =>
+      _restricted || ref.read(connectivityServiceProvider).showingSavedData;
 
   @override
   void initState() {
@@ -40,12 +50,24 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
 
   @override
   void dispose() {
+    _expiration?.cancel();
     _search.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final version = ++_loadVersion;
+    final owner = ref.read(sessionGateProvider).userId;
+    if (_offline) {
+      ref.invalidate(offlineCheckinStatusProvider(widget.tripId));
+      setState(() {
+        _summary = null;
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -59,11 +81,22 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
             attendance: _attendance,
             offset: _offset,
           );
-      if (mounted && version == _loadVersion) {
-        setState(() => _summary = summary);
+      if (mounted &&
+          version == _loadVersion &&
+          owner == ref.read(sessionGateProvider).userId) {
+        setState(() {
+          _summary = summary;
+          _summaryOwner = owner;
+        });
+        if (summary.state != 'open') await _invalidateRoster();
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted && version == _loadVersion) {
+        if (error is ApiException && error.statusCode == 404) {
+          setState(() => _summary = null);
+          await _invalidateRoster();
+        }
+        if (!mounted || version != _loadVersion) return;
         setState(() => _error = context.l10n.checkinLoadFailed);
       }
     } finally {
@@ -71,11 +104,36 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
     }
   }
 
-  Future<void> _action(Future<void> Function() call) async {
-    if (_busy) return;
+  Future<void> _invalidateRoster() async {
+    final service = ref.read(offlineCheckinProvider);
+    try {
+      if ((await service.status(widget.tripId)).expiresAt != null) {
+        await service.invalidateRoster(widget.tripId);
+      }
+    } catch (_) {
+      // Storage errors are displayed separately from live check-in.
+    }
+  }
+
+  Future<void> _action(
+    Future<void> Function() call, {
+    bool refreshRoster = false,
+  }) async {
+    if (_busy || _offline) return;
     setState(() => _busy = true);
     try {
       await call();
+      if (mounted && refreshRoster) {
+        final service = ref.read(offlineCheckinProvider);
+        try {
+          if ((await service.status(widget.tripId)).expiresAt != null) {
+            await service.invalidateRoster(widget.tripId);
+            await service.prepare(widget.tripId);
+          }
+        } catch (_) {
+          // Attendance was confirmed online. The offline panel shows readiness.
+        }
+      }
       await _load();
     } catch (error) {
       if (mounted) {
@@ -97,14 +155,59 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
 
   Future<void> _openScanner() async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => _TicketScannerPage(
-          tripId: widget.tripId,
-          repository: ref.read(checkinRepositoryProvider),
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => _TicketScannerPage(scan: _scan)),
     );
     if (mounted) _load();
+  }
+
+  Future<void> _prepare() =>
+      _action(() => ref.read(offlineCheckinProvider).prepare(widget.tripId));
+
+  Future<void> _synchronize() async {
+    final service = ref.read(offlineCheckinProvider);
+    try {
+      await service.synchronize();
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.checkinSyncRetry)));
+      }
+    }
+  }
+
+  Future<CheckinResult> _scan(String code) async {
+    if (!mounted) return const CheckinResult('unavailable', '');
+    if (!_offline) {
+      try {
+        final live = await ref
+            .read(checkinRepositoryProvider)
+            .scan(widget.tripId, code);
+        if (mounted) {
+          try {
+            await ref
+                .read(offlineCheckinProvider)
+                .confirmLiveScan(widget.tripId, code);
+          } catch (_) {
+            // The live scan succeeded independently of local storage.
+          }
+        }
+        return live;
+      } on ApiException catch (error) {
+        if (!mounted || (error.statusCode != null && error.statusCode! < 500)) {
+          rethrow;
+        }
+      }
+    }
+    try {
+      final result = await ref
+          .read(offlineCheckinProvider)
+          .scan(widget.tripId, code);
+      return CheckinResult(result.name, '');
+    } catch (_) {
+      return const CheckinResult('local_error', '');
+    }
   }
 
   Future<bool> _confirm(String title) async =>
@@ -129,14 +232,52 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final s = _summary;
+    ref.listen(connectionStatusProvider, (previous, next) {
+      const disconnected = {
+        SafraConnection.offline,
+        SafraConnection.backendUnavailable,
+      };
+      if (disconnected.contains(previous) != disconnected.contains(next)) {
+        unawaited(Future<void>.microtask(_load));
+      }
+    });
+    final statusProvider = offlineCheckinStatusProvider(widget.tripId);
+    ref.listen(statusProvider, (previous, next) {
+      if (next.valueOrNull case final status?) {
+        _expiration?.cancel();
+        final remaining = status.expiresAt?.difference(DateTime.now());
+        if (remaining != null && remaining > Duration.zero) {
+          _expiration = Timer(remaining, () {
+            if (mounted) setState(() {});
+          });
+        }
+        final prior = previous?.valueOrNull;
+        if (!_offline &&
+            (status.synchronized > (prior?.synchronized ?? 0) ||
+                (prior?.owner != null && prior?.owner != status.owner))) {
+          unawaited(Future<void>.microtask(_load));
+        }
+      }
+    });
+    final offlineState = ref.watch(statusProvider);
+    final owner = ref.read(sessionGateProvider).userId;
+    final saved = offlineState.valueOrNull;
+    final cached = saved?.owner == owner ? saved : null;
+    final offline = _offline;
+    final s = offline || _summaryOwner != owner ? null : _summary;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SafraPageHeader(title: l.checkinTitle, showBack: true),
+              child: SafraPageHeader(
+                title: l.checkinTitle,
+                showBack: true,
+                onBack: _restricted
+                    ? () => context.go('/agency/offline-check-in')
+                    : null,
+              ),
             ),
             Expanded(
               child: RefreshIndicator(
@@ -144,6 +285,22 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
                   children: [
+                    if (offline && cached?.title != null)
+                      Text(
+                        cached!.title!,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    if (cached?.preparedAt != null ||
+                        offline ||
+                        s?.state == 'open')
+                      _offlinePanel(cached, offline, s?.state == 'open'),
+                    if (offlineState.hasError) Text(l.checkinLocalStorageError),
+                    if (offline && cached?.usableAt(DateTime.now()) == true)
+                      FilledButton.icon(
+                        onPressed: _openScanner,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: Text(l.checkinScan),
+                      ),
                     if (_loading && s == null)
                       const Center(
                         child: Padding(
@@ -196,7 +353,7 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
                         ),
                         const SizedBox(height: 6),
                         TextButton.icon(
-                          onPressed: _busy
+                          onPressed: _busy || (cached?.pending ?? 0) > 0
                               ? null
                               : () async {
                                   if (await _confirm(l.checkinEndConfirm)) {
@@ -293,6 +450,94 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _offlinePanel(OfflineCheckinStatus? status, bool offline, bool open) {
+    final l = context.l10n;
+    final prepared = status?.preparedAt;
+    final usable = status?.usableAt(DateTime.now()) == true;
+    final pending = status?.pending ?? 0;
+    final conflicts = status?.conflicts ?? const <(DateTime, String)>[];
+    final service = ref.read(offlineCheckinProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              usable
+                  ? l.checkinOfflineAvailable
+                  : prepared == null
+                  ? l.checkinOfflineNotPrepared
+                  : l.checkinOfflineExpired,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (prepared != null)
+              Text(
+                l.checkinOfflineRefreshed(localizedDateTime(context, prepared)),
+              ),
+            if (offline && usable)
+              Text(
+                l.checkinOfflineRosterCount(
+                  status!.serverConfirmed,
+                  status.tickets,
+                ),
+              ),
+            if (pending > 0) Text(l.checkinSyncPending(pending)),
+            if ((status?.synchronized ?? 0) > 0)
+              Text(l.checkinSyncCompleted(status!.synchronized)),
+            if (conflicts.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(l.checkinSyncConflicts(conflicts.length)),
+                children: [
+                  for (final (recordedAt, reason) in conflicts)
+                    ListTile(
+                      dense: true,
+                      title: Text(switch (reason) {
+                        'session_closed' => l.checkinClosed,
+                        'attendance_changed' => l.checkinSyncAttendanceChanged,
+                        'ticket_inactive' => l.checkinInvalid,
+                        'invalid_snapshot' => l.checkinOfflineExpired,
+                        'trip_unavailable' => l.checkinSyncTripUnavailable,
+                        _ => l.checkinActionFailed,
+                      }),
+                      subtitle: Text(localizedDateTime(context, recordedAt)),
+                    ),
+                ],
+              ),
+            if ((!offline && open) ||
+                (pending > 0 &&
+                    !_restricted &&
+                    ref.read(connectivityServiceProvider).canUseBackend))
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (!offline && open)
+                    TextButton.icon(
+                      onPressed: _busy || pending > 0 || service.synchronizing
+                          ? null
+                          : _prepare,
+                      icon: const Icon(Icons.download_for_offline_outlined),
+                      label: Text(
+                        usable
+                            ? l.checkinOfflineRefresh
+                            : l.checkinOfflinePrepare,
+                      ),
+                    ),
+                  if (pending > 0)
+                    TextButton.icon(
+                      onPressed: service.synchronizing ? null : _synchronize,
+                      icon: const Icon(Icons.sync),
+                      label: Text(l.checkinSyncNow),
+                    ),
+                ],
+              ),
           ],
         ),
       ),
@@ -400,7 +645,7 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
                           } else {
                             await repo.mark(widget.tripId, person.id);
                           }
-                        });
+                        }, refreshRoster: true);
                       },
                 icon: Icon(
                   present ? Icons.undo : Icons.person_add_alt_1_outlined,
@@ -498,9 +743,8 @@ class _Overview extends StatelessWidget {
 }
 
 class _TicketScannerPage extends StatefulWidget {
-  const _TicketScannerPage({required this.tripId, required this.repository});
-  final String tripId;
-  final CheckinRepository repository;
+  const _TicketScannerPage({required this.scan});
+  final Future<CheckinResult> Function(String code) scan;
   @override
   State<_TicketScannerPage> createState() => _TicketScannerPageState();
 }
@@ -530,15 +774,24 @@ class _TicketScannerPageState extends State<_TicketScannerPage> {
     });
     try {
       await _camera.stop();
-      final result = await widget.repository.scan(widget.tripId, code);
+      final result = await widget.scan(code);
       if (!mounted) return;
       setState(() {
-        _resultColor = result.result == 'checked_in'
-            ? SafraColors.primary
-            : SafraColors.noticeText;
-        _message = result.result == 'checked_in'
-            ? context.l10n.checkinScanSuccess(result.name)
-            : context.l10n.checkinAlreadyPresent(result.name);
+        final l = context.l10n;
+        _resultColor = switch (result.result) {
+          'checked_in' || 'recorded' => SafraColors.primary,
+          'invalid' || 'unavailable' || 'local_error' => Colors.red.shade700,
+          _ => SafraColors.noticeText,
+        };
+        _message = switch (result.result) {
+          'checked_in' => l.checkinScanSuccess(result.name),
+          'recorded' => l.checkinOfflineRecorded,
+          'duplicate' => l.checkinOfflineDuplicate,
+          'invalid' => l.checkinInvalid,
+          'unavailable' => l.checkinOfflineUnavailable,
+          'local_error' => l.checkinLocalStorageError,
+          _ => l.checkinAlreadyPresent(result.name),
+        };
       });
     } catch (error) {
       if (!mounted) return;
@@ -678,6 +931,42 @@ class _TicketScannerPageState extends State<_TicketScannerPage> {
                 ],
               ),
       ),
+    );
+  }
+}
+
+class OfflineCheckinTripsPage extends ConsumerWidget {
+  const OfflineCheckinTripsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final gate = ref.watch(sessionGateProvider);
+    final saved = ref.watch(offlineCheckinTripsProvider);
+    final trips = saved.valueOrNull?.entries.where(
+      (trip) =>
+          trip.value.owner == gate.userId &&
+          trip.value.usableAt(DateTime.now()),
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.checkinOfflineAvailable)),
+      body: saved.isLoading && trips == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                if (saved.hasError) Text(l.checkinLocalStorageError),
+                if (trips != null)
+                  for (final trip in trips)
+                    ListTile(
+                      leading: const Icon(Icons.qr_code_scanner),
+                      title: Text(trip.value.title ?? l.checkinTitle),
+                      onTap: () =>
+                          context.push('/agency/trips/${trip.key}/check-in'),
+                    ),
+                OutlinedButton(onPressed: gate.check, child: Text(l.uiRetry)),
+              ],
+            ),
     );
   }
 }

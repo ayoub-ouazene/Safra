@@ -111,6 +111,7 @@ class AgencyTrip {
     this.scheduleDescription,
     this.requirementsDescription,
     this.publishedAt,
+    this.coverImageUrl,
   });
 
   factory AgencyTrip.fromJson(Map<String, dynamic> json) => AgencyTrip(
@@ -140,6 +141,7 @@ class AgencyTrip {
     publishedAt: json['published_at'] == null
         ? null
         : DateTime.parse(json['published_at'] as String),
+    coverImageUrl: json['cover_image_url'] as String?,
   );
 
   final String id;
@@ -165,25 +167,33 @@ class AgencyTrip {
   final String? scheduleDescription;
   final String? requirementsDescription;
   final DateTime? publishedAt;
+  final String? coverImageUrl;
 }
 
 class AgencyPublishedTripDetails {
   const AgencyPublishedTripDetails(
     this.trip,
     this.revision,
-    this.operationsLocked,
-  );
+    this.operationsLocked, [
+    this.cover,
+  ]);
 
   factory AgencyPublishedTripDetails.fromJson(Map<String, dynamic> json) =>
       AgencyPublishedTripDetails(
         AgencyTrip.fromJson(json['trip'] as Map<String, dynamic>),
         json['revision'] as String,
         json['operations_locked'] as bool,
+        switch (json['cover']) {
+          {'file_id': final String id, 'url': final String url} =>
+            AgencyTripCover(id, url),
+          _ => null,
+        },
       );
 
   final AgencyTrip trip;
   final String revision;
   final bool operationsLocked;
+  final AgencyTripCover? cover;
 }
 
 class AgencyReservation {

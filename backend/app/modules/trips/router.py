@@ -4,11 +4,14 @@ from typing import Annotated
 from uuid import UUID
 
 from app.core.dependencies import require_account_type
+from app.core.errors import AppError
 from app.db.models import User
 from app.db.session import get_db
+from app.modules.files.service import CloudinaryFileService
 from app.modules.notifications.push_delivery import dispatch_pending_notifications
 from app.modules.trips.published_updates import PublishedTripUpdates
 from app.modules.trips.schemas import (
+    AgencyTripResponse,
     PublishedTripDetails,
     PublishedTripUpdate,
     TripCover,
@@ -19,7 +22,8 @@ from app.modules.trips.schemas import (
     TripUpdate,
 )
 from app.modules.trips.service import TripService
-from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 router = APIRouter(tags=["trips"])
@@ -65,7 +69,7 @@ def get_public_trip(trip_id: UUID, db: Session = Depends(get_db)):
     return TripService(db).public_trip_detail(trip_id)
 
 
-@router.get("/agency/trips", response_model=list[TripResponse])
+@router.get("/agency/trips", response_model=list[AgencyTripResponse])
 def list_agency_trips(user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
     return TripService(db).list_agency_trips(user.id)
 
@@ -106,6 +110,41 @@ def update_published_details(
     if has_notifications:
         background_tasks.add_task(dispatch_pending_notifications)
     return result
+
+
+@router.post("/agency/trips/{trip_id}/published-details/cover", response_model=PublishedTripDetails)
+async def update_published_details_with_cover(
+    trip_id: UUID,
+    background_tasks: BackgroundTasks,
+    changes: Annotated[str, Form(max_length=100_000)],
+    image: Annotated[UploadFile, File()],
+    user: Annotated[User, Depends(require_account_type("agency_owner"))],
+    db: Annotated[Session, Depends(get_db)],
+    replace_cover_id: Annotated[UUID | None, Form()] = None,
+):
+    try:
+        payload = PublishedTripUpdate.model_validate_json(changes)
+    except ValidationError as error:
+        raise AppError("TRIP_INVALID_DETAILS", "The trip details are invalid.", status_code=422) from error
+
+    updates = PublishedTripUpdates(db)
+    try:
+        trip, locked, _, notify = updates.apply(user.id, trip_id, payload, cover_change=True)
+        await CloudinaryFileService(db).upload_image(
+            user,
+            image,
+            purpose="trip_image",
+            trip_id=trip_id,
+            is_cover=True,
+            replace_cover_id=replace_cover_id,
+            published_details=True,
+        )
+    except Exception:
+        db.rollback()
+        raise
+    if notify:
+        background_tasks.add_task(dispatch_pending_notifications)
+    return updates.details(trip, locked)
 
 
 @router.post("/agency/trips/{trip_id}/cancel", response_model=TripResponse)

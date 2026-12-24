@@ -7,6 +7,7 @@ import '../../../core/theme/safra_shapes.dart';
 import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_status_badge.dart';
+import '../../../core/widgets/public_trip_cover.dart';
 import '../agency_models.dart';
 import '../../../l10n/translation_lookup.dart';
 import '../../../l10n/formatters.dart';
@@ -74,6 +75,20 @@ class AgencyTripCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (trip.status == 'published' && trip.coverImageUrl != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SafraSpacing.sm),
+                  child: ClipRRect(
+                    borderRadius: SafraShapes.cardRadius,
+                    child: PublicTripCover(
+                      tripId: trip.id,
+                      url: trip.coverImageUrl,
+                      height: 108,
+                      width: double.infinity,
+                      placeholder: const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               Row(
                 children: [
                   Expanded(

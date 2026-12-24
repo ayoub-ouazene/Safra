@@ -18,6 +18,7 @@ import '../features/auth/pending_registration_controller.dart';
 import '../features/auth/password_recovery_app_links.dart';
 import '../features/trip_details/trip_app_links.dart';
 import '../features/agency/billing/billing_app_links.dart';
+import '../features/agency/checkin/offline_checkin.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
@@ -66,6 +67,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   int _seenRefreshRequests = 0;
   String? _lastUser;
   bool _syncRunning = false;
+  bool _checkinOnline = false;
   bool _splashComplete = false;
 
   @override
@@ -80,6 +82,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       _lastUser = _gate!.userId;
       _connection!.addListener(_connectionChanged);
       _gate!.addListener(_sessionChanged);
+      _connectionChanged();
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         _recoveryAppLinks = PasswordRecoveryAppLinks(
           ref.read(appRouterProvider),
@@ -95,13 +98,27 @@ class _SafraAppState extends ConsumerState<SafraApp> {
 
   void _connectionChanged() {
     final connection = _connection;
-    if (connection == null ||
-        connection.refreshRequests <= _seenRefreshRequests) {
+    if (connection == null) return;
+    final online =
+        connection.status == SafraConnection.online ||
+        connection.status == SafraConnection.syncing;
+    if (online && !_checkinOnline) unawaited(_synchronizeCheckin());
+    _checkinOnline = online;
+    if (connection.refreshRequests <= _seenRefreshRequests) {
       return;
     }
     _seenRefreshRequests = connection.refreshRequests;
     if (_syncRunning) return;
     unawaited(_synchronizeAfterRestore());
+  }
+
+  Future<void> _synchronizeCheckin() async {
+    if (!mounted || _gate?.state != SessionState.agency) return;
+    try {
+      await ref.read(offlineCheckinProvider).synchronize();
+    } catch (_) {
+      // The check-in page can retry operations still in the outbox.
+    }
   }
 
   Future<void> _synchronizeAfterRestore() async {
@@ -114,6 +131,8 @@ class _SafraAppState extends ConsumerState<SafraApp> {
         final authenticated =
             _gate!.state == SessionState.traveler ||
             _gate!.state == SessionState.agency;
+        await _synchronizeCheckin();
+        if (!mounted) return;
         if (authenticated) await _cache!.synchronizeObserved();
         if (!mounted) return;
         if (authenticated) {
@@ -131,6 +150,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
 
   void _sessionChanged() {
     final gate = _gate!;
+    if (gate.state == SessionState.agency) unawaited(_synchronizeCheckin());
     if (gate.userId != null) {
       if (_lastUser != null && _lastUser != gate.userId) {
         unawaited(_clearPreviousAccount(_lastUser!));
