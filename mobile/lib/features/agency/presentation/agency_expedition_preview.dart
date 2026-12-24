@@ -45,13 +45,11 @@ class AgencyExpeditionListing extends ConsumerWidget {
   const AgencyExpeditionListing({
     required this.trip,
     this.showLogistics = false,
-    this.coverAction,
     super.key,
   });
 
   final AgencyTrip trip;
   final bool showLogistics;
-  final Widget? coverAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -125,13 +123,9 @@ class AgencyExpeditionListing extends ConsumerWidget {
                     ? l10n.expeditionDraftPreview
                     : l10n.expeditionListingPreview,
               ),
-              if (showLogistics) ...[
+              if (showLogistics || published) ...[
                 const SizedBox(height: SafraSpacing.sm),
                 Text(l10n.expeditionCapacity(trip.capacity)),
-              ],
-              if (coverAction case final action?) ...[
-                const SizedBox(height: SafraSpacing.sm),
-                action,
               ],
             ],
           ),
@@ -142,7 +136,7 @@ class AgencyExpeditionListing extends ConsumerWidget {
             message: l10n.expeditionCoverUnavailable,
             onRetry: () => ref.invalidate(agencyCoverProvider(trip.id)),
           ),
-        ...tripListingSections(context, listing, cachePublicCover: false),
+        ...tripListingSections(context, listing, cachePublicCover: published),
         const SizedBox(height: SafraSpacing.lg),
         AgencyCard(
           child: Column(

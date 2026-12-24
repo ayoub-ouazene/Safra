@@ -43,6 +43,7 @@ import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
+import 'agency_cover_selection.dart';
 import 'agency_editor_exit.dart';
 import 'agency_participant_avatar.dart';
 import 'agency_expedition_preview.dart';
@@ -371,29 +372,10 @@ class AgencyTripEditorPage extends ConsumerWidget {
                     leaveAgencyTripChild(context, '/agency/trips/$id'),
               ),
               bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
-              body: AgencyExpeditionListing(
-                trip: trip,
-                showLogistics: true,
-                coverAction: trip.status == 'published'
-                    ? _ExpeditionCoverAction(tripId: id)
-                    : null,
-              ),
+              body: AgencyExpeditionListing(trip: trip, showLogistics: true),
             ),
     );
   }
-}
-
-class _ExpeditionCoverAction extends StatelessWidget {
-  const _ExpeditionCoverAction({required this.tripId});
-
-  final String tripId;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: () => context.push('/agency/trips/$tripId/media'),
-    icon: const Icon(Icons.image_outlined),
-    label: Text(context.l10n.expeditionManageCover),
-  );
 }
 
 class _TripEditorBody extends ConsumerStatefulWidget {
@@ -2564,26 +2546,12 @@ class _AgencyMediaPageState extends ConsumerState<AgencyMediaPage> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final file = await FilePicker.pickFile(type: FileType.image);
+      final file = await AgencyCoverSelection.pick();
       if (file == null || !mounted) return;
-      final mime = switch (file.extension?.toLowerCase()) {
-        'jpg' || 'jpeg' => 'image/jpeg',
-        'png' => 'image/png',
-        'webp' => 'image/webp',
-        _ => null,
-      };
-      final size = await file.length();
-      if (mime == null || size > 10 * 1024 * 1024 || size == 0) {
-        throw const FormatException(
-          'Choose a JPEG, PNG or WEBP image up to 10 MB.',
-        );
-      }
-      final bytes = await file.readAsBytes();
-      if (!mounted) return;
       setState(() {
-        _filename = file.name;
-        _bytes = bytes;
-        _mime = mime;
+        _filename = file.filename;
+        _bytes = file.bytes;
+        _mime = file.mimeType;
       });
     } catch (error) {
       if (mounted) {

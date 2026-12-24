@@ -1,10 +1,12 @@
+import hashlib
+import json
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.types import JSON, Text, TypeDecorator
@@ -23,6 +25,7 @@ from app.db.models_reservations import (
     TripCheckinSession,
     ParticipantCheckin,
     CheckinEvent,
+    OfflineCheckinReceipt,
     ReservationStatusHistory,
     TripFormField,
     TripFormVersion,
@@ -70,7 +73,7 @@ def client(monkeypatch):
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, AgencyPlanCheckout.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripMemories.__table__, TripFormVersion.__table__, TripFormField.__table__,
         Reservation.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
-        ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
+        ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, OfflineCheckinReceipt.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
     for table in tables:
         if "id" in table.c:
@@ -251,6 +254,113 @@ def test_agency_checkin_scan_duplicate_undo_and_manual(client):
     assert client.post(f"{other_url}/scan", headers=agency, json={"code": tickets[0]["code"]}).status_code == 422
 
 
+def _confirmed_passes(client, trip_id, form, owner, traveler, count=1):
+    reservation = client.post(
+        f"/api/v1/trips/{trip_id}/reservations",
+        headers=traveler,
+        json=reservation_payload(
+            form, participants=[{"full_name": f"Fixture person {i}"} for i in range(count)]
+        ),
+    )
+    assert reservation.status_code == 201, reservation.text
+    reservation_id = reservation.json()["id"]
+    url = f"/api/v1/agency/reservations/{reservation_id}/decision"
+    assert client.post(url, headers=owner, json={"decision": "confirm"}).status_code == 200
+    tickets = client.get(f"/api/v1/reservations/{reservation_id}/passes", headers=traveler)
+    return reservation_id, tickets.json()["participants"]
+
+
+def _offline_operation(roster, ticket):
+    snapshot = roster["snapshot"]
+    code = ticket["code"]
+    return {
+        "snapshot": snapshot,
+        "operation_id": str(uuid4()),
+        "pass_id": code.split(".")[1],
+        "proof": hashlib.sha256(f"{snapshot}:{code}".encode()).hexdigest(),
+    }
+
+
+def test_offline_roster_covers_all_pages_and_retry_cannot_reverse_live_undo(client):
+    owner, traveler, other = agency_token(client), traveler_token(client), agency_token(client)
+    trip, form = publish_trip_with_form(
+        client, owner, capacity=60, allow_companions=True, max_participants_per_reservation=60,
+    )
+    _, tickets = _confirmed_passes(client, trip, form, owner, traveler, 52)
+    checkin = f"/api/v1/agency/trips/{trip}/check-in"
+    prepare = f"{checkin}/offline-roster"
+    synchronize = f"{checkin}/offline-sync"
+    assert client.get(prepare, headers=owner).status_code == 409
+    assert client.post(f"{checkin}/start", headers=owner).status_code == 200
+    assert len(client.get(checkin, headers=owner).json()["items"]) == 50
+    assert len(client.get(f"{checkin}?offset=50", headers=owner).json()["items"]) == 2
+    assert client.get(prepare, headers=other).status_code == 404
+    assert client.get(prepare, headers=traveler).status_code == 403
+    loaded = client.get(prepare, headers=owner)
+    roster = loaded.json()
+    assert loaded.headers["cache-control"] == "no-store"
+    assert len(roster["tickets"]) == 52
+    assert "Fixture person" not in loaded.text and "SP1." not in loaded.text
+    assert {frozenset(item) for item in roster["tickets"]} == {frozenset(("fingerprint", "checked_in"))}
+    authenticated = {"Authorization": f"Bearer {roster['snapshot']}"}
+    assert client.get(prepare, headers=authenticated).status_code == 401
+    operation = _offline_operation(roster, tickets[-1])
+    fingerprint = hashlib.sha256(operation["proof"].encode()).hexdigest()
+    assert {"fingerprint": fingerprint, "checked_in": False} in roster["tickets"]
+    rejected = client.post(synchronize, headers=owner, json={**operation, "proof": fingerprint})
+    assert rejected.json()["result"] == "ticket_inactive"
+    assert client.post(synchronize, headers=other, json=operation).status_code == 404
+    assert client.post(synchronize, headers=owner, json=operation).json()["result"] == "checked_in"
+    duplicate = {**operation, "operation_id": str(uuid4())}
+    assert client.post(synchronize, headers=owner, json=duplicate).json()["result"] == "already_checked_in"
+    participant = tickets[-1]["participant_id"]
+    assert client.post(f"{checkin}/participants/{participant}/undo", headers=owner, json={}).status_code == 200
+    assert client.post(synchronize, headers=owner, json=operation).json()["result"] == "checked_in"
+    assert client.post(synchronize, headers=owner, json={**duplicate, "operation_id": str(uuid4())}).json()["result"] == "attendance_changed"
+    assert client.get(checkin, headers=owner).json()["checked_in"] == 0
+    with client.app.state.test_session_factory() as session:
+        actions = list(session.scalars(
+            select(CheckinEvent.action).where(CheckinEvent.participant_id == UUID(participant))
+        ))
+        assert sorted(actions) == ["checked_in", "undone"]
+
+
+def test_offline_sync_rechecks_session_and_reservation_state(client, monkeypatch):
+    owner, traveler = agency_token(client), traveler_token(client)
+    trip, form = publish_trip_with_form(client, owner)
+    reservation, tickets = _confirmed_passes(client, trip, form, owner, traveler)
+    other_trip, _ = publish_trip_with_form(client, owner)
+    path = f"/api/v1/agency/trips/{trip}/check-in"
+    other = f"/api/v1/agency/trips/{other_trip}/check-in"
+    for target in [path, other]:
+        assert client.post(f"{target}/start", headers=owner).status_code == 200
+    roster = client.get(f"{path}/offline-roster", headers=owner).json()
+    operation = _offline_operation(roster, tickets[0])
+    assert client.post(f"{other}/offline-sync", headers=owner, json=operation).json()["result"] == "invalid_snapshot"
+    wrong_trip = _offline_operation(client.get(f"{other}/offline-roster", headers=owner).json(), tickets[0])
+    assert client.post(f"{other}/offline-sync", headers=owner, json=wrong_trip).json()["result"] == "ticket_inactive"
+    assert client.post(f"{path}/end", headers=owner).status_code == 200
+    assert client.post(f"{path}/offline-sync", headers=owner, json=operation).json()["result"] == "session_closed"
+    assert client.post(f"{path}/start", headers=owner).status_code == 200
+    assert client.post(f"{path}/offline-sync", headers=owner, json=operation).json()["result"] == "session_closed"
+    refreshed = _offline_operation(client.get(f"{path}/offline-roster", headers=owner).json(), tickets[0])
+    assert client.post(f"/api/v1/reservations/{reservation}/withdraw", headers=traveler, json={}).status_code == 200
+    assert client.post(f"{path}/offline-sync", headers=owner, json=refreshed).json()["result"] == "ticket_inactive"
+    cancel_url = f"/api/v1/agency/reservations/{reservation}/decision"
+    assert client.post(cancel_url, headers=owner, json={"decision": "approve_cancellation"}).status_code == 200
+    assert client.post(f"{path}/offline-sync", headers=owner, json=refreshed).json()["result"] == "ticket_inactive"
+    assert client.get(f"{path}/offline-roster", headers=owner).json()["tickets"] == []
+    assert client.post(f"/api/v1/agency/trips/{trip}/cancel", headers=owner).status_code == 200
+    assert client.post(f"{path}/offline-sync", headers=owner, json=refreshed).json()["result"] == "session_closed"
+    monkeypatch.setenv("ADMIN_DASHBOARD_API_KEY", "local-dashboard-test-key")
+    get_settings.cache_clear()
+    assert client.post(
+        f"/api/v1/admin/trips/{trip}/remove",
+        headers={"X-Safra-Admin-Key": "local-dashboard-test-key"},
+    ).status_code == 200
+    assert client.post(f"{path}/offline-sync", headers=owner, json=refreshed).status_code == 404
+
+
 def test_checkin_window_expires_at_trip_end_without_a_job():
     now = datetime.now(timezone.utc)
     trip = SimpleNamespace(status="published", ends_at=now - timedelta(seconds=1))
@@ -388,6 +498,72 @@ def test_published_cover_replacement_visible_in_traveler_listing_and_detail(
         client.get("/api/v1/trips").json()["items"][0]["cover_image_url"]
         == saved["url"]
     )
+
+
+def test_published_details_replace_cover_and_commit_details_atomically(client, monkeypatch):
+    owner, other, traveler = agency_token(client), agency_token(client), traveler_token(client)
+    trip, form = publish_trip_with_form(client, owner)
+    _confirmed_passes(client, trip, form, owner, traveler)
+    path = f"/api/v1/agency/trips/{trip}/published-details"
+    original = client.get(path, headers=owner).json()
+    calls = []
+
+    def upload(*_, **kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise RuntimeError("Synthetic upload failure")
+        return {"width": 800, "height": 600, "format": "jpg"}
+
+    monkeypatch.setattr("app.modules.files.service.cloudinary.uploader.upload", upload)
+
+    def save(headers=owner, base=original, **changes):
+        return client.post(
+            f"{path}/cover",
+            headers=headers,
+            data={
+                "replace_cover_id": base["cover"]["file_id"],
+                "changes": json.dumps({"expected_revision": base["revision"], **changes}),
+            },
+            files={"image": ("new.jpg", b"fixture-image", "image/jpeg")},
+        )
+
+    assert save(headers=other, title="Unauthorized").status_code == 404
+    assert save(headers=traveler, title="Unauthorized").status_code == 403
+    assert calls == []
+    assert save(title="Failed save keeps title").status_code == 502
+    assert client.get(path, headers=owner).json() == original
+
+    checkin = f"/api/v1/agency/trips/{trip}/check-in"
+    assert client.post(f"{checkin}/start", headers=owner).status_code == 200
+    invalid = save(departure_location="New station")
+    assert invalid.status_code == 409
+    assert invalid.json()["error"]["code"] == "TRIP_CHECKIN_STARTED"
+    assert len(calls) == 1
+    saved = save(title="Updated expedition")
+    assert saved.status_code == 200, saved.text
+    changed = saved.json()
+    assert changed["operations_locked"]
+    assert changed["revision"] != original["revision"]
+    assert changed["cover"] != original["cover"]
+    assert changed["trip"]["title"] == "Updated expedition"
+    assert save(title="Stale title").json()["error"]["code"] == "TRIP_REVISION_CONFLICT"
+    assert len(calls) == 2
+
+    cover_only = save(base=changed)
+    assert cover_only.status_code == 200, cover_only.text
+    cover_url = cover_only.json()["cover"]["url"]
+    assert client.get("/api/v1/trips").json()["items"][0]["cover_image_url"] == cover_url
+    assert client.get("/api/v1/agency/trips", headers=owner).json()[0]["cover_image_url"] == cover_url
+    media = client.get(f"/api/v1/trips/{trip}").json()["media"]
+    assert [item["url"] for item in media if item["is_cover"]] == [cover_url]
+    with client.app.state.test_session_factory() as session:
+        updates = list(session.scalars(
+            select(Notification).where(
+                Notification.related_trip_id == UUID(trip),
+                Notification.notification_type == "trip_updated",
+            )
+        ))
+        assert [notification.data_json["changed_fields"] for notification in updates] == [["title"]]
 
 
 def test_revised_form_preserves_history_and_protects_documents(client, monkeypatch):

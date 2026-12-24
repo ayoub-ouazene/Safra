@@ -1,10 +1,12 @@
 package com.safra.app
 
 import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 
 class MainActivity : FlutterActivity() {
     private var recoveryChannel: MethodChannel? = null
@@ -13,6 +15,7 @@ class MainActivity : FlutterActivity() {
     private var pendingTripLink: String? = null
     private var billingChannel: MethodChannel? = null
     private var pendingBillingLink: String? = null
+    private var checkinStorageChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         captureRecoveryLink(intent)
@@ -60,12 +63,38 @@ class MainActivity : FlutterActivity() {
             pendingBillingLink = null
             reply.success(mapOf("host" to getString(R.string.safra_recovery_host), "link" to link))
         }
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        val checkinPrefs = applicationContext.getSharedPreferences(
+            "safra_offline_checkin", Context.MODE_PRIVATE
+        )
+        checkinStorageChannel = MethodChannel(
+            messenger,
+            "com.safra.app/checkin_storage",
+            StandardMethodCodec.INSTANCE,
+            messenger.makeBackgroundTaskQueue()
+        )
+        checkinStorageChannel?.setMethodCallHandler { call, reply ->
+            if (call.method != "flush") {
+                reply.notImplemented()
+                return@setMethodCallHandler
+            }
+            // Secure storage uses apply(). Synchronously commit this namespace
+            // before Dart reports that the offline scan has been saved.
+            val marker = "safra_checkin_commit"
+            val committed = checkinPrefs.edit()
+                .putBoolean(marker, !checkinPrefs.getBoolean(marker, false))
+                .commit()
+            if (committed) reply.success(null)
+            else reply.error("CHECKIN_STORAGE", "The offline check-in could not be saved.", null)
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         recoveryChannel?.setMethodCallHandler(null)
         tripChannel?.setMethodCallHandler(null)
         billingChannel?.setMethodCallHandler(null)
+        checkinStorageChannel?.setMethodCallHandler(null)
+        checkinStorageChannel = null
         billingChannel = null
         pendingBillingLink = null
         tripChannel = null

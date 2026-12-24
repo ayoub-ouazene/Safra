@@ -6,13 +6,17 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_spacing.dart';
+import '../../../core/theme/safra_shapes.dart';
 import '../../../core/theme/safra_typography.dart';
+import '../../../core/widgets/public_trip_cover.dart';
 import '../../../l10n/l10n.dart';
+import '../../../providers/trip_providers.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_forms.dart';
 import 'agency_design.dart';
+import 'agency_cover_selection.dart';
 
 enum _TripField {
   title('title'),
@@ -136,6 +140,9 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
   bool _saving = false;
   bool _reloadRequired = false;
   String? _error;
+  AgencyCoverSelection? _cover;
+  bool _pickingCover = false;
+  double? _uploadProgress;
 
   AgencyTrip get _trip => widget.details.trip;
   bool get _offline => !ref.read(connectivityServiceProvider).canUseBackend;
@@ -194,6 +201,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                   ),
                 ],
                 const SizedBox(height: SafraSpacing.lg),
+                _coverSection(context),
+                const SizedBox(height: SafraSpacing.md),
                 _section(
                   l10n.expeditionTripInformation,
                   Icons.edit_note_outlined,
@@ -241,7 +250,9 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                   SizedBox(
                     height: 52,
                     child: FilledButton(
-                      onPressed: _busy || _offline ? null : _review,
+                      onPressed: _busy || _pickingCover || _offline
+                          ? null
+                          : _review,
                       child: _saving
                           ? const SizedBox.square(
                               dimension: 20,
@@ -256,6 +267,86 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         ),
       ),
     );
+  }
+
+  Widget _coverSection(BuildContext context) {
+    final l = context.l10n;
+    final pending = _cover;
+    final enabled = !_busy && !_pickingCover && !_offline && !_reloadRequired;
+    final empty = Container(
+      height: 160,
+      alignment: Alignment.center,
+      color: SafraColors.background,
+      child: const Icon(Icons.image_outlined, size: 36),
+    );
+    return _section(l.expeditionCoverImageTitle, Icons.image_outlined, [
+      ClipRRect(
+        borderRadius: SafraShapes.cardRadius,
+        child: pending == null
+            ? Semantics(
+                image: true,
+                label: l.publishedCoverCurrent,
+                child: PublicTripCover(
+                  tripId: _trip.id,
+                  url: widget.details.cover?.url,
+                  height: 160,
+                  width: double.infinity,
+                  placeholder: empty,
+                ),
+              )
+            : Image.memory(
+                pending.bytes,
+                height: 160,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                semanticLabel: l.publishedCoverPreview,
+              ),
+      ),
+      const SizedBox(height: SafraSpacing.sm),
+      Wrap(
+        spacing: SafraSpacing.sm,
+        children: [
+          OutlinedButton.icon(
+            onPressed: enabled ? _pickCover : null,
+            icon: const Icon(Icons.photo_library_outlined),
+            label: Text(l.publishedCoverChoose),
+          ),
+          if (pending != null)
+            TextButton(
+              onPressed: !_busy && !_pickingCover
+                  ? () => setState(() {
+                      _cover = null;
+                      _error = null;
+                    })
+                  : null,
+              child: Text(l.publishedCoverDiscard),
+            ),
+        ],
+      ),
+      if (_saving && pending != null) ...[
+        Text(l.publishedCoverUploading),
+        LinearProgressIndicator(
+          value: _uploadProgress,
+          semanticsLabel: l.publishedCoverUploading,
+        ),
+      ],
+    ]);
+  }
+
+  Future<void> _pickCover() async {
+    if (_busy || _pickingCover || _offline || _reloadRequired) return;
+    setState(() {
+      _pickingCover = true;
+      _error = null;
+    });
+    try {
+      final picked = await AgencyCoverSelection.pick(compress: true);
+      if (mounted && picked != null) setState(() => _cover = picked);
+    } catch (_) {
+      if (mounted) setState(() => _error = context.l10n.publishedCoverInvalid);
+    } finally {
+      if (mounted) setState(() => _pickingCover = false);
+    }
   }
 
   Widget _notice(String message, IconData icon, Color surface, Color ink) =>
@@ -450,7 +541,9 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
   }
 
   Future<void> _review() async {
-    if (_busy || _offline || !_form.currentState!.validate()) return;
+    if (_busy || _pickingCover || _offline || !_form.currentState!.validate()) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     final l10n = context.l10n;
     final changes = {
@@ -460,7 +553,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
     };
     final start = DateTime.parse(_values[_TripField.departure]!);
     final end = DateTime.parse(_values[_TripField.returning]!);
-    final error = changes.isEmpty
+    final cover = _cover;
+    final error = changes.isEmpty && cover == null
         ? l10n.publishedTripNoChanges
         : !start.isAfter(DateTime.now()) || end.isBefore(start)
         ? l10n.publishedTripDateInvalid
@@ -484,7 +578,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.publishedTripNotify),
+              if (changes.isNotEmpty) Text(l10n.publishedTripNotify),
+              if (cover != null) Text(l10n.publishedCoverReview),
               for (final entry in changes.entries)
                 Padding(
                   padding: const EdgeInsets.only(top: SafraSpacing.md),
@@ -510,15 +605,37 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
       );
       if (!mounted || confirmed != true || _offline) return;
       setState(() => _saving = true);
-      await ref
-          .read(agencyRepositoryProvider)
-          .updatePublishedTripDetails(
-            _trip.id,
-            widget.details.revision,
-            changes.map((field, value) => MapEntry(field.apiName, value)),
-          );
+      final repository = ref.read(agencyRepositoryProvider);
+      final fields = changes.map(
+        (field, value) => MapEntry(field.apiName, value),
+      );
+      if (cover == null) {
+        await repository.updatePublishedTripDetails(
+          _trip.id,
+          widget.details.revision,
+          fields,
+        );
+      } else {
+        await repository.updatePublishedTripWithCover(
+          _trip.id,
+          widget.details.revision,
+          fields,
+          bytes: cover.bytes,
+          filename: cover.filename,
+          mimeType: cover.mimeType,
+          replaceCoverId: widget.details.cover?.fileId,
+          onSendProgress: (sent, total) {
+            if (mounted && total > 0) {
+              setState(() => _uploadProgress = sent / total);
+            }
+          },
+        );
+      }
       if (!mounted) return;
       ref.invalidate(agencyTripsProvider);
+      ref.invalidate(agencyCoverProvider(_trip.id));
+      ref.invalidate(tripDetailsProvider(_trip.id));
+      ref.invalidate(exploreTripsProvider);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.publishedTripSaved)));
       if (context.canPop()) {
@@ -532,9 +649,14 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         _reloadRequired = error.statusCode == 409;
         _error = switch (error.code) {
           'TRIP_REVISION_CONFLICT' => l10n.publishedTripConflict,
+          'TRIP_COVER_ALREADY_EXISTS' => l10n.publishedTripConflict,
           'TRIP_STATE_CONFLICT' => l10n.publishedTripIneligible,
           'TRIP_CHECKIN_STARTED' => l10n.publishedTripOperationsLocked,
           'TRIP_DATE_INVALID' => l10n.publishedTripDateInvalid,
+          'FILE_TYPE_NOT_ALLOWED' ||
+          'FILE_TOO_LARGE' => l10n.publishedCoverInvalid,
+          'FILE_UPLOAD_FAILED' ||
+          'FILE_METADATA_PERSIST_FAILED' => l10n.publishedCoverUploadFailed,
           _ => l10n.publishedTripSaveFailed,
         };
       });
@@ -545,6 +667,7 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         setState(() {
           _busy = false;
           _saving = false;
+          _uploadProgress = null;
         });
       }
     }

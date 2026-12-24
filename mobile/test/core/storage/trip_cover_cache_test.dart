@@ -115,6 +115,60 @@ void main() {
   });
 
   test(
+    'keeps the trip’s last good cover until replacement bytes are saved',
+    () async {
+      final original = coverUri('original');
+      final replacement = coverUri('replacement');
+      var available = false;
+      final adapter = CoverAdapter((request) {
+        if (request.uri == original) return coverResponse(red);
+        if (available) return coverResponse(green);
+        return ResponseBody.fromString('missing', 503);
+      });
+      expect(
+        await cache(adapter)
+            .load(original, tripId: 'trip-a', canDownload: () => true),
+        red,
+      );
+      final reopened = cache(adapter);
+      expect(
+        await reopened.load(
+          replacement,
+          tripId: 'trip-a',
+          canDownload: () => false,
+        ),
+        red,
+      );
+      expect(
+        await reopened.load(
+          replacement,
+          tripId: 'trip-b',
+          canDownload: () => false,
+        ),
+        isNull,
+      );
+      expect(
+        await reopened.load(
+          replacement,
+          tripId: 'trip-a',
+          canDownload: () => true,
+        ),
+        red,
+      );
+      available = true;
+      expect(
+        await reopened.load(
+          replacement,
+          tripId: 'trip-a',
+          canDownload: () => true,
+        ),
+        green,
+      );
+      expect(await cache(adapter).previous('trip-a'), green);
+    },
+  );
+
+  test(
     'failed, oversized, private and malformed responses leave no cache entry',
     () async {
       final adapter = CoverAdapter(

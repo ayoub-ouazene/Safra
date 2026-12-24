@@ -19,7 +19,16 @@ class OfflineSessionStore {
     }),
   );
 
-  Future<SessionInfo?> readForAccessToken(String? accessToken) async {
+  Future<SessionInfo?> readForAccessToken(String? accessToken) =>
+      _readForAccessToken(accessToken, allowExpiredAgency: false);
+
+  Future<SessionInfo?> readAgencyForExpiredAccessToken(String? accessToken) =>
+      _readForAccessToken(accessToken, allowExpiredAgency: true);
+
+  Future<SessionInfo?> _readForAccessToken(
+    String? accessToken, {
+    bool allowExpiredAgency = false,
+  }) async {
     if (accessToken == null || accessToken.isEmpty) return null;
     final raw = await _storage.read(key: _key);
     if (raw == null) return null;
@@ -31,7 +40,8 @@ class OfflineSessionStore {
       final expiresAt = expirationOf(accessToken);
       if (payload?['sub'] != session.userId ||
           expiresAt == null ||
-          !expiresAt.isAfter(DateTime.now().toUtc())) {
+          (!expiresAt.isAfter(DateTime.now().toUtc()) &&
+              !(allowExpiredAgency && session.accountType == 'agency_owner'))) {
         return null;
       }
       return session.accountStatus == 'active' ? session : null;

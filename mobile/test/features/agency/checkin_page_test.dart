@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/network/connectivity_service.dart';
 import 'package:mobile/features/agency/checkin/checkin_page.dart';
 import 'package:mobile/features/agency/checkin/checkin_repository.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 
 class FakeCheckinRepository extends CheckinRepository {
   FakeCheckinRepository() : super(ApiClient(dio: Dio()));
@@ -53,6 +55,12 @@ class FakeCheckinRepository extends CheckinRepository {
 }
 
 void main() {
+  late ConnectivityService connection;
+  setUp(() {
+    connection = ConnectivityService(initialStatus: SafraConnection.online);
+    addTearDown(connection.dispose);
+  });
+
   testWidgets('attendance filters stay in one row on a narrow RTL screen', (
     tester,
   ) async {
@@ -65,6 +73,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          connectivityServiceProvider.overrideWithValue(connection),
           checkinRepositoryProvider.overrideWithValue(FakeCheckinRepository()),
         ],
         child: const MaterialApp(
@@ -90,10 +99,16 @@ void main() {
   testWidgets('agency starts check-in and corrects traveler attendance', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(420, 920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final repository = FakeCheckinRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [checkinRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          checkinRepositoryProvider.overrideWithValue(repository),
+          connectivityServiceProvider.overrideWithValue(connection),
+        ],
         child: const MaterialApp(home: AgencyCheckinPage(tripId: 'trip')),
       ),
     );
@@ -122,4 +137,42 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final language in ['en', 'fr', 'ar']) {
+    testWidgets('$language offline unprepared check-in hides live controls', (
+      tester,
+    ) async {
+      final offline = ConnectivityService(
+        initialStatus: SafraConnection.offline,
+      );
+      addTearDown(offline.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(offline),
+            checkinRepositoryProvider.overrideWithValue(
+              FakeCheckinRepository(),
+            ),
+          ],
+          child: MaterialApp(
+            locale: Locale(language),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const AgencyCheckinPage(tripId: 'trip'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(AgencyCheckinPage));
+      final strings = AppLocalizations.of(context)!;
+      expect(find.text(strings.checkinOfflineNotPrepared), findsOneWidget);
+      expect(find.text(strings.checkinStart), findsNothing);
+      expect(find.text(strings.checkinEnd), findsNothing);
+      expect(find.text(strings.checkinScan), findsNothing);
+      expect(
+        Directionality.of(context),
+        language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+      );
+    });
+  }
 }
