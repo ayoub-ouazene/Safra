@@ -8,9 +8,11 @@ import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../core/widgets/contact_actions.dart';
 import '../../data/models/trip_models.dart';
+import '../../data/models/trip_coordinates.dart';
 import '../../l10n/formatters.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/localized_text.dart';
+import 'trip_location_map.dart';
 
 /// Display-only listing content shared by the traveler page and agency preview.
 List<Widget> tripListingSections(
@@ -41,18 +43,29 @@ List<Widget> tripListingSections(
   ),
   ?afterDescription,
   const SizedBox(height: 16),
-  _InfoCard(
-    title: 'Route',
-    rows: [
-      (
-        'Departure',
-        '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
-      ),
-      (
-        'Destination',
-        '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
-      ),
-    ],
+  SafraSurfaceCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(context.l10n.uiRoute, style: SafraTypography.cardTitle),
+        const SizedBox(height: 10),
+        _RouteLocation(
+          label: context.l10n.uiDeparture2,
+          mapTitle: context.l10n.tripMapDeparture,
+          description:
+              '${trip.departureCity} · ${trip.departureLocation} (${trip.departureWilayaCode})',
+          point: trip.departureCoordinates,
+        ),
+        const Divider(),
+        _RouteLocation(
+          label: context.l10n.uiDestination2,
+          mapTitle: context.l10n.tripMapDestination,
+          description:
+              '${trip.destinationCity} · ${trip.destinationLocation} (${trip.destinationWilayaCode})',
+          point: trip.destinationCoordinates,
+        ),
+      ],
+    ),
   ),
   const SizedBox(height: 12),
   _InfoCard(
@@ -109,6 +122,58 @@ List<Widget> tripBookingSummary(BuildContext context, Trip trip) => [
     style: SafraTypography.secondary,
   ),
 ];
+
+class _RouteLocation extends StatelessWidget {
+  const _RouteLocation({
+    required this.label,
+    required this.mapTitle,
+    required this.description,
+    required this.point,
+  });
+
+  final String label;
+  final String mapTitle;
+  final String description;
+  final TripCoordinates? point;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final location = point;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: SafraTypography.caption),
+        Text(description, style: SafraTypography.body),
+        if (location != null) ...[
+          const SizedBox(height: 4),
+          Text(l10n.tripMapProvided, style: SafraTypography.secondary),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        TripLocationMap(title: mapTitle, point: location),
+                  ),
+                ),
+                icon: const Icon(Icons.map_outlined),
+                label: Text(l10n.tripMapView),
+              ),
+              TextButton.icon(
+                onPressed: () =>
+                    openTripLocationLink(context, tripDirectionsUri(location)),
+                icon: const Icon(Icons.directions_outlined),
+                label: Text(l10n.tripMapDirections),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 class _TripListingCover extends StatelessWidget {
   const _TripListingCover({

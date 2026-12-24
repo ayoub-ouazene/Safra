@@ -96,6 +96,53 @@ def test_agency_can_create_same_day_trip(client):
     assert created.json()["starts_at"] == created.json()["ends_at"]
 
 
+@pytest.mark.parametrize(
+    "points",
+    [
+        {},
+        {"departure_latitude": 0, "departure_longitude": -180},
+        {"destination_latitude": 90, "destination_longitude": 0},
+        {
+            "departure_latitude": -90,
+            "departure_longitude": 180,
+            "destination_latitude": 36.75,
+            "destination_longitude": 3.06,
+        },
+    ],
+)
+def test_trip_coordinates_round_trip_and_can_be_cleared_independently(client, points):
+    agency = agency_token(client)
+    created = create_trip(client, agency, **points)
+    assert created.status_code == 201, created.text
+    keys = (
+        "departure_latitude",
+        "departure_longitude",
+        "destination_latitude",
+        "destination_longitude",
+    )
+    expected = {key: points.get(key) for key in keys}
+    assert {key: created.json()[key] for key in keys} == expected
+    path = f"/api/v1/agency/trips/{created.json()['id']}"
+
+    unrelated = client.patch(path, headers=agency, json={"departure_location": "New description"})
+    assert unrelated.status_code == 200, unrelated.text
+    assert {key: unrelated.json()[key] for key in keys} == expected
+    assert client.patch(path, headers=agency, json={"departure_longitude": None}).status_code == 422
+
+    removed = client.patch(
+        path,
+        headers=agency,
+        json={"departure_latitude": None, "departure_longitude": None},
+    )
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["departure_location"] == "New description"
+    assert {key: removed.json()[key] for key in keys} == {
+        **expected,
+        "departure_latitude": None,
+        "departure_longitude": None,
+    }
+
+
 def test_agency_trip_price_round_trips_and_rejects_invalid_prices(client):
     agency = agency_token(client)
     created = create_trip(client, agency, price_per_person_dzd="1500.50")

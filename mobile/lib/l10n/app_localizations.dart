@@ -100,6 +100,90 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @tripMapDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Precise departure location'**
+  String get tripMapDeparture;
+
+  /// No description provided for @tripMapDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Precise destination location'**
+  String get tripMapDestination;
+
+  /// No description provided for @tripMapSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select pin on map'**
+  String get tripMapSelect;
+
+  /// No description provided for @tripMapEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pin'**
+  String get tripMapEdit;
+
+  /// No description provided for @tripMapRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pin'**
+  String get tripMapRemove;
+
+  /// No description provided for @tripMapConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm pin'**
+  String get tripMapConfirm;
+
+  /// No description provided for @tripMapView.
+  ///
+  /// In en, this message translates to:
+  /// **'View on map'**
+  String get tripMapView;
+
+  /// No description provided for @tripMapDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get tripMapDirections;
+
+  /// No description provided for @tripMapProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Precise location provided'**
+  String get tripMapProvided;
+
+  /// No description provided for @tripMapNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'No pin'**
+  String get tripMapNoPin;
+
+  /// No description provided for @tripMapLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading map…'**
+  String get tripMapLoading;
+
+  /// No description provided for @tripMapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Map tiles are unavailable. Saved coordinates and descriptions are still available.'**
+  String get tripMapUnavailable;
+
+  /// No description provided for @tripMapTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to place or move the pin.'**
+  String get tripMapTapHint;
+
+  /// No description provided for @tripMapLaunchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link. You can copy the coordinates from the map.'**
+  String get tripMapLaunchFailed;
+
   /// No description provided for @checkinOfflineAvailable.
   ///
   /// In en, this message translates to:

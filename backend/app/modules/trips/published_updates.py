@@ -32,9 +32,13 @@ FIELD_LABELS = {
     "departure_wilaya_code": "departure wilaya",
     "departure_city": "departure city",
     "departure_location": "meeting point",
+    "departure_latitude": "precise departure location",
+    "departure_longitude": "precise departure location",
     "destination_wilaya_code": "destination wilaya",
     "destination_city": "destination city",
     "destination_location": "destination location",
+    "destination_latitude": "precise destination location",
+    "destination_longitude": "precise destination location",
 }
 
 
@@ -134,7 +138,7 @@ class PublishedTripUpdates:
             return trip, checkin_started, True, False
         recipients = self._recipients(trip.id)
         fields = list(changes)
-        changed = ", ".join(FIELD_LABELS[field] for field in fields)
+        changed = ", ".join(dict.fromkeys(FIELD_LABELS[field] for field in fields))
         for user_id, reservation_id in recipients.items():
             add_notification(
                 self.db,

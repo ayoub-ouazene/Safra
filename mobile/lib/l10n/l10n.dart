@@ -19,6 +19,8 @@ extension PublishedTripFieldLabels on AppLocalizations {
     'destination_wilaya_code' => publishedTripDestinationWilaya,
     'destination_city' => publishedTripDestinationCity,
     'destination_location' => publishedTripDestinationLocation,
+    'departure_latitude' || 'departure_longitude' => tripMapDeparture,
+    'destination_latitude' || 'destination_longitude' => tripMapDestination,
     _ => null,
   };
 }
