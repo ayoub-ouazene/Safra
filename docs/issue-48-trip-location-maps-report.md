@@ -115,6 +115,7 @@ Use a USB-debuggable test device or Android user profile, since the debug app ha
 - [ ] As a traveler, load the Bejaia trip online, then go offline. Reopen the cached details and copy the saved coordinates from the map. Use an area with uncached tiles to check the failure message. Reconnect and retry. Verify the cached route descriptions and other trip operations remain usable under their existing offline rules.
 - [ ] Make and confirm a traveler reservation for Bejaia if testing QR. Start check-in as the agency, open **Edit trip details**, and confirm the pin controls are locked while title, description, and cover still follow their existing rules. End check-in and verify the location lock persists. Exercise the existing QR flow after downloading its offline roster.
 - [ ] Repeat the picker, review, and traveler actions in English, French, and Arabic. Check RTL direction, large Android font scale, a narrow screen, and opening the picker with the keyboard visible.
+- [ ] While signed out, open agency registration and select **Scan ID**. On the front capture screen, test the torch on and off and confirm the capture button becomes available when the light transition finishes. Capture both sides of an authorized test card and verify the autofill locally before leaving the form. If the device has no torch, verify the scanner reports that condition and still accepts capture. Repeat on a release-mode device build to exercise the R8 keep rules.
 
 ### Reset or stop the fixture
 
@@ -162,3 +163,17 @@ The feature debug APK measured 267,705,436 bytes and the equivalent `main` debug
 ## Remaining limitations
 
 The manual checklist awaits a physical Android device. ADB listed no authorized device during this run. Tile and routing coverage in rural Algeria depend on the map and directions providers, and Safra cannot guarantee tile availability offline. The local reference data positions the picker around wilaya seats. The agency supplies the actual pin.
+
+## PR #106 integration
+
+The checkout was already at merge commit `01ac969` on `feature/s2-trip-location-maps`, with SAFRA-21 commit `122eff7` and `origin/main` commit `4f29a66` as parents. Git had no unresolved entries. The merged camera source, ONNX R8 keep rules, and production signing configuration match `origin/main`. The map implementation and the Flutter app version `0.1.0+5` are present together. [PR #106](https://github.com/ayoub-ouazene/Safra/pull/106)
+
+Flutter 3.50.2 pins `test_api` to `0.7.14`, while the merged lockfile initially held `0.7.12`. Regeneration updated `test_api` and restored its transitive dependency `listen` at `1.0.1`. The locked map, camera, IDLens and ONNX runtime packages are the same as in the merge. `flutter pub get --offline --enforce-lockfile` passed after regeneration.
+
+Alembic still reports `20261224_0022` as its sole head following `20261224_0021`. Freshly generated SQL matched the SQL above exactly. All 46 focused backend tests passed against the local PostgreSQL cluster, including the migration round trip and data preservation checks. The existing fixture prepared successfully on the integrated checkout with its API and database settings intact.
+
+The selected Flutter map, trip details, expedition editing, registration, localization, and offline check-in suites had 44 passes and 15 failures. All 15 failing test names match the pre-merge SAFRA-21 run. The map widget, trip details, localization, and offline check-in suites passed. Two additional mocked camera tests verified front capture after a torch transition and usable capture controls when the torch is unavailable. All 14 map labels and three torch labels retained their English, French, and Arabic translations.
+
+The integrated debug build completed as `com.safra.app` version `0.1.0+5`, with the camera permission and without location permissions in its manifest. The APK contains both IDLens ONNX models, ARM64 ONNX and JNI libraries, and both map and OCR controls. Flutter application analysis passed with `--no-fatal-infos`, reporting 101 informational diagnostics. ADB listed no devices or emulators. Live camera capture, OCR recognition, and tile loading on a physical device remain on the manual checklist.
+
+Android release compilation, R8 shrinking, native library merging, and Flutter asset copying passed. The fresh R8 mapping retained the names of `OnnxTensor`, `OrtEnvironment`, `OrtSession`, and `OrtSession.SessionOptions`. The merged ARM64 release libraries include ONNX Runtime and its JNI bridge, both IDLens ONNX models are in the release Flutter assets, and the compiled Flutter app contains the map action and camera light labels. The release checks stopped at intermediate build outputs, with the signing configuration preserved.
