@@ -3827,4 +3827,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get publicAgencyViewTrip => 'Voir le voyage';
+
+  @override
+  String get guideOpenFailed =>
+      'Impossible d’ouvrir le guide Safra. Vérifiez qu’un navigateur est disponible.';
 }

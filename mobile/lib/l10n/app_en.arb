@@ -1478,5 +1478,6 @@
   "publicAgencyDate": "Date",
   "publicAgencyPricePerTraveler": "Price per traveler",
   "publicAgencyPlaces": "places",
-  "publicAgencyViewTrip": "View trip"
+  "publicAgencyViewTrip": "View trip",
+  "guideOpenFailed": "Could not open the Safra guide. Check that a browser is available."
 }

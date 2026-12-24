@@ -47,7 +47,7 @@ function TripCard({ item, index, t, format }) {
     <Link className="journeys-card-photo" href={href} aria-label={`${t.viewTrip}: ${trip.title}`}>
       {/* Public trip covers can be served by different CDN hosts. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={item.cover_image_url || "/assets/sahara.webp"} alt="" loading="lazy" />
+      <img src={item.cover_image_url || "/assets/preview-mountain-cover.webp"} alt="" loading="lazy" />
       <span className="journeys-photo-gradient" aria-hidden="true" />
       <span className="journeys-date-badge">{format.date(trip.starts_at)}</span>
     </Link>
@@ -75,7 +75,7 @@ export default async function TripsPage({ searchParams }) {
   const data = await getPublicTrips({ page: String(page), query, sort });
   const format = tripFormat(locale);
   const featured = page === 1 && !query ? data.items[0] : null;
-  const cards = featured ? data.items.slice(1) : data.items;
+  const cards = data.items;
   const next = data.hasMore ? makeHref(page + 1, query, sort) : null;
   const previous = page > 1 ? makeHref(page - 1, query, sort) : null;
 
@@ -90,14 +90,15 @@ export default async function TripsPage({ searchParams }) {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
         <a className="journeys-hero-anchor" href="#journeys-list">{t.tripsLabel}<span aria-hidden="true">↓</span></a>
-        <div className="journeys-hero-number"><strong>{!data.unavailable ? format.number(data.total) : "—"}</strong><span>{t.tripsLabel}</span></div>
       </div>
-      <div className="journeys-hero-art" aria-hidden="true">
+      <div className="journeys-hero-art">
+        <Link className="journeys-hero-photo-link" href={featured ? `/trips/${featured.trip.id}` : '#journeys-list'} aria-label={featured ? `${t.viewTrip}: ${featured.trip.title}` : t.tripsLabel}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={featured?.cover_image_url || "/assets/sahara.webp"} alt="" />
+        <img src={featured?.cover_image_url || "/assets/preview-mountain-cover.webp"} alt="" fetchPriority="high" />
         <div className="journeys-hero-art-shade" />
         <div className="journeys-art-stamp"><span>SAFRA</span><span>ALGERIA</span></div>
-        {featured && <div className="journeys-feature-caption"><span>{t.featured}</span><strong>{featured.trip.title}</strong><small>{featured.trip.destination_city}</small></div>}
+        {featured && <div className="journeys-feature-caption"><span>{t.featured} · {format.date(featured.trip.starts_at)}</span><strong>{featured.trip.title}</strong><small>{featured.trip.departure_city} → {featured.trip.destination_city}</small><div className="journeys-hero-photo-foot"><b>{format.money(featured.trip.price_per_person_dzd)} DZD <small>/ {t.perTraveler}</small></b><span aria-hidden="true">↗</span></div></div>}
+        </Link>
       </div>
     </section>
 
@@ -113,13 +114,6 @@ export default async function TripsPage({ searchParams }) {
         {data.unavailable ? <div className="journeys-empty" role="status"><span className="journeys-empty-icon" aria-hidden="true">↗</span><h3>{t.unavailableTitle}</h3><p>{t.unavailableBody}</p><Link href={makeHref(page, query, sort)}>{t.retry}<span aria-hidden="true">→</span></Link></div>
           : data.items.length === 0 ? <div className="journeys-empty" role="status"><span className="journeys-empty-icon" aria-hidden="true">○</span><h3>{t.noTripsTitle}</h3><p>{t.noTripsBody}</p>{query && <Link href="/trips">{t.clearSearch}<span aria-hidden="true">→</span></Link>}{previous && <Link href={previous}>{t.previous}<span aria-hidden="true">←</span></Link>}</div>
           : <>
-            {featured && <article className="journeys-featured">
-              <Link href={`/trips/${featured.trip.id}`} className="journeys-featured-image" aria-label={`${t.viewTrip}: ${featured.trip.title}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={featured.cover_image_url || "/assets/sahara.webp"} alt="" loading="lazy" />
-              </Link>
-              <div className="journeys-featured-copy"><span className="journeys-featured-tag">{t.featured} / {format.date(featured.trip.starts_at)}</span><h3>{featured.trip.title}</h3><p className="journeys-featured-route">{featured.trip.departure_city}<span aria-hidden="true">→</span>{featured.trip.destination_city}</p><p className="journeys-featured-description">{featured.trip.description}</p><div className="journeys-featured-foot"><span><strong>{format.money(featured.trip.price_per_person_dzd)} DZD</strong> / {t.perTraveler}</span><TripJoinLink href={`/trips/${featured.trip.id}#open-in-safra`} intentHref={androidTripIntentUrl(featured.trip.id, origin)} className="journeys-featured-cta">{t.joinTrip}<span aria-hidden="true">↗</span></TripJoinLink></div></div>
-            </article>}
             {cards.length > 0 && <div className="journeys-grid">{cards.map((item, index) => <TripCard key={item.trip.id} item={item} index={index} t={t} format={format} />)}</div>}
             {(previous || next) && <nav className="journeys-pagination" aria-label="Pagination">{previous ? <Link href={previous}><span aria-hidden="true">←</span>{t.previous}</Link> : <span /> }<span>{t.page} {format.number(page)} / {format.number(Math.max(1, Math.ceil(data.total / tripsPerPage)))}</span>{next ? <Link href={next}>{t.next}<span aria-hidden="true">→</span></Link> : <span />}</nav>}
           </>}

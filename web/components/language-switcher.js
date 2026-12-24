@@ -16,7 +16,13 @@ export default function LanguageSwitcher({ locale }) {
         document.cookie = `${siteLanguageCookie}=${language}; Path=/; Max-Age=31536000; SameSite=Lax`;
         document.documentElement.lang = language;
         document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-        router.refresh();
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("lang")) {
+          url.searchParams.set("lang", language);
+          router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+        } else {
+          router.refresh();
+        }
       }}
     >{language.toUpperCase()}</button>)}
   </div>;

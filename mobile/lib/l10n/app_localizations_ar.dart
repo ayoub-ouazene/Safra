@@ -3770,4 +3770,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get publicAgencyViewTrip => '??? ??????';
+
+  @override
+  String get guideOpenFailed =>
+      'تعذّر فتح دليل سفرة. تأكد من توفر متصفح على جهازك.';
 }

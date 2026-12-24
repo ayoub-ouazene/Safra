@@ -6675,6 +6675,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View trip'**
   String get publicAgencyViewTrip;
+
+  /// No description provided for @guideOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the Safra guide. Check that a browser is available.'**
+  String get guideOpenFailed;
 }
 
 class _AppLocalizationsDelegate
