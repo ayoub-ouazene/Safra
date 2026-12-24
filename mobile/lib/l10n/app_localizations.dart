@@ -5833,6 +5833,24 @@ abstract class AppLocalizations {
   /// **'Place the whole card inside the frame. Avoid glare and hold your phone steady.'**
   String get idScanGuide;
 
+  /// No description provided for @idScanLightOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on camera light'**
+  String get idScanLightOn;
+
+  /// No description provided for @idScanLightOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off camera light'**
+  String get idScanLightOff;
+
+  /// No description provided for @idScanLightUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera light is unavailable on this device.'**
+  String get idScanLightUnavailable;
+
   /// No description provided for @idScanOpeningCamera.
   ///
   /// In en, this message translates to:

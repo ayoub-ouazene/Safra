@@ -3308,6 +3308,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Place the whole card inside the frame. Avoid glare and hold your phone steady.';
 
   @override
+  String get idScanLightOn => 'Turn on camera light';
+
+  @override
+  String get idScanLightOff => 'Turn off camera light';
+
+  @override
+  String get idScanLightUnavailable =>
+      'Camera light is unavailable on this device.';
+
+  @override
   String get idScanOpeningCamera => 'Opening camera…';
 
   @override
