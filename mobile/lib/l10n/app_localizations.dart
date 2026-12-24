@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6462,6 +6465,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Age'**
   String get registrationAge;
+
+  /// No description provided for @publicAgencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency profile'**
+  String get publicAgencyTitle;
+
+  /// No description provided for @publicAgencyAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the agency'**
+  String get publicAgencyAbout;
+
+  /// No description provided for @publicAgencyPreviousTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous trips'**
+  String get publicAgencyPreviousTrips;
+
+  /// No description provided for @publicAgencyNoPreviousTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed trips to show yet.'**
+  String get publicAgencyNoPreviousTrips;
+
+  /// No description provided for @publicAgencySocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Find us online'**
+  String get publicAgencySocial;
+
+  /// No description provided for @publicAgencyWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get publicAgencyWebsite;
+
+  /// No description provided for @publicAgencyFacebookUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook profile URL'**
+  String get publicAgencyFacebookUrl;
+
+  /// No description provided for @publicAgencyInstagramUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram profile URL'**
+  String get publicAgencyInstagramUrl;
+
+  /// No description provided for @publicAgencyInvalidSocialUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTPS link to this platform.'**
+  String get publicAgencyInvalidSocialUrl;
+
+  /// No description provided for @publicAgencyLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more trips'**
+  String get publicAgencyLoadMore;
+
+  /// No description provided for @publicAgencyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this agency profile.'**
+  String get publicAgencyUnavailable;
+
+  /// No description provided for @publicAgencyOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this link.'**
+  String get publicAgencyOpenFailed;
+
+  /// No description provided for @publicAgencyViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View agency profile'**
+  String get publicAgencyViewProfile;
+
+  /// No description provided for @publicAgencyCurrentTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Available trips'**
+  String get publicAgencyCurrentTrips;
+
+  /// No description provided for @publicAgencyNoCurrentTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'No other available trips right now.'**
+  String get publicAgencyNoCurrentTrips;
+
+  /// No description provided for @publicAgencyDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure'**
+  String get publicAgencyDeparture;
+
+  /// No description provided for @publicAgencyDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get publicAgencyDestination;
+
+  /// No description provided for @publicAgencyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get publicAgencyDate;
+
+  /// No description provided for @publicAgencyPricePerTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per traveler'**
+  String get publicAgencyPricePerTraveler;
+
+  /// No description provided for @publicAgencyPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'places'**
+  String get publicAgencyPlaces;
+
+  /// No description provided for @publicAgencyViewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip'**
+  String get publicAgencyViewTrip;
 }
 
 class _AppLocalizationsDelegate

@@ -41,6 +41,7 @@ dependencies:
   image: 4.13.1
   camera: ^0.12.0+2
   idlens: 0.4.6
+  font_awesome_flutter: 11.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

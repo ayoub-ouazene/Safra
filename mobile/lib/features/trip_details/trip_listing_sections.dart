@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_shapes.dart';
 import '../../core/theme/safra_typography.dart';
-import '../../core/widgets/safra_status_badge.dart';
 import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../core/widgets/contact_actions.dart';
 import '../../data/models/trip_models.dart';
 import '../../l10n/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../l10n/localized_text.dart';
 
 /// Display-only listing content shared by the traveler page and agency preview.
@@ -72,8 +73,10 @@ List<Widget> tripListingSections(
   const SizedBox(height: 12),
   if (trip.agencyName != null)
     _AgencyCard(
+      id: trip.agencyId,
+      sourceTripId: trip.id,
       name: trip.agencyName!,
-      verificationStatus: trip.agencyVerificationStatus ?? 'unverified',
+      logoUrl: trip.agencyLogoUrl,
       phone: showAgencyContact ? trip.agencyContactPhone : null,
     ),
   const SizedBox(height: 12),
@@ -194,43 +197,85 @@ class _InfoCard extends StatelessWidget {
 
 class _AgencyCard extends StatelessWidget {
   const _AgencyCard({
+    this.id,
+    this.sourceTripId,
     required this.name,
-    required this.verificationStatus,
+    this.logoUrl,
     this.phone,
   });
+  final String? id;
+  final String? sourceTripId;
   final String name;
-  final String verificationStatus;
+  final String? logoUrl;
   final String? phone;
   @override
   Widget build(BuildContext context) => SafraSurfaceCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Icon(Icons.business_outlined, color: SafraColors.muted),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        Semantics(
+          button: id != null,
+          label: id == null ? null : context.l10n.publicAgencyViewProfile,
+          child: InkWell(
+            onTap: id == null
+                ? null
+                : () => context.push(
+                    Uri(
+                      path: '/agencies/$id',
+                      queryParameters: {'from_trip': ?sourceTripId},
+                    ).toString(),
+                  ),
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
                 children: [
-                  LocalizedText(
-                    name,
-                    translate: false,
-                    style: SafraTypography.cardTitle,
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: SafraColors.sage,
+                    foregroundImage: logoUrl == null
+                        ? null
+                        : NetworkImage(logoUrl!),
+                    onForegroundImageError: logoUrl == null ? null : (_, _) {},
+                    child: Text(
+                      name.isEmpty ? 'S' : name.substring(0, 1).toUpperCase(),
+                      style: SafraTypography.cardTitle.copyWith(
+                        color: SafraColors.primary,
+                      ),
+                    ),
                   ),
-                  LocalizedText(
-                    'Agency status: $verificationStatus',
-                    style: SafraTypography.secondary,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LocalizedText(
+                          name,
+                          translate: false,
+                          style: SafraTypography.cardTitle,
+                        ),
+                        Text(
+                          context.l10n.publicAgencyViewProfile,
+                          style: SafraTypography.caption.copyWith(
+                            color: SafraColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  if (id != null) ...[
+                    const SizedBox(width: 6),
+                    Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.chevron_left
+                          : Icons.chevron_right,
+                      color: SafraColors.primary,
+                    ),
+                  ],
                 ],
               ),
             ),
-            SafraStatusBadge(
-              verificationStatus,
-              tone: SafraStatusTone.fromStatus(verificationStatus),
-            ),
-          ],
+          ),
         ),
         if (contactPhoneE164(phone) != null) ...[
           const SizedBox(height: 10),

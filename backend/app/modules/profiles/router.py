@@ -1,14 +1,32 @@
-from fastapi import APIRouter, Depends
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
 from app.db.models import User
 from app.db.session import get_db
-from app.modules.profiles.schemas import AgencyProfileResponse, AgencyProfileUpdate, AgencyVerificationReminderUpdate, AgencyVerificationStatusResponse, AgencyVerificationSubmissionRequest, IdentityResponse, TravelerProfileResponse, TravelerProfileUpdate
+from app.modules.profiles.schemas import AgencyProfileResponse, AgencyProfileUpdate, AgencyVerificationReminderUpdate, AgencyVerificationStatusResponse, AgencyVerificationSubmissionRequest, IdentityResponse, PublicAgencyProfileResponse, TravelerProfileResponse, TravelerProfileUpdate
+from app.modules.profiles.public_agency import public_agency_profile
 from app.modules.profiles.service import get_agency_profile, get_identity, get_traveler_profile, update_agency_profile, update_traveler_profile
 from app.modules.profiles.verification_service import verification_status, submit_verification, set_reminder_dismissed
 
 router = APIRouter(tags=["profiles"])
+
+
+@router.get("/agencies/{agency_id}/profile", response_model=PublicAgencyProfileResponse)
+def public_agency_profile_route(
+    agency_id: UUID,
+    limit: int = Query(default=20, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+    current_limit: int = Query(default=20, ge=1, le=50),
+    current_offset: int = Query(default=0, ge=0),
+    source_trip_id: UUID | None = None,
+    db: Session = Depends(get_db),
+):
+    return public_agency_profile(
+        db, agency_id, limit, offset, current_limit, current_offset, source_trip_id,
+    )
 
 
 @router.get("/me", response_model=IdentityResponse)
@@ -50,6 +68,7 @@ def update_agency_profile_route(
         "contact_email": agency.contact_email, "contact_phone_e164": agency.contact_phone_e164,
         "wilaya_code": agency.wilaya_code, "city": agency.city, "address_text": agency.address_text,
         "description": agency.description, "website_url": agency.website_url,
+        "facebook_url": agency.facebook_url, "instagram_url": agency.instagram_url,
         "verification_status": agency.verification_status,
         "verification_reminders_dismissed": agency.verification_reminders_dismissed,
         "logo_asset_id": agency.logo_asset_id,
@@ -76,6 +95,8 @@ def agency_profile_route(user: User = Depends(get_current_user), db: Session = D
         "address_text": agency.address_text,
         "description": agency.description,
         "website_url": agency.website_url,
+        "facebook_url": agency.facebook_url,
+        "instagram_url": agency.instagram_url,
         "verification_status": agency.verification_status,
         "verification_reminders_dismissed": agency.verification_reminders_dismissed,
         "logo_asset_id": agency.logo_asset_id,

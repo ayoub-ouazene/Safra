@@ -20,6 +20,8 @@ class AgencyProfile {
     this.address,
     this.description,
     this.website,
+    this.facebookUrl,
+    this.instagramUrl,
     this.logoAssetId,
   });
 
@@ -45,6 +47,8 @@ class AgencyProfile {
     address: json['address_text'] as String?,
     description: json['description'] as String?,
     website: json['website_url'] as String?,
+    facebookUrl: json['facebook_url'] as String?,
+    instagramUrl: json['instagram_url'] as String?,
     logoAssetId: json['logo_asset_id'] as String?,
   );
 
@@ -83,6 +87,8 @@ class AgencyProfile {
   final String? address;
   final String? description;
   final String? website;
+  final String? facebookUrl;
+  final String? instagramUrl;
   final String? logoAssetId;
 }
 
