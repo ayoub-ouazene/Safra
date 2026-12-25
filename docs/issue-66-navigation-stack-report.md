@@ -37,3 +37,15 @@ Paths below are relative to `mobile/`.
 ## Verification limits
 
 The installed Flutter 3.50.2 and Dart 3.14.2 Windows toolchain stops at the `dartcv4` OCR build hook because it cannot find a Windows CMake and Visual Studio C++ toolchain. Widget verification used the installed Dart sources with only that hook omitted temporarily in the current checkout. Android Back was exercised through Flutter's platform Back handler in widget tests. Native Android behavior and the PostgreSQL integration suite were outside this run.
+
+## Merge validation with PR #115
+
+The branch already contained merge commit `92ecbc9`, with issue #66 at `6c017d0` and `origin/main` at `0ee1c3f`. Git showed no unmerged paths. The merge carried forward the Pro expiry campaign, migration, dashboard controls, and reminder routing. [PR #115](https://github.com/ayoub-ouazene/Safra/pull/115)
+
+- `mobile/lib/features/reminders/reminder_host.dart` checks the visible GoRouter route before and after claiming a reminder. An editor or Billing page pushed over Profile can leave Profile in the base URL, which previously let an automatic prompt appear over the open screen.
+- `mobile/lib/features/notifications/push_controller.dart` still opens Billing for a Pro expiry notification. If Billing is already the active route, it keeps the route underneath it so Back can return to the caller.
+- `mobile/test/features/agency/agency_navigation_test.dart` now opens Billing from a Pro expiry alert in the inbox and verifies Back after a checkout return. `mobile/test/features/reminders/reminder_host_test.dart` covers the automatic prompt, suppression over the pushed editor and Billing, and Back to Profile after tapping Renew Pro.
+
+- Post-merge Flutter regression runs passed all **54 tests** across reminders, push handling, reservation submission and idempotency, profile editing, draft editing, and app-bar and platform Back. The runs used the same temporary Windows OCR build-hook workaround described above.
+- Post-merge `flutter analyze --no-pub --no-fatal-infos` exited successfully with zero errors, zero warnings, and 188 informational diagnostics.
+- The post-merge backend unit suite in Conda `cms` passed all **416 tests**, including 12 Pro expiry cases. It reported four Firebase deprecation warnings. `alembic heads` returned `20261225_0027` as the sole migration head. The migration check covered the revision graph.

@@ -17,6 +17,15 @@ import 'package:mobile/l10n/app_localizations.dart';
 import '../../support/session_backend.dart';
 import '../../support/offline_test_overrides.dart';
 
+const _renewalAlert = {
+  'id': 'renewal',
+  'notification_type': 'contextual_reminder',
+  'title': 'Your Safra Pro plan ends soon',
+  'body': 'Review your plan in Billing.',
+  'created_at': '2026-12-25T12:00:00Z',
+  'data_json': {'campaign_id': 'agency_pro_expiry'},
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -34,7 +43,9 @@ void main() {
                 'user_id': 'agency',
               },
             ),
-            '/agency/trips' || '/notifications' => (200, []),
+            '/agency/trips' => (200, []),
+            '/me/notifications' => (200, [_renewalAlert]),
+            '/me/notifications/renewal/read' => (200, _renewalAlert),
             '/agency/me' => (
               200,
               {
@@ -84,7 +95,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        router.push('/agency/billing');
+        await tester.tap(find.text('Your Safra Pro plan ends soon'));
         await tester.pumpAndSettle();
         expect(find.byType(AgencyBillingPage), findsOneWidget);
         final billingLinks = BillingAppLinks(router, gate);
