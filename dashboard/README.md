@@ -1,6 +1,6 @@
 # Safra Control
 
-Private Next.js operations dashboard, separate from the public `web` site. It reads Safra's existing backend; reminder push defaults require migration `20261225_0026`.
+Private Next.js operations dashboard, separate from the public `web` site. It reads Safra's existing backend; reminder push defaults require migration `20261225_0027`.
 
 Production dashboard: [https://safra-dashboard.vercel.app](https://safra-dashboard.vercel.app)
 
@@ -16,7 +16,7 @@ Generate a strong secret in PowerShell with `[Convert]::ToHexString([Security.Cr
 
 ## Deploy
 
-Create a **separate Vercel project** with Root Directory `dashboard`. Configure the dashboard environment variables there. Add `ADMIN_DASHBOARD_API_KEY` with the same value to the existing backend Vercel project. Apply the backend migrations through `20261225_0026` before deploying the new backend and dashboard. Keep the dashboard on its own private URL. The API key is used only in server code; the browser receives an HttpOnly, SameSite cookie after login.
+Create a **separate Vercel project** with Root Directory `dashboard`. Configure the dashboard environment variables there. Add `ADMIN_DASHBOARD_API_KEY` with the same value to the existing backend Vercel project. Apply the backend migrations through `20261225_0027` before deploying the new backend and dashboard. Keep the dashboard on its own private URL. The API key is used only in server code; the browser receives an HttpOnly, SameSite cookie after login.
 
 Trip rows link to the public Safra website when the trip is published and still available. Set `SAFRA_PUBLIC_SITE_URL` in the dashboard project if the website uses a custom domain; otherwise it defaults to `https://safra-travel-dz.vercel.app`. Other rows show “Not public” because the website does not publish those trip details.
 
