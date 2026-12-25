@@ -1533,5 +1533,13 @@
   "publicAgencyPricePerTraveler": "????? ??? ?????",
   "publicAgencyPlaces": "??????",
   "publicAgencyViewTrip": "??? ??????",
-  "guideOpenFailed": "تعذّر فتح دليل سفرة. تأكد من توفر متصفح على جهازك."
+  "guideOpenFailed": "تعذّر فتح دليل سفرة. تأكد من توفر متصفح على جهازك.",
+  "tripHistoryTitle": "رحلاتي السابقة",
+  "tripHistoryProfileHint": "رحلاتك وذكرياتك المشتركة",
+  "tripHistoryIntro": "استعد ذكريات الرحلات التي انضممت إليها.",
+  "tripHistoryLoadError": "تعذّر تحميل رحلاتك السابقة. تحقق من اتصالك وحاول مجددًا.",
+  "tripHistoryEmptyTitle": "رحلتك معنا بدأت للتو",
+  "tripHistoryEmptyBody": "ستظهر هنا الرحلات التي تنضم إليها بعد انتهائها.",
+  "tripHistoryLoadMore": "عرض المزيد من الرحلات",
+  "tripHistoryLoadingMore": "جارٍ تحميل المزيد من الرحلات…"
 }

@@ -2,11 +2,15 @@ import 'models/announcement_models.dart';
 import 'models/notification_models.dart';
 import 'models/reservation_models.dart';
 import 'models/trip_models.dart';
+import 'models/trip_history_models.dart';
 import '../features/agency/agency_models.dart';
 
 /// Use the same DTO checks for an offline read and its synchronization label.
 void validateCacheSnapshot(String collection, Object? value) {
   switch (collection) {
+    case 'traveler_trip_history':
+      TripHistoryPage.fromJson(value as Map<String, dynamic>);
+      return;
     case 'traveler_reservations':
       for (final item in value as List) {
         ReservationListItem.fromJson(item as Map<String, dynamic>);

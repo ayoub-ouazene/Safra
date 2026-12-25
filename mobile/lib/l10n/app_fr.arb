@@ -1462,5 +1462,13 @@
   "publicAgencyPricePerTraveler": "Prix par voyageur",
   "publicAgencyPlaces": "places",
   "publicAgencyViewTrip": "Voir le voyage",
-  "guideOpenFailed": "Impossible d’ouvrir le guide Safra. Vérifiez qu’un navigateur est disponible."
+  "guideOpenFailed": "Impossible d’ouvrir le guide Safra. Vérifiez qu’un navigateur est disponible.",
+  "tripHistoryTitle": "Voyages précédents",
+  "tripHistoryProfileHint": "Vos voyages et souvenirs partagés",
+  "tripHistoryIntro": "Retrouvez les voyages auxquels vous avez participé.",
+  "tripHistoryLoadError": "Impossible de charger vos voyages précédents. Vérifiez votre connexion et réessayez.",
+  "tripHistoryEmptyTitle": "Votre aventure commence",
+  "tripHistoryEmptyBody": "Les voyages auxquels vous participez apparaîtront ici une fois terminés.",
+  "tripHistoryLoadMore": "Voir plus de voyages",
+  "tripHistoryLoadingMore": "Chargement des voyages…"
 }

@@ -3779,4 +3779,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guideOpenFailed =>
       'Could not open the Safra guide. Check that a browser is available.';
+
+  @override
+  String get tripHistoryTitle => 'Previous trips';
+
+  @override
+  String get tripHistoryProfileHint => 'Your journeys and shared memories';
+
+  @override
+  String get tripHistoryIntro => 'A look back at the trips you joined.';
+
+  @override
+  String get tripHistoryLoadError =>
+      'Could not load your previous trips. Check your connection and try again.';
+
+  @override
+  String get tripHistoryEmptyTitle => 'Your journey is just beginning';
+
+  @override
+  String get tripHistoryEmptyBody =>
+      'Trips you join will appear here after they end.';
+
+  @override
+  String get tripHistoryLoadMore => 'Show more trips';
+
+  @override
+  String get tripHistoryLoadingMore => 'Loading more trips…';
 }

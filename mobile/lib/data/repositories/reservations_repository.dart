@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/storage/offline_cache_service.dart';
 import '../models/reservation_models.dart';
+import '../models/trip_history_models.dart';
 import '../cache_snapshot_validation.dart';
 
 enum ReservationConflictKind { active, keyReused, stateChanged }
@@ -52,6 +53,23 @@ class ReservationsRepository {
   final Dio _dio;
   final OfflineCacheService? cache;
 
+  Future<TripHistoryPage> listTripHistory({int offset = 0}) async {
+    Future<dynamic> remote() async => (await _dio.get<Map<String, dynamic>>(
+      '/me/trip-history',
+      queryParameters: {'offset': offset, 'limit': 20},
+    )).data!;
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'traveler_trip_history',
+            scopeKey: offset.toString(),
+            remote: remote,
+            validate: (value) =>
+                validateCacheSnapshot('traveler_trip_history', value),
+          );
+    return TripHistoryPage.fromJson(payload as Map<String, dynamic>);
+  }
+
   Future<ReservationPasses> getPasses(String reservationId) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/reservations/$reservationId/passes',
@@ -80,7 +98,9 @@ class ReservationsRepository {
         .toList(growable: false);
   }
 
-  Future<Map<String, dynamic>> _fetchDetailsPayload(String reservationId) async =>
+  Future<Map<String, dynamic>> _fetchDetailsPayload(
+    String reservationId,
+  ) async =>
       (await _dio.get<Map<String, dynamic>>('/reservations/$reservationId'))
           .data!;
 
