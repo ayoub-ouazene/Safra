@@ -217,6 +217,7 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
               child: SafraPageHeader(
                 title: context.l10n.qrPassTitle,
                 showBack: true,
+                fallbackPath: '/traveler/reservations/${widget.reservationId}',
               ),
             ),
             Expanded(

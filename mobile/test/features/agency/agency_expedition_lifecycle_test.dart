@@ -335,14 +335,11 @@ void main() {
   );
 
   testWidgets(
-    'a valid new draft opens preparation with four actions in order',
+    'a valid new draft opens preparation and Back returns to the trip list',
     (tester) async {
       final api = _ExpeditionApi(hasTrip: false);
-      final router = await _open(
-        tester,
-        api,
-        initialLocation: '/agency/trips/new',
-      );
+      final router = await _open(tester, api, initialLocation: '/agency/trips');
+      await _tap(tester, 'Create New Expedition');
       expect(find.text('New Expedition'), findsOneWidget);
       expect(find.textContaining('(1/3)'), findsNothing);
       await _tap(tester, 'Create draft');
@@ -399,10 +396,7 @@ void main() {
       expect(api.trip!['destination_longitude'], -.29);
       expect(api.trip!['departure_location'], 'Station');
       expect(api.trip!['destination_location'], 'Centre');
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        '/agency/trips/draft',
-      );
+      expect(router.canPop(), isTrue);
       expect(find.text('Prepare Expedition'), findsOneWidget);
       expect(
         tester
@@ -416,6 +410,13 @@ void main() {
       expect(find.textContaining('seats confirmed'), findsNothing);
       expect(api.count('GET', '/agency/trips/draft/reservations'), 0);
       expect(_publishButton(tester).onPressed, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AgencyTripsPage), findsOneWidget);
+      expect(
+        find.byType(AgencyTripEditorPage, skipOffstage: false),
+        findsNothing,
+      );
     },
   );
 

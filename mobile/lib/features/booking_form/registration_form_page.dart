@@ -27,16 +27,20 @@ class RegistrationFormPage extends ConsumerStatefulWidget {
     super.key,
     required this.tripId,
     required this.trip,
+    this.returnRoute,
   });
   final String tripId;
   final Trip trip;
+  final Route<dynamic>? returnRoute;
   @override
   ConsumerState<RegistrationFormPage> createState() => _RegistrationFormState();
 }
 
 class _RegistrationFormState extends ConsumerState<RegistrationFormPage> {
   final formKey = GlobalKey<FormState>();
-  final _attempt = ReservationSubmissionAttempt();
+  late final _attempt = ReservationSubmissionAttempt(
+    returnRoute: widget.returnRoute,
+  );
   final primary = ParticipantDraft(fullName: '');
   final booking = ParticipantDraft(fullName: '');
   final _nameController = TextEditingController();

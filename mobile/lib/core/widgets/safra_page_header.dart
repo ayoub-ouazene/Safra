@@ -17,11 +17,13 @@ class SafraPageHeader extends StatelessWidget {
     this.showBack = false,
     this.actions = const [],
     this.onBack,
+    this.fallbackPath,
   });
 
   static const double height = 56;
   final List<Widget> actions;
   final VoidCallback? onBack;
+  final String? fallbackPath;
 
   final String? title;
   final bool showBack;
@@ -29,7 +31,15 @@ class SafraPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    return SizedBox(
+    final route = ModalRoute.of(context);
+    final router = GoRouter.maybeOf(context);
+    final useFallback =
+        showBack &&
+        onBack == null &&
+        fallbackPath != null &&
+        router != null &&
+        route?.isFirst == true;
+    final header = SizedBox(
       height: height,
       child: Row(
         children: [
@@ -76,6 +86,14 @@ class SafraPageHeader extends StatelessWidget {
         ],
       ),
     );
+    if (!useFallback) return header;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && route!.isCurrent) router.go(fallbackPath!);
+      },
+      child: header,
+    );
   }
 }
 
@@ -113,17 +131,8 @@ class SafraPageAppBar extends StatelessWidget implements PreferredSizeWidget {
         title: title,
         showBack: showBack,
         actions: actions,
-        onBack:
-            onBack ??
-            (() {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else if (context.canPop()) {
-                context.pop();
-              } else if (fallbackPath != null) {
-                context.go(fallbackPath!);
-              }
-            }),
+        onBack: onBack,
+        fallbackPath: fallbackPath,
       ),
     ),
   );

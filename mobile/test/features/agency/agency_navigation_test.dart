@@ -8,14 +8,146 @@ import 'package:mobile/app/session_gate.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/network/api_client_provider.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
+import 'package:mobile/features/agency/billing/billing_app_links.dart';
+import 'package:mobile/features/agency/billing/billing_page.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/welcome/welcome_page.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 
 import '../../support/session_backend.dart';
 import '../../support/offline_test_overrides.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final systemBack in [false, true]) {
+    testWidgets(
+      'agency Back keeps the caller and uses a parent for a deep link (system Back: $systemBack)',
+      (tester) async {
+        final backend = SessionBackend(
+          (request) => switch (request.path) {
+            '/auth/session' => (
+              200,
+              {
+                'account_type': 'agency_owner',
+                'account_status': 'active',
+                'user_id': 'agency',
+              },
+            ),
+            '/agency/trips' || '/notifications' => (200, []),
+            '/agency/me' => (
+              200,
+              {
+                'agency_id': 'agency',
+                'agency_name': 'Test agency',
+                'contact_phone_e164': '+213555123456',
+                'verification_status': 'unverified',
+              },
+            ),
+            _ => (404, null),
+          },
+          stored: {
+            'safra.access_token': 'access',
+            'safra.refresh_token': 'refresh',
+          },
+        );
+        final container = ProviderContainer(
+          overrides: [
+            apiClientProvider.overrideWithValue(backend.client),
+            ...offlineTestOverrides(),
+          ],
+        );
+        final gate = container.read(sessionGateProvider);
+        final router = buildAppRouter(gate, initialLocation: '/agency/alerts');
+        addTearDown(() {
+          router.dispose();
+          container.dispose();
+          backend.client.close();
+        });
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(
+              routerConfig: router,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        Future<void> back() async {
+          if (systemBack) {
+            await tester.binding.handlePopRoute();
+          } else {
+            await tester.tap(find.byIcon(Icons.arrow_back));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        router.push('/agency/billing');
+        await tester.pumpAndSettle();
+        expect(find.byType(AgencyBillingPage), findsOneWidget);
+        final billingLinks = BillingAppLinks(router, gate);
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(
+          BillingAppLinks.channel,
+          (_) async => {
+            'link': 'https://safra.example/billing/return',
+            'host': 'safra.example',
+          },
+        );
+        addTearDown(() {
+          billingLinks.dispose();
+          messenger.setMockMethodCallHandler(BillingAppLinks.channel, null);
+        });
+        billingLinks.start();
+        await tester.pumpAndSettle();
+        await back();
+        expect(find.byType(AgencyBillingPage), findsNothing);
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          '/agency/alerts',
+        );
+
+        router.push('/agency/trips/trip');
+        await tester.pumpAndSettle();
+        expect(find.byType(AgencyTripManagementPage), findsOneWidget);
+        await back();
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          '/agency/alerts',
+        );
+
+        router.go('/agency/trips/trip');
+        await tester.pumpAndSettle();
+        await back();
+        expect(find.byType(AgencyTripsPage), findsOneWidget);
+
+        router.go('/agency/billing');
+        await tester.pumpAndSettle();
+        await back();
+        expect(find.byType(AgencyProfilePage), findsOneWidget);
+        await tester.tap(find.text('Edit profile'));
+        await tester.pumpAndSettle();
+        expect(router.canPop(), isTrue);
+        await back();
+        expect(find.byType(AgencyProfilePage), findsOneWidget);
+
+        router.go('/agency/trips/trip/form/preview');
+        await tester.pumpAndSettle();
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          '/agency/trips/trip/form',
+        );
+        expect(
+          tester
+              .widget<AgencyFormBuilderPage>(find.byType(AgencyFormBuilderPage))
+              .tripId,
+          'trip',
+        );
+      },
+    );
+  }
 
   for (final role in [null, 'traveler', 'agency_owner']) {
     testWidgets(
@@ -51,7 +183,10 @@ void main() {
                 },
         );
         final container = ProviderContainer(
-          overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+          overrides: [
+            apiClientProvider.overrideWithValue(backend.client),
+            ...offlineTestOverrides(),
+          ],
         );
         final gate = container.read(sessionGateProvider);
         final router = buildAppRouter(gate, initialLocation: '/agency/profile');
@@ -143,7 +278,10 @@ void main() {
         },
       );
       final container = ProviderContainer(
-        overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+        overrides: [
+          apiClientProvider.overrideWithValue(backend.client),
+          ...offlineTestOverrides(),
+        ],
       );
       final router = buildAppRouter(
         container.read(sessionGateProvider),

@@ -24,8 +24,11 @@ import '../companions/participant_draft.dart';
 import 'request_submitted_page.dart';
 import 'reservation_details_page.dart';
 
-/// Keeps the key for unchanged answers across visits to a draft's review page.
+/// Shares the return route and idempotency key across a booking draft's steps.
 class ReservationSubmissionAttempt {
+  ReservationSubmissionAttempt({this.returnRoute});
+
+  final Route<dynamic>? returnRoute;
   String? _payload;
   String? _key;
 
@@ -83,16 +86,31 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
     if (id != null) ref.invalidate(reservationDetailsProvider(id));
   }
 
-  void _viewReservation(String id, {bool replace = false}) {
-    final route = MaterialPageRoute<void>(
-      builder: (_) => ReservationDetailsPage(reservationId: id),
+  void _viewReservation(String id) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReservationDetailsPage(reservationId: id),
+      ),
     );
-    final navigator = Navigator.of(context);
-    if (replace) {
-      navigator.pushAndRemoveUntil(route, (previous) => previous.isFirst);
-    } else {
-      navigator.push(route);
-    }
+  }
+
+  void _finish(ReservationDetails result, {bool showReceipt = false}) {
+    final tripTitle = widget.trip.title;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => showReceipt
+            ? RequestSubmittedPage(
+                reservationId: result.id,
+                tripTitle: tripTitle,
+                referenceCode: result.referenceCode,
+                status: result.status,
+                seatCount: result.seatCount,
+              )
+            : ReservationDetailsPage(reservationId: result.id),
+      ),
+      (previous) =>
+          identical(previous, _attempt.returnRoute) || previous.isFirst,
+    );
   }
 
   Future<void> _submit() async {
@@ -154,22 +172,7 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
       _completed = result;
       // A leaving or covered route can still be mounted when the response arrives.
       if (ModalRoute.of(context)?.isCurrent != true) return;
-      if (result.status != 'pending_review') {
-        _viewReservation(result.id, replace: true);
-        return;
-      }
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => RequestSubmittedPage(
-            reservationId: result.id,
-            tripTitle: widget.trip.title,
-            referenceCode: result.referenceCode,
-            status: result.status,
-            seatCount: result.seatCount,
-          ),
-        ),
-        (previous) => previous.isFirst,
-      );
+      _finish(result, showReceipt: result.status == 'pending_review');
     } on ReservationSubmissionConflict catch (conflict) {
       if (!mounted) return;
       _refreshBookingState(conflict.reservationId);
@@ -207,67 +210,77 @@ class _ReviewReservationPageState extends ConsumerState<ReviewReservationPage> {
     final total =
         (double.tryParse(widget.trip.pricePerPersonDzd) ?? 0) *
         widget.participants.length;
-    return Scaffold(
-      appBar: const SafraPageAppBar(title: 'Review'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          SafraSpacing.screen,
-          12,
-          SafraSpacing.screen,
-          24,
-        ),
-        children: [
-          _ReviewCard(
-            title: 'Trip',
-            text:
-                '${widget.trip.title}\n${widget.trip.departureCity} to ${widget.trip.destinationCity} · ${widget.trip.durationDays} days',
+    return PopScope(
+      canPop: !_submitting && completed == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop &&
+            completed != null &&
+            ModalRoute.of(context)?.isCurrent == true) {
+          _finish(completed, showReceipt: completed.status == 'pending_review');
+        }
+      },
+      child: Scaffold(
+        appBar: const SafraPageAppBar(title: 'Review'),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            SafraSpacing.screen,
+            12,
+            SafraSpacing.screen,
+            24,
           ),
-          _ReviewCard(
-            title: 'Participants',
-            text: widget.participants.map((p) => p.fullName).join('\n'),
-            translateContent: false,
-          ),
-          _ReviewCard(
-            title: 'Total',
-            text:
-                '${total.toStringAsFixed(2)} DZD · ${widget.participants.length} participant(s)',
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: LocalizedText(
-                _error!,
-                style: const TextStyle(color: SafraColors.error),
+          children: [
+            _ReviewCard(
+              title: 'Trip',
+              text:
+                  '${widget.trip.title}\n${widget.trip.departureCity} to ${widget.trip.destinationCity} · ${widget.trip.durationDays} days',
+            ),
+            _ReviewCard(
+              title: 'Participants',
+              text: widget.participants.map((p) => p.fullName).join('\n'),
+              translateContent: false,
+            ),
+            _ReviewCard(
+              title: 'Total',
+              text:
+                  '${total.toStringAsFixed(2)} DZD · ${widget.participants.length} participant(s)',
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: LocalizedText(
+                  _error!,
+                  style: const TextStyle(color: SafraColors.error),
+                ),
               ),
-            ),
-          if (conflict != null)
-            _ReservationConflictCard(
-              conflict: conflict,
-              onView: conflict.reservationId == null
-                  ? null
-                  : () => _viewReservation(conflict.reservationId!),
-            ),
-          const SizedBox(height: 12),
-          if (completed != null)
-            ElevatedButton(
-              onPressed: () => _viewReservation(completed.id, replace: true),
-              child: const LocalizedText('View trip & reservation details'),
-            )
-          else if (conflict == null ||
-              conflict.kind == ReservationConflictKind.stateChanged)
-            ElevatedButton(
-              onPressed: _canSubmit ? _submit : null,
-              child: _submitting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: SafraColors.surface,
-                      ),
-                    )
-                  : const LocalizedText('Submit Reservation Request'),
-            ),
-        ],
+            if (conflict != null)
+              _ReservationConflictCard(
+                conflict: conflict,
+                onView: conflict.reservationId == null
+                    ? null
+                    : () => _viewReservation(conflict.reservationId!),
+              ),
+            const SizedBox(height: 12),
+            if (completed != null)
+              ElevatedButton(
+                onPressed: () => _finish(completed),
+                child: const LocalizedText('View trip & reservation details'),
+              )
+            else if (conflict == null ||
+                conflict.kind == ReservationConflictKind.stateChanged)
+              ElevatedButton(
+                onPressed: _canSubmit ? _submit : null,
+                child: _submitting
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: SafraColors.surface,
+                        ),
+                      )
+                    : const LocalizedText('Submit Reservation Request'),
+              ),
+          ],
+        ),
       ),
     );
   }
