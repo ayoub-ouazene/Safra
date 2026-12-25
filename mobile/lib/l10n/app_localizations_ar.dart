@@ -3800,4 +3800,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripHistoryLoadingMore => 'جارٍ تحميل المزيد من الرحلات…';
+
+  @override
+  String get pressBackAgainToExit => 'اضغط على الرجوع مرة أخرى للخروج من سفرة';
 }

@@ -1541,5 +1541,6 @@
   "tripHistoryEmptyTitle": "رحلتك معنا بدأت للتو",
   "tripHistoryEmptyBody": "ستظهر هنا الرحلات التي تنضم إليها بعد انتهائها.",
   "tripHistoryLoadMore": "عرض المزيد من الرحلات",
-  "tripHistoryLoadingMore": "جارٍ تحميل المزيد من الرحلات…"
+  "tripHistoryLoadingMore": "جارٍ تحميل المزيد من الرحلات…",
+  "pressBackAgainToExit": "اضغط على الرجوع مرة أخرى للخروج من سفرة"
 }

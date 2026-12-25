@@ -1470,5 +1470,6 @@
   "tripHistoryEmptyTitle": "Votre aventure commence",
   "tripHistoryEmptyBody": "Les voyages auxquels vous participez apparaîtront ici une fois terminés.",
   "tripHistoryLoadMore": "Voir plus de voyages",
-  "tripHistoryLoadingMore": "Chargement des voyages…"
+  "tripHistoryLoadingMore": "Chargement des voyages…",
+  "pressBackAgainToExit": "Appuyez encore sur Retour pour quitter Safra"
 }

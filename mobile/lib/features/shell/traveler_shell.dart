@@ -7,6 +7,7 @@ import '../../providers/profile_providers.dart';
 import '../../app/startup_splash.dart';
 
 import '../../core/widgets/traveler_bottom_bar.dart';
+import '../../core/widgets/double_back_to_exit.dart';
 import '../explore/explore_page.dart';
 import '../notifications/notifications_page.dart';
 import '../profile/profile_page.dart';
@@ -57,24 +58,27 @@ class _TravelerShellState extends ConsumerState<TravelerShell> {
       _ => false,
     };
     if (selectedTabReady) markStartupContentReady(ref, context);
-    return Scaffold(
-      body: switch (_selectedIndex) {
-        1 => const MyReservationsPage(),
-        2 => const NotificationsPage(),
-        3 => const ProfilePage(),
-        _ => ExplorePage(initialFilters: widget.exploreFilters),
-      },
-      bottomNavigationBar: TravelerBottomBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          if (index == 1) ref.invalidate(myReservationsProvider);
-          if (index == 2) ref.invalidate(notificationsProvider);
-          if (index == 3) {
-            ref.invalidate(identityProvider);
-            ref.invalidate(travelerProfileProvider);
-          }
-          setState(() => _selectedIndex = index);
+    return DoubleBackToExit(
+      resetKey: _selectedIndex,
+      child: Scaffold(
+        body: switch (_selectedIndex) {
+          1 => const MyReservationsPage(),
+          2 => const NotificationsPage(),
+          3 => const ProfilePage(),
+          _ => ExplorePage(initialFilters: widget.exploreFilters),
         },
+        bottomNavigationBar: TravelerBottomBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) {
+            if (index == 1) ref.invalidate(myReservationsProvider);
+            if (index == 2) ref.invalidate(notificationsProvider);
+            if (index == 3) {
+              ref.invalidate(identityProvider);
+              ref.invalidate(travelerProfileProvider);
+            }
+            setState(() => _selectedIndex = index);
+          },
+        ),
       ),
     );
   }

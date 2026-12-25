@@ -3858,4 +3858,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripHistoryLoadingMore => 'Chargement des voyages…';
+
+  @override
+  String get pressBackAgainToExit =>
+      'Appuyez encore sur Retour pour quitter Safra';
 }

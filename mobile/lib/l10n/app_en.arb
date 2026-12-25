@@ -1487,5 +1487,6 @@
   "tripHistoryEmptyTitle": "Your journey is just beginning",
   "tripHistoryEmptyBody": "Trips you join will appear here after they end.",
   "tripHistoryLoadMore": "Show more trips",
-  "tripHistoryLoadingMore": "Loading more trips…"
+  "tripHistoryLoadingMore": "Loading more trips…",
+  "pressBackAgainToExit": "Press back again to exit Safra"
 }
