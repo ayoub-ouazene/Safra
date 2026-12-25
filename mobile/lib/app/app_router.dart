@@ -33,6 +33,7 @@ import '../features/trip_details/guest_trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
 import 'session_gate.dart';
 import '../core/theme/safra_colors.dart';
+import '../core/widgets/double_back_to_exit.dart';
 
 CustomTransitionPage<void> _pageTransition({
   required Widget child,
@@ -191,7 +192,10 @@ GoRouter buildAppRouter(
     routes: [
       GoRoute(
         path: '/agency/offline-check-in',
-        builder: (context, state) => const OfflineCheckinTripsPage(),
+        builder: (context, state) => const DoubleBackToExit(
+          key: ValueKey('/agency/offline-check-in'),
+          child: OfflineCheckinTripsPage(),
+        ),
       ),
       GoRoute(
         path: '/session',
@@ -217,7 +221,11 @@ GoRouter buildAppRouter(
           ),
         ),
       ),
-      GoRoute(path: '/', builder: (context, state) => const WelcomePage()),
+      GoRoute(
+        path: '/',
+        builder: (context, state) =>
+            const DoubleBackToExit(key: ValueKey('/'), child: WelcomePage()),
+      ),
       GoRoute(
         path: '/agencies/:agencyId',
         builder: (context, state) => PublicAgencyProfilePage(
@@ -227,9 +235,12 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: '/guest',
-        builder: (context, state) => ExplorePage(
-          guestMode: true,
-          initialFilters: state.uri.queryParameters,
+        builder: (context, state) => DoubleBackToExit(
+          key: const ValueKey('/guest'),
+          child: ExplorePage(
+            guestMode: true,
+            initialFilters: state.uri.queryParameters,
+          ),
         ),
       ),
       GoRoute(
@@ -388,11 +399,17 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: '/agency',
-        builder: (context, state) => const AgencyDashboardPage(),
+        builder: (context, state) => const DoubleBackToExit(
+          key: ValueKey('/agency'),
+          child: AgencyDashboardPage(),
+        ),
       ),
       GoRoute(
         path: '/agency/trips',
-        builder: (context, state) => const AgencyTripsPage(),
+        builder: (context, state) => const DoubleBackToExit(
+          key: ValueKey('/agency/trips'),
+          child: AgencyTripsPage(),
+        ),
       ),
       GoRoute(
         path: '/agency/shared-trips/:tripId',
@@ -490,11 +507,17 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: '/agency/alerts',
-        builder: (context, state) => const AgencyAlertsPage(),
+        builder: (context, state) => const DoubleBackToExit(
+          key: ValueKey('/agency/alerts'),
+          child: AgencyAlertsPage(),
+        ),
       ),
       GoRoute(
         path: '/agency/profile',
-        builder: (context, state) => const AgencyProfilePage(),
+        builder: (context, state) => const DoubleBackToExit(
+          key: ValueKey('/agency/profile'),
+          child: AgencyProfilePage(),
+        ),
       ),
       GoRoute(
         path: '/agency/billing',

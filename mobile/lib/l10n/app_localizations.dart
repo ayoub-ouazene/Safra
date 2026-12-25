@@ -6729,6 +6729,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading more trips…'**
   String get tripHistoryLoadingMore;
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit Safra'**
+  String get pressBackAgainToExit;
 }
 
 class _AppLocalizationsDelegate
