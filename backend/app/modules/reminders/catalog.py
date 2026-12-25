@@ -16,6 +16,7 @@ class Rule:
 
 RULES = {
     "agency_checkin": Rule("agency_owner", "operational", 100, max_impressions=2, threshold_days=1, push_enabled=True),
+    "agency_pro_expiry": Rule("agency_owner", "operational", 95, threshold_days=3, push_enabled=True),
     "traveler_ticket": Rule("traveler", "feature", 90, push_enabled=True),
     "agency_memories": Rule("agency_owner", "operational", 80, max_impressions=2, threshold_days=1, push_enabled=True),
     "traveler_memories": Rule("traveler", "operational", 70),
@@ -29,11 +30,12 @@ RULES = {
     "guest_signup": Rule("guest", "feature", 20, cooldown_days=14, max_impressions=2, threshold_days=0, threshold_count=5),
 }
 
-PUSH_CAMPAIGNS = frozenset({"agency_checkin", "agency_memories", "traveler_ticket", "traveler_discover"})
+PUSH_CAMPAIGNS = frozenset({"agency_checkin", "agency_memories", "traveler_ticket", "traveler_discover", "agency_pro_expiry"})
 
 # Reviewed copy; the dashboard controls rules, never arbitrary HTML or deep links.
 COPY = {
     "en": {
+        "agency_pro_expiry": ("Your Safra Pro plan ends soon", "Your current Pro period is nearing its end. Review your expiry date and renew from your billing page to keep Pro active.", "Renew Pro"),
         "agency_checkin": ("Ready for departure?", "Use Safra to scan each traveler’s QR ticket and keep track of who has arrived. You decide when to open check-in.", "Go to check-in"),
         "traveler_ticket": ("Your ticket is ready", "Your confirmed reservation includes a QR ticket for each participant. Open yours and save it before you travel.", "View my ticket"),
         "agency_memories": ("Give the trip a lasting memory", "Your trip has ended. Add your photos to a Google Drive folder, then share the link with your travelers.", "Share memories"),
@@ -47,6 +49,7 @@ COPY = {
         "guest_signup": ("Found a trip you like?", "You’ve explored several trips. Create a Safra account to request a place and keep your bookings and tickets together.", "Create an account"),
     },
     "fr": {
+        "agency_pro_expiry": ("Votre offre Safra Pro expire bientôt", "Votre période Pro touche à sa fin. Consultez la date d’expiration et renouvelez votre offre depuis la page de facturation pour garder Pro actif.", "Renouveler Pro"),
         "agency_checkin": ("Prêts pour le départ ?", "Scannez les billets QR des voyageurs avec Safra et suivez les arrivées. Vous choisissez quand ouvrir le pointage.", "Ouvrir le pointage"),
         "traveler_ticket": ("Votre billet est prêt", "Votre réservation confirmée comprend un billet QR par participant. Consultez le vôtre et enregistrez-le avant le départ.", "Voir mon billet"),
         "agency_memories": ("Faites durer les souvenirs", "Votre voyage est terminé. Ajoutez vos photos à un dossier Google Drive, puis partagez son lien avec les voyageurs.", "Partager les souvenirs"),
@@ -60,6 +63,7 @@ COPY = {
         "guest_signup": ("Un voyage vous plaît ?", "Vous avez découvert plusieurs voyages. Créez un compte Safra pour demander une place et retrouver vos réservations et billets.", "Créer un compte"),
     },
     "ar": {
+        "agency_pro_expiry": ("باقتك في سفرة Pro تنتهي قريبًا", "تقترب نهاية باقتك الحالية. راجع تاريخ انتهائها وجدّدها من صفحة الباقة لمواصلة الاستفادة من Pro.", "تجديد Pro"),
         "agency_checkin": ("هل أنتم مستعدون للانطلاق؟", "امسح تذاكر المسافرين عبر سفرة وتابع من وصل منهم. أنت من يحدد وقت فتح تسجيل الحضور.", "الانتقال إلى تسجيل الحضور"),
         "traveler_ticket": ("تذكرتك جاهزة", "يتضمن حجزك المؤكد تذكرة QR لكل مشارك. افتح تذكرتك واحفظها قبل موعد الرحلة.", "عرض تذكرتي"),
         "agency_memories": ("خلّدوا ذكريات الرحلة", "انتهت رحلتكم. اجمع الصور في مجلد Google Drive وشارك رابطه مع المسافرين.", "مشاركة الذكريات"),

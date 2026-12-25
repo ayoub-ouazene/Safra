@@ -230,7 +230,9 @@ def update_campaign(db: Session, key: str, payload: CampaignPatch) -> dict:
     if campaign.version != payload.expected_version:
         raise AppError("REMINDER_CHANGED", "Another administrator changed this rule. Refresh before saving.", status_code=409)
     if payload.push_enabled and key not in PUSH_CAMPAIGNS:
-        raise AppError("INVALID_REMINDER_RULE", "Push delivery is supported for check-in, memories sharing, tickets and trip discovery.", status_code=422)
+        raise AppError("INVALID_REMINDER_RULE", "Push delivery is not supported for this campaign.", status_code=422)
+    if key == "agency_pro_expiry" and payload.threshold_days < 1:
+        raise AppError("INVALID_REMINDER_RULE", "Pro expiry reminders need at least one day of advance notice.", status_code=422)
     if key == "agency_pro" and payload.cooldown_days < 14:
         raise AppError("INVALID_REMINDER_RULE", "Pro offers must be at least fourteen days apart.", status_code=422)
     if key == "traveler_discover" and payload.threshold_days < 50:

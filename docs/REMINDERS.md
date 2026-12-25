@@ -6,6 +6,7 @@ The backend owns eligibility, account preferences, frequency limits and audit re
 
 | Reminder | Eligibility | Limit |
 | --- | --- | --- |
+| Agency Pro expiry | Active Pro period expires within 3 days | One contact per expiry date; opens billing, invalidated by renewal or expiry |
 | Agency check-in | Published trip starts within 1 day or is running, has confirmed participants, and check-in has not been opened | Twice per trip, at least 3 days apart; expires when the trip ends |
 | Agency memories | Non-cancelled trip ended at least 1 day ago, has participants, no memories folder, and ended within the last 30 days | Twice per trip, 3 days apart |
 | Agency verification | Agency has an upcoming trip, is not verified or under review, and has not opted out | Twice per account, 14 days apart |
@@ -54,10 +55,11 @@ No migration changes or production sends are performed by the preview UI.
 
 ## Background notifications and production readiness
 
-Migration `20261225_0026` enables push defaults for untouched check-in, agency memories and ticket campaigns, while preserving campaigns already edited by an administrator. Each campaign can be paused or have push disabled from the dashboard.
+Migration `20261225_0026` enables push defaults for untouched check-in, agency memories and ticket campaigns, while preserving campaigns already edited by an administrator. Migration `20261225_0027` adds Pro expiry reminders, enabled for in-app and push. Each campaign can be paused or have push disabled from the dashboard. Pro expiry respects tips/reminder preferences and the shared 48-hour gap. Renewal invalidates the old reminder and starts a new expiry scope; existing payment and downgrade behavior is unchanged.
 
 | Push | Delivery window / action |
 | --- | --- |
+| Agency Pro expiry | Within 3 days before expiry; opens billing to renew. Works for monthly and yearly plans. The date includes the year (Algeria time). |
 | Agency check-in | Before departure, within the configured advance window; opens the trip’s check-in page |
 | Agency memories | After the configured post-trip delay, while no folder has been shared; opens memories management |
 | Traveler ticket | First-time ticket guidance within 24 hours before departure for an unviewed confirmed ticket; opens that ticket |
@@ -71,7 +73,7 @@ Normal reminders, FCM handlers and tap navigation are included in release builds
 
 Before distributing an APK:
 
-1. Deploy the backend and dashboard containing these changes, with migrations through `20261225_0026`. Confirm the hosted `/api/v1/reminders/catalog` endpoint is available.
+1. Deploy the backend and dashboard containing these changes, with migrations through `20261225_0027`. Confirm the hosted `/api/v1/reminders/catalog` endpoint is available.
 2. Build against the production HTTPS API, using the default `ApiConfig` or an explicit production `SAFRA_API_URL`; do not carry the USB `127.0.0.1` override into a distributed APK.
 3. Keep the existing production `FIREBASE_SERVICE_ACCOUNT_JSON`, `CRON_SECRET`, database and admin settings configured. Firebase client/server projects must match. Register a real device by signing in and enabling notifications.
 4. Verify scheduler frequency. The checked-in Vercel Hobby schedule runs daily. It supports daily checks but can miss short departure windows and late-created trips. Reliable short-window reminders require an external scheduler calling the same authenticated endpoint periodically, or a Vercel plan supporting a more frequent schedule. No external service, paid plan or schedule upgrade is enabled automatically.

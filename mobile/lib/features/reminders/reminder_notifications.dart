@@ -4,6 +4,7 @@ String? reminderNotificationPath(String role, Map<String, dynamic> data) {
   final tripId = _uuid(data['trip_id']);
   final reservationId = _uuid(data['reservation_id']);
   return switch ((role, data['campaign_id'])) {
+    ('agency', 'agency_pro_expiry') => '/agency/billing',
     ('agency', 'agency_checkin') when tripId != null =>
       '/agency/trips/$tripId/check-in',
     ('agency', 'agency_memories') when tripId != null =>
