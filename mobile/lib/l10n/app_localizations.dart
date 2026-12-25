@@ -6681,6 +6681,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the Safra guide. Check that a browser is available.'**
   String get guideOpenFailed;
+
+  /// No description provided for @tripHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous trips'**
+  String get tripHistoryTitle;
+
+  /// No description provided for @tripHistoryProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journeys and shared memories'**
+  String get tripHistoryProfileHint;
+
+  /// No description provided for @tripHistoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A look back at the trips you joined.'**
+  String get tripHistoryIntro;
+
+  /// No description provided for @tripHistoryLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your previous trips. Check your connection and try again.'**
+  String get tripHistoryLoadError;
+
+  /// No description provided for @tripHistoryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey is just beginning'**
+  String get tripHistoryEmptyTitle;
+
+  /// No description provided for @tripHistoryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips you join will appear here after they end.'**
+  String get tripHistoryEmptyBody;
+
+  /// No description provided for @tripHistoryLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more trips'**
+  String get tripHistoryLoadMore;
+
+  /// No description provided for @tripHistoryLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more trips…'**
+  String get tripHistoryLoadingMore;
 }
 
 class _AppLocalizationsDelegate

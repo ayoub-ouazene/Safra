@@ -22,6 +22,7 @@ import '../../core/widgets/language_setting_tile.dart';
 import '../../core/widgets/push_setting_tile.dart';
 import '../../core/widgets/safra_guide_tile.dart';
 import '../../l10n/localized_text.dart';
+import '../../l10n/l10n.dart';
 import '../../l10n/translation_lookup.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -122,6 +123,39 @@ class ProfilePage extends ConsumerWidget {
                     onPressed: () => context.push('/traveler/profile/edit'),
                     icon: const Icon(Icons.edit_outlined),
                     label: const LocalizedText(_Copy.edit),
+                  ),
+                  const SizedBox(height: 16),
+                  SafraSurfaceCard(
+                    onTap: () => context.push('/traveler/profile/history'),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.travel_explore,
+                          color: SafraColors.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.tripHistoryTitle,
+                                style: SafraTypography.cardTitle,
+                              ),
+                              Text(
+                                context.l10n.tripHistoryProfileHint,
+                                style: SafraTypography.secondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward,
+                          size: 19,
+                          color: SafraColors.primary,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   SafraSurfaceCard(

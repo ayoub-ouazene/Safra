@@ -3774,4 +3774,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guideOpenFailed =>
       'تعذّر فتح دليل سفرة. تأكد من توفر متصفح على جهازك.';
+
+  @override
+  String get tripHistoryTitle => 'رحلاتي السابقة';
+
+  @override
+  String get tripHistoryProfileHint => 'رحلاتك وذكرياتك المشتركة';
+
+  @override
+  String get tripHistoryIntro => 'استعد ذكريات الرحلات التي انضممت إليها.';
+
+  @override
+  String get tripHistoryLoadError =>
+      'تعذّر تحميل رحلاتك السابقة. تحقق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get tripHistoryEmptyTitle => 'رحلتك معنا بدأت للتو';
+
+  @override
+  String get tripHistoryEmptyBody =>
+      'ستظهر هنا الرحلات التي تنضم إليها بعد انتهائها.';
+
+  @override
+  String get tripHistoryLoadMore => 'عرض المزيد من الرحلات';
+
+  @override
+  String get tripHistoryLoadingMore => 'جارٍ تحميل المزيد من الرحلات…';
 }

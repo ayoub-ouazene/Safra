@@ -1479,5 +1479,13 @@
   "publicAgencyPricePerTraveler": "Price per traveler",
   "publicAgencyPlaces": "places",
   "publicAgencyViewTrip": "View trip",
-  "guideOpenFailed": "Could not open the Safra guide. Check that a browser is available."
+  "guideOpenFailed": "Could not open the Safra guide. Check that a browser is available.",
+  "tripHistoryTitle": "Previous trips",
+  "tripHistoryProfileHint": "Your journeys and shared memories",
+  "tripHistoryIntro": "A look back at the trips you joined.",
+  "tripHistoryLoadError": "Could not load your previous trips. Check your connection and try again.",
+  "tripHistoryEmptyTitle": "Your journey is just beginning",
+  "tripHistoryEmptyBody": "Trips you join will appear here after they end.",
+  "tripHistoryLoadMore": "Show more trips",
+  "tripHistoryLoadingMore": "Loading more trips…"
 }

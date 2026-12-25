@@ -26,6 +26,7 @@ import '../features/memories/trip_memories_page.dart';
 import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/profile/profile_page.dart';
+import '../features/profile/traveler_trip_history_page.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/trip_details/shared_trip_page.dart';
 import '../features/trip_details/guest_trip_details_page.dart';
@@ -380,6 +381,10 @@ GoRouter buildAppRouter(
       GoRoute(
         path: '/traveler/profile/edit',
         builder: (context, state) => const TravelerEditProfilePage(),
+      ),
+      GoRoute(
+        path: '/traveler/profile/history',
+        builder: (context, state) => const TravelerTripHistoryPage(),
       ),
       GoRoute(
         path: '/agency',

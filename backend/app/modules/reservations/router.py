@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_account_type
@@ -23,12 +23,23 @@ from app.modules.reservations.schemas import (
     ReservationWithdrawalRequest,
 )
 from app.modules.reservations.service import ReservationService
+from app.modules.reservations.history import TravelerTripHistoryResponse, traveler_trip_history
 from app.modules.reservations.passes import passes_for_traveler
 from app.modules.reservations.checkin import CheckinService
 from app.modules.reservations.offline_checkin import OfflineCheckinService
 from app.modules.notifications.push_delivery import dispatch_pending_notifications
 
 router = APIRouter(tags=["reservations"])
+
+
+@router.get("/me/trip-history", response_model=TravelerTripHistoryResponse)
+def my_trip_history(
+    limit: int = Query(default=20, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+    user: User = Depends(require_account_type("traveler")),
+    db: Session = Depends(get_db),
+):
+    return traveler_trip_history(db, user.id, limit, offset)
 
 
 @router.post("/trips/{trip_id}/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
