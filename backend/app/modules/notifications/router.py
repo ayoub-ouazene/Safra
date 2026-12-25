@@ -1,4 +1,5 @@
 from uuid import UUID
+import logging
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -73,4 +74,11 @@ def dispatch_push_queue(request: Request, db: Session = Depends(get_db)) -> dict
         raise HTTPException(status_code=401, detail="Unauthorized")
     from app.modules.billing.service import expire_agency_plans
     expire_agency_plans(db)
+    from app.modules.reminders.service import enqueue_scheduled_reminders
+    try:
+        enqueue_scheduled_reminders(db)
+    except Exception as error:
+        # Optional discovery must never stop reservation and account push delivery.
+        db.rollback()
+        logging.getLogger(__name__).warning("reminder_scheduler_failed error_type=%s", type(error).__name__)
     return {"processed": dispatch_pending_notifications(limit=100)}

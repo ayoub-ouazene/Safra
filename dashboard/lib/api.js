@@ -13,6 +13,10 @@ export async function api(path, options = {}) {
     headers: { 'X-Safra-Admin-Key': key, ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers },
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.message || data?.detail || `Admin API returned ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(data?.error?.message || data?.message || data?.detail || `Admin API returned ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }

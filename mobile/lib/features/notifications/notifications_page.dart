@@ -25,6 +25,7 @@ import '../announcements/trip_announcements_page.dart';
 import '../memories/trip_memories_page.dart';
 import '../reservations/reservation_details_page.dart';
 import 'push_controller.dart';
+import '../reminders/reminder_notifications.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({this.bottomNavigationBar, this.onOpen, super.key});
@@ -68,13 +69,22 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   Future<void> _open(AppNotification item) async {
     if (_busy) return;
-    final gate = item.notificationType == 'trip_updated'
+    final gate =
+        const {
+          'trip_updated',
+          'contextual_reminder',
+        }.contains(item.notificationType)
         ? ref.read(sessionGateProvider)
         : null;
     final userId = gate?.userId;
     setState(() => _busy = true);
     try {
-      if (!item.isRead && ref.read(connectivityServiceProvider).canUseBackend) {
+      final reminder = const {
+        'contextual_reminder',
+        'trip_discovery',
+      }.contains(item.notificationType);
+      if ((!item.isRead || reminder) &&
+          ref.read(connectivityServiceProvider).canUseBackend) {
         await ref.read(notificationsRepositoryProvider).markRead(item.id);
         if (!mounted) return;
         ref.invalidate(notificationsProvider);
@@ -83,18 +93,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       _showError();
     }
     if (!mounted) return;
-    if (gate != null && gate.userId == userId &&
+    if (gate != null &&
+        gate.userId == userId &&
         ref.read(connectivityServiceProvider).canUseBackend) {
-      final collections = pushAffectedCollections(
-        gate.state,
-        {
-          if (item.relatedTripId != null) 'trip_id': item.relatedTripId,
-          if (item.relatedReservationId != null) 'reservation_id': item.relatedReservationId,
-        },
-        includeNotifications: false,
-      );
+      final collections = pushAffectedCollections(gate.state, {
+        if (item.relatedTripId != null) 'trip_id': item.relatedTripId,
+        if (item.relatedReservationId != null)
+          'reservation_id': item.relatedReservationId,
+      }, includeNotifications: false);
       try {
-        await ref.read(offlineCacheProvider).invalidateCollections(collections, discardSaved: false);
+        await ref
+            .read(offlineCacheProvider)
+            .invalidateCollections(collections, discardSaved: false);
       } catch (_) {
         // Navigation remains available if local cache refresh fails.
       }
@@ -102,11 +112,24 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (gate != null && (userId == null || gate.userId != userId)) return;
+    if (item.notificationType == 'contextual_reminder') {
+      final agency = gate?.state == SessionState.agency;
+      final path = reminderNotificationPath(agency ? 'agency' : 'traveler', {
+        ...item.data,
+        'type': item.notificationType,
+        'trip_id': item.relatedTripId,
+        'reservation_id': item.relatedReservationId,
+      });
+      context.push(path ?? (agency ? '/agency' : '/traveler'));
+      return;
+    }
     if (widget.onOpen != null) {
       widget.onOpen!(item);
       return;
     }
-    if (item.notificationType == 'trip_memories' &&
+    if (item.notificationType == 'trip_discovery') {
+      context.go('/traveler');
+    } else if (item.notificationType == 'trip_memories' &&
         item.relatedTripId != null) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -323,6 +346,7 @@ class _NotificationTile extends StatelessWidget {
                         context,
                         item.notificationType,
                         item.title,
+                        data: item.data,
                       ),
                       translate: false,
                       style: SafraTypography.cardTitle.copyWith(
@@ -340,8 +364,12 @@ class _NotificationTile extends StatelessWidget {
                         data: item.data,
                       ),
                       translate: false,
-                      maxLines: item.notificationType == 'trip_updated' ? null : 3,
-                      overflow: item.notificationType == 'trip_updated' ? null : TextOverflow.ellipsis,
+                      maxLines: item.notificationType == 'trip_updated'
+                          ? null
+                          : 3,
+                      overflow: item.notificationType == 'trip_updated'
+                          ? null
+                          : TextOverflow.ellipsis,
                       style: SafraTypography.body.copyWith(
                         color: item.isRead
                             ? SafraColors.muted

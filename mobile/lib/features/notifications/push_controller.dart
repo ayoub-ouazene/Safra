@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../reminders/reminder_notifications.dart';
+
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -762,6 +764,14 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     final tripId = data['trip_id'] as String?;
     final reservationId = data['reservation_id'] as String?;
     final announcementId = data['announcement_id'] as String?;
+    if (data['type'] == 'contextual_reminder') {
+      final agency = _gate.state == SessionState.agency;
+      router.go(
+        reminderNotificationPath(agency ? 'agency' : 'traveler', data) ??
+            (agency ? '/agency' : '/traveler'),
+      );
+      return;
+    }
     if (_gate.state == SessionState.agency) {
       router.go(
         data['type'] == 'agency_plan_expired'
@@ -772,6 +782,8 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
             ? '/agency/trips/$tripId'
             : '/agency/alerts',
       );
+    } else if (data['type'] == 'trip_discovery') {
+      router.go('/traveler');
     } else if (data['type'] == 'trip_memories' && tripId != null) {
       router.go('/traveler/trips/$tripId/memories');
     } else if (announcementId != null && tripId != null) {

@@ -21,6 +21,7 @@ import '../../core/widgets/profile_logout_button.dart';
 import '../../core/widgets/language_setting_tile.dart';
 import '../../core/widgets/push_setting_tile.dart';
 import '../../core/widgets/safra_guide_tile.dart';
+import '../reminders/reminder_settings_page.dart';
 import '../../l10n/localized_text.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/translation_lookup.dart';
@@ -208,6 +209,7 @@ class ProfilePage extends ConsumerWidget {
                   ),
                   const LanguageSettingTile(),
                   const PushSettingTile(),
+                  const ReminderSettingsTile(),
                   const SafraGuideTile(),
                   const SizedBox(height: 24),
                   const ProfileLogoutButton(),

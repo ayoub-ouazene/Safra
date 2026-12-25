@@ -190,3 +190,23 @@ Do not expose SQL errors, stack traces, secrets or internal paths to the client.
 ## 8. Testing priorities
 
 Prioritize integration tests for reservation idempotency, capacity race conditions, role/ownership access, form version consistency, file authorization, and announcement access.
+
+## 9. Traveler reports
+
+Migration `20261225_0024` adds `agency_reports` and `agency_report_reviews`; existing records are retained unchanged.
+
+- `POST /api/v1/agencies/{agency_id}/reports`: active traveler only, for an available agency. Accepts a category (`safety`, `misleading_listing`, `payment`, `conduct`, `other`), a trimmed description of 20–4000 characters, and a UUID `idempotency_key`. Retries with the same user/key/payload return the saved receipt; changed payloads receive `409 REPORT_KEY_REUSED`. A per-traveler lock protects retries and a rolling 24-hour limit of ten new reports (`429 REPORT_LIMIT_REACHED`).
+- `GET /api/v1/admin/agency-reports`: private admin inbox, with `status`, `q`, `limit` and `offset`; returns counts and pagination. Search covers agency name, reporter name and email.
+- `GET /api/v1/admin/agency-reports/{id}`: private report details and review history.
+- `PATCH /api/v1/admin/agency-reports/{id}`: private review; accepts `status` (`open`, `reviewing`, `resolved`, `dismissed`), `note`, `expected_version` and `reviewer`. The dashboard supplies the reviewer from its authenticated server session. Stale versions receive `409 REPORT_CHANGED`.
+
+Reports are not exposed in public profiles or agency APIs. Review notes are internal. Reports remain available for audit after an account or agency is administratively removed. Do not log report descriptions or internal notes. Submitting or reviewing a report does not automatically suspend an account or notify an agency.
+
+## 10. Contextual reminders
+
+Migration `20261225_0025` adds reminder campaign controls, preferences, delivery/interaction history and control audit records. See [rules, safeguards and immediate previews](../docs/REMINDERS.md).
+
+- Public `GET /api/v1/reminders/catalog?locale=en|fr|ar` returns reviewed copy and guest thresholds, without account data or audit details.
+- Authenticated `GET/PATCH /api/v1/me/reminders/preferences`, `POST /api/v1/me/reminders/claim`, `POST /api/v1/me/reminders/{id}/events`, and `POST /api/v1/me/reminders/features` operate only on the current user. Claim accepts `locale` and `preview_only`; leases and global cadence use a per-user database lock.
+- Private admin `/api/v1/admin/reminders` exposes rules, versioned updates, `/history`, `/audit`, `/preview` and `/end-preview`. The dashboard derives administrator attribution from its own authenticated server session. Preview creation validates the target account's role and expires test messages without changing actual business permissions or real cadence.
+- Migration `20261225_0026` enables untouched check-in, agency memories and first-ticket push defaults while preserving edited campaigns. The existing cron queues those reminders plus opted-in trip discovery through the transactional FCM outbox. Delivery-time guards suppress stale or revoked contexts. No new cron URL or credentials are needed. Tests/previews never send pushes. Reminder scheduling failures are isolated from normal push dispatch. The current daily Hobby schedule requires more frequent external authenticated triggering for reliable short-window delivery.

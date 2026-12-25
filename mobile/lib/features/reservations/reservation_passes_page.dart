@@ -12,6 +12,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/network/api_client.dart';
+import '../../app/startup_splash.dart';
 import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_spacing.dart';
 import '../../core/theme/safra_typography.dart';
@@ -25,6 +26,7 @@ import '../../providers/reservation_detail_providers.dart';
 import '../../providers/api_providers.dart';
 import '../announcements/trip_announcements_page.dart';
 import '../memories/trip_memories_page.dart';
+import '../reminders/reminder_service.dart';
 import 'reservation_details_page.dart';
 import 'withdraw_reservation_dialog.dart';
 
@@ -184,6 +186,16 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(reservationPassesProvider(widget.reservationId));
+    if (state.valueOrNull != null || !state.isLoading) {
+      markStartupContentReady(
+        ref,
+        context,
+        routePath: '/traveler/reservations/${widget.reservationId}/ticket',
+      );
+    }
+    if (state.valueOrNull?.state == 'active') {
+      recordReminderFeature(ref, 'tickets');
+    }
     final booking = ref
         .watch(reservationDetailsProvider(widget.reservationId))
         .valueOrNull;

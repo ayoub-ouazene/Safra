@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -72,6 +73,12 @@ class WelcomePage extends StatelessWidget {
                           ),
                           child: const LocalizedText('Sign in'),
                         ),
+                        if (kDebugMode)
+                          TextButton.icon(
+                            onPressed: () => context.push('/reminder-preview'),
+                            icon: const Icon(Icons.science_outlined, size: 17),
+                            label: Text(context.l10n.reminderPreviewTitle),
+                          ),
                       ],
                     ),
                   ),

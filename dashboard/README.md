@@ -1,6 +1,6 @@
 # Safra Control
 
-Private Next.js operations dashboard, separate from the public `web` site. It reads Safra's existing backend; moderation uses migration `20261223_0020`.
+Private Next.js operations dashboard, separate from the public `web` site. It reads Safra's existing backend; reminder push defaults require migration `20261225_0026`.
 
 Production dashboard: [https://safra-dashboard.vercel.app](https://safra-dashboard.vercel.app)
 
@@ -16,7 +16,7 @@ Generate a strong secret in PowerShell with `[Convert]::ToHexString([Security.Cr
 
 ## Deploy
 
-Create a **separate Vercel project** with Root Directory `dashboard`. Configure the dashboard environment variables there. Add `ADMIN_DASHBOARD_API_KEY` with the same value to the existing backend Vercel project. Apply the backend migrations through `20261223_0020` before deploying the new backend and dashboard. Keep the dashboard on its own private URL. The API key is used only in server code; the browser receives an HttpOnly, SameSite cookie after login.
+Create a **separate Vercel project** with Root Directory `dashboard`. Configure the dashboard environment variables there. Add `ADMIN_DASHBOARD_API_KEY` with the same value to the existing backend Vercel project. Apply the backend migrations through `20261225_0026` before deploying the new backend and dashboard. Keep the dashboard on its own private URL. The API key is used only in server code; the browser receives an HttpOnly, SameSite cookie after login.
 
 Trip rows link to the public Safra website when the trip is published and still available. Set `SAFRA_PUBLIC_SITE_URL` in the dashboard project if the website uses a custom domain; otherwise it defaults to `https://safra-travel-dz.vercel.app`. Other rows show “Not public” because the website does not publish those trip details.
 
@@ -28,6 +28,8 @@ The dashboard currently supports one administrator configured through environmen
 - Agency reviews: submitted documents, review history, approval and rejection with notes.
 - Accounts and trips: searchable listings with moderation controls. Available trip rows open their public website page in a new tab.
 - Reports: verification, Pro, publishing, and recent growth metrics.
+- Traveler reports: a separate inbox at `/agency-reports`, with category, description, reporter and agency details, search, status filters and pagination. Review reports as Open, In review, Resolved or Dismissed, with internal notes and an audit history. Concurrent edits are rejected until the reviewer refreshes; a review never automatically changes the agency's account.
+- Reminders: `/reminders` controls contextual guidance, displays English/French/Arabic copy, records rule changes, separates real/test activity, and sends targeted in-app previews. Requires migration `20261225_0025`; no new environment variables. See [reminder rules and phone testing](../docs/REMINDERS.md).
 - Moderation: suspend and reactivate accounts, or remove accounts, trips, and agencies. Removal keeps database records for audit and hides the entity from the app. Removing an agency also removes its trips and blocks its owner. Active trip bookers receive a notification when their trip is removed.
 
 Document links are short-lived signed links requested from the backend after admin authentication. Review actions are accepted only for a pending submission. The public website and mobile app authentication are unchanged.

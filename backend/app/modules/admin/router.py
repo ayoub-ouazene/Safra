@@ -21,6 +21,8 @@ from app.db.models_trips import Trip
 from app.db.session import get_db
 from app.modules.files.service import CloudinaryFileService, PRIVATE_URL_TTL_SECONDS
 from app.modules.notifications.enqueue import add_notification
+from app.modules.reports.admin import router as reports_admin_router
+from app.modules.reminders.admin import router as reminders_admin_router
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -31,6 +33,10 @@ def _admin_key(x_safra_admin_key: str | None = Header(default=None)) -> None:
         configured.get_secret_value(), x_safra_admin_key
     ):
         raise AppError("ADMIN_AUTH_REQUIRED", "Admin access is required.", status_code=401)
+
+
+router.include_router(reports_admin_router, dependencies=[Depends(_admin_key)])
+router.include_router(reminders_admin_router, dependencies=[Depends(_admin_key)])
 
 
 def _latest_submissions(db: Session) -> dict[UUID, AgencyVerificationSubmission]:

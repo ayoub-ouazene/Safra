@@ -16,6 +16,7 @@ import '../../../core/widgets/contact_actions.dart';
 import '../../../core/widgets/language_setting_tile.dart';
 import '../../../core/widgets/push_setting_tile.dart';
 import '../../../core/widgets/safra_guide_tile.dart';
+import '../../reminders/reminder_settings_page.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/safra_colors.dart';
@@ -643,6 +644,7 @@ class AgencyProfilePage extends ConsumerWidget {
           ),
           const LanguageSettingTile(),
           const PushSettingTile(),
+          const ReminderSettingsTile(),
           const SafraGuideTile(),
           const SizedBox(height: SafraSpacing.section),
           const ProfileLogoutButton(),

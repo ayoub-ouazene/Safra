@@ -14,6 +14,7 @@ import '../../core/widgets/safra_surface_card.dart';
 import '../../l10n/l10n.dart';
 import 'memories_repository.dart';
 import '../../app/startup_splash.dart';
+import '../reminders/reminder_service.dart';
 
 Future<void> _openDrive(BuildContext context, String url) async {
   final uri = Uri.tryParse(url);
@@ -396,6 +397,7 @@ class _TravelerTripMemoriesPageState
           .read(memoriesRepositoryProvider)
           .getTraveler(widget.tripId);
       if (!mounted) return;
+      if (_memories != null) recordReminderFeature(ref, 'memories');
       if (_memories != null) await _loadPhotos();
     } catch (_) {
       _failed = true;

@@ -73,6 +73,24 @@ def _message(notification: Notification, device: PushDevice) -> messaging.Messag
     ):
         if value is not None:
             data[key] = str(value)
+    ttl = None
+    apns_headers = {"apns-collapse-id": str(notification.id)}
+    if notification.notification_type in ("contextual_reminder", "trip_discovery"):
+        payload = notification.data_json or {}
+        # Only reviewed server-owned metadata is forwarded; localized_copy stays in the inbox record.
+        for key in ("reminder_id", "campaign_id", "action_path", "expires_at", "context_label"):
+            value = payload.get(key)
+            if isinstance(value, str):
+                data[key] = _push_preview(value, 600 if key == "context_label" else 400)
+        try:
+            expiration = datetime.fromisoformat(payload["expires_at"])
+            if expiration.tzinfo is None:
+                expiration = expiration.replace(tzinfo=timezone.utc)
+            ttl = max(timedelta(), min(expiration - datetime.now(timezone.utc), timedelta(days=1)))
+            apns_headers["apns-expiration"] = str(int(expiration.timestamp()))
+        except (KeyError, TypeError, ValueError):
+            # Delivery validation rejects invalid reminders before this serializer is called.
+            ttl = timedelta()
     return messaging.Message(
         token=device.fcm_token,
         notification=messaging.Notification(
@@ -81,12 +99,14 @@ def _message(notification: Notification, device: PushDevice) -> messaging.Messag
         ),
         data=data,
         android=messaging.AndroidConfig(
+            ttl=ttl,
+            priority="high" if notification.notification_type == "contextual_reminder" else None,
             notification=messaging.AndroidNotification(
                 channel_id="safra_notifications", tag=str(notification.id),
                 icon="safra_notification_icon", color="#147D6B",
             ),
         ),
-        apns=messaging.APNSConfig(headers={"apns-collapse-id": str(notification.id)}),
+        apns=messaging.APNSConfig(headers=apns_headers),
     )
 
 
@@ -119,6 +139,18 @@ def _deliver(delivery_id: UUID, app: firebase_admin.App) -> None:
             _update_parent(db, delivery.notification_id)
             db.commit()
             return
+        if notification.notification_type in ("contextual_reminder", "trip_discovery"):
+            from app.modules.reminders.push_reminders import notification_is_current
+            try:
+                current = notification_is_current(db, notification)
+            except (ValueError, TypeError, KeyError, AttributeError):
+                current = False
+            if not current:
+                delivery.status = "skipped"
+                delivery.last_error = None
+                _update_parent(db, delivery.notification_id)
+                db.commit()
+                return
         try:
             message = _message(notification, device)
             messaging.send(message, app=app)

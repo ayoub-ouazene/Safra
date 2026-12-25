@@ -19,6 +19,8 @@ import '../features/auth/password_recovery_app_links.dart';
 import '../features/trip_details/trip_app_links.dart';
 import '../features/agency/billing/billing_app_links.dart';
 import '../features/agency/checkin/offline_checkin.dart';
+import '../features/reminders/reminder_host.dart';
+import '../features/reminders/reminder_service.dart';
 import 'app_router.dart';
 import 'locale_controller.dart';
 import 'session_gate.dart';
@@ -37,6 +39,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
   final router = buildAppRouter(
     ref.watch(sessionGateProvider),
+    navigatorKey: ref.watch(reminderNavigatorKeyProvider),
+    observers: [ref.watch(reminderNavigationObserverProvider)],
     resumeRegistration: resume,
     onLeaveVerification: pending.leaveVerification,
     onLeaveRegistrationForm: pending.leaveRegistrationForm,
@@ -218,10 +222,14 @@ class _SafraAppState extends ConsumerState<SafraApp> {
           final notificationDestination =
               path == '/traveler/trip-details' ||
               RegExp(r'^/traveler/reservations/[^/]+$').hasMatch(path) ||
+              RegExp(r'^/traveler/reservations/[^/]+/ticket$').hasMatch(path) ||
+              RegExp(r'^/traveler/trips/[^/]+/memories$').hasMatch(path) ||
               RegExp(r'^/traveler/trips/[^/]+/announcements/[^/]+$')
                   .hasMatch(path) ||
               RegExp(r'^/agency/reservations/[^/]+$').hasMatch(path) ||
               RegExp(r'^/agency/trips/[^/]+$').hasMatch(path) ||
+              RegExp(r'^/agency/trips/[^/]+/(check-in|memories)$')
+                  .hasMatch(path) ||
               path == '/agency/alerts';
           final ready = switch (gate.state) {
             SessionState.checking => false,
@@ -233,29 +241,33 @@ class _SafraAppState extends ConsumerState<SafraApp> {
                   ? routeReady == path
                   : true,
           };
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Column(
-                children: [
-                  if (visible) SafraOfflineBanner(status: connection.status),
-                  Expanded(
-                    child: MediaQuery.removePadding(
-                      context: context,
-                      removeTop: visible,
-                      child: child ?? const SizedBox.shrink(),
+          return ReminderHost(
+            router: router,
+            ready: _splashComplete,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Column(
+                  children: [
+                    if (visible) SafraOfflineBanner(status: connection.status),
+                    Expanded(
+                      child: MediaQuery.removePadding(
+                        context: context,
+                        removeTop: visible,
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              if (!_splashComplete)
-                StartupSplash(
-                  ready: ready,
-                  onComplete: () {
-                    if (mounted) setState(() => _splashComplete = true);
-                  },
+                  ],
                 ),
-            ],
+                if (!_splashComplete)
+                  StartupSplash(
+                    ready: ready,
+                    onComplete: () {
+                      if (mounted) setState(() => _splashComplete = true);
+                    },
+                  ),
+              ],
+            ),
           );
         },
       ),
