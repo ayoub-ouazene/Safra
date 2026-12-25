@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../l10n/localized_text.dart';
 
@@ -7,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import '../features/agency/presentation/agency_pages.dart';
 import '../features/agency/public_agency_profile_page.dart';
 import '../features/reports/report_agency_page.dart';
+import '../features/reminders/reminder_settings_page.dart';
+import '../features/reminders/reminder_preview_page.dart';
+import '../features/reservations/reservation_passes_page.dart';
 import '../features/agency/presentation/agency_published_trip_page.dart';
 import '../features/agency/checkin/checkin_page.dart';
 import '../features/agency/billing/billing_page.dart';
@@ -102,8 +106,12 @@ GoRouter buildAppRouter(
   ValueNotifier<bool>? resumeRegistration,
   VoidCallback? onLeaveVerification,
   void Function(RegistrationRole)? onLeaveRegistrationForm,
+  GlobalKey<NavigatorState>? navigatorKey,
+  List<NavigatorObserver> observers = const [],
 }) {
   return GoRouter(
+    navigatorKey: navigatorKey,
+    observers: observers,
     initialLocation: initialLocation,
     refreshListenable: Listenable.merge([gate, resumeRegistration]),
     redirect: (context, state) {
@@ -191,6 +199,25 @@ GoRouter buildAppRouter(
       return null;
     },
     routes: [
+      if (kDebugMode)
+        GoRoute(
+          path: '/reminder-preview',
+          builder: (context, state) => const ReminderPreviewPage(),
+        ),
+      GoRoute(
+        path: '/traveler/reminders',
+        builder: (context, state) => const ReminderSettingsPage(),
+      ),
+      GoRoute(
+        path: '/agency/reminders',
+        builder: (context, state) => const ReminderSettingsPage(),
+      ),
+      GoRoute(
+        path: '/traveler/reservations/:reservationId/ticket',
+        builder: (context, state) => ReservationPassesPage(
+          reservationId: state.pathParameters['reservationId']!,
+        ),
+      ),
       GoRoute(
         path: '/agency/offline-check-in',
         builder: (context, state) => const DoubleBackToExit(

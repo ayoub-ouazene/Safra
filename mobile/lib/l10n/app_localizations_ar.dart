@@ -3878,4 +3878,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get agencyReportOffline => 'اتصل بالإنترنت لإرسال البلاغ.';
+
+  @override
+  String get reminderSettingsTitle => 'التذكيرات والنصائح';
+
+  @override
+  String get reminderPageTitle => 'التذكيرات';
+
+  @override
+  String get reminderPreviewPageTitle => 'المعاينات';
+
+  @override
+  String get reminderSettingsIntro =>
+      'اختر كيف تساعدك سفرة على اكتشاف ميزاتها المفيدة.';
+
+  @override
+  String get reminderTipsLabel => 'نصائح وتذكيرات الرحلات';
+
+  @override
+  String get reminderTipsDescription =>
+      'اقتراحات من حين لآخر داخل سفرة وتذكيرات بالرحلات عبر الإشعارات عند تفعيل إشعارات الجهاز.';
+
+  @override
+  String get reminderOffersLabel => 'عروض Pro';
+
+  @override
+  String get reminderOffersDescription =>
+      'تعريف بباقات سفرة Pro داخل التطبيق من حين لآخر.';
+
+  @override
+  String get reminderDiscoveryLabel => 'إشعارات اقتراح الرحلات';
+
+  @override
+  String get reminderDiscoveryDescription =>
+      'اقتراح رحلة إذا مرّ على إنشاء حسابك 50 يومًا على الأقل دون حجز. يجب أيضًا تفعيل الإشعارات.';
+
+  @override
+  String get reminderOperationalNotice =>
+      'لا تُوقف هذه الخيارات قرارات الحجز أو إعلانات الوكالات أو تنبيهات الحساب الأخرى. يمكنك إخفاء نصيحة معيّنة نهائيًا من رسالتها.';
+
+  @override
+  String get reminderSettingsFailed =>
+      'تعذر تحميل تفضيلات التذكيرات أو حفظها. تحقق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get reminderPreviewTitle => 'معاينة التذكيرات';
+
+  @override
+  String get reminderPreviewIntro =>
+      'تستخدم هذه المعاينات التجريبية تصميم التذكيرات الفعلية نفسه. اختر رسالة لعرضها فورًا. لن يتغير سجل التذكيرات ولن تنفذ الأزرار أي إجراء فعلي.';
+
+  @override
+  String get reminderPreviewNotice =>
+      'هذه معاينة تجريبية فقط. تُغلقها الأزرار دون تغيير رحلاتك أو تفضيلاتك أو حدود التذكيرات.';
+
+  @override
+  String get reminderTestBadge => 'معاينة تجريبية';
+
+  @override
+  String get reminderSafraTip => 'نصيحة من سفرة';
+
+  @override
+  String get reminderClose => 'إغلاق';
+
+  @override
+  String get reminderLater => 'ذكّرني لاحقًا';
+
+  @override
+  String get reminderNeverAgain => 'لا تعرض هذا مجددًا';
+
+  @override
+  String get reminderRetry => 'إعادة المحاولة';
+
+  @override
+  String get reminderDiscoveryTitle => 'رحلتك القادمة بانتظارك';
+
+  @override
+  String get reminderDiscoveryBody =>
+      'اكتشف رحلات الوكالات القادمة واختر ما يناسبك منها.';
 }

@@ -3885,4 +3885,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get agencyReportOffline =>
       'Connect to the internet to send your report.';
+
+  @override
+  String get reminderSettingsTitle => 'Reminders & tips';
+
+  @override
+  String get reminderPageTitle => 'Reminders';
+
+  @override
+  String get reminderPreviewPageTitle => 'Previews';
+
+  @override
+  String get reminderSettingsIntro =>
+      'Choose how Safra helps you discover useful features.';
+
+  @override
+  String get reminderTipsLabel => 'Tips and trip reminders';
+
+  @override
+  String get reminderTipsDescription =>
+      'Occasional suggestions in Safra and trip reminder pushes when device notifications are enabled.';
+
+  @override
+  String get reminderOffersLabel => 'Pro offers';
+
+  @override
+  String get reminderOffersDescription =>
+      'Occasional in-app introductions to Safra Pro plans.';
+
+  @override
+  String get reminderDiscoveryLabel => 'Trip discovery notifications';
+
+  @override
+  String get reminderDiscoveryDescription =>
+      'A trip suggestion if you have had an account for at least 50 days without a booking. Push notifications must also be enabled.';
+
+  @override
+  String get reminderOperationalNotice =>
+      'These choices do not turn off booking decisions, agency announcements, or other account alerts. You can dismiss an individual tip permanently from its message.';
+
+  @override
+  String get reminderSettingsFailed =>
+      'Could not load or save your reminder settings. Check your connection and try again.';
+
+  @override
+  String get reminderPreviewTitle => 'Reminder previews';
+
+  @override
+  String get reminderPreviewIntro =>
+      'Debug previews use the same design as real reminders. Choose any message to see it immediately. No reminder history is changed and the buttons do not open real actions.';
+
+  @override
+  String get reminderPreviewNotice =>
+      'Test preview only. Buttons close this preview without changing your trips, preferences, or reminder limits.';
+
+  @override
+  String get reminderTestBadge => 'TEST PREVIEW';
+
+  @override
+  String get reminderSafraTip => 'A TIP FROM SAFRA';
+
+  @override
+  String get reminderClose => 'Close';
+
+  @override
+  String get reminderLater => 'Remind me later';
+
+  @override
+  String get reminderNeverAgain => 'Don’t show this again';
+
+  @override
+  String get reminderRetry => 'Try again';
+
+  @override
+  String get reminderDiscoveryTitle => 'Your next journey is waiting';
+
+  @override
+  String get reminderDiscoveryBody =>
+      'Discover upcoming trips from travel agencies and find a journey that suits you.';
 }

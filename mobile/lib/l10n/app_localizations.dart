@@ -6873,6 +6873,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect to the internet to send your report.'**
   String get agencyReportOffline;
+
+  /// No description provided for @reminderSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & tips'**
+  String get reminderSettingsTitle;
+
+  /// No description provided for @reminderPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminderPageTitle;
+
+  /// No description provided for @reminderPreviewPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previews'**
+  String get reminderPreviewPageTitle;
+
+  /// No description provided for @reminderSettingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how Safra helps you discover useful features.'**
+  String get reminderSettingsIntro;
+
+  /// No description provided for @reminderTipsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips and trip reminders'**
+  String get reminderTipsLabel;
+
+  /// No description provided for @reminderTipsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasional suggestions in Safra and trip reminder pushes when device notifications are enabled.'**
+  String get reminderTipsDescription;
+
+  /// No description provided for @reminderOffersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro offers'**
+  String get reminderOffersLabel;
+
+  /// No description provided for @reminderOffersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasional in-app introductions to Safra Pro plans.'**
+  String get reminderOffersDescription;
+
+  /// No description provided for @reminderDiscoveryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip discovery notifications'**
+  String get reminderDiscoveryLabel;
+
+  /// No description provided for @reminderDiscoveryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip suggestion if you have had an account for at least 50 days without a booking. Push notifications must also be enabled.'**
+  String get reminderDiscoveryDescription;
+
+  /// No description provided for @reminderOperationalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'These choices do not turn off booking decisions, agency announcements, or other account alerts. You can dismiss an individual tip permanently from its message.'**
+  String get reminderOperationalNotice;
+
+  /// No description provided for @reminderSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load or save your reminder settings. Check your connection and try again.'**
+  String get reminderSettingsFailed;
+
+  /// No description provided for @reminderPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder previews'**
+  String get reminderPreviewTitle;
+
+  /// No description provided for @reminderPreviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug previews use the same design as real reminders. Choose any message to see it immediately. No reminder history is changed and the buttons do not open real actions.'**
+  String get reminderPreviewIntro;
+
+  /// No description provided for @reminderPreviewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Test preview only. Buttons close this preview without changing your trips, preferences, or reminder limits.'**
+  String get reminderPreviewNotice;
+
+  /// No description provided for @reminderTestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'TEST PREVIEW'**
+  String get reminderTestBadge;
+
+  /// No description provided for @reminderSafraTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A TIP FROM SAFRA'**
+  String get reminderSafraTip;
+
+  /// No description provided for @reminderClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reminderClose;
+
+  /// No description provided for @reminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me later'**
+  String get reminderLater;
+
+  /// No description provided for @reminderNeverAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t show this again'**
+  String get reminderNeverAgain;
+
+  /// No description provided for @reminderRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get reminderRetry;
+
+  /// No description provided for @reminderDiscoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next journey is waiting'**
+  String get reminderDiscoveryTitle;
+
+  /// No description provided for @reminderDiscoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover upcoming trips from travel agencies and find a journey that suits you.'**
+  String get reminderDiscoveryBody;
 }
 
 class _AppLocalizationsDelegate

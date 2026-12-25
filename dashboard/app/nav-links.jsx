@@ -1,11 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BadgeCheck, UsersRound, Map, ChartNoAxesCombined, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, BadgeCheck, UsersRound, Map, ChartNoAxesCombined, ArrowUpRight, Flag, Sparkles } from 'lucide-react';
 
 const links = [
   ['/', 'Overview', LayoutDashboard], ['/agencies', 'Agencies', BadgeCheck],
   ['/accounts', 'Accounts', UsersRound], ['/trips', 'Trips', Map], ['/reports', 'Reports', ChartNoAxesCombined],
+  ['/agency-reports', 'Traveler reports', Flag],
+  ['/reminders', 'Reminders', Sparkles],
 ];
 
 export function NavLinks({ mobile = false }) {

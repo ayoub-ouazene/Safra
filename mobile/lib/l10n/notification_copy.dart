@@ -4,14 +4,25 @@ import 'app_localizations.dart';
 import 'l10n.dart';
 import 'translation_lookup.dart';
 import 'ui_translation.dart';
+import '../features/reminders/reminder_notifications.dart';
 
 /// Localizes the system notification templates emitted by the backend.
 /// Agency announcements and free-text reasons remain as written.
 String localizedNotificationTitle(
   BuildContext context,
   String type,
-  String title,
-) {
+  String title, {
+  Map<String, dynamic> data = const {},
+}) {
+  if (type == 'contextual_reminder') {
+    return reminderNotificationText(
+          data,
+          Localizations.localeOf(context).languageCode,
+          'title',
+        ) ??
+        title;
+  }
+  if (type == 'trip_discovery') return context.l10n.reminderDiscoveryTitle;
   if (type == 'trip_announcement' || type.isEmpty) return title;
   if (type == 'trip_updated') {
     return context.l10n.publishedTripNotificationTitle;
@@ -34,6 +45,15 @@ String localizedNotificationBody(
 }) {
   final l10n = AppLocalizations.of(context);
   if (l10n == null) return body;
+  if (type == 'contextual_reminder') {
+    return reminderNotificationText(
+          data,
+          Localizations.localeOf(context).languageCode,
+          'body',
+        ) ??
+        body;
+  }
+  if (type == 'trip_discovery') return l10n.reminderDiscoveryBody;
   if (data['trip_title'] case final String title when type == 'trip_updated') {
     final rawFields = data['changed_fields'];
     final fields = rawFields is List

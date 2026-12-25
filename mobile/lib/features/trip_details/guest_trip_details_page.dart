@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../l10n/localized_text.dart';
 import '../../providers/trip_providers.dart';
 import 'trip_listing_sections.dart';
+import '../reminders/reminder_service.dart';
 
 class GuestTripDetailsPage extends ConsumerWidget {
   const GuestTripDetailsPage({required this.tripId, super.key});
@@ -34,6 +35,7 @@ class GuestTripDetailsPage extends ConsumerWidget {
               !trip.startsAt.isAfter(DateTime.now())) {
             return _GuestMessage(message: l10n.guestTripUnavailable);
           }
+          ref.read(guestReminderHistoryProvider).record(tripId);
           return ListView(
             padding: const EdgeInsets.fromLTRB(
               SafraSpacing.screen,

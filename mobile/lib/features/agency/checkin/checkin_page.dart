@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../app/session_gate.dart';
+import '../../../app/startup_splash.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/theme/safra_colors.dart';
@@ -232,6 +233,13 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (!_loading || _summary != null) {
+      markStartupContentReady(
+        ref,
+        context,
+        routePath: '/agency/trips/${widget.tripId}/check-in',
+      );
+    }
     ref.listen(connectionStatusProvider, (previous, next) {
       const disconnected = {
         SafraConnection.offline,

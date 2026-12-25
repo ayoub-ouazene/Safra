@@ -3939,4 +3939,82 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get agencyReportOffline =>
       'Connectez-vous à Internet pour envoyer votre signalement.';
+
+  @override
+  String get reminderSettingsTitle => 'Rappels et conseils';
+
+  @override
+  String get reminderPageTitle => 'Rappels';
+
+  @override
+  String get reminderPreviewPageTitle => 'Aperçus';
+
+  @override
+  String get reminderSettingsIntro =>
+      'Choisissez comment Safra vous aide à découvrir ses fonctionnalités.';
+
+  @override
+  String get reminderTipsLabel => 'Conseils et rappels de voyage';
+
+  @override
+  String get reminderTipsDescription =>
+      'Des suggestions occasionnelles dans Safra et des rappels de voyage par notification si les notifications de l’appareil sont activées.';
+
+  @override
+  String get reminderOffersLabel => 'Offres Pro';
+
+  @override
+  String get reminderOffersDescription =>
+      'Des présentations occasionnelles des formules Safra Pro dans l’application.';
+
+  @override
+  String get reminderDiscoveryLabel => 'Suggestions de voyages';
+
+  @override
+  String get reminderDiscoveryDescription =>
+      'Une suggestion si votre compte existe depuis au moins 50 jours sans réservation. Les notifications push doivent aussi être activées.';
+
+  @override
+  String get reminderOperationalNotice =>
+      'Ces choix ne désactivent pas les décisions de réservation, les annonces des agences ni les autres alertes du compte. Vous pouvez masquer définitivement un conseil depuis son message.';
+
+  @override
+  String get reminderSettingsFailed =>
+      'Impossible de charger ou d’enregistrer vos préférences. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get reminderPreviewTitle => 'Aperçu des rappels';
+
+  @override
+  String get reminderPreviewIntro =>
+      'Ces aperçus de débogage utilisent le même design que les vrais rappels. Choisissez un message pour l’afficher immédiatement. Aucun historique n’est modifié et les boutons ne lancent aucune action réelle.';
+
+  @override
+  String get reminderPreviewNotice =>
+      'Aperçu de test uniquement. Les boutons le ferment sans modifier vos voyages, vos préférences ni les limites des rappels.';
+
+  @override
+  String get reminderTestBadge => 'APERÇU DE TEST';
+
+  @override
+  String get reminderSafraTip => 'UN CONSEIL SAFRA';
+
+  @override
+  String get reminderClose => 'Fermer';
+
+  @override
+  String get reminderLater => 'Me rappeler plus tard';
+
+  @override
+  String get reminderNeverAgain => 'Ne plus afficher';
+
+  @override
+  String get reminderRetry => 'Réessayer';
+
+  @override
+  String get reminderDiscoveryTitle => 'Votre prochaine escapade vous attend';
+
+  @override
+  String get reminderDiscoveryBody =>
+      'Découvrez les prochains voyages des agences et trouvez celui qui vous correspond.';
 }

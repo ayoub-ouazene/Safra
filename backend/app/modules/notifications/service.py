@@ -27,6 +27,9 @@ class NotificationService:
         ).with_for_update())
         if notification is None:
             raise AppError("NOTIFICATION_NOT_FOUND", "Notification was not found.", status_code=404)
+        if notification.notification_type in ("contextual_reminder", "trip_discovery"):
+            from app.modules.reminders.push_reminders import record_push_open
+            record_push_open(self.db, notification)
         notification.read_at = notification.read_at or datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(notification)
