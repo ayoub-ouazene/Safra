@@ -113,6 +113,8 @@ class AgencyTripFormData {
 class AgencyTripEditorForm extends StatefulWidget {
   const AgencyTripEditorForm({
     this.trip,
+    this.initialPrice,
+    this.initialCapacity,
     required this.onSubmit,
     this.onSaved,
     this.onDirtyChanged,
@@ -120,6 +122,8 @@ class AgencyTripEditorForm extends StatefulWidget {
   });
 
   final AgencyTrip? trip;
+  final String? initialPrice;
+  final int? initialCapacity;
   final Future<void> Function(AgencyTripFormData data) onSubmit;
   final VoidCallback? onSaved;
   final ValueChanged<bool>? onDirtyChanged;
@@ -179,9 +183,11 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     _destinationLocation = TextEditingController(
       text: trip?.destinationLocation,
     );
-    _initialPriceText = trip?.price;
+    _initialPriceText = trip?.price ?? widget.initialPrice;
     _price = TextEditingController(text: _initialPriceText);
-    _capacity = TextEditingController(text: trip?.capacity.toString());
+    _capacity = TextEditingController(
+      text: (trip?.capacity ?? widget.initialCapacity)?.toString(),
+    );
     _schedule = TextEditingController(text: trip?.scheduleDescription);
     _requirements = TextEditingController(text: trip?.requirementsDescription);
     _included = TextEditingController(text: trip?.includedServices.join('\n'));
@@ -208,7 +214,7 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final original = widget.trip?.price;
+    final original = widget.trip?.price ?? widget.initialPrice;
     if (original != null && _price.text == _initialPriceText) {
       final localized = Localizations.localeOf(context).languageCode == 'fr'
           ? original.replaceFirst('.', ',')

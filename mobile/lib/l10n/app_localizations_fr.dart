@@ -4017,4 +4017,240 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reminderDiscoveryBody =>
       'Découvrez les prochains voyages des agences et trouvez celui qui vous correspond.';
+
+  @override
+  String get pricingTitle => 'Prix du voyage';
+
+  @override
+  String get pricingEntry => 'Calculez le prix de votre voyage';
+
+  @override
+  String get pricingEntryHint =>
+      'Équilibrez coûts, places et bénéfice avant de publier.';
+
+  @override
+  String get pricingIntro => 'Un budget clair, un prix réfléchi.';
+
+  @override
+  String get pricingIntroHint =>
+      'Ajustez vos chiffres pour estimer la rentabilité du voyage.';
+
+  @override
+  String get pricingSuggested => 'Prix conseillé / voyageur';
+
+  @override
+  String get pricingTarget => 'Bénéfice total souhaité';
+
+  @override
+  String get pricingTravelers => 'Voyageurs payants';
+
+  @override
+  String get pricingCapacity => 'Capacité totale';
+
+  @override
+  String get pricingTravelersHint =>
+      'Basez le budget sur une fréquentation réaliste, pas seulement sur un voyage complet.';
+
+  @override
+  String get pricingCosts => 'Coûts du voyage';
+
+  @override
+  String get pricingAddCost => 'Ajouter un coût';
+
+  @override
+  String get pricingEditCost => 'Modifier le coût';
+
+  @override
+  String get pricingCostName => 'Intitulé du coût';
+
+  @override
+  String get pricingFixed => 'Coût fixe';
+
+  @override
+  String get pricingPerTraveler => 'Par voyageur';
+
+  @override
+  String get pricingBasisHint =>
+      'Les coûts fixes sont payés pour le voyage. Les coûts par voyageur augmentent avec le nombre de voyageurs payants.';
+
+  @override
+  String get pricingUnitCost => 'Coût unitaire (DZD)';
+
+  @override
+  String get pricingQuantity => 'Quantité';
+
+  @override
+  String get pricingSaveCost => 'Enregistrer';
+
+  @override
+  String get pricingCancel => 'Annuler';
+
+  @override
+  String get pricingRemove => 'Supprimer ce coût';
+
+  @override
+  String get pricingBus => 'Transport';
+
+  @override
+  String get pricingMeals => 'Repas';
+
+  @override
+  String get pricingBudget => 'Vos hypothèses';
+
+  @override
+  String get pricingAdvanced => 'Réserve, frais et arrondi';
+
+  @override
+  String get pricingContingency => 'Réserve sur les coûts (%)';
+
+  @override
+  String get pricingContingencyHint => 'Une marge pour les dépenses imprévues.';
+
+  @override
+  String get pricingFee => 'Frais sur le chiffre d’affaires (%)';
+
+  @override
+  String get pricingFeeHint =>
+      'Indiquez uniquement les frais réellement payés. Il ne s’agit pas de frais Safra.';
+
+  @override
+  String get pricingRound => 'Arrondir au multiple supérieur (DZD)';
+
+  @override
+  String get pricingWhatIf => 'Testez votre prix de vente';
+
+  @override
+  String get pricingSellingPrice => 'Prix de vente / voyageur (DZD)';
+
+  @override
+  String get pricingUseSuggested => 'Utiliser le prix conseillé';
+
+  @override
+  String get pricingRevenue => 'Chiffre d’affaires';
+
+  @override
+  String get pricingTotalCost => 'Coûts totaux';
+
+  @override
+  String get pricingProfit => 'Bénéfice estimé';
+
+  @override
+  String get pricingBreakEven => 'Voyageurs pour couvrir les coûts';
+
+  @override
+  String get pricingTargetCount => 'Voyageurs pour le bénéfice visé';
+
+  @override
+  String get pricingNotReachable => 'Non atteignable';
+
+  @override
+  String get pricingScenarioTitle => 'Et si le voyage ne se remplit pas ?';
+
+  @override
+  String get pricingScenarioHint =>
+      'Même prix de vente, fréquentation différente. Le dernier montant indique le prix nécessaire pour atteindre le bénéfice souhaité avec cet effectif.';
+
+  @override
+  String get pricingNeededPrice => 'Prix pour le bénéfice visé';
+
+  @override
+  String get pricingLossWarning =>
+      'Ce prix entraîne une perte avec la fréquentation prévue. Augmentez le prix ou réduisez les coûts.';
+
+  @override
+  String get pricingUnreachableWarning =>
+      'Même complet, le voyage ne couvre pas ses coûts à ce prix. Revoyez les coûts par voyageur, les frais ou le prix de vente.';
+
+  @override
+  String get pricingTargetWarning =>
+      'Le bénéfice prévu reste inférieur à l’objectif. Le prix conseillé indique le montant nécessaire avec cet effectif.';
+
+  @override
+  String get pricingDisclosure =>
+      'Une estimation fondée sur vos coûts, sans garantie de demande ni de bénéfice. Intégrez personnel, places gratuites, taxes et remises dans vos coûts. Les budgets ne sont pas enregistrés et sont effacés en quittant cette page.';
+
+  @override
+  String get pricingFixedTotal => 'Total des coûts fixes';
+
+  @override
+  String get pricingVariableTotal => 'Coûts variables / voyageur';
+
+  @override
+  String get pricingReserveTotal => 'Réserve pour imprévus';
+
+  @override
+  String get pricingFeeTotal => 'Frais sur les recettes';
+
+  @override
+  String get pricingInvalid =>
+      'Vérifiez vos effectifs et montants, y compris la réserve et les frais.';
+
+  @override
+  String get pricingNumberError =>
+      'Saisissez un montant valide (2 décimales maximum).';
+
+  @override
+  String get pricingWholeError =>
+      'Saisissez un entier dans la limite indiquée.';
+
+  @override
+  String get pricingNameError => 'Donnez un nom à ce coût.';
+
+  @override
+  String get pricingRetry => 'Recalculer';
+
+  @override
+  String get pricingFailed =>
+      'Calcul indisponible. Vos chiffres sont conservés ici. Veuillez réessayer.';
+
+  @override
+  String get pricingAccessFailed =>
+      'Impossible de vérifier l’accès Pro. Veuillez réessayer.';
+
+  @override
+  String get pricingChecking => 'Vérification de l’accès…';
+
+  @override
+  String get pricingProOnly =>
+      'Ce calculateur est réservé aux agences avec un forfait Pro actif.';
+
+  @override
+  String get pricingBack => 'Retour à l’accueil agence';
+
+  @override
+  String get pricingCalculating => 'Calcul en cours…';
+
+  @override
+  String get pricingCreateTrip => 'Créer un voyage à ce prix';
+
+  @override
+  String get pricingDraftNotice =>
+      'Seuls le prix et la capacité d’un nouveau brouillon seront préremplis. Rien n’est publié.';
+
+  @override
+  String get pricingMaxCosts =>
+      'Vous pouvez ajouter jusqu’à 30 postes de coût.';
+
+  @override
+  String get pricingOneCost => 'Conservez au moins un poste de coût.';
+
+  @override
+  String get pricingRange => 'Voyageurs : 1–500 · Quantité : 1–1 000';
+
+  @override
+  String get pricingDiscardTitle => 'Quitter ce budget ?';
+
+  @override
+  String get pricingDiscardBody =>
+      'Cette estimation n’est pas enregistrée. Votre budget sera effacé.';
+
+  @override
+  String get pricingLeave => 'Quitter';
+
+  @override
+  String get pricingStay => 'Continuer';
+
+  @override
+  String get pricingPriceLimit =>
+      'Ce prix de vente dépasse la limite de 1 000 000 000 DZD du calculateur. Réduisez les coûts ou testez un prix inférieur avant de créer un voyage.';
 }
