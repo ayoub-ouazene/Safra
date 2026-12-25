@@ -3803,4 +3803,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'اضغط على الرجوع مرة أخرى للخروج من سفرة';
+
+  @override
+  String get agencyReportAction => 'الإبلاغ عن الوكالة';
+
+  @override
+  String get agencyReportTitle => 'إبلاغ';
+
+  @override
+  String get agencyReportIntro =>
+      'أبلغ فريق سفرة عن مشكلة واجهتها مع هذه الوكالة.';
+
+  @override
+  String get agencyReportCategory => 'ما نوع المشكلة؟';
+
+  @override
+  String get agencyReportSafety => 'مشكلة تتعلق بالسلامة';
+
+  @override
+  String get agencyReportMisleading => 'معلومات مضللة عن الرحلة';
+
+  @override
+  String get agencyReportPayment => 'الدفع أو استرداد المبلغ';
+
+  @override
+  String get agencyReportConduct => 'سلوك الوكالة';
+
+  @override
+  String get agencyReportOther => 'مشكلة أخرى';
+
+  @override
+  String get agencyReportChooseCategory => 'اختر نوع المشكلة.';
+
+  @override
+  String get agencyReportDescription => 'اشرح ما حدث';
+
+  @override
+  String get agencyReportHint =>
+      'اذكر التفاصيل المفيدة، مثل اسم الرحلة وتاريخها وما حدث.';
+
+  @override
+  String get agencyReportDescriptionShort => 'يرجى كتابة 20 حرفًا على الأقل.';
+
+  @override
+  String get agencyReportPrivacy =>
+      'سيُرسل بلاغك ومعلومات حسابك إلى فريق سفرة لمراجعته. لا تذكر كلمات المرور أو بيانات البطاقة البنكية أو أرقام وثائق الهوية.';
+
+  @override
+  String get agencyReportSubmit => 'إرسال البلاغ';
+
+  @override
+  String get agencyReportSending => 'جارٍ الإرسال…';
+
+  @override
+  String get agencyReportSentTitle => 'تم استلام بلاغك';
+
+  @override
+  String get agencyReportSentBody =>
+      'شكرًا لإبلاغنا. سيراجع فريق سفرة بلاغك، ولن يُنشر على صفحة الوكالة.';
+
+  @override
+  String get agencyReportDone => 'العودة إلى الوكالة';
+
+  @override
+  String get agencyReportRetry => 'إعادة المحاولة';
+
+  @override
+  String get agencyReportFailed =>
+      'تعذر إرسال البلاغ. ما كتبته لا يزال موجودًا في هذه الصفحة. تحقق من اتصالك وحاول مجددًا.';
+
+  @override
+  String get agencyReportRateLimit =>
+      'لقد بلغت الحد المسموح به من البلاغات لهذا اليوم. حاول لاحقًا.';
+
+  @override
+  String get agencyReportOffline => 'اتصل بالإنترنت لإرسال البلاغ.';
 }

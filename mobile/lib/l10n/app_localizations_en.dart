@@ -3808,4 +3808,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'Press back again to exit Safra';
+
+  @override
+  String get agencyReportAction => 'Report this agency';
+
+  @override
+  String get agencyReportTitle => 'Report';
+
+  @override
+  String get agencyReportIntro =>
+      'Tell the Safra team about a problem with this agency.';
+
+  @override
+  String get agencyReportCategory => 'What is the issue?';
+
+  @override
+  String get agencyReportSafety => 'Safety concern';
+
+  @override
+  String get agencyReportMisleading => 'Misleading trip information';
+
+  @override
+  String get agencyReportPayment => 'Payment or refund';
+
+  @override
+  String get agencyReportConduct => 'Agency conduct';
+
+  @override
+  String get agencyReportOther => 'Other concern';
+
+  @override
+  String get agencyReportChooseCategory => 'Choose a category.';
+
+  @override
+  String get agencyReportDescription => 'Describe what happened';
+
+  @override
+  String get agencyReportHint =>
+      'Include useful details, such as the trip name, date, and what happened.';
+
+  @override
+  String get agencyReportDescriptionShort =>
+      'Please provide at least 20 characters.';
+
+  @override
+  String get agencyReportPrivacy =>
+      'Your report and account details are sent to the Safra team for review. Do not include passwords, payment card details, or identity document numbers.';
+
+  @override
+  String get agencyReportSubmit => 'Send report';
+
+  @override
+  String get agencyReportSending => 'Sending…';
+
+  @override
+  String get agencyReportSentTitle => 'Report received';
+
+  @override
+  String get agencyReportSentBody =>
+      'Thank you for letting us know. The Safra team will review your report. It is not published on the agency’s profile.';
+
+  @override
+  String get agencyReportDone => 'Back to agency';
+
+  @override
+  String get agencyReportRetry => 'Try again';
+
+  @override
+  String get agencyReportFailed =>
+      'Could not send your report. Your text is still here. Check your connection and try again.';
+
+  @override
+  String get agencyReportRateLimit =>
+      'You have reached today’s report limit. Please try again later.';
+
+  @override
+  String get agencyReportOffline =>
+      'Connect to the internet to send your report.';
 }
