@@ -70,7 +70,7 @@ class _AgencyTripManagementPageState
           'draft' => 'Prepare Expedition',
           _ => 'Manage Expedition',
         },
-        onBack: () => context.go('/agency/trips'),
+        fallbackPath: '/agency/trips',
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: trip == null
@@ -207,7 +207,7 @@ class _AgencyTripManagementPageState
         ),
       ),
       TextButton(
-        onPressed: _busy ? null : () => context.go('/agency/trips'),
+        onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
         child: Text(l10n.expeditionSaveAndExit),
       ),
     ];

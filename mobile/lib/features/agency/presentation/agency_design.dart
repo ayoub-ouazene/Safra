@@ -68,8 +68,9 @@ class AgencyTopBar extends SafraPageAppBar {
     super.showBack,
     super.actions,
     super.onBack,
+    super.fallbackPath = '/agency',
     super.key,
-  }) : super(fallbackPath: '/agency');
+  });
 }
 
 class AgencyBottomBar extends ConsumerWidget {

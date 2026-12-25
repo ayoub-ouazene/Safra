@@ -148,7 +148,13 @@ class _AgencyPricingPageState extends ConsumerState<AgencyPricingPage>
   Future<void> _create(String price, int capacity) async {
     // Refresh entitlement before handing the estimate to a new, editable draft.
     await _check();
-    if (!mounted || _denied || _failed || _access == null) return;
+    if (!mounted ||
+        _denied ||
+        _failed ||
+        _access == null ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
     await context.push(
       '/agency/trips/new',
       extra: PricingDraftSeed(price, capacity),
@@ -162,16 +168,12 @@ class _AgencyPricingPageState extends ConsumerState<AgencyPricingPage>
     final l = context.l10n;
     final permitted = sameAccount && !_denied && _access != null;
     return PopScope(
-      canPop: !_edited,
+      canPop: !_edited && ModalRoute.of(context)?.isFirst != true,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
       child: Scaffold(
-        appBar: SafraPageAppBar(
-          title: l.pricingTitle,
-          fallbackPath: '/agency',
-          onBack: _back,
-        ),
+        appBar: SafraPageAppBar(title: l.pricingTitle, onBack: _back),
         body: permitted
             ? Column(
                 children: [
@@ -219,7 +221,7 @@ class _AgencyPricingPageState extends ConsumerState<AgencyPricingPage>
                         ),
                       if (!_checking)
                         TextButton(
-                          onPressed: () => context.go('/agency'),
+                          onPressed: _back,
                           child: Text(l.pricingBack),
                         ),
                     ],

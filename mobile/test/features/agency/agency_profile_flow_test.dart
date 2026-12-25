@@ -64,7 +64,10 @@ void main() {
       },
     );
     final container = ProviderContainer(
-      overrides: [apiClientProvider.overrideWithValue(backend.client), ...offlineTestOverrides()],
+      overrides: [
+        apiClientProvider.overrideWithValue(backend.client),
+        ...offlineTestOverrides(),
+      ],
     );
     addTearDown(() {
       container.dispose();
@@ -97,12 +100,7 @@ void main() {
       await tester.tap(find.text('Edit profile'));
       await tester.pumpAndSettle();
       expect(
-        container
-            .read(appRouterProvider)
-            .routerDelegate
-            .currentConfiguration
-            .uri
-            .path,
+        container.read(appRouterProvider).state.uri.path,
         '/agency/profile/edit',
       );
     }

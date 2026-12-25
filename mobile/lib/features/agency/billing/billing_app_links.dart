@@ -56,11 +56,8 @@ class BillingAppLinks {
       if (_disposed || !_pending) return;
       _pending = false;
       if (_gate.state == SessionState.agency) {
-        // The checkout opened from this page in the normal flow. Replacing
-        // the same location discards its navigation history, leaving Back
-        // with nowhere to go when the browser returns to Safra.
-        if (_router.routeInformationProvider.value.uri.path !=
-            '/agency/billing') {
+        // Checkout can return to a billing page already pushed over another tab.
+        if (_router.state.uri.path != '/agency/billing') {
           _router.push('/agency/billing');
         }
       } else if (_gate.state == SessionState.guest) {

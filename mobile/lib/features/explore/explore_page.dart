@@ -322,7 +322,15 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       appBar: SafraPageAppBar(
         title: 'Explore Algeria',
         showBack: widget.guestMode,
-        fallbackPath: widget.guestMode ? '/' : null,
+        onBack: widget.guestMode
+            ? () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).maybePop();
+                } else {
+                  context.go('/');
+                }
+              }
+            : null,
       ),
       body: SafeArea(
         bottom: false,

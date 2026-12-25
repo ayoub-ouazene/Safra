@@ -81,7 +81,10 @@ class _AgencyPublishedTripPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AgencyTopBar(title: context.l10n.publishedTripEdit),
+    appBar: AgencyTopBar(
+      title: context.l10n.publishedTripEdit,
+      fallbackPath: '/agency/trips/${widget.tripId}',
+    ),
     body: SafeArea(
       child: FutureBuilder(
         future: _loaded,

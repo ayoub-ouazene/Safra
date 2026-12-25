@@ -139,7 +139,7 @@ class _TripDetailsContent extends ConsumerWidget {
                     if (existing != null)
                       ElevatedButton.icon(
                         icon: const Icon(Icons.bookmark_added_outlined),
-                        onPressed: () => Navigator.of(context).pushReplacement(
+                        onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => ReservationDetailsPage(
                               reservationId: existing.id,
@@ -177,14 +177,18 @@ class _TripDetailsContent extends ConsumerWidget {
                                   trip.startsAt.isAfter(DateTime.now()) &&
                                   (trip.availableSeats ?? 0) > 0 &&
                                   connection.canUseBackend
-                              ? () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => RegistrationFormPage(
-                                      tripId: trip.id,
-                                      trip: trip,
+                              ? () {
+                                  final returnRoute = ModalRoute.of(context);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => RegistrationFormPage(
+                                        tripId: trip.id,
+                                        trip: trip,
+                                        returnRoute: returnRoute,
+                                      ),
                                     ),
-                                  ),
-                                )
+                                  );
+                                }
                               : null,
                           child: const LocalizedText('Request a place'),
                         ),

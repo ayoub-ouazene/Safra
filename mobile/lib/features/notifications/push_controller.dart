@@ -766,10 +766,17 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     final announcementId = data['announcement_id'] as String?;
     if (data['type'] == 'contextual_reminder') {
       final agency = _gate.state == SessionState.agency;
-      router.go(
-        reminderNotificationPath(agency ? 'agency' : 'traveler', data) ??
-            (agency ? '/agency' : '/traveler'),
+      final path = reminderNotificationPath(
+        agency ? 'agency' : 'traveler',
+        data,
       );
+      if (path == '/agency/billing' &&
+          router.routerDelegate.currentConfiguration.isNotEmpty &&
+          router.state.uri.path == path) {
+        // Keep the route that opened Billing when a renewal alert is tapped again.
+        return;
+      }
+      router.go(path ?? (agency ? '/agency' : '/traveler'));
       return;
     }
     if (_gate.state == SessionState.agency) {

@@ -83,6 +83,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
     _schedule();
   }
 
+  Uri? get _activeUri =>
+      widget.router.routerDelegate.currentConfiguration.isEmpty
+      ? null
+      : widget.router.state.uri;
+
   bool get _safe {
     if (!mounted || !widget.ready || !_foreground || !_navigation.topIsPage) {
       return false;
@@ -94,7 +99,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
     }.contains(_gate.state)) {
       return false;
     }
-    final path = widget.router.routeInformationProvider.value.uri.path;
+    final path = _activeUri?.path;
     if (!{
       '/traveler',
       '/agency',
@@ -136,7 +141,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
     final identity = _identity;
     final service = ref.read(reminderServiceProvider);
     final locale = _locale;
-    final path = widget.router.routeInformationProvider.value.uri.toString();
+    final uriAtClaim = _activeUri;
     _working = true;
     try {
       ReminderMessage? message;
@@ -178,7 +183,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
       final target = message;
       if (!_safe ||
           identity != _identity ||
-          path != widget.router.routeInformationProvider.value.uri.toString() ||
+          uriAtClaim != _activeUri ||
           locale != _locale) {
         if (target.id != null) await service.event(target.id!, 'abandoned');
         return;

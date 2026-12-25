@@ -9,7 +9,6 @@ import '../../trip_details/trip_listing_sections.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
-import 'agency_editor_exit.dart';
 import 'agency_widgets.dart';
 
 class AgencyExpeditionPreviewPage extends ConsumerWidget {
@@ -23,7 +22,7 @@ class AgencyExpeditionPreviewPage extends ConsumerWidget {
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'Preview public listing',
-        onBack: () => leaveAgencyTripChild(context, '/agency/trips/$tripId'),
+        fallbackPath: '/agency/trips/$tripId',
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
       body: loaded.when(

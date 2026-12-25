@@ -282,9 +282,9 @@ class _AgencyCheckinPageState extends ConsumerState<AgencyCheckinPage> {
               child: SafraPageHeader(
                 title: l.checkinTitle,
                 showBack: true,
-                onBack: _restricted
-                    ? () => context.go('/agency/offline-check-in')
-                    : null,
+                fallbackPath: _restricted
+                    ? '/agency/offline-check-in'
+                    : '/agency/trips/${widget.tripId}',
               ),
             ),
             Expanded(

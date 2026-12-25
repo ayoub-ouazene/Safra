@@ -519,16 +519,13 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: '/agency/trips/:tripId/form/preview',
-        builder: (context, state) {
-          final data = state.extra;
-          if (data is! AgencyFormPreviewData) {
-            return const AgencyFormBuilderPage(tripId: '');
-          }
-          return AgencyFormPreviewPage(
-            tripId: state.pathParameters['tripId']!,
-            data: data,
-          );
-        },
+        redirect: (context, state) => state.extra is AgencyFormPreviewData
+            ? null
+            : '/agency/trips/${state.pathParameters['tripId']}/form',
+        builder: (context, state) => AgencyFormPreviewPage(
+          tripId: state.pathParameters['tripId']!,
+          data: state.extra! as AgencyFormPreviewData,
+        ),
       ),
       GoRoute(
         path: '/agency/trips/:tripId/announcements',

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/network/api_client.dart';
@@ -83,11 +82,7 @@ class _ReportAgencyPageState extends ConsumerState<ReportAgencyPage> {
   }
 
   void _close() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/agencies/${widget.agencyId}');
-    }
+    Navigator.of(context).maybePop();
   }
 
   @override
@@ -101,7 +96,7 @@ class _ReportAgencyPageState extends ConsumerState<ReportAgencyPage> {
     return Scaffold(
       appBar: SafraPageAppBar(
         title: l10n.agencyReportTitle,
-        fallbackPath: '/traveler',
+        fallbackPath: '/agencies/${widget.agencyId}',
       ),
       body: !canReport
           ? const SizedBox.shrink()

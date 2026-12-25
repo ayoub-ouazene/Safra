@@ -350,15 +350,18 @@ class AgencyTripEditorPage extends ConsumerWidget {
     return loaded.when(
       skipLoadingOnRefresh: true,
       skipLoadingOnReload: true,
-      loading: () => const Scaffold(
-        appBar: AgencyTopBar(title: 'Trip Logistics & Inclusions'),
+      loading: () => Scaffold(
+        appBar: AgencyTopBar(
+          title: 'Trip Logistics & Inclusions',
+          fallbackPath: '/agency/trips/$id',
+        ),
         bottomNavigationBar: AgencyBottomBar(currentIndex: 1),
-        body: Center(child: CircularProgressIndicator()),
+        body: const Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => Scaffold(
         appBar: AgencyTopBar(
           title: 'Trip Logistics & Inclusions',
-          onBack: () => leaveAgencyTripChild(context, '/agency/trips/$id'),
+          fallbackPath: '/agency/trips/$id',
         ),
         bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
         body: Padding(
@@ -374,8 +377,7 @@ class AgencyTripEditorPage extends ConsumerWidget {
           : Scaffold(
               appBar: AgencyTopBar(
                 title: 'Trip Logistics & Inclusions',
-                onBack: () =>
-                    leaveAgencyTripChild(context, '/agency/trips/$id'),
+                fallbackPath: '/agency/trips/$id',
               ),
               bottomNavigationBar: const AgencyBottomBar(currentIndex: 1),
               body: AgencyExpeditionListing(trip: trip, showLogistics: true),
@@ -448,7 +450,11 @@ class _TripEditorBodyState extends ConsumerState<_TripEditorBody> {
   void _afterSave() {
     final path = '/agency/trips/$_savedId';
     if (widget.trip == null) {
-      context.go(path);
+      if (context.canPop()) {
+        context.pushReplacement(path);
+      } else {
+        context.go(path);
+      }
     } else {
       leaveAgencyTripChild(context, path);
     }
@@ -514,7 +520,7 @@ class AgencyProfilePage extends ConsumerWidget {
               ),
               const SizedBox(height: SafraSpacing.lg),
               OutlinedButton.icon(
-                onPressed: () => context.go('/agency/profile/edit'),
+                onPressed: () => context.push('/agency/profile/edit'),
                 icon: const Icon(Icons.edit_outlined),
                 label: const LocalizedText('Edit profile'),
               ),
@@ -724,7 +730,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
     return Scaffold(
       appBar: AgencyTopBar(
         title: 'Edit profile',
-        onBack: () => context.go('/agency/profile'),
+        fallbackPath: '/agency/profile',
       ),
       bottomNavigationBar: const AgencyBottomBar(currentIndex: 3),
       body: profile.when(
@@ -823,7 +829,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
                 OutlinedButton(
                   onPressed: _saving
                       ? null
-                      : () => context.go('/agency/profile'),
+                      : () => Navigator.of(context).maybePop(),
                   child: const LocalizedText('Cancel'),
                 ),
                 const SizedBox(height: SafraSpacing.sm),
@@ -925,7 +931,7 @@ class _AgencyEditProfilePageState extends ConsumerState<AgencyEditProfilePage> {
       if (mounted && ModalRoute.of(context)!.isCurrent) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SafraFeedback.success('Profile updated'));
-        context.go('/agency/profile');
+        Navigator.of(context).maybePop();
       }
     } on ApiException catch (error) {
       if (mounted) {
