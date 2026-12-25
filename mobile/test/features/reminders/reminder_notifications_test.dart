@@ -8,6 +8,20 @@ void main() {
     expect(
       reminderNotificationPath('agency', {
         'type': 'contextual_reminder',
+        'campaign_id': 'agency_pro_expiry',
+      }),
+      '/agency/billing',
+    );
+    expect(
+      reminderNotificationPath('traveler', {
+        'type': 'contextual_reminder',
+        'campaign_id': 'agency_pro_expiry',
+      }),
+      isNull,
+    );
+    expect(
+      reminderNotificationPath('agency', {
+        'type': 'contextual_reminder',
         'campaign_id': 'agency_checkin',
         'trip_id': trip,
       }),

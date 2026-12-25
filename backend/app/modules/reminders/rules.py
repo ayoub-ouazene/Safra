@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -46,7 +47,12 @@ def eligible(db: Session, user: User, campaign: ReminderCampaign, pref: Reminder
             return None
         future = select(Trip).where(Trip.agency_id == agency.id, Trip.removed_at.is_(None),
             Trip.status.in_(("draft", "published")), Trip.starts_at > now).order_by(Trip.starts_at, Trip.id)
-        if key == "agency_checkin":
+        if key == "agency_pro_expiry":
+            expiry = utc(agency.plan_expires_at) if agency.plan_expires_at else None
+            if agency.plan_tier == "pro" and expiry and now < expiry <= now + timedelta(days=campaign.threshold_days):
+                return Candidate("pro:" + expiry.isoformat(), "/agency/billing", expiry,
+                    expiry.astimezone(ZoneInfo("Africa/Algiers")).strftime("%d/%m/%Y"))
+        elif key == "agency_checkin":
             confirmed = select(Reservation.id).where(Reservation.trip_id == Trip.id, Reservation.status == "confirmed").exists()
             started = select(TripCheckinSession.trip_id).where(TripCheckinSession.trip_id == Trip.id).exists()
             trip = db.scalar(select(Trip).where(Trip.agency_id == agency.id, Trip.removed_at.is_(None),

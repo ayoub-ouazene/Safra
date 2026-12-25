@@ -52,6 +52,12 @@ def _candidate_users(db: Session, campaign: ReminderCampaign, now: datetime):
             User.created_at <= now - timedelta(days=campaign.threshold_days), ~booked,
             ~_history_blocks(db, User.id, campaign, ReminderDelivery.scope_key == "account", now))
     query = query.where(or_(ReminderPreference.tips_enabled.is_(None), ReminderPreference.tips_enabled.is_(True)))
+    if campaign.id == "agency_pro_expiry":
+        return query.join(AgencyProfile, AgencyProfile.owner_user_id == User.id).where(
+            AgencyProfile.removed_at.is_(None), AgencyProfile.plan_tier == "pro",
+            AgencyProfile.plan_expires_at > now,
+            AgencyProfile.plan_expires_at <= now + timedelta(days=campaign.threshold_days),
+            ~_history_blocks(db, User.id, campaign, ReminderDelivery.expires_at == AgencyProfile.plan_expires_at, now))
     if campaign.id == "traveler_ticket":
         tickets_used = func.coalesce(ReminderPreference.used_features, "[]").like('%"tickets"%')
         ticket = select(Reservation.id).join(Trip, Trip.id == Reservation.trip_id).where(

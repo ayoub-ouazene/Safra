@@ -13,7 +13,7 @@ IconData reminderIcon(String key) => switch (key) {
   'agency_forms' => Icons.dynamic_form_outlined,
   'agency_sharing' => Icons.ios_share_rounded,
   'traveler_companions' => Icons.group_add_outlined,
-  'agency_pro' => Icons.workspace_premium_outlined,
+  'agency_pro' || 'agency_pro_expiry' => Icons.workspace_premium_outlined,
   _ => Icons.explore_outlined,
 };
 
