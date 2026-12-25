@@ -296,30 +296,19 @@ class _HistoryCard extends StatelessWidget {
                     color: SafraColors.primary,
                   ),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 6,
-                  children: [
-                    if (item.hasMemories)
-                      OutlinedButton.icon(
-                        onPressed: () => context.push(
-                          '/traveler/trips/${item.tripId}/memories',
-                        ),
-                        icon: const Icon(
-                          Icons.photo_library_outlined,
-                          size: 18,
-                        ),
-                        label: Text(context.l10n.memoriesTitle),
-                      ),
-                    TextButton(
+                if (item.hasMemories) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
                       onPressed: () => context.push(
-                        '/traveler/reservations/${item.reservationId}',
+                        '/traveler/trips/${item.tripId}/memories',
                       ),
-                      child: Text(context.l10n.uiDetails),
+                      icon: const Icon(Icons.photo_library_outlined, size: 18),
+                      label: Text(context.l10n.memoriesTitle),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ],
             ),
           ),
