@@ -14,6 +14,7 @@ from app.modules.reservations.router import router as reservations_router
 from app.modules.trips.router import router as trips_router
 from app.modules.reports.router import router as reports_router
 from app.modules.reminders.router import router as reminders_router
+from app.modules.pricing.router import router as pricing_router
 
 router = APIRouter()
 router.include_router(health_router)
@@ -30,3 +31,4 @@ router.include_router(reservations_router)
 router.include_router(trips_router)
 router.include_router(reports_router)
 router.include_router(reminders_router)
+router.include_router(pricing_router)

@@ -7011,6 +7011,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discover upcoming trips from travel agencies and find a journey that suits you.'**
   String get reminderDiscoveryBody;
+
+  /// No description provided for @pricingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip pricing'**
+  String get pricingTitle;
+
+  /// No description provided for @pricingEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your trip’s price'**
+  String get pricingEntry;
+
+  /// No description provided for @pricingEntryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance your costs, places and profit before you publish.'**
+  String get pricingEntryHint;
+
+  /// No description provided for @pricingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a budget. Find your balance.'**
+  String get pricingIntro;
+
+  /// No description provided for @pricingIntroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust the numbers to see what your trip needs to earn.'**
+  String get pricingIntroHint;
+
+  /// No description provided for @pricingSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested price / traveler'**
+  String get pricingSuggested;
+
+  /// No description provided for @pricingTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target total profit'**
+  String get pricingTarget;
+
+  /// No description provided for @pricingTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying travelers'**
+  String get pricingTravelers;
+
+  /// No description provided for @pricingCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Total capacity'**
+  String get pricingCapacity;
+
+  /// No description provided for @pricingTravelersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget with the number you realistically expect, not just full capacity.'**
+  String get pricingTravelersHint;
+
+  /// No description provided for @pricingCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip costs'**
+  String get pricingCosts;
+
+  /// No description provided for @pricingAddCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cost'**
+  String get pricingAddCost;
+
+  /// No description provided for @pricingEditCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cost'**
+  String get pricingEditCost;
+
+  /// No description provided for @pricingCostName.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost name'**
+  String get pricingCostName;
+
+  /// No description provided for @pricingFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed cost'**
+  String get pricingFixed;
+
+  /// No description provided for @pricingPerTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Per traveler'**
+  String get pricingPerTraveler;
+
+  /// No description provided for @pricingBasisHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed costs are paid once for the trip. Per-traveler costs grow with the number of paying travelers.'**
+  String get pricingBasisHint;
+
+  /// No description provided for @pricingUnitCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit cost (DZD)'**
+  String get pricingUnitCost;
+
+  /// No description provided for @pricingQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get pricingQuantity;
+
+  /// No description provided for @pricingSaveCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Save cost'**
+  String get pricingSaveCost;
+
+  /// No description provided for @pricingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get pricingCancel;
+
+  /// No description provided for @pricingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cost'**
+  String get pricingRemove;
+
+  /// No description provided for @pricingBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get pricingBus;
+
+  /// No description provided for @pricingMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get pricingMeals;
+
+  /// No description provided for @pricingBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Your assumptions'**
+  String get pricingBudget;
+
+  /// No description provided for @pricingAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve, fees & rounding'**
+  String get pricingAdvanced;
+
+  /// No description provided for @pricingContingency.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost reserve (%)'**
+  String get pricingContingency;
+
+  /// No description provided for @pricingContingencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra budget for unexpected costs.'**
+  String get pricingContingencyHint;
+
+  /// No description provided for @pricingFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees on revenue (%)'**
+  String get pricingFee;
+
+  /// No description provided for @pricingFeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only enter fees you actually pay. This is not a Safra fee.'**
+  String get pricingFeeHint;
+
+  /// No description provided for @pricingRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round price up to (DZD)'**
+  String get pricingRound;
+
+  /// No description provided for @pricingWhatIf.
+  ///
+  /// In en, this message translates to:
+  /// **'Try your own selling price'**
+  String get pricingWhatIf;
+
+  /// No description provided for @pricingSellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price / traveler (DZD)'**
+  String get pricingSellingPrice;
+
+  /// No description provided for @pricingUseSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Use suggested price'**
+  String get pricingUseSuggested;
+
+  /// No description provided for @pricingRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get pricingRevenue;
+
+  /// No description provided for @pricingTotalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total costs'**
+  String get pricingTotalCost;
+
+  /// No description provided for @pricingProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated profit'**
+  String get pricingProfit;
+
+  /// No description provided for @pricingBreakEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelers to break even'**
+  String get pricingBreakEven;
+
+  /// No description provided for @pricingTargetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelers for target profit'**
+  String get pricingTargetCount;
+
+  /// No description provided for @pricingNotReachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not achievable'**
+  String get pricingNotReachable;
+
+  /// No description provided for @pricingScenarioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What if fewer places fill?'**
+  String get pricingScenarioTitle;
+
+  /// No description provided for @pricingScenarioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Same selling price, different traveler counts. The last figure is the price needed to meet your profit target at that attendance.'**
+  String get pricingScenarioHint;
+
+  /// No description provided for @pricingNeededPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price for target profit'**
+  String get pricingNeededPrice;
+
+  /// No description provided for @pricingLossWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This selling price loses money at your expected attendance. Raise the price or reduce costs.'**
+  String get pricingLossWarning;
+
+  /// No description provided for @pricingUnreachableWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Even a full trip cannot cover costs at this price. Review variable costs, fees or the selling price.'**
+  String get pricingUnreachableWarning;
+
+  /// No description provided for @pricingTargetWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your expected profit is below your target. The suggested price shows what is needed at this attendance.'**
+  String get pricingTargetWarning;
+
+  /// No description provided for @pricingDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'A cost-based estimate, not a guarantee of demand or profit. Include all staff, free places, taxes and discounts in your costs. Budgets are not saved; leaving this page clears them.'**
+  String get pricingDisclosure;
+
+  /// No description provided for @pricingFixedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed costs'**
+  String get pricingFixedTotal;
+
+  /// No description provided for @pricingVariableTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable costs / traveler'**
+  String get pricingVariableTotal;
+
+  /// No description provided for @pricingReserveTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost reserve'**
+  String get pricingReserveTotal;
+
+  /// No description provided for @pricingFeeTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue fees'**
+  String get pricingFeeTotal;
+
+  /// No description provided for @pricingInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your counts and amounts, including reserve and fees.'**
+  String get pricingInvalid;
+
+  /// No description provided for @pricingNumberError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount (up to 2 decimals).'**
+  String get pricingNumberError;
+
+  /// No description provided for @pricingWholeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number within the limit.'**
+  String get pricingWholeError;
+
+  /// No description provided for @pricingNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a cost name.'**
+  String get pricingNameError;
+
+  /// No description provided for @pricingRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate'**
+  String get pricingRetry;
+
+  /// No description provided for @pricingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not calculate. Your numbers are still here. Please try again.'**
+  String get pricingFailed;
+
+  /// No description provided for @pricingAccessFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify Pro access. Please try again.'**
+  String get pricingAccessFailed;
+
+  /// No description provided for @pricingChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking access…'**
+  String get pricingChecking;
+
+  /// No description provided for @pricingProOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This calculator is available with an active Pro plan.'**
+  String get pricingProOnly;
+
+  /// No description provided for @pricingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to agency home'**
+  String get pricingBack;
+
+  /// No description provided for @pricingCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get pricingCalculating;
+
+  /// No description provided for @pricingCreateTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a trip with this price'**
+  String get pricingCreateTrip;
+
+  /// No description provided for @pricingDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This only fills the price and capacity of a new draft. Nothing is published.'**
+  String get pricingDraftNotice;
+
+  /// No description provided for @pricingMaxCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 30 cost items.'**
+  String get pricingMaxCosts;
+
+  /// No description provided for @pricingOneCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one cost item.'**
+  String get pricingOneCost;
+
+  /// No description provided for @pricingRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelers: 1–500 · Quantity: 1–1,000'**
+  String get pricingRange;
+
+  /// No description provided for @pricingDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this budget?'**
+  String get pricingDiscardTitle;
+
+  /// No description provided for @pricingDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This estimate is not saved. Your budget will be cleared.'**
+  String get pricingDiscardBody;
+
+  /// No description provided for @pricingLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get pricingLeave;
+
+  /// No description provided for @pricingStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get pricingStay;
+
+  /// No description provided for @pricingPriceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This selling price exceeds the calculator’s 1,000,000,000 DZD limit. Reduce costs or try a lower selling price before creating a trip.'**
+  String get pricingPriceLimit;
 }
 
 class _AppLocalizationsDelegate

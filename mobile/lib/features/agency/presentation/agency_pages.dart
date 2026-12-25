@@ -44,6 +44,8 @@ import '../../../data/models/reservation_models.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
+import '../pricing/pricing_entry.dart';
+import '../pricing/pricing_models.dart';
 import 'agency_design.dart';
 import 'agency_cover_selection.dart';
 import 'agency_editor_exit.dart';
@@ -144,6 +146,7 @@ class AgencyDashboardPage extends ConsumerWidget {
               icon: const Icon(Icons.add),
               label: const LocalizedText('Create New Expedition'),
             ),
+            const PricingCalculatorEntry(),
             const SizedBox(height: SafraSpacing.section),
             trips.when(
               skipLoadingOnRefresh: true,
@@ -333,14 +336,15 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
 }
 
 class AgencyTripEditorPage extends ConsumerWidget {
-  const AgencyTripEditorPage({this.tripId, super.key});
+  const AgencyTripEditorPage({this.tripId, this.pricingSeed, super.key});
 
   final String? tripId;
+  final PricingDraftSeed? pricingSeed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = tripId;
-    if (id == null) return const _TripEditorBody();
+    if (id == null) return _TripEditorBody(pricingSeed: pricingSeed);
 
     final loaded = ref.watch(agencyTripProvider(id));
     return loaded.when(
@@ -383,9 +387,10 @@ class AgencyTripEditorPage extends ConsumerWidget {
 }
 
 class _TripEditorBody extends ConsumerStatefulWidget {
-  const _TripEditorBody({this.trip, super.key});
+  const _TripEditorBody({this.trip, this.pricingSeed, super.key});
 
   final AgencyTrip? trip;
+  final PricingDraftSeed? pricingSeed;
 
   @override
   ConsumerState<_TripEditorBody> createState() => _TripEditorBodyState();
@@ -475,6 +480,8 @@ class _TripEditorBodyState extends ConsumerState<_TripEditorBody> {
       body: AgencyTripEditorForm(
         key: _editor,
         trip: widget.trip,
+        initialPrice: widget.pricingSeed?.price,
+        initialCapacity: widget.pricingSeed?.capacity,
         onDirtyChanged: (dirty) => setState(() => _dirty = dirty),
         onSubmit: _persist,
         onSaved: _afterSave,

@@ -14,6 +14,8 @@ import '../features/reservations/reservation_passes_page.dart';
 import '../features/agency/presentation/agency_published_trip_page.dart';
 import '../features/agency/checkin/checkin_page.dart';
 import '../features/agency/billing/billing_page.dart';
+import '../features/agency/pricing/pricing_page.dart';
+import '../features/agency/pricing/pricing_models.dart';
 import '../features/explore/explore_page.dart';
 import '../features/auth/account_type_page.dart';
 import '../features/auth/auth_method_page.dart';
@@ -450,8 +452,16 @@ GoRouter buildAppRouter(
             SharedTripPage(tripId: state.pathParameters['tripId']!),
       ),
       GoRoute(
+        path: '/agency/pricing',
+        builder: (context, state) => const AgencyPricingPage(),
+      ),
+      GoRoute(
         path: '/agency/trips/new',
-        builder: (context, state) => const AgencyTripEditorPage(),
+        builder: (context, state) => AgencyTripEditorPage(
+          pricingSeed: state.extra is PricingDraftSeed
+              ? state.extra as PricingDraftSeed
+              : null,
+        ),
       ),
       GoRoute(
         path: '/agency/trips/:tripId',
