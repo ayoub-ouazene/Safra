@@ -6735,6 +6735,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press back again to exit Safra'**
   String get pressBackAgainToExit;
+
+  /// No description provided for @agencyReportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this agency'**
+  String get agencyReportAction;
+
+  /// No description provided for @agencyReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get agencyReportTitle;
+
+  /// No description provided for @agencyReportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the Safra team about a problem with this agency.'**
+  String get agencyReportIntro;
+
+  /// No description provided for @agencyReportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the issue?'**
+  String get agencyReportCategory;
+
+  /// No description provided for @agencyReportSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety concern'**
+  String get agencyReportSafety;
+
+  /// No description provided for @agencyReportMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading trip information'**
+  String get agencyReportMisleading;
+
+  /// No description provided for @agencyReportPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment or refund'**
+  String get agencyReportPayment;
+
+  /// No description provided for @agencyReportConduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency conduct'**
+  String get agencyReportConduct;
+
+  /// No description provided for @agencyReportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other concern'**
+  String get agencyReportOther;
+
+  /// No description provided for @agencyReportChooseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category.'**
+  String get agencyReportChooseCategory;
+
+  /// No description provided for @agencyReportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened'**
+  String get agencyReportDescription;
+
+  /// No description provided for @agencyReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Include useful details, such as the trip name, date, and what happened.'**
+  String get agencyReportHint;
+
+  /// No description provided for @agencyReportDescriptionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide at least 20 characters.'**
+  String get agencyReportDescriptionShort;
+
+  /// No description provided for @agencyReportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report and account details are sent to the Safra team for review. Do not include passwords, payment card details, or identity document numbers.'**
+  String get agencyReportPrivacy;
+
+  /// No description provided for @agencyReportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get agencyReportSubmit;
+
+  /// No description provided for @agencyReportSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get agencyReportSending;
+
+  /// No description provided for @agencyReportSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report received'**
+  String get agencyReportSentTitle;
+
+  /// No description provided for @agencyReportSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for letting us know. The Safra team will review your report. It is not published on the agency’s profile.'**
+  String get agencyReportSentBody;
+
+  /// No description provided for @agencyReportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to agency'**
+  String get agencyReportDone;
+
+  /// No description provided for @agencyReportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get agencyReportRetry;
+
+  /// No description provided for @agencyReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your report. Your text is still here. Check your connection and try again.'**
+  String get agencyReportFailed;
+
+  /// No description provided for @agencyReportRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached today’s report limit. Please try again later.'**
+  String get agencyReportRateLimit;
+
+  /// No description provided for @agencyReportOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to send your report.'**
+  String get agencyReportOffline;
 }
 
 class _AppLocalizationsDelegate

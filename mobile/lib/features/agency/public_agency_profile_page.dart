@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../l10n/formatters.dart';
 import '../../l10n/localized_text.dart';
 import '../../providers/api_providers.dart';
+import '../../providers/offline_cache_providers.dart';
 
 class PublicAgencyTrip {
   const PublicAgencyTrip({
@@ -227,6 +228,7 @@ class _PublicAgencyProfilePageState
   Widget build(BuildContext context) {
     final request = (widget.agencyId, widget.sourceTripId);
     final profile = ref.watch(publicAgencyProfileProvider(request));
+    final canReport = ref.watch(offlineAccountProvider)?.role == 'traveler';
     return Scaffold(
       appBar: SafraPageAppBar(
         title: context.l10n.publicAgencyTitle,
@@ -453,6 +455,22 @@ class _PublicAgencyProfilePageState
                           ),
                     child: Text(context.l10n.publicAgencyLoadMore),
                   ),
+              ],
+              if (canReport) ...[
+                const SizedBox(height: 24),
+                const Divider(),
+                Center(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: SafraColors.error,
+                    ),
+                    onPressed: () => context.push(
+                      '/traveler/agencies/${widget.agencyId}/report',
+                    ),
+                    icon: const Icon(Icons.flag_outlined, size: 18),
+                    label: Text(context.l10n.agencyReportAction),
+                  ),
+                ),
               ],
             ],
           );

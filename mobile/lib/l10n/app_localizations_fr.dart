@@ -3862,4 +3862,81 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pressBackAgainToExit =>
       'Appuyez encore sur Retour pour quitter Safra';
+
+  @override
+  String get agencyReportAction => 'Signaler cette agence';
+
+  @override
+  String get agencyReportTitle => 'Signalement';
+
+  @override
+  String get agencyReportIntro =>
+      'Signalez à l’équipe Safra un problème concernant cette agence.';
+
+  @override
+  String get agencyReportCategory => 'Quel est le problème ?';
+
+  @override
+  String get agencyReportSafety => 'Problème de sécurité';
+
+  @override
+  String get agencyReportMisleading => 'Informations trompeuses';
+
+  @override
+  String get agencyReportPayment => 'Paiement ou remboursement';
+
+  @override
+  String get agencyReportConduct => 'Comportement de l’agence';
+
+  @override
+  String get agencyReportOther => 'Autre problème';
+
+  @override
+  String get agencyReportChooseCategory => 'Choisissez une catégorie.';
+
+  @override
+  String get agencyReportDescription => 'Décrivez ce qui s’est passé';
+
+  @override
+  String get agencyReportHint =>
+      'Précisez, par exemple, le nom du voyage, la date et les faits.';
+
+  @override
+  String get agencyReportDescriptionShort =>
+      'Veuillez saisir au moins 20 caractères.';
+
+  @override
+  String get agencyReportPrivacy =>
+      'Votre signalement et les informations de votre compte sont transmis à l’équipe Safra pour examen. N’incluez aucun mot de passe, numéro de carte bancaire ou numéro de pièce d’identité.';
+
+  @override
+  String get agencyReportSubmit => 'Envoyer le signalement';
+
+  @override
+  String get agencyReportSending => 'Envoi en cours…';
+
+  @override
+  String get agencyReportSentTitle => 'Signalement reçu';
+
+  @override
+  String get agencyReportSentBody =>
+      'Merci de nous avoir informés. L’équipe Safra examinera votre signalement. Il ne sera pas publié sur le profil de l’agence.';
+
+  @override
+  String get agencyReportDone => 'Retour à l’agence';
+
+  @override
+  String get agencyReportRetry => 'Réessayer';
+
+  @override
+  String get agencyReportFailed =>
+      'Impossible d’envoyer votre signalement. Votre texte est conservé sur cette page. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get agencyReportRateLimit =>
+      'Vous avez atteint la limite de signalements pour aujourd’hui. Réessayez plus tard.';
+
+  @override
+  String get agencyReportOffline =>
+      'Connectez-vous à Internet pour envoyer votre signalement.';
 }

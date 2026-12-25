@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/agency/presentation/agency_pages.dart';
 import '../features/agency/public_agency_profile_page.dart';
+import '../features/reports/report_agency_page.dart';
 import '../features/agency/presentation/agency_published_trip_page.dart';
 import '../features/agency/checkin/checkin_page.dart';
 import '../features/agency/billing/billing_page.dart';
@@ -396,6 +397,11 @@ GoRouter buildAppRouter(
       GoRoute(
         path: '/traveler/profile/history',
         builder: (context, state) => const TravelerTripHistoryPage(),
+      ),
+      GoRoute(
+        path: '/traveler/agencies/:agencyId/report',
+        builder: (context, state) =>
+            ReportAgencyPage(agencyId: state.pathParameters['agencyId']!),
       ),
       GoRoute(
         path: '/agency',
