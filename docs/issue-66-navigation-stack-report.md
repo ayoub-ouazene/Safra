@@ -49,3 +49,12 @@ The branch already contained merge commit `92ecbc9`, with issue #66 at `6c017d0`
 - Post-merge Flutter regression runs passed all **54 tests** across reminders, push handling, reservation submission and idempotency, profile editing, draft editing, and app-bar and platform Back. The runs used the same temporary Windows OCR build-hook workaround described above.
 - Post-merge `flutter analyze --no-pub --no-fatal-infos` exited successfully with zero errors, zero warnings, and 188 informational diagnostics.
 - The post-merge backend unit suite in Conda `cms` passed all **416 tests**, including 12 Pro expiry cases. It reported four Firebase deprecation warnings. `alembic heads` returned `20261225_0027` as the sole migration head. The migration check covered the revision graph.
+
+## Merge validation with PR #116
+
+Merge commit `1266a69` already contained the price calculator from `origin/main` (`75a5579`) and the issue #66 integration fixes (`2cb5f3f`). Git showed no unmerged paths. [PR #116](https://github.com/ayoub-ouazene/Safra/pull/116)
+
+- `mobile/lib/features/agency/pricing/pricing_page.dart` now handles Android Back on a standalone calculator link and routes the access-error Back button through the same exit logic as the app bar. A completed Pro access check opens the seeded draft only while the calculator is the current route.
+- `mobile/test/features/agency/pricing_navigation_test.dart` covers the standalone fallback, the discard prompt, returning to the calculator from a seeded draft, the access-error Back action, and a delayed access result after another page opens.
+- The two pricing Flutter test files passed all **11 tests** in the existing checkout using the temporary Windows OCR build-hook workaround described above.
+- The two pricing backend test files passed all **25 tests** in Conda `cms`. Pytest reported one warning for its local cache write.
