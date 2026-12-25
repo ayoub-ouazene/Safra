@@ -3956,4 +3956,235 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reminderDiscoveryBody =>
       'اكتشف رحلات الوكالات القادمة واختر ما يناسبك منها.';
+
+  @override
+  String get pricingTitle => 'تسعير الرحلة';
+
+  @override
+  String get pricingEntry => 'احسب سعر رحلتك';
+
+  @override
+  String get pricingEntryHint =>
+      'وازن بين التكاليف وعدد المسافرين والربح قبل النشر.';
+
+  @override
+  String get pricingIntro => 'ميزانية واضحة، وسعر مدروس.';
+
+  @override
+  String get pricingIntroHint => 'عدّل الأرقام لتقدير إيرادات الرحلة وربحها.';
+
+  @override
+  String get pricingSuggested => 'السعر المقترح للمسافر';
+
+  @override
+  String get pricingTarget => 'الربح الإجمالي المستهدف';
+
+  @override
+  String get pricingTravelers => 'عدد المسافرين الدافعين';
+
+  @override
+  String get pricingCapacity => 'السعة الإجمالية';
+
+  @override
+  String get pricingTravelersHint =>
+      'احسب الميزانية على أساس عدد متوقع وواقعي، وليس على أساس امتلاء الرحلة فقط.';
+
+  @override
+  String get pricingCosts => 'تكاليف الرحلة';
+
+  @override
+  String get pricingAddCost => 'إضافة تكلفة';
+
+  @override
+  String get pricingEditCost => 'تعديل التكلفة';
+
+  @override
+  String get pricingCostName => 'اسم التكلفة';
+
+  @override
+  String get pricingFixed => 'تكلفة ثابتة';
+
+  @override
+  String get pricingPerTraveler => 'لكل مسافر';
+
+  @override
+  String get pricingBasisHint =>
+      'التكاليف الثابتة تخص الرحلة كاملة. أما التكاليف لكل مسافر فتزداد مع عدد المسافرين الدافعين.';
+
+  @override
+  String get pricingUnitCost => 'تكلفة الوحدة (دج)';
+
+  @override
+  String get pricingQuantity => 'الكمية';
+
+  @override
+  String get pricingSaveCost => 'حفظ التكلفة';
+
+  @override
+  String get pricingCancel => 'إلغاء';
+
+  @override
+  String get pricingRemove => 'حذف التكلفة';
+
+  @override
+  String get pricingBus => 'النقل';
+
+  @override
+  String get pricingMeals => 'الوجبات';
+
+  @override
+  String get pricingBudget => 'معطيات الحساب';
+
+  @override
+  String get pricingAdvanced => 'الاحتياط والرسوم والتقريب';
+
+  @override
+  String get pricingContingency => 'احتياط التكاليف (%)';
+
+  @override
+  String get pricingContingencyHint => 'ميزانية إضافية للمصاريف غير المتوقعة.';
+
+  @override
+  String get pricingFee => 'رسوم على الإيرادات (%)';
+
+  @override
+  String get pricingFeeHint =>
+      'أدخل فقط الرسوم التي تدفعها فعلاً. هذه ليست رسوماً تفرضها سفرة.';
+
+  @override
+  String get pricingRound => 'تقريب السعر للأعلى بمضاعفات (دج)';
+
+  @override
+  String get pricingWhatIf => 'جرّب سعر بيع من اختيارك';
+
+  @override
+  String get pricingSellingPrice => 'سعر البيع للمسافر (دج)';
+
+  @override
+  String get pricingUseSuggested => 'استخدام السعر المقترح';
+
+  @override
+  String get pricingRevenue => 'الإيرادات';
+
+  @override
+  String get pricingTotalCost => 'إجمالي التكاليف';
+
+  @override
+  String get pricingProfit => 'الربح المتوقع';
+
+  @override
+  String get pricingBreakEven => 'المسافرون اللازمون لتغطية التكاليف';
+
+  @override
+  String get pricingTargetCount => 'المسافرون اللازمون للربح المستهدف';
+
+  @override
+  String get pricingNotReachable => 'غير قابل للتحقيق';
+
+  @override
+  String get pricingScenarioTitle => 'ماذا لو لم تمتلئ الرحلة؟';
+
+  @override
+  String get pricingScenarioHint =>
+      'نفس سعر البيع مع أعداد مختلفة من المسافرين. السعر الأخير هو المطلوب لتحقيق الربح المستهدف عند ذلك العدد.';
+
+  @override
+  String get pricingNeededPrice => 'السعر لتحقيق الربح المستهدف';
+
+  @override
+  String get pricingLossWarning =>
+      'هذا السعر يؤدي إلى خسارة عند عدد المسافرين المتوقع. ارفع السعر أو خفّض التكاليف.';
+
+  @override
+  String get pricingUnreachableWarning =>
+      'حتى مع امتلاء الرحلة، لا يغطي هذا السعر التكاليف. راجع تكلفة المسافر والرسوم أو سعر البيع.';
+
+  @override
+  String get pricingTargetWarning =>
+      'الربح المتوقع أقل من هدفك. يوضح السعر المقترح المبلغ اللازم عند هذا العدد من المسافرين.';
+
+  @override
+  String get pricingDisclosure =>
+      'تقدير مبني على تكاليفك، وليس ضماناً للإقبال أو الربح. أدرج تكاليف الطاقم والمقاعد المجانية والضرائب والتخفيضات. لا تُحفظ الميزانية وتُمسح عند مغادرة الصفحة.';
+
+  @override
+  String get pricingFixedTotal => 'التكاليف الثابتة';
+
+  @override
+  String get pricingVariableTotal => 'التكاليف المتغيرة للمسافر';
+
+  @override
+  String get pricingReserveTotal => 'احتياط التكاليف';
+
+  @override
+  String get pricingFeeTotal => 'رسوم الإيرادات';
+
+  @override
+  String get pricingInvalid =>
+      'راجع الأعداد والمبالغ، بما فيها الاحتياط والرسوم.';
+
+  @override
+  String get pricingNumberError =>
+      'أدخل مبلغاً صالحاً (منزلتان عشريتان كحد أقصى).';
+
+  @override
+  String get pricingWholeError => 'أدخل عدداً صحيحاً ضمن الحد المحدد.';
+
+  @override
+  String get pricingNameError => 'أدخل اسماً للتكلفة.';
+
+  @override
+  String get pricingRetry => 'إعادة الحساب';
+
+  @override
+  String get pricingFailed => 'تعذّر الحساب. أرقامك لا تزال هنا. حاول مجدداً.';
+
+  @override
+  String get pricingAccessFailed =>
+      'تعذّر التحقق من صلاحية اشتراك Pro. حاول مجدداً.';
+
+  @override
+  String get pricingChecking => 'جارٍ التحقق من صلاحية الوصول…';
+
+  @override
+  String get pricingProOnly =>
+      'هذه الحاسبة متاحة للوكالات ذات اشتراك Pro ساري المفعول.';
+
+  @override
+  String get pricingBack => 'العودة إلى الصفحة الرئيسية للوكالة';
+
+  @override
+  String get pricingCalculating => 'جارٍ الحساب…';
+
+  @override
+  String get pricingCreateTrip => 'إنشاء رحلة بهذا السعر';
+
+  @override
+  String get pricingDraftNotice =>
+      'يُملأ السعر والسعة في مسودة رحلة جديدة فقط. لن يتم نشر شيء.';
+
+  @override
+  String get pricingMaxCosts => 'يمكنك إضافة ما يصل إلى 30 بنداً للتكاليف.';
+
+  @override
+  String get pricingOneCost => 'أبقِ بند تكلفة واحداً على الأقل.';
+
+  @override
+  String get pricingRange => 'المسافرون: 1–500 · الكمية: 1–1,000';
+
+  @override
+  String get pricingDiscardTitle => 'مغادرة هذه الميزانية؟';
+
+  @override
+  String get pricingDiscardBody => 'لا يتم حفظ هذا التقدير. ستُمسح الميزانية.';
+
+  @override
+  String get pricingLeave => 'مغادرة';
+
+  @override
+  String get pricingStay => 'متابعة التعديل';
+
+  @override
+  String get pricingPriceLimit =>
+      'يتجاوز سعر البيع حد الحاسبة البالغ 1,000,000,000 دج. خفّض التكاليف أو جرّب سعر بيع أقل قبل إنشاء الرحلة.';
 }

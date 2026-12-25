@@ -3963,4 +3963,237 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderDiscoveryBody =>
       'Discover upcoming trips from travel agencies and find a journey that suits you.';
+
+  @override
+  String get pricingTitle => 'Trip pricing';
+
+  @override
+  String get pricingEntry => 'Plan your trip’s price';
+
+  @override
+  String get pricingEntryHint =>
+      'Balance your costs, places and profit before you publish.';
+
+  @override
+  String get pricingIntro => 'Build a budget. Find your balance.';
+
+  @override
+  String get pricingIntroHint =>
+      'Adjust the numbers to see what your trip needs to earn.';
+
+  @override
+  String get pricingSuggested => 'Suggested price / traveler';
+
+  @override
+  String get pricingTarget => 'Target total profit';
+
+  @override
+  String get pricingTravelers => 'Paying travelers';
+
+  @override
+  String get pricingCapacity => 'Total capacity';
+
+  @override
+  String get pricingTravelersHint =>
+      'Budget with the number you realistically expect, not just full capacity.';
+
+  @override
+  String get pricingCosts => 'Trip costs';
+
+  @override
+  String get pricingAddCost => 'Add a cost';
+
+  @override
+  String get pricingEditCost => 'Edit cost';
+
+  @override
+  String get pricingCostName => 'Cost name';
+
+  @override
+  String get pricingFixed => 'Fixed cost';
+
+  @override
+  String get pricingPerTraveler => 'Per traveler';
+
+  @override
+  String get pricingBasisHint =>
+      'Fixed costs are paid once for the trip. Per-traveler costs grow with the number of paying travelers.';
+
+  @override
+  String get pricingUnitCost => 'Unit cost (DZD)';
+
+  @override
+  String get pricingQuantity => 'Quantity';
+
+  @override
+  String get pricingSaveCost => 'Save cost';
+
+  @override
+  String get pricingCancel => 'Cancel';
+
+  @override
+  String get pricingRemove => 'Remove cost';
+
+  @override
+  String get pricingBus => 'Transport';
+
+  @override
+  String get pricingMeals => 'Meals';
+
+  @override
+  String get pricingBudget => 'Your assumptions';
+
+  @override
+  String get pricingAdvanced => 'Reserve, fees & rounding';
+
+  @override
+  String get pricingContingency => 'Cost reserve (%)';
+
+  @override
+  String get pricingContingencyHint => 'Extra budget for unexpected costs.';
+
+  @override
+  String get pricingFee => 'Fees on revenue (%)';
+
+  @override
+  String get pricingFeeHint =>
+      'Only enter fees you actually pay. This is not a Safra fee.';
+
+  @override
+  String get pricingRound => 'Round price up to (DZD)';
+
+  @override
+  String get pricingWhatIf => 'Try your own selling price';
+
+  @override
+  String get pricingSellingPrice => 'Selling price / traveler (DZD)';
+
+  @override
+  String get pricingUseSuggested => 'Use suggested price';
+
+  @override
+  String get pricingRevenue => 'Revenue';
+
+  @override
+  String get pricingTotalCost => 'Total costs';
+
+  @override
+  String get pricingProfit => 'Estimated profit';
+
+  @override
+  String get pricingBreakEven => 'Travelers to break even';
+
+  @override
+  String get pricingTargetCount => 'Travelers for target profit';
+
+  @override
+  String get pricingNotReachable => 'Not achievable';
+
+  @override
+  String get pricingScenarioTitle => 'What if fewer places fill?';
+
+  @override
+  String get pricingScenarioHint =>
+      'Same selling price, different traveler counts. The last figure is the price needed to meet your profit target at that attendance.';
+
+  @override
+  String get pricingNeededPrice => 'Price for target profit';
+
+  @override
+  String get pricingLossWarning =>
+      'This selling price loses money at your expected attendance. Raise the price or reduce costs.';
+
+  @override
+  String get pricingUnreachableWarning =>
+      'Even a full trip cannot cover costs at this price. Review variable costs, fees or the selling price.';
+
+  @override
+  String get pricingTargetWarning =>
+      'Your expected profit is below your target. The suggested price shows what is needed at this attendance.';
+
+  @override
+  String get pricingDisclosure =>
+      'A cost-based estimate, not a guarantee of demand or profit. Include all staff, free places, taxes and discounts in your costs. Budgets are not saved; leaving this page clears them.';
+
+  @override
+  String get pricingFixedTotal => 'Fixed costs';
+
+  @override
+  String get pricingVariableTotal => 'Variable costs / traveler';
+
+  @override
+  String get pricingReserveTotal => 'Cost reserve';
+
+  @override
+  String get pricingFeeTotal => 'Revenue fees';
+
+  @override
+  String get pricingInvalid =>
+      'Check your counts and amounts, including reserve and fees.';
+
+  @override
+  String get pricingNumberError => 'Enter a valid amount (up to 2 decimals).';
+
+  @override
+  String get pricingWholeError => 'Enter a whole number within the limit.';
+
+  @override
+  String get pricingNameError => 'Enter a cost name.';
+
+  @override
+  String get pricingRetry => 'Recalculate';
+
+  @override
+  String get pricingFailed =>
+      'Could not calculate. Your numbers are still here. Please try again.';
+
+  @override
+  String get pricingAccessFailed =>
+      'Could not verify Pro access. Please try again.';
+
+  @override
+  String get pricingChecking => 'Checking access…';
+
+  @override
+  String get pricingProOnly =>
+      'This calculator is available with an active Pro plan.';
+
+  @override
+  String get pricingBack => 'Back to agency home';
+
+  @override
+  String get pricingCalculating => 'Calculating…';
+
+  @override
+  String get pricingCreateTrip => 'Create a trip with this price';
+
+  @override
+  String get pricingDraftNotice =>
+      'This only fills the price and capacity of a new draft. Nothing is published.';
+
+  @override
+  String get pricingMaxCosts => 'You can add up to 30 cost items.';
+
+  @override
+  String get pricingOneCost => 'Keep at least one cost item.';
+
+  @override
+  String get pricingRange => 'Travelers: 1–500 · Quantity: 1–1,000';
+
+  @override
+  String get pricingDiscardTitle => 'Leave this budget?';
+
+  @override
+  String get pricingDiscardBody =>
+      'This estimate is not saved. Your budget will be cleared.';
+
+  @override
+  String get pricingLeave => 'Leave';
+
+  @override
+  String get pricingStay => 'Keep editing';
+
+  @override
+  String get pricingPriceLimit =>
+      'This selling price exceeds the calculator’s 1,000,000,000 DZD limit. Reduce costs or try a lower selling price before creating a trip.';
 }
