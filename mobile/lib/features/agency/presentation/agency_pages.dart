@@ -1803,6 +1803,7 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
   final _title = TextEditingController(text: 'Registration form');
   final _instructions = TextEditingController();
   final List<AgencyFormFieldDraft> _fields = [];
+  bool _offerLocation = false;
   bool _initialized = false;
   String? _revision;
   bool _saving = false;
@@ -1846,6 +1847,8 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pro =
+        ref.watch(agencyProfileProvider).valueOrNull?.hasActivePro == true;
     final loaded = ref.watch(agencyFormProvider(widget.tripId));
     final savedForm = loaded.valueOrNull;
     if (!_initialized && savedForm != null) {
@@ -1853,7 +1856,14 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
       _revision = savedForm.revision;
       _title.text = savedForm.title;
       _instructions.text = savedForm.instructions ?? '';
-      _fields.addAll(savedForm.fields.map(AgencyFormFieldDraft.fromModel));
+      _offerLocation = savedForm.fields.any(
+        (field) => field.fieldKey == locationOptInKey,
+      );
+      _fields.addAll(
+        savedForm.fields
+            .where((field) => field.fieldKey != locationOptInKey)
+            .map(AgencyFormFieldDraft.fromModel),
+      );
     }
     final page = Scaffold(
       appBar: AgencyTopBar(title: 'Form Builder', onBack: _back),
@@ -1887,6 +1897,22 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                 ),
                 const SizedBox(height: SafraSpacing.lg),
                 const _DefaultRegistrationQuestions(),
+                if (pro) ...[
+                  const SizedBox(height: SafraSpacing.md),
+                  AgencyCard(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(context.l10n.liveOffer),
+                        subtitle: Text(context.l10n.liveOfferHint),
+                        value: _offerLocation,
+                        onChanged: (value) =>
+                            _change(() => _offerLocation = value),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: SafraSpacing.section),
                 TextField(
                   controller: _title,
@@ -1910,7 +1936,7 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                   style: SafraTypography.sectionHeading,
                 ),
                 const SizedBox(height: SafraSpacing.sm),
-                if (_fields.isEmpty)
+                if (_fields.isEmpty && !(pro && _offerLocation))
                   Text(
                     context.l10n.registrationCustomQuestionMinimum,
                     style: SafraTypography.secondary,
@@ -1954,7 +1980,7 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
                         )
                       : const LocalizedText('Save draft'),
                 ),
-                if (_fields.isNotEmpty) ...[
+                if (_fields.isNotEmpty || (pro && _offerLocation)) ...[
                   const SizedBox(height: SafraSpacing.sm),
                   OutlinedButton(
                     onPressed:
@@ -2014,7 +2040,10 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
 
   Future<bool> _save({bool publish = false}) async {
     if (_saving) return false;
-    if (_fields.isEmpty) {
+    final includeLocation =
+        _offerLocation &&
+        ref.read(agencyProfileProvider).valueOrNull?.hasActivePro == true;
+    if (_fields.isEmpty && !includeLocation) {
       ScaffoldMessenger.of(context).showSnackBar(
         SafraFeedback.warning(context.l10n.registrationCustomQuestionMinimum),
       );
@@ -2031,11 +2060,20 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
           'instructions': _instructions.text.trim().isEmpty
               ? null
               : _instructions.text.trim(),
-          'fields': _fields
-              .asMap()
-              .entries
-              .map((entry) => entry.value.toJson(entry.key))
-              .toList(),
+          'fields': [
+            for (final entry in _fields.asMap().entries)
+              entry.value.toJson(entry.key),
+            if (includeLocation)
+              {
+                'field_key': locationOptInKey,
+                'label': context.l10n.liveConsent,
+                'field_type': 'single_choice',
+                'answer_scope': 'booking',
+                'is_required': false,
+                'options_json': ['yes'],
+                'sort_order': _fields.length,
+              },
+          ],
         });
         _revision = draft.revision;
         _dirty = false;

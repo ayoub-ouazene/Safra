@@ -129,6 +129,7 @@ class ReservationPassParticipantResponse(BaseModel):
 
 
 class ReservationPassesResponse(BaseModel):
+    can_share_location: bool = False
     reservation_id: UUID
     trip_title: str
     trip_starts_at: datetime

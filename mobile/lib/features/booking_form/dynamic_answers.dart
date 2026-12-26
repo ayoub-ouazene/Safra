@@ -1,4 +1,8 @@
 import '../../l10n/translation_lookup.dart';
+import '../../l10n/l10n.dart';
+
+import 'package:flutter/foundation.dart';
+
 import '../../l10n/localized_text.dart';
 import '../../l10n/ui_translation.dart';
 
@@ -216,6 +220,28 @@ class _DynamicAnswersState extends ConsumerState<DynamicAnswers> {
   Widget _field(RegistrationFormField field) {
     final ids = widget.draft.fileIdsByField[field.id] ?? const <String>[];
     final value = widget.draft.answers[field.id];
+    if (field.fieldKey == locationOptInKey) {
+      if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+        return const SizedBox.shrink();
+      }
+      return Material(
+        type: MaterialType.transparency,
+        child: CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(context.l10n.liveConsent),
+          subtitle: Text(context.l10n.liveConsentHint),
+          value: value == 'yes',
+          onChanged: (enabled) => setState(() {
+            if (enabled == true) {
+              widget.draft.answers[field.id] = 'yes';
+            } else {
+              widget.draft.answers.remove(field.id);
+            }
+          }),
+        ),
+      );
+    }
     return RegistrationQuestionControl(
       label: field.label,
       fieldType: field.fieldType,

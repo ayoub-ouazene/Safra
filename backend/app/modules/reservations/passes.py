@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.models_reservations import Reservation, ReservationParticipant, ReservationPass, ParticipantCheckin
 from app.db.models_trips import Trip
+from app.modules.reservations.locations import can_share
 
 
 def _signature(pass_id: UUID) -> str:
@@ -60,6 +61,9 @@ def passes_for_traveler(db: Session, user_id: UUID, reservation_id: UUID) -> dic
     ).all()
     return {
         "reservation_id": reservation.id,
+        "can_share_location": state == "active" and any(
+            p.is_primary and p.linked_user_id == user_id and c and c.checked_in_at for p, _, c in participants
+        ) and can_share(db, reservation, trip),
         "trip_title": trip.title,
         "trip_starts_at": trip.starts_at,
         "trip_ends_at": trip.ends_at,

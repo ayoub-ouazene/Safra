@@ -19,6 +19,20 @@ const _tileUrl = String.fromEnvironment(
 const _attribution = String.fromEnvironment('SAFRA_MAP_ATTRIBUTION');
 const _copyrightUrl = String.fromEnvironment('SAFRA_MAP_ATTRIBUTION_URL');
 
+const tripTilesUrl = _tileUrl;
+const tripTilesAttribution = _tileUrl == _osmTiles
+    ? _osmAttribution
+    : _attribution;
+const tripTilesCopyright = _tileUrl == _osmTiles
+    ? _osmCopyright
+    : _copyrightUrl;
+const tripTilesDefault = _tileUrl == _osmTiles;
+bool get tripTilesConfigured =>
+    tripTilesDefault ||
+    (_tileUrl.startsWith('https://') &&
+        _attribution.isNotEmpty &&
+        _copyrightUrl.startsWith('https://'));
+
 Future<void> openTripLocationLink(BuildContext context, Uri uri) async {
   try {
     if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
@@ -130,11 +144,7 @@ class _TripLocationMapState extends State<TripLocationMap> {
   bool _failed = false;
   int _attempt = 0;
   Timer? _loadTimeout;
-  bool get _configured =>
-      _tileUrl == _osmTiles ||
-      (_tileUrl.startsWith('https://') &&
-          _attribution.isNotEmpty &&
-          _copyrightUrl.startsWith('https://'));
+  bool get _configured => tripTilesConfigured;
 
   @override
   void initState() {

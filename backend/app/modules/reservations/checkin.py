@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -11,6 +11,7 @@ from app.db.models import AgencyProfile
 from app.db.models_reservations import (
     CheckinEvent,
     ParticipantCheckin,
+    TripLocationShare,
     Reservation,
     ReservationParticipant,
     TripCheckinSession,
@@ -155,6 +156,7 @@ class CheckinService:
         row = self.db.get(ParticipantCheckin, participant_id)
         if row is None or row.checked_in_at is None:
             raise AppError("CHECKIN_NOT_FOUND", "This person is not checked in.", status_code=409)
+        self.db.execute(delete(TripLocationShare).where(TripLocationShare.participant_id == participant_id))
         row.checked_in_at = None
         row.checked_in_by_user_id = None
         row.method = None

@@ -100,6 +100,162 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @liveAcquiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding a fresh location…'**
+  String get liveAcquiring;
+
+  /// No description provided for @livePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a location'**
+  String get livePending;
+
+  /// No description provided for @liveMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler map'**
+  String get liveMap;
+
+  /// No description provided for @liveMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See checked-in travelers who are sharing'**
+  String get liveMapHint;
+
+  /// No description provided for @liveOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer location sharing'**
+  String get liveOffer;
+
+  /// No description provided for @liveOfferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional for travelers. Only available after check-in and during the trip.'**
+  String get liveOfferHint;
+
+  /// No description provided for @liveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location sharing with the agency'**
+  String get liveConsent;
+
+  /// No description provided for @liveConsentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Start from your ticket after check-in during the trip. Only your phone shares, never your companions’ phones. Stop at any time.'**
+  String get liveConsentHint;
+
+  /// No description provided for @liveStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my location'**
+  String get liveStart;
+
+  /// No description provided for @liveExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The agency can see your location even if you lock your phone or swipe Safra away. Stop here or from the notification. Sharing ends with the trip.'**
+  String get liveExplain;
+
+  /// No description provided for @liveActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Location sharing is on'**
+  String get liveActive;
+
+  /// No description provided for @liveNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location with the trip agency'**
+  String get liveNotification;
+
+  /// No description provided for @liveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get liveStop;
+
+  /// No description provided for @livePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location and notifications to share with a visible Stop button.'**
+  String get livePermission;
+
+  /// No description provided for @liveDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on your phone’s location services.'**
+  String get liveDisabled;
+
+  /// No description provided for @liveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get liveSettings;
+
+  /// No description provided for @liveBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing on your other trip first.'**
+  String get liveBusy;
+
+  /// No description provided for @liveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t start sharing. Refresh your ticket and try again.'**
+  String get liveError;
+
+  /// No description provided for @liveSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get liveSharing;
+
+  /// No description provided for @liveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sharing'**
+  String get liveOff;
+
+  /// No description provided for @liveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is sharing a recent location yet.'**
+  String get liveEmpty;
+
+  /// No description provided for @liveRosterError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t refresh locations. Check your connection.'**
+  String get liveRosterError;
+
+  /// No description provided for @liveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The map requires an active trip and an active Pro plan.'**
+  String get liveUnavailable;
+
+  /// No description provided for @liveRecenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone'**
+  String get liveRecenter;
+
+  /// No description provided for @liveAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update'**
+  String get liveAsOf;
+
+  /// No description provided for @liveMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get liveMeters;
+
   /// No description provided for @tripUseTemplate.
   ///
   /// In en, this message translates to:

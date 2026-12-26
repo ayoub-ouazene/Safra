@@ -10,6 +10,7 @@ from app.modules.files.router import router as files_router
 from app.modules.forms.router import router as forms_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.profiles.router import router as profiles_router
+from app.modules.reservations.locations import router as locations_router
 from app.modules.reservations.router import router as reservations_router
 from app.modules.trips.router import router as trips_router
 from app.modules.reviews.router import router as reviews_router
@@ -29,6 +30,7 @@ router.include_router(forms_router)
 router.include_router(notifications_router)
 router.include_router(profiles_router)
 router.include_router(reservations_router)
+router.include_router(locations_router)
 router.include_router(trips_router)
 router.include_router(reports_router)
 router.include_router(reviews_router)

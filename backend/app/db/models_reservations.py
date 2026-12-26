@@ -166,6 +166,18 @@ class ParticipantCheckin(Base):
     method: Mapped[str | None] = mapped_column(String(12))
 
 
+class TripLocationShare(Base):
+    __tablename__ = "trip_location_shares"
+    participant_id: Mapped[UUID] = mapped_column(ForeignKey("participant_checkins.participant_id", ondelete="CASCADE"), primary_key=True)
+    key_digest: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    checked_in_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    latitude: Mapped[float | None]
+    longitude: Mapped[float | None]
+    accuracy: Mapped[float | None]
+
+
 class CheckinEvent(Base):
     __tablename__ = "checkin_events"
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, server_default=text("gen_random_uuid()"))

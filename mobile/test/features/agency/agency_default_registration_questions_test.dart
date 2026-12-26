@@ -130,6 +130,26 @@ AgencyTrip _trip({int limit = 3, bool allowCompanions = true}) => AgencyTrip(
 );
 
 void main() {
+  for (final plan in ['simple', 'pro', 'expired']) {
+    testWidgets('location sharing gate for a $plan plan', (tester) async {
+      await _mount(
+        tester,
+        form: _formJson([_similarQuestion]),
+        size: const Size(420, 1600),
+        plan: plan,
+      );
+      final offer = find.text('Offer location sharing');
+      expect(offer, plan == 'pro' ? findsOneWidget : findsNothing);
+      if (plan == 'pro') {
+        await tester.tap(offer);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+          isTrue,
+        );
+      }
+    });
+  }
   for (final (
         locale,
         title,
@@ -453,9 +473,10 @@ void main() {
 // Exercise the standalone preview without adding a launcher to the builder.
 Future<void> _openPreviewFixture(WidgetTester tester) async {
   final context = tester.element(find.byType(AgencyFormBuilderPage));
-  final form = ProviderScope.containerOf(context, listen: false)
-      .read(agencyFormProvider(_tripId))
-      .requireValue;
+  final form = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(agencyFormProvider(_tripId)).requireValue;
   context.push<void>(
     '$_builderPath/preview',
     extra: AgencyFormPreviewData(
@@ -470,6 +491,7 @@ Future<void> _openPreviewFixture(WidgetTester tester) async {
 Future<GlobalKey> _mount(
   WidgetTester tester, {
   String locale = 'en',
+  String plan = 'simple',
   Map<String, dynamic>? form,
   SessionBackend? backend,
   AgencyTrip? trip,
@@ -517,6 +539,16 @@ Future<GlobalKey> _mount(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        agencyProfileProvider.overrideWith(
+          (_) async => AgencyProfile(
+            id: 'agency',
+            name: 'Agency',
+            phone: '',
+            verificationStatus: 'verified',
+            planTier: plan == 'simple' ? 'simple' : 'pro',
+            planExpiresAt: plan == 'expired' ? DateTime(2020) : DateTime(2099),
+          ),
+        ),
         notificationsProvider.overrideWith((_) async => const []),
         if (backend != null)
           agencyRepositoryProvider.overrideWithValue(

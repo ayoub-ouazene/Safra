@@ -9,6 +9,8 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMethodCodec
 
 class MainActivity : FlutterActivity() {
+    private var locationChannel: MethodChannel? = null
+    private var permissionReply: MethodChannel.Result? = null
     private var recoveryChannel: MethodChannel? = null
     private var pendingRecoveryLink: String? = null
     private var tripChannel: MethodChannel? = null
@@ -64,6 +66,58 @@ class MainActivity : FlutterActivity() {
             reply.success(mapOf("host" to getString(R.string.safra_recovery_host), "link" to link))
         }
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        locationChannel = MethodChannel(messenger, "com.safra.app/trip_location")
+        locationChannel?.setMethodCallHandler { call, reply ->
+            when (call.method) {
+                "prepare" -> {
+                    if (permissionReply != null || TripLocationService.active != null) {
+                        reply.success("busy")
+                    } else {
+                        permissionReply = reply
+                        prepareLocation(true)
+                    }
+                }
+                "settings" -> {
+                    val action = if (call.arguments == "disabled") {
+                        Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                    } else {
+                        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:$packageName"))
+                    }
+                    startActivity(action)
+                    reply.success(null)
+                }
+                "active" -> reply.success(TripLocationService.active)
+                "hasRecentUpload" -> reply.success(
+                    TripLocationService.active == call.arguments && TripLocationService.hasRecentUpload()
+                )
+                "stop" -> {
+                    if (call.arguments == null || call.arguments == TripLocationService.active) {
+                        stopService(Intent(this, TripLocationService::class.java))
+                    }
+                    reply.success(null)
+                }
+                "start" -> {
+                    if (TripLocationService.active != null || !hasWindowFocus()) {
+                        reply.success(false)
+                    } else {
+                        val service = Intent(this, TripLocationService::class.java)
+                        for (key in listOf("reservation", "url", "key", "title", "body", "stop")) {
+                            service.putExtra(key, call.argument<String>(key))
+                        }
+                        service.putExtra("seconds", call.argument<Number>("seconds")!!.toLong())
+                        try {
+                            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service)
+                            else startService(service)
+                            reply.success(true)
+                        } catch (_: RuntimeException) {
+                            reply.success(false)
+                        }
+                    }
+                }
+                else -> reply.notImplemented()
+            }
+        }
         val checkinPrefs = applicationContext.getSharedPreferences(
             "safra_offline_checkin", Context.MODE_PRIVATE
         )
@@ -89,7 +143,39 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun prepareLocation(ask: Boolean) {
+        val missing = mutableListOf<String>()
+        if (!TripLocationService.hasLocation(this)) {
+            missing.add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            missing.add(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            missing.add(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (ask && missing.isNotEmpty()) {
+            requestPermissions(missing.toTypedArray(), 8124)
+            return
+        }
+        val status = when {
+            missing.isNotEmpty() || !TripLocationService.canNotify(this) -> "permission"
+            TripLocationService.providers(this).isEmpty() -> "disabled"
+            else -> "ok"
+        }
+        permissionReply?.success(status)
+        permissionReply = null
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 8124) prepareLocation(false)
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        permissionReply?.success("permission")
+        permissionReply = null
+        locationChannel?.setMethodCallHandler(null)
+        locationChannel = null
         recoveryChannel?.setMethodCallHandler(null)
         tripChannel?.setMethodCallHandler(null)
         billingChannel?.setMethodCallHandler(null)

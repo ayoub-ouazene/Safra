@@ -10,6 +10,91 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get liveAcquiring => 'Finding a fresh location…';
+
+  @override
+  String get livePending => 'Waiting for a location';
+
+  @override
+  String get liveMap => 'Traveler map';
+
+  @override
+  String get liveMapHint => 'See checked-in travelers who are sharing';
+
+  @override
+  String get liveOffer => 'Offer location sharing';
+
+  @override
+  String get liveOfferHint =>
+      'Optional for travelers. Only available after check-in and during the trip.';
+
+  @override
+  String get liveConsent => 'Allow location sharing with the agency';
+
+  @override
+  String get liveConsentHint =>
+      'Optional. Start from your ticket after check-in during the trip. Only your phone shares, never your companions’ phones. Stop at any time.';
+
+  @override
+  String get liveStart => 'Share my location';
+
+  @override
+  String get liveExplain =>
+      'The agency can see your location even if you lock your phone or swipe Safra away. Stop here or from the notification. Sharing ends with the trip.';
+
+  @override
+  String get liveActive => 'Location sharing is on';
+
+  @override
+  String get liveNotification => 'Sharing your location with the trip agency';
+
+  @override
+  String get liveStop => 'Stop sharing';
+
+  @override
+  String get livePermission =>
+      'Allow location and notifications to share with a visible Stop button.';
+
+  @override
+  String get liveDisabled => 'Turn on your phone’s location services.';
+
+  @override
+  String get liveSettings => 'Settings';
+
+  @override
+  String get liveBusy => 'Stop sharing on your other trip first.';
+
+  @override
+  String get liveError =>
+      'Couldn’t start sharing. Refresh your ticket and try again.';
+
+  @override
+  String get liveSharing => 'Sharing';
+
+  @override
+  String get liveOff => 'Not sharing';
+
+  @override
+  String get liveEmpty => 'No one is sharing a recent location yet.';
+
+  @override
+  String get liveRosterError =>
+      'Couldn’t refresh locations. Check your connection.';
+
+  @override
+  String get liveUnavailable =>
+      'The map requires an active trip and an active Pro plan.';
+
+  @override
+  String get liveRecenter => 'Show everyone';
+
+  @override
+  String get liveAsOf => 'Last update';
+
+  @override
+  String get liveMeters => 'm';
+
+  @override
   String get tripUseTemplate => 'Use as template';
 
   @override
