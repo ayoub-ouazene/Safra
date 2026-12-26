@@ -62,6 +62,20 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Match native plugin libraries to the single ABI Flutter compiles for.
+        val singleFlutterAbi = when (providers.gradleProperty("target-platform").orNull) {
+            "android-arm" -> "armeabi-v7a"
+            "android-arm64" -> "arm64-v8a"
+            "android-x64" -> "x86_64"
+            else -> null
+        }
+        val splitPerAbi = providers.gradleProperty("split-per-abi").orNull.toBoolean()
+        if (singleFlutterAbi != null && !splitPerAbi) {
+            ndk {
+                abiFilters.clear()
+                abiFilters.add(singleFlutterAbi)
+            }
+        }
         val recoveryHost = testRecoveryHost ?: officialRecoveryHost
         manifestPlaceholders["safraRecoveryHost"] = recoveryHost
         resValue("string", "safra_recovery_host", recoveryHost)
