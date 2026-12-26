@@ -15,7 +15,7 @@ from zipfile import ZipFile
 MOBILE = Path(__file__).resolve().parents[2]
 REVISION = "6ca4322a606c51d0dc77c709144e9cf9fa49b0fd"
 CLI_VERSION = "1.6.162"
-LOCK_HASH = "d5896ffc32ede4fded1a112cbaab99b6f415c172e323eed7c3ed158914ff1206"
+LOCK_HASH = "f385bd477c32508700efcbcdfc0c055d8545b4ca6a20bf4525566b3a0ac5daad"
 BINDINGS = "cb1a55346cc14e7fce92c401b3fd7226f335fe673da5fa8f4fa30dc1529f36b2"
 # Signed distribution APKs archived with the original release.
 TARGETS = {
