@@ -1,0 +1,24 @@
+import 'package:code_assets/code_assets.dart';
+import 'package:hooks/hooks.dart';
+
+Future<void> main(List<String> arguments) => build(arguments, (input, output) async {
+  if (!input.config.buildCodeAssets) return;
+  final target = input.config.code;
+  if (target.targetOS != OS.android) {
+    throw UnsupportedError('The Safra release hook only supports Android.');
+  }
+  final abi = {
+    Architecture.arm: 'armeabi-v7a',
+    Architecture.arm64: 'arm64-v8a',
+    Architecture.x64: 'x86_64',
+  }[target.targetArchitecture];
+  if (abi == null) throw UnsupportedError('Unsupported Android ABI');
+  final file = input.packageRoot.resolve('jni/$abi/libdartcv.so');
+  output.dependencies.add(file);
+  output.assets.code.add(CodeAsset(
+    package: input.packageName,
+    name: 'dartcv.dart',
+    linkMode: DynamicLoadingBundled(),
+    file: file,
+  ));
+});

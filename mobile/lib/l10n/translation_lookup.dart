@@ -124,7 +124,7 @@ String translateUi(BuildContext context, String source) {
     'Confirm waiting traveler?' => l10n.uiConfirmWaitingTraveler,
     'confirmed' => l10n.uiConfirmed,
     'Confirmed' => l10n.uiConfirmed2,
-    'Confirmed travelers in recent reservations' =>
+    'Confirmed travelers' =>
       l10n.uiConfirmedTravelersInRecentReservations,
     'Confirmed travelers will be notified.' =>
       l10n.uiConfirmedTravelersWillBeNotified,
@@ -347,7 +347,7 @@ String translateUi(BuildContext context, String source) {
     'pdf' => l10n.uiPdf,
     'Pending' => l10n.uiPending,
     'pending' => l10n.uiPending2,
-    'Pending requests in recent reservations' =>
+    'Pending requests' =>
       l10n.uiPendingRequestsInRecentReservations,
     'Pending review' => l10n.uiPendingReview,
     'phone' => l10n.uiPhone,

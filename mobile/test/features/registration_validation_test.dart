@@ -1,3 +1,8 @@
+import 'package:mobile/features/auth/id_scan_page.dart';
+import 'package:mobile/features/auth/id_scan_result.dart';
+import 'package:mobile/features/auth/registration_id_scan_panel.dart';
+import '../support/auth_animation.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -60,7 +65,7 @@ Future<void> _open(
       child: RepaintBoundary(key: captureBoundary, child: const SafraApp()),
     ),
   );
-  await tester.pumpAndSettle();
+  await advanceAuthAnimations(tester);
   await container.read(localeControllerProvider.notifier).setLanguage(locale);
   container.read(appRouterProvider).go('/register/$role');
   await tester.pumpAndSettle();
@@ -275,7 +280,7 @@ void main() {
       final submit = find.widgetWithText(
         ElevatedButton,
         agency
-            ? strings.uiCreateAgencyAccount
+            ? strings.idScanContinue
             : strings.uiCreateTravelerAccount,
       );
       await tester.ensureVisible(submit);
@@ -395,9 +400,25 @@ void main() {
       }
       final submit = find.byType(ElevatedButton);
       Future<void> submitForm() async {
+        final panel = find.byType(RegistrationIdScanPanel);
+        if (panel.evaluate().isEmpty) {
+          await tester.ensureVisible(submit);
+          await tester.tap(submit);
+          await tester.pumpAndSettle();
+        }
+        final scanner = tester.widget<RegistrationIdScanPanel>(panel);
+        if (scanner.scan == null) {
+          scanner.onScan!();
+          await tester.pumpAndSettle();
+          Navigator.of(tester.element(find.byType(IdScanPage))).pop(IdScanResult(
+            firstNameLatin: 'Sample', lastNameLatin: 'Owner',
+            firstNameArabic: 'مثال', lastNameArabic: 'مالك',
+            dateOfBirth: DateTime(1990, 1, 1), expiryDate: DateTime(2030, 1, 1),
+          ));
+          await tester.pumpAndSettle();
+        }
         await tester.ensureVisible(submit);
-        await tester.pump();
-        await tester.tapAt(tester.getCenter(submit));
+        await tester.tap(submit);
       }
 
       final wilaya = find.byType(DropdownButtonFormField<String>);
@@ -455,6 +476,9 @@ void main() {
       expect(backend.requests, hasLength(3));
       expect(backend.requests.last.data, {
         'agency_name': 'Atlas Tours',
+        'owner_first_name_latin': 'Sample', 'owner_last_name_latin': 'Owner',
+        'owner_first_name_arabic': 'مثال', 'owner_last_name_arabic': 'مالك',
+        'owner_date_of_birth': '1990-01-01',
         'contact_phone_e164': '+213555123456',
         'email': 'contact@example.com',
         'password': password,

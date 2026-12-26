@@ -115,7 +115,7 @@ Map<RegistrationField, String> registrationFieldErrors(Object error) {
   }
   return {
     for (final entry in error.bodyFieldErrors.entries)
-      if (_fieldsByApiName[entry.key] case final field?) field: entry.value,
+      ?_fieldsByApiName[entry.key]: entry.value,
   };
 }
 

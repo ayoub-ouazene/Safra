@@ -129,6 +129,8 @@ class _AgencyVerificationCardState
               'rejected' => l10n.agencyVerificationRejected,
               _ => l10n.agencyVerificationUnverified,
             }),
+            if (status == 'rejected' && widget.profile.reviewNote != null)
+              Text(widget.profile.reviewNote!),
             if (status != 'verified' && status != 'under_review') ...[
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(

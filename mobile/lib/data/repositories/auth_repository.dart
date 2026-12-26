@@ -83,14 +83,11 @@ class AuthRepository {
     'email': email,
     'password': password,
     'agency_name': agencyName,
-    if (ownerFirstNameLatin != null)
-      'owner_first_name_latin': ownerFirstNameLatin,
-    if (ownerLastNameLatin != null) 'owner_last_name_latin': ownerLastNameLatin,
-    if (ownerFirstNameArabic != null)
-      'owner_first_name_arabic': ownerFirstNameArabic,
-    if (ownerLastNameArabic != null)
-      'owner_last_name_arabic': ownerLastNameArabic,
-    if (ownerDateOfBirth != null) 'owner_date_of_birth': ownerDateOfBirth,
+    'owner_first_name_latin': ?ownerFirstNameLatin,
+    'owner_last_name_latin': ?ownerLastNameLatin,
+    'owner_first_name_arabic': ?ownerFirstNameArabic,
+    'owner_last_name_arabic': ?ownerLastNameArabic,
+    'owner_date_of_birth': ?ownerDateOfBirth,
     'contact_phone_e164': contactPhoneE164,
     'wilaya_code': ?wilayaCode,
     if (city?.isNotEmpty == true) 'city': city!,
@@ -288,14 +285,11 @@ class AuthRepository {
   }) => _authenticate('/auth/google/register/agency', {
     'id_token': idToken,
     'agency_name': agencyName,
-    if (ownerFirstNameLatin != null)
-      'owner_first_name_latin': ownerFirstNameLatin,
-    if (ownerLastNameLatin != null) 'owner_last_name_latin': ownerLastNameLatin,
-    if (ownerFirstNameArabic != null)
-      'owner_first_name_arabic': ownerFirstNameArabic,
-    if (ownerLastNameArabic != null)
-      'owner_last_name_arabic': ownerLastNameArabic,
-    if (ownerDateOfBirth != null) 'owner_date_of_birth': ownerDateOfBirth,
+    'owner_first_name_latin': ?ownerFirstNameLatin,
+    'owner_last_name_latin': ?ownerLastNameLatin,
+    'owner_first_name_arabic': ?ownerFirstNameArabic,
+    'owner_last_name_arabic': ?ownerLastNameArabic,
+    'owner_date_of_birth': ?ownerDateOfBirth,
     'contact_phone_e164': contactPhoneE164,
     'wilaya_code': ?wilayaCode,
     if (city?.isNotEmpty == true) 'city': city!,

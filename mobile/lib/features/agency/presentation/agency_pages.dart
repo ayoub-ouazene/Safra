@@ -150,7 +150,7 @@ class AgencyDashboardPage extends ConsumerWidget {
                 message: _message(error),
                 onRetry: () => ref.invalidate(agencyRecentReservationsProvider),
               ),
-              data: (items) => _RecentReservations(reservations: items),
+              data: (items) => _RecentReservations(reservations: items.recent),
             ),
           ],
         ),
@@ -2790,17 +2790,13 @@ class _ProfileSummary extends StatelessWidget {
 class _DashboardMetrics extends StatelessWidget {
   const _DashboardMetrics({required this.trips, required this.reservations});
   final List<AgencyTrip>? trips;
-  final List<AgencyReservation>? reservations;
+  final AgencyActivity? reservations;
 
   @override
   Widget build(BuildContext context) {
     final active = trips?.where((trip) => trip.status == 'published').length;
-    final pending = reservations
-        ?.where((item) => item.status == 'pending_review')
-        .length;
-    final confirmed = reservations
-        ?.where((item) => item.status == 'confirmed')
-        .fold<int>(0, (total, item) => total + item.seatCount);
+    final pending = reservations?.pending;
+    final confirmed = reservations?.confirmedSeats;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2817,7 +2813,7 @@ class _DashboardMetrics extends StatelessWidget {
             label: 'Requests',
             value: pending,
             icon: Icons.inbox_outlined,
-            description: 'Pending requests in recent reservations',
+            description: 'Pending requests',
             tone: SafraStatusTone.notice,
           ),
           const SizedBox(width: SafraSpacing.sm),
@@ -2825,7 +2821,7 @@ class _DashboardMetrics extends StatelessWidget {
             label: 'Confirmed',
             value: confirmed,
             icon: Icons.people_outline,
-            description: 'Confirmed travelers in recent reservations',
+            description: 'Confirmed travelers',
             tone: SafraStatusTone.information,
           ),
         ],

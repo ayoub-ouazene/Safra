@@ -32,6 +32,11 @@ from app.modules.notifications.push_delivery import dispatch_pending_notificatio
 router = APIRouter(tags=["reservations"])
 
 
+@router.get("/agency/me/reservation-activity")
+def agency_activity(user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)) -> dict:
+    return ReservationService(db).dashboard(user.id)
+
+
 @router.get("/me/trip-history", response_model=TravelerTripHistoryResponse)
 def my_trip_history(
     limit: int = Query(default=20, ge=1, le=50),

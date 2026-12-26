@@ -55,12 +55,10 @@ Uri? publicTripCoverUri(String? value) {
 
 class TripCoverCache {
   TripCoverCache({
-    required Dio client,
-    required TripCoverStore? store,
-    int maxImageBytes = tripCoverMaxImageBytes,
-  }) : _client = client,
-       _store = store,
-       _maxImageBytes = maxImageBytes;
+    required this._client,
+    required this._store,
+    this._maxImageBytes = tripCoverMaxImageBytes,
+  });
 
   final Dio _client;
   final TripCoverStore? _store;

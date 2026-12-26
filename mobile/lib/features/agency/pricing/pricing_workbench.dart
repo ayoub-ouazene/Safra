@@ -199,16 +199,14 @@ class PricingWorkbenchState extends State<PricingWorkbench> {
           ? '0–${_number(max.toInt())}%'
           : null,
     ),
-    onChanged: (_) {
-      if (controller == _capacity) {
-        final cap = pricingCount(_capacity.text);
-        final count = pricingCount(_travelers.text);
-        if (cap != null && count != null && count > cap) {
-          _travelers.text = '$cap';
-        }
-      }
-      _changed();
-    },
+    onChanged: (_) => _changed(),
+    autovalidateMode: AutovalidateMode.onUserInteraction,
+    forceErrorText:
+        controller == _travelers &&
+            maxCount != null &&
+            (pricingCount(controller.text) ?? 0) > maxCount
+        ? '${context.l10n.pricingTravelers} ≤ ${context.l10n.pricingCapacity} (${_number(maxCount)})'
+        : null,
     validator: (text) {
       if (maxCount != null) {
         final n = pricingCount(text ?? '', max: maxCount);

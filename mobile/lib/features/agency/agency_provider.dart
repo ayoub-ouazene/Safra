@@ -29,66 +29,64 @@ final agencyRepositoryProvider = Provider<AgencyRepository>((ref) {
   );
 });
 
-final agencyProfileProvider = FutureProvider<AgencyProfile>(
-  (ref) {
-    ref.watch(cacheCollectionRevisionProvider('agency_profile'));
-    return ref.watch(agencyRepositoryProvider).fetchProfile();
-  },
-);
+final agencyProfileProvider = FutureProvider<AgencyProfile>((ref) {
+  ref.watch(cacheCollectionRevisionProvider('agency_profile'));
+  return ref.watch(agencyRepositoryProvider).fetchProfile();
+});
 
-final agencyTripsProvider = FutureProvider<List<AgencyTrip>>(
-  (ref) {
-    ref.watch(cacheCollectionRevisionProvider('agency_trips'));
-    return ref.watch(agencyRepositoryProvider).fetchTrips();
-  },
-);
+final agencyTripsProvider = FutureProvider<List<AgencyTrip>>((ref) {
+  ref.watch(cacheCollectionRevisionProvider('agency_trips'));
+  return ref.watch(agencyRepositoryProvider).fetchTrips();
+});
 
-final agencyRecentReservationsProvider =
-    FutureProvider<List<AgencyReservation>>((ref) async {
-      ref.watch(cacheCollectionRevisionProvider('agency_reservations'));
-      final repository = ref.watch(agencyRepositoryProvider);
-      final trips = await ref.watch(agencyTripsProvider.future);
-      final batches = await Future.wait(
-        trips.take(10).map(repository.fetchReservationsForTrip),
-      );
-      final reservations = batches.expand((batch) => batch).toList()
-        ..sort((left, right) => right.submittedAt.compareTo(left.submittedAt));
-      return reservations.take(5).toList(growable: false);
-    });
+final agencyRecentReservationsProvider = FutureProvider<AgencyActivity>((ref) {
+  ref.watch(cacheCollectionRevisionProvider('agency_reservations'));
+  ref.watch(cacheCollectionRevisionProvider('agency_trips'));
+  return ref.watch(agencyRepositoryProvider).fetchActivity();
+});
 
 final agencyCoverProvider = FutureProvider.autoDispose
-    .family<AgencyTripCover?, String>(
-      (ref, tripId) {
-        ref.watch(cacheCollectionRevisionProvider('agency_cover'));
-        return ref.watch(agencyRepositoryProvider).fetchCover(tripId);
-      },
-    );
+    .family<AgencyTripCover?, String>((ref, tripId) {
+      ref.watch(cacheCollectionRevisionProvider('agency_cover'));
+      return ref.watch(agencyRepositoryProvider).fetchCover(tripId);
+    });
+
+class AgencyTripUnavailable implements Exception {
+  const AgencyTripUnavailable();
+
+  @override
+  String toString() => 'Trip details unavailable';
+}
 
 final agencyTripProvider = FutureProvider.family<AgencyTrip, String>((
   ref,
   tripId,
 ) async {
   final trips = await ref.watch(agencyTripsProvider.future);
-  return trips.firstWhere((trip) => trip.id == tripId);
+  return trips.firstWhere(
+    (trip) => trip.id == tripId,
+    orElse: () => throw const AgencyTripUnavailable(),
+  );
 });
 
 final agencyReservationsProvider =
-    FutureProvider.family<List<AgencyReservation>, AgencyReservationQuery>(
-      (ref, query) {
-        ref.watch(cacheCollectionRevisionProvider('agency_reservations'));
-        return ref
-            .watch(agencyRepositoryProvider)
-            .fetchReservations(query.tripId, status: query.status);
-      },
-    );
+    FutureProvider.family<List<AgencyReservation>, AgencyReservationQuery>((
+      ref,
+      query,
+    ) {
+      ref.watch(cacheCollectionRevisionProvider('agency_reservations'));
+      return ref
+          .watch(agencyRepositoryProvider)
+          .fetchReservations(query.tripId, status: query.status);
+    });
 
 final agencyReservationProvider =
-    FutureProvider.family<AgencyReservation, String>(
-      (ref, reservationId) {
-        ref.watch(cacheCollectionRevisionProvider('agency_reservation_detail'));
-        return ref.watch(agencyRepositoryProvider).fetchReservation(reservationId);
-      },
-    );
+    FutureProvider.family<AgencyReservation, String>((ref, reservationId) {
+      ref.watch(cacheCollectionRevisionProvider('agency_reservation_detail'));
+      return ref
+          .watch(agencyRepositoryProvider)
+          .fetchReservation(reservationId);
+    });
 
 final agencyParticipantsProvider =
     FutureProvider.family<List<AgencyRosterParticipant>, String>(
@@ -97,28 +95,22 @@ final agencyParticipantsProvider =
     );
 
 final agencyWaitingListProvider =
-    FutureProvider.family<List<AgencyReservation>, String>(
-      (ref, tripId) {
-        ref.watch(cacheCollectionRevisionProvider('agency_waiting_list'));
-        return ref.watch(agencyRepositoryProvider).fetchWaitingList(tripId);
-      },
-    );
+    FutureProvider.family<List<AgencyReservation>, String>((ref, tripId) {
+      ref.watch(cacheCollectionRevisionProvider('agency_waiting_list'));
+      return ref.watch(agencyRepositoryProvider).fetchWaitingList(tripId);
+    });
 
 final agencyFormProvider = FutureProvider.autoDispose
-    .family<AgencyForm, String>(
-      (ref, tripId) {
-        ref.watch(cacheCollectionRevisionProvider('agency_form'));
-        return ref.watch(agencyRepositoryProvider).fetchForm(tripId);
-      },
-    );
+    .family<AgencyForm, String>((ref, tripId) {
+      ref.watch(cacheCollectionRevisionProvider('agency_form'));
+      return ref.watch(agencyRepositoryProvider).fetchForm(tripId);
+    });
 
 final agencyAnnouncementsProvider =
-    FutureProvider.family<List<AgencyAnnouncement>, String>(
-      (ref, tripId) {
-        ref.watch(cacheCollectionRevisionProvider('agency_announcements'));
-        return ref.watch(agencyRepositoryProvider).fetchAnnouncements(tripId);
-      },
-    );
+    FutureProvider.family<List<AgencyAnnouncement>, String>((ref, tripId) {
+      ref.watch(cacheCollectionRevisionProvider('agency_announcements'));
+      return ref.watch(agencyRepositoryProvider).fetchAnnouncements(tripId);
+    });
 
 final agencyActionProvider =
     StateNotifierProvider<AgencyActionController, AsyncValue<void>>(

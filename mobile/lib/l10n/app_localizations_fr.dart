@@ -1136,8 +1136,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiConfirmed2 => 'Confirmé';
 
   @override
-  String get uiConfirmedTravelersInRecentReservations =>
-      'Voyageurs confirmés dans les réservations récentes';
+  String get uiConfirmedTravelersInRecentReservations => 'Voyageurs confirmés';
 
   @override
   String get uiConfirmedTravelersWillBeNotified =>
@@ -1747,8 +1746,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiPending2 => 'en attente';
 
   @override
-  String get uiPendingRequestsInRecentReservations =>
-      'Demandes en attente dans les réservations récentes';
+  String get uiPendingRequestsInRecentReservations => 'Demandes en attente';
 
   @override
   String get uiPendingReview => 'En attente d\'examen';

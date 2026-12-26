@@ -259,6 +259,14 @@ class ReservationService:
             raise AppError("RESERVATION_NOT_FOUND", "Reservation was not found.", status_code=404)
         return self._response(reservation)
 
+    def _open_trip(self, trip_id: UUID) -> Trip:
+        trip = self.db.scalar(select(Trip).where(Trip.id == trip_id)
+                              .with_for_update().execution_options(populate_existing=True))
+        end = trip.ends_at if trip else None
+        if end is None or (end if end.tzinfo else end.replace(tzinfo=timezone.utc)) <= datetime.now(timezone.utc):
+            raise AppError("TRIP_STATE_CONFLICT", "This trip has ended.", status_code=409)
+        return trip
+
     def edit(self, traveler_user_id: UUID, reservation_id: UUID, data: ReservationCreateRequest) -> dict:
         reservation = self.db.scalar(select(Reservation).where(
             Reservation.id == reservation_id, Reservation.booker_user_id == traveler_user_id,
@@ -267,6 +275,7 @@ class ReservationService:
             raise AppError("RESERVATION_NOT_FOUND", "Reservation was not found.", status_code=404)
         if reservation.status not in {"pending_review", "waitlisted"}:
             raise AppError("RESERVATION_STATE_CONFLICT", "Only pending or waitlisted requests can be edited.", status_code=409)
+        trip = self._open_trip(reservation.trip_id)
         if data.form_version_id != reservation.form_version_id or len(data.participants) != reservation.seat_count:
             raise AppError("RESERVATION_EDIT_INVALID", "Editing must preserve the original form and participant count.", status_code=422)
         fields = list(self.db.scalars(select(TripFormField).where(TripFormField.form_version_id == reservation.form_version_id)))
@@ -290,7 +299,7 @@ class ReservationService:
         for answer in data.participant_answers:
             self._add_answer(reservation, reservation.form_version_id, answer, participants[answer.participant_order - 1].id, now)
         reservation.updated_at = now
-        self._notify_agency(self.db.get(Trip, reservation.trip_id), reservation, now)
+        self._notify_agency(trip, reservation, now)
         self.db.commit()
         return self._response(reservation)
 
@@ -304,7 +313,7 @@ class ReservationService:
         if reservation.status not in {"pending_review", "waitlisted", "confirmed"}:
             raise AppError("RESERVATION_STATE_CONFLICT", "This reservation cannot be withdrawn in its current state.", status_code=409)
 
-        trip = self.db.get(Trip, reservation.trip_id)
+        trip = self._open_trip(reservation.trip_id)
         now = datetime.now(timezone.utc)
         if reservation.status == "confirmed":
             new_status = "cancellation_requested"
@@ -343,6 +352,21 @@ class ReservationService:
         self.db.commit()
         self.db.refresh(reservation)
         return self._response(reservation)
+
+    def dashboard(self, owner_user_id: UUID) -> dict:
+        query = (select(Reservation).join(Trip, Trip.id == Reservation.trip_id)
+                 .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
+                 .where(AgencyProfile.owner_user_id == owner_user_id, AgencyProfile.removed_at.is_(None),
+                        Trip.removed_at.is_(None)))
+        pending, confirmed = self.db.execute(query.with_only_columns(
+            func.count(Reservation.id).filter(Reservation.status == "pending_review"),
+            func.coalesce(func.sum(Reservation.seat_count).filter(Reservation.status == "confirmed"), 0),
+        )).one()
+        recent = query.order_by(Reservation.submitted_at.desc(), Reservation.id).limit(5)
+        items = self._list_payload(list(self.db.scalars(recent)))
+        for item in items:
+            item.pop("booker_user_id")
+        return {"pending": pending, "confirmed_seats": confirmed, "recent": items}
 
     def list_for_agency(self, owner_user_id: UUID, trip_id: UUID, reservation_status: str | None = None) -> list[dict]:
         self._owned_trip(owner_user_id, trip_id)
@@ -421,7 +445,7 @@ class ReservationService:
 
     def decide(self, owner_user_id: UUID, reservation_id: UUID, decision: str, reason: str | None) -> dict:
         reservation = self._agency_reservation(owner_user_id, reservation_id, lock=True)
-        trip = self.db.scalar(select(Trip).where(Trip.id == reservation.trip_id).with_for_update())
+        trip = self._open_trip(reservation.trip_id)
         if trip.status != "published":
             raise AppError("TRIP_STATE_CONFLICT", "Reservation decisions require a published trip.", status_code=409)
         now = datetime.now(timezone.utc)

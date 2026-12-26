@@ -146,6 +146,7 @@ class AgencyProfileResponse(BaseModel):
     facebook_url: str | None = None
     instagram_url: str | None = None
     verification_status: str
+    review_note: str | None = None
     verification_reminders_dismissed: bool = False
     logo_asset_id: UUID | None = None
 

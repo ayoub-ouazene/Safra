@@ -1,6 +1,12 @@
 import '../../data/models/reservation_models.dart';
 import '../../data/models/trip_coordinates.dart';
 
+typedef AgencyActivity = ({
+  int pending,
+  int confirmedSeats,
+  List<AgencyReservation> recent,
+});
+
 class AgencyProfile {
   const AgencyProfile({
     required this.id,
@@ -9,6 +15,7 @@ class AgencyProfile {
     required this.verificationStatus,
     this.planTier = 'simple',
     this.planExpiresAt,
+    this.reviewNote,
     this.verificationRemindersDismissed = false,
     this.ownerFirstNameLatin,
     this.ownerLastNameLatin,
@@ -31,6 +38,7 @@ class AgencyProfile {
     name: json['agency_name'] as String,
     phone: json['contact_phone_e164'] as String,
     verificationStatus: json['verification_status'] as String,
+    reviewNote: json['review_note'] as String?,
     planTier: json['plan_tier'] as String? ?? 'simple',
     planExpiresAt: DateTime.tryParse(json['plan_expires_at'] as String? ?? ''),
     verificationRemindersDismissed:
@@ -57,6 +65,7 @@ class AgencyProfile {
   final String name;
   final String phone;
   final String verificationStatus;
+  final String? reviewNote;
   final String planTier;
   final DateTime? planExpiresAt;
   bool get hasActivePro =>

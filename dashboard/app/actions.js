@@ -90,7 +90,7 @@ export async function reviewAgency(formData) {
   const note = String(formData.get('note') || '').trim();
   if (!/^[0-9a-f-]{36}$/i.test(id) || !['verify', 'reject'].includes(decision)) throw new Error('Invalid review request.');
   if (decision === 'reject' && !note) redirect(`/agencies/${id}?error=note`);
-  await api(`/agencies/${id}/review`, { method: 'POST', body: JSON.stringify({ decision, note }) });
+  await api(`/agencies/${id}/review`, { method: 'POST', body: JSON.stringify({ decision, note, submission_id: formData.get('submission_id') }) });
   revalidatePath('/agencies');
   revalidatePath(`/agencies/${id}`);
   revalidatePath('/');

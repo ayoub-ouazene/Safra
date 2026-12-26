@@ -15,19 +15,19 @@ import 'auth_atmosphere.dart';
 import 'auth_layout.dart' show authHeadingGap;
 
 class AccountTypePage extends StatelessWidget {
-  const AccountTypePage({super.key, this.google});
+  const AccountTypePage({super.key, this.google, this.returnPath});
+  final String? returnPath;
   final GoogleSelection? google;
 
   @override
   Widget build(BuildContext context) {
     Future<void> choose(String role) async {
-      final from = GoRouterState.of(context).uri.queryParameters['from'];
       final target = Uri(
         path: google == null ? '/auth-method' : '/register/$role',
         queryParameters: {
           if (google == null) 'mode': 'register',
           if (google == null) 'role': role,
-          'from': ?from,
+          'from': ?returnPath,
         },
       );
       await context.push(target.toString(), extra: google);
@@ -113,7 +113,12 @@ class AccountTypePage extends StatelessWidget {
                 const SizedBox(height: 24),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.go('/auth-method?mode=signin'),
+                    onPressed: () => context.go(
+                      Uri(
+                        path: '/auth-method',
+                        queryParameters: {'mode': 'signin', 'from': ?returnPath},
+                      ).toString(),
+                    ),
                     child: const LocalizedText(
                       'Already have an account? Sign in',
                     ),
