@@ -20,6 +20,20 @@ export async function getPublicTrip(id) {
   }
 }
 
+export async function getAgencyReviewPreview(agencyId) {
+  if (!tripIdPattern.test(agencyId || "")) return null;
+  try {
+    const response = await fetch(`${api}/agencies/${agencyId}/reviews?limit=3`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 export function tripImage(data) {
   return data?.media?.find((item) => item.is_cover)?.url || null;
 }

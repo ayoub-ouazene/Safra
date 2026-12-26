@@ -60,8 +60,10 @@ def _disable_user(db: Session, user: User, now: datetime, *, remove: bool) -> No
 def _remove_trip(db: Session, trip: Trip, now: datetime) -> None:
     if trip.removed_at is not None:
         return
-    ends_at = trip.ends_at if trip.ends_at.tzinfo else trip.ends_at.replace(tzinfo=UTC)
-    if trip.status == "published" and ends_at > now:
+    ends_at = trip.ends_at
+    if ends_at and not ends_at.tzinfo:
+        ends_at = ends_at.replace(tzinfo=UTC)
+    if trip.status == "published" and ends_at and ends_at > now:
         agency = db.get(AgencyProfile, trip.agency_id)
         for reservation in db.scalars(select(Reservation).where(
             Reservation.trip_id == trip.id,
@@ -319,7 +321,8 @@ def trips(status: str = "all", q: str = "", db: Session = Depends(get_db)) -> li
              ),
              "capacity": trip.capacity,
              "price": str(trip.price_per_person_dzd),
-             "starts_at": trip.starts_at.isoformat(), "ends_at": trip.ends_at.isoformat(),
+             "starts_at": trip.starts_at.isoformat() if trip.starts_at else None,
+             "ends_at": trip.ends_at.isoformat() if trip.ends_at else None,
              "created_at": trip.created_at.isoformat()} for trip, agency, owner in db.execute(
         query.order_by(Trip.created_at.desc()).limit(200)
     )]

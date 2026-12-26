@@ -12,6 +12,7 @@ from app.modules.notifications.router import router as notifications_router
 from app.modules.profiles.router import router as profiles_router
 from app.modules.reservations.router import router as reservations_router
 from app.modules.trips.router import router as trips_router
+from app.modules.reviews.router import router as reviews_router
 from app.modules.reports.router import router as reports_router
 from app.modules.reminders.router import router as reminders_router
 from app.modules.pricing.router import router as pricing_router
@@ -30,5 +31,6 @@ router.include_router(profiles_router)
 router.include_router(reservations_router)
 router.include_router(trips_router)
 router.include_router(reports_router)
+router.include_router(reviews_router)
 router.include_router(reminders_router)
 router.include_router(pricing_router)

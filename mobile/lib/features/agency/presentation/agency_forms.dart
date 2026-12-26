@@ -11,6 +11,7 @@ import '../../../core/widgets/feedback/async_state_widgets.dart';
 import '../../../core/theme/safra_spacing.dart';
 import '../../../data/models/trip_coordinates.dart';
 import '../../trip_details/trip_location_map.dart';
+import '../../trip_details/wilaya_map_centers.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_trip_price.dart';
@@ -66,9 +67,11 @@ class AgencyTripFormData {
   final TripCoordinates? destinationCoordinates;
   final bool clearDepartureCoordinates;
   final bool clearDestinationCoordinates;
-  final DateTime startsAt;
-  final DateTime endsAt;
-  int get durationDays => expeditionDurationDays(startsAt, endsAt);
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  int? get durationDays => startsAt == null || endsAt == null
+      ? null
+      : expeditionDurationDays(startsAt!, endsAt!);
   final String price;
   final int capacity;
   final bool allowCompanions;
@@ -92,9 +95,9 @@ class AgencyTripFormData {
       ...tripCoordinateFields('departure', departureCoordinates),
     if (destinationCoordinates != null || clearDestinationCoordinates)
       ...tripCoordinateFields('destination', destinationCoordinates),
-    'starts_at': startsAt.toUtc().toIso8601String(),
-    'ends_at': endsAt.toUtc().toIso8601String(),
-    'duration_days': durationDays,
+    if (startsAt != null) 'starts_at': startsAt!.toUtc().toIso8601String(),
+    if (endsAt != null) 'ends_at': endsAt!.toUtc().toIso8601String(),
+    if (durationDays != null) 'duration_days': durationDays,
     'price_per_person_dzd': price.trim(),
     'capacity': capacity,
     'allow_companions': allowCompanions,
@@ -304,6 +307,11 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
             key: const ValueKey('departure-pin'),
             title: context.l10n.tripMapDeparture,
             wilayaCode: _departureWilaya,
+            isWilayaSeat: () => _wilayas.any(
+              (w) =>
+                  w.code == _departureWilaya &&
+                  matchesWilayaSeat(_departureCity.text, w),
+            ),
             point: _departurePoint,
             onChanged: _submitting
                 ? null
@@ -324,6 +332,11 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
             key: const ValueKey('destination-pin'),
             title: context.l10n.tripMapDestination,
             wilayaCode: _destinationWilaya,
+            isWilayaSeat: () => _wilayas.any(
+              (w) =>
+                  w.code == _destinationWilaya &&
+                  matchesWilayaSeat(_destinationCity.text, w),
+            ),
             point: _destinationPoint,
             onChanged: _submitting
                 ? null
@@ -565,6 +578,12 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   }
 
   String? get _dateError {
+    if (widget.trip != null &&
+        widget.trip!.startsAt == null &&
+        _startsAt == null &&
+        _endsAt == null) {
+      return null;
+    }
     if (_startsAt == null || _endsAt == null) {
       return _submitted ? 'Both start and end dates are required.' : null;
     }
@@ -656,7 +675,7 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     }
     final startsAt = _startsAt;
     final endsAt = _endsAt;
-    if (!valid || startsAt == null || endsAt == null || _dateError != null) {
+    if (!valid || _dateError != null) {
       return false;
     }
     final category = _category;

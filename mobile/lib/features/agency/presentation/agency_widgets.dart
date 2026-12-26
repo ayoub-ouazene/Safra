@@ -57,8 +57,9 @@ class AgencyTripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateText =
-        '${localizedShortDate(context, trip.startsAt)} – ${localizedShortDate(context, trip.endsAt)}';
+    final dateText = trip.startsAt == null || trip.endsAt == null
+        ? context.l10n.tripDatesPending
+        : '${localizedShortDate(context, trip.startsAt!)} – ${localizedShortDate(context, trip.endsAt!)}';
     return Container(
       margin: const EdgeInsets.only(bottom: SafraSpacing.md),
       decoration: BoxDecoration(

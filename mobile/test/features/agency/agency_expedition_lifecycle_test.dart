@@ -27,6 +27,23 @@ import '../../support/session_backend.dart';
 import '../../support/test_cover_picker.dart';
 
 void main() {
+  testWidgets('past trip opens an independent draft with unset dates', (
+    tester,
+  ) async {
+    final api = _ExpeditionApi(status: 'completed', publicationReady: true);
+    api.trip!.addAll({
+      'starts_at': '2020-01-01T08:00:00Z',
+      'ends_at': '2020-01-02T08:00:00Z',
+    });
+    await _open(tester, api);
+    await _tap(tester, 'Use as template');
+    expect(tester.widget<AgencyTripManagementPage>(find.byType(AgencyTripManagementPage)).tripId, 'copy');
+    expect(find.text('Dates not set'), findsOneWidget);
+    expect(_publishButton(tester).onPressed, isNull);
+    expect(api.trip!['status'], 'completed');
+    expect(api.count('POST', '/agency/trips/draft/template'), 1);
+  });
+
   testWidgets('published editor clears departure and keeps destination', (
     tester,
   ) async {
@@ -68,7 +85,13 @@ void main() {
       find.descendant(of: departure, matching: find.text('Remove pin')),
     );
     await _tap(tester, 'Review changes');
-    expect(find.textContaining('No pin'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.textContaining('No pin'),
+      ),
+      findsOneWidget,
+    );
     await _tapDialogSave(tester);
     expect(api.publishedPatches, [
       {
@@ -613,7 +636,9 @@ void main() {
       expect(find.text('Manage Expedition'), findsOneWidget);
       expect(find.text('Participant management'), findsOneWidget);
       expect(find.text('Expedition management'), findsOneWidget);
-      expect(find.byType(AgencyActionRow), findsNWidgets(7));
+      expect(find.text('Participants roster'), findsOneWidget);
+      expect(find.text('Broadcast Trip Announcement'), findsOneWidget);
+      expect(find.text('Use as template'), findsNothing);
       expect(find.text('3 of 8 seats confirmed'), findsOneWidget);
       expect(find.text('Occupancy 38%'), findsOneWidget);
       expect(find.text('Cancel trip'), findsOneWidget);
@@ -1026,8 +1051,9 @@ Future<GoRouter> _open(
         builder: (_, _) => const AgencyTripEditorPage(),
       ),
       GoRoute(
-        path: '/agency/trips/draft',
-        builder: (_, _) => const AgencyTripManagementPage(tripId: 'draft'),
+        path: '/agency/trips/:id',
+        builder: (_, state) =>
+            AgencyTripManagementPage(tripId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/agency/trips/draft/edit',
@@ -1101,6 +1127,7 @@ class _ExpeditionApi {
   final coverUploadFields = <Map<String, String>>[];
   bool hasPublishedForm;
   Map<String, dynamic>? trip;
+  Map<String, dynamic>? copy;
   List<Map<String, dynamic>>? nextTrips;
   bool rejectSave = false;
   Future<TestReply>? publishReply;
@@ -1156,7 +1183,24 @@ class _ExpeditionApi {
       case ('GET', '/agency/trips'):
         final stale = nextTrips;
         nextTrips = null;
-        return (200, stale ?? [?trip]);
+        return (200, stale ?? [?trip, ?copy]);
+      case ('POST', '/agency/trips/draft/template'):
+        copy = {
+          ...trip!,
+          'id': 'copy',
+          'status': 'draft',
+          'starts_at': null,
+          'ends_at': null,
+          'published_at': null,
+        };
+        return (201, copy);
+      case ('GET', '/agency/trips/copy/cover'):
+        return (200, cover);
+      case ('GET', '/agency/trips/copy/registration-form'):
+        return (
+          200,
+          {...form, 'trip_id': 'copy', 'has_published_version': true},
+        );
       case ('GET', '/agency/me'):
         return (
           200,

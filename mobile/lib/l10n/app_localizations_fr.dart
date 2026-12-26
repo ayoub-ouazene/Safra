@@ -10,6 +10,58 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get tripUseTemplate => 'Utiliser comme modèle';
+
+  @override
+  String get tripTemplateError => 'Impossible de créer le brouillon.';
+
+  @override
+  String get tripDatesPending => 'Dates à définir';
+
+  @override
+  String get tripMapUseCenter => 'Placer le repère au centre';
+
+  @override
+  String get tripMapAdjusted => 'Repère déplacé';
+
+  @override
+  String get reviewsTitle => 'Avis sur l’agence';
+
+  @override
+  String get reviewsEmpty => 'Aucun avis pour le moment';
+
+  @override
+  String get reviewAction => 'Évaluer cette agence';
+
+  @override
+  String get reviewEdit => 'Modifier votre avis';
+
+  @override
+  String get reviewComment => 'Commentaire public (facultatif)';
+
+  @override
+  String get reviewError => 'Impossible de charger les avis.';
+
+  @override
+  String get reviewSaveError => 'Impossible d’enregistrer votre avis.';
+
+  @override
+  String get reviewNext => 'Avis suivants';
+
+  @override
+  String get reviewPrevious => 'Avis précédents';
+
+  @override
+  String reviewSummary(String average, String count) {
+    return '$average/5 · Avis : $count';
+  }
+
+  @override
+  String reviewStars(String count) {
+    return '$count étoiles sur 5';
+  }
+
+  @override
   String get tripMapDeparture => 'Lieu précis de départ';
 
   @override
@@ -44,15 +96,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripMapUnavailable =>
-      'Les fonds de carte sont indisponibles. Les coordonnées et descriptions enregistrées restent accessibles.';
+      'La carte est indisponible. Votre emplacement enregistré est conservé.';
 
   @override
   String get tripMapTapHint =>
       'Touchez la carte pour placer ou déplacer le repère.';
 
   @override
-  String get tripMapLaunchFailed =>
-      'Impossible d’ouvrir le lien. Vous pouvez copier les coordonnées depuis la carte.';
+  String get tripMapLaunchFailed => 'Impossible d’ouvrir le lien.';
 
   @override
   String get checkinOfflineAvailable => 'Pointage hors ligne disponible';

@@ -1,5 +1,6 @@
-﻿from datetime import datetime, timezone
-from uuid import UUID, uuid4
+﻿from copy import deepcopy
+from datetime import datetime, timezone
+from uuid import UUID, uuid4, uuid5
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -8,7 +9,7 @@ from app.core.errors import AppError
 from app.db.models import AgencyProfile, Notification, User
 from app.db.models_files import FileAsset
 from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
-from app.db.models_reservations import Reservation, TripFormVersion
+from app.db.models_reservations import Reservation, TripFormField, TripFormVersion
 from app.db.models_trips import Trip, TripMedia
 from app.modules.trips.schemas import AgencyTripResponse, TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
 from app.modules.notifications.enqueue import add_notification
@@ -33,6 +34,57 @@ class TripService:
             raise
         self.db.refresh(trip)
         return trip
+
+    def from_template(self, owner_user_id: UUID, trip_id: UUID, request_id: UUID | None) -> Trip:
+        from app.modules.forms.schemas import FormFieldInput
+        from app.modules.forms.service import RegistrationFormService
+
+        source = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
+        now = datetime.now(timezone.utc)
+        # The source row lock serializes concurrent retries of the same copy operation.
+        draft_id = uuid5(source.id, f"{owner_user_id}/{request_id}") if request_id else uuid4()
+        previous = self.db.get(Trip, draft_id) if request_id else None
+        if previous is not None:
+            if previous.agency_id != source.agency_id or previous.removed_at is not None:
+                raise AppError("TRIP_NOT_FOUND", "Draft was not found.", status_code=404)
+            return previous
+        end = source.ends_at
+        if (source.status not in {"published", "completed", "archived"} or end is None
+                or (end if end.tzinfo else end.replace(tzinfo=timezone.utc)) > now):
+            raise AppError("TRIP_NOT_FINISHED", "Choose a previous trip as the template.", status_code=409)
+
+        reusable = (
+            "title", "description", "category_code", "departure_wilaya_code", "departure_city",
+            "departure_location", "departure_latitude", "departure_longitude", "destination_wilaya_code",
+            "destination_city", "destination_location", "destination_latitude", "destination_longitude",
+            "duration_days", "price_per_person_dzd", "capacity", "allow_companions",
+            "max_participants_per_reservation", "included_services", "excluded_services",
+            "schedule_description", "requirements_description",
+        )
+        draft = Trip(id=draft_id, agency_id=source.agency_id, created_by_user_id=owner_user_id,
+                     status="draft", **{key: deepcopy(getattr(source, key)) for key in reusable})
+        self.db.add(draft)
+        self.db.flush()
+        images = self.db.scalars(select(TripMedia).join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
+            .where(TripMedia.trip_id == source.id, FileAsset.purpose == "trip_image",
+                   FileAsset.visibility == "public", FileAsset.asset_status == "active"))
+        for image in images:
+            self.db.add(TripMedia(id=uuid4(), trip_id=draft.id, file_asset_id=image.file_asset_id,
+                                  is_cover=image.is_cover, sort_order=image.sort_order, alt_text=image.alt_text))
+
+        form = RegistrationFormService(self.db).get_agency_form(owner_user_id, source.id)
+        if form["id"] is not None:
+            version = TripFormVersion(id=uuid4(), trip_id=draft.id, version_number=1, title=form["title"],
+                                      instructions=form["instructions"], version_status="draft",
+                                      is_current=False, created_by_user_id=owner_user_id)
+            self.db.add(version)
+            self.db.flush()
+            for field in form["fields"]:
+                values = {key: deepcopy(getattr(field, key)) for key in FormFieldInput.model_fields}
+                self.db.add(TripFormField(id=uuid4(), form_version_id=version.id, **values))
+        self.db.commit()
+        self.db.refresh(draft)
+        return draft
 
     def get_owned_trip(self, owner_user_id: UUID, trip_id: UUID, *, for_update: bool = False) -> Trip:
         statement = (
@@ -78,6 +130,8 @@ class TripService:
         if changes.keys() & {"starts_at", "ends_at", "duration_days"}:
             start = changes.get("starts_at", trip.starts_at)
             end = changes.get("ends_at", trip.ends_at)
+            if start is None or end is None:
+                raise AppError("TRIP_DATE_INVALID", "Choose both trip dates.", status_code=422)
             # SQLite reads UTC timestamps without their offsets.
             try:
                 changes["duration_days"] = trip_duration_days(
@@ -101,6 +155,9 @@ class TripService:
 
         if trip.status != "draft":
             raise AppError("TRIP_STATE_CONFLICT", "Only draft trips can be published.", status_code=409)
+
+        if trip.starts_at is None or trip.ends_at is None:
+            raise AppError("TRIP_PUBLICATION_INCOMPLETE", "Choose both trip dates before publishing.", status_code=409)
 
         form_ready = self.db.scalar(
             select(func.count()).select_from(TripFormVersion).where(
@@ -152,13 +209,14 @@ class TripService:
         self.db.refresh(trip)
         return trip
 
-    def list_agency_trips(self, owner_user_id: UUID) -> list[AgencyTripResponse]:
+    def list_agency_trips(self, owner_user_id: UUID, *, include_undated: bool = False) -> list[AgencyTripResponse]:
         agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
         if agency is None or agency.removed_at is not None:
             raise AppError("AGENCY_PROFILE_REQUIRED", "Agency profile was not found.", status_code=404)
-        trips = list(self.db.scalars(select(Trip).where(
-            Trip.agency_id == agency.id, Trip.removed_at.is_(None)
-        ).order_by(Trip.starts_at.desc())))
+        query = select(Trip).where(Trip.agency_id == agency.id, Trip.removed_at.is_(None))
+        if not include_undated:
+            query = query.where(Trip.starts_at.is_not(None))
+        trips = list(self.db.scalars(query.order_by(Trip.starts_at.desc().nulls_first(), Trip.created_at.desc())))
         covers = dict(self.db.execute(
             select(TripMedia.trip_id, FileAsset)
             .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)

@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,102 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fr'),
   ];
+
+  /// No description provided for @tripUseTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as template'**
+  String get tripUseTemplate;
+
+  /// No description provided for @tripTemplateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the draft.'**
+  String get tripTemplateError;
+
+  /// No description provided for @tripDatesPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates not set'**
+  String get tripDatesPending;
+
+  /// No description provided for @tripMapUseCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Place pin at map center'**
+  String get tripMapUseCenter;
+
+  /// No description provided for @tripMapAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin moved'**
+  String get tripMapAdjusted;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get reviewsEmpty;
+
+  /// No description provided for @reviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this agency'**
+  String get reviewAction;
+
+  /// No description provided for @reviewEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your review'**
+  String get reviewEdit;
+
+  /// No description provided for @reviewComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Public comment (optional)'**
+  String get reviewComment;
+
+  /// No description provided for @reviewError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reviews.'**
+  String get reviewError;
+
+  /// No description provided for @reviewSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your review.'**
+  String get reviewSaveError;
+
+  /// No description provided for @reviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reviews'**
+  String get reviewNext;
+
+  /// No description provided for @reviewPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous reviews'**
+  String get reviewPrevious;
+
+  /// No description provided for @reviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{average}/5 · Reviews: {count}'**
+  String reviewSummary(String average, String count);
+
+  /// No description provided for @reviewStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of 5 stars'**
+  String reviewStars(String count);
 
   /// No description provided for @tripMapDeparture.
   ///
@@ -169,7 +262,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripMapUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Map tiles are unavailable. Saved coordinates and descriptions are still available.'**
+  /// **'Map tiles are unavailable. Your saved location is preserved.'**
   String get tripMapUnavailable;
 
   /// No description provided for @tripMapTapHint.
@@ -181,7 +274,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripMapLaunchFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not open the link. You can copy the coordinates from the map.'**
+  /// **'Could not open the link.'**
   String get tripMapLaunchFailed;
 
   /// No description provided for @checkinOfflineAvailable.

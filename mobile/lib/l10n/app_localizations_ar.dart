@@ -10,6 +10,58 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get tripUseTemplate => 'استخدام كقالب';
+
+  @override
+  String get tripTemplateError => 'تعذّر إنشاء المسودة.';
+
+  @override
+  String get tripDatesPending => 'لم تُحدّد التواريخ بعد';
+
+  @override
+  String get tripMapUseCenter => 'وضع الدبوس في وسط الخريطة';
+
+  @override
+  String get tripMapAdjusted => 'تم نقل الدبوس';
+
+  @override
+  String get reviewsTitle => 'تقييمات الوكالة';
+
+  @override
+  String get reviewsEmpty => 'لا توجد تقييمات بعد';
+
+  @override
+  String get reviewAction => 'قيّم هذه الوكالة';
+
+  @override
+  String get reviewEdit => 'تعديل تقييمك';
+
+  @override
+  String get reviewComment => 'تعليق علني (اختياري)';
+
+  @override
+  String get reviewError => 'تعذّر تحميل التقييمات.';
+
+  @override
+  String get reviewSaveError => 'تعذّر حفظ تقييمك.';
+
+  @override
+  String get reviewNext => 'التقييمات التالية';
+
+  @override
+  String get reviewPrevious => 'التقييمات السابقة';
+
+  @override
+  String reviewSummary(String average, String count) {
+    return '$average/٥ · عدد التقييمات: $count';
+  }
+
+  @override
+  String reviewStars(String count) {
+    return '$count من ٥ نجوم';
+  }
+
+  @override
   String get tripMapDeparture => 'موقع الانطلاق الدقيق';
 
   @override
@@ -44,14 +96,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripMapUnavailable =>
-      'طبقات الخريطة غير متاحة. تظل الإحداثيات والأوصاف المحفوظة متاحة.';
+      'طبقات الخريطة غير متاحة. موقعك المحفوظ محفوظ.';
 
   @override
   String get tripMapTapHint => 'اضغط على الخريطة لوضع النقطة أو تحريكها.';
 
   @override
-  String get tripMapLaunchFailed =>
-      'تعذر فتح الرابط. يمكنك نسخ الإحداثيات من الخريطة.';
+  String get tripMapLaunchFailed => 'تعذّر فتح الرابط.';
 
   @override
   String get checkinOfflineAvailable => 'تسجيل الحضور دون اتصال متاح';

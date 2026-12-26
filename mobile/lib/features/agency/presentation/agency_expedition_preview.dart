@@ -70,6 +70,9 @@ class AgencyExpeditionListing extends ConsumerWidget {
       _ => null,
     };
     final savedCover = cover.valueOrNull;
+    if (trip.startsAt == null || trip.endsAt == null) {
+      return Center(child: Text(l10n.uiSelectStartAndEndDates));
+    }
     final listing = Trip(
       id: trip.id,
       title: trip.title,
@@ -83,8 +86,8 @@ class AgencyExpeditionListing extends ConsumerWidget {
       destinationLocation: trip.destinationLocation,
       departureCoordinates: trip.departureCoordinates,
       destinationCoordinates: trip.destinationCoordinates,
-      startsAt: trip.startsAt,
-      endsAt: trip.endsAt,
+      startsAt: trip.startsAt!,
+      endsAt: trip.endsAt!,
       durationDays: trip.durationDays,
       pricePerPersonDzd: trip.price,
       capacity: trip.capacity,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../reviews/agency_reviews.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -398,6 +401,8 @@ class _PublicAgencyProfilePageState
                   ],
                 ),
               ],
+              const SizedBox(height: 16),
+              AgencyReviewsCard(agencyId: widget.agencyId),
               if (currentTrips.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 Text(
