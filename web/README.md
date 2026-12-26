@@ -45,13 +45,13 @@ fallback. Footer guide links share the brand row where space allows.
 
 ## Android releases
 
-The home page, password recovery fallback, and shared trip pages offer the same direct APK downloads from [Safra Android Build 4](https://github.com/ayoub-ouazene/Safra/releases/tag/android-build-4).
+The home page, password recovery fallback, and shared trip pages offer the same direct APK downloads from [Safra Android Build 5](https://github.com/ayoub-ouazene/Safra/releases/tag/android-build-5).
 
 | Download | Android ABI | Size |
 | --- | --- | --- |
-| [ARM64](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-4/app-arm64-v8a-release.apk) (recommended) | `arm64-v8a` | 96.37 MiB |
-| [ARM32](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-4/app-armeabi-v7a-release.apk) | `armeabi-v7a` | 78.34 MiB |
-| [x86-64](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-4/app-x86_64-release.apk) | `x86_64` | 109.06 MiB |
+| [ARM64](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-5/app-arm64-v8a-release.apk) (recommended) | `arm64-v8a` | 98.57 MiB |
+| [ARM32](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-5/app-armeabi-v7a-release.apk) | `armeabi-v7a` | 80.12 MiB |
+| [x86-64](https://github.com/ayoub-ouazene/Safra/releases/download/android-build-5/app-x86_64-release.apk) | `x86_64` | 111.32 MiB |
 
 For the next release, run `gh release list` and `gh release view <tag> --json assets` from the repository. Update `lib/android-apks.js` with the asset URLs and byte counts, and update the table and download tests. Keep ARM64 first so the legacy `/downloads/safra.apk` path returns a 307 redirect to the current recommended APK. The download links work as ordinary browser navigation, without a client-side availability probe.
 
