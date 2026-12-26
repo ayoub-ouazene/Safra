@@ -58,6 +58,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   bool _loading = true;
   bool _loadingMore = false;
   bool _hasMore = false;
+  bool _retryReset = false;
   String? _error;
   int _generation = 0;
   bool _manualRefresh = false;
@@ -193,27 +194,25 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         _loading = false;
         _loadingMore = false;
       });
-      _scheduleDepartureRefresh();
     } on OfflineCacheMiss {
       if (!mounted || generation != _generation) return;
       setState(() {
         _loading = false;
         _loadingMore = false;
-        _hasMore = false;
-        _error = _items.isNotEmpty ? null : 'offline_cache_miss';
+        _retryReset = reset;
+        _error = 'offline_cache_miss';
       });
     } catch (_) {
       if (!mounted || generation != _generation) return;
       setState(() {
         _loading = false;
         _loadingMore = false;
-        _hasMore = false;
-        _error = _items.isNotEmpty
-            ? null
-            : 'Could not load trips. Check your connection and retry.';
+        _retryReset = reset;
+        _error = 'Could not load trips. Check your connection and retry.';
       });
     } finally {
       if (mounted && generation == _generation && !_loading) {
+        _scheduleDepartureRefresh();
         markStartupContentReady(ref, context);
       }
     }
@@ -365,6 +364,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification.metrics.extentAfter < 300 &&
+            _error == null &&
             _hasMore &&
             !_loadingMore &&
             !_loading) {
@@ -588,9 +588,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 ),
                 child: const Center(child: CircularProgressIndicator()),
               )
-            else if (_error == 'offline_cache_miss')
+            else if (_items.isEmpty && _error == 'offline_cache_miss')
               SafraOfflineEmptyCard(onRetry: () => _loadTrips(reset: true))
-            else if (_error != null)
+            else if (_items.isEmpty && _error != null)
               Column(
                 children: [
                   LocalizedText(_error!, style: SafraTypography.secondary),
@@ -629,6 +629,12 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   ),
                 ),
             ],
+              if (_items.isNotEmpty && _error != null)
+                OutlinedButton(
+                  onPressed: () =>
+                      _loadTrips(reset: _retryReset, keepVisible: true),
+                  child: const LocalizedText('Retry'),
+                ),
           ],
         ),
       ),

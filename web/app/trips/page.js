@@ -1,3 +1,4 @@
+import { formatTripPrice } from '../../lib/trip-price';
 import Link from "next/link";
 import TripJoinLink from "../../components/trip-join-link";
 import SiteHeader from "../../components/site-header";
@@ -35,7 +36,7 @@ function tripFormat(locale) {
   const code = `${locale}-DZ`;
   return {
     date: (value) => new Intl.DateTimeFormat(code, { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value)),
-    money: (value) => new Intl.NumberFormat(code, { maximumFractionDigits: 0 }).format(Number(value)),
+    money: (value) => formatTripPrice(value, code),
     number: (value) => new Intl.NumberFormat(code).format(value),
   };
 }

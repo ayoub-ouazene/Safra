@@ -80,10 +80,20 @@ class _AgencyTripManagementPageState
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => Padding(
                 padding: const EdgeInsets.all(SafraSpacing.screen),
-                child: SafraErrorCard(
-                  message: error.toString(),
-                  onRetry: () => ref.invalidate(agencyTripsProvider),
-                ),
+                child: error is AgencyTripUnavailable
+                    ? Column(
+                        children: [
+                          Text(context.l10n.uiTripDetailsUnavailable),
+                          TextButton(
+                            onPressed: () => context.go('/agency/trips'),
+                            child: const LocalizedText('Trips'),
+                          ),
+                        ],
+                      )
+                    : SafraErrorCard(
+                        message: error.toString(),
+                        onRetry: () => ref.invalidate(agencyTripsProvider),
+                      ),
               ),
               data: (_) => const SizedBox.shrink(),
             )

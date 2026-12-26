@@ -1,3 +1,4 @@
+import { formatTripPrice } from '../../../lib/trip-price';
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import "./trip-page.css";
 
 const origin = (process.env.SAFRA_PUBLIC_SITE_URL || "https://safra-travel-dz.vercel.app").replace(/\/$/, "");
 const date = (value, locale) => new Intl.DateTimeFormat(`${locale}-DZ`, { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value));
-const price = (value, locale) => new Intl.NumberFormat(`${locale}-DZ`, { maximumFractionDigits: 0 }).format(Number(value));
+const price = (value, locale) => formatTripPrice(value, `${locale}-DZ`);
 
 export const dynamic = "force-dynamic";
 

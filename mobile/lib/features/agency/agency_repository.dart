@@ -207,6 +207,28 @@ class AgencyRepository {
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<AgencyActivity> fetchActivity() async {
+    Future<dynamic> remote() async =>
+        (await _client.get('/agency/me/reservation-activity')).data;
+    AgencyActivity parse(dynamic payload) => (
+      pending: payload['pending'] as int,
+      confirmedSeats: payload['confirmed_seats'] as int,
+      recent: [
+        for (final row in payload['recent'] as List)
+          AgencyReservation.fromListJson(row as Map<String, dynamic>),
+      ],
+    );
+    final payload = cache == null
+        ? await remote()
+        : await cache!.readThrough(
+            collection: 'agency_reservations',
+            scopeKey: 'dashboard',
+            remote: remote,
+            validate: parse,
+          );
+    return parse(payload);
+  }
+
   Future<List<AgencyReservation>> fetchReservationsForTrip(AgencyTrip trip) =>
       fetchReservations(trip.id);
 

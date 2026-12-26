@@ -70,6 +70,7 @@ def update_agency_profile_route(
         "description": agency.description, "website_url": agency.website_url,
         "facebook_url": agency.facebook_url, "instagram_url": agency.instagram_url,
         "verification_status": agency.verification_status,
+        "review_note": verification_status(db, user)["review_note"] if agency.verification_status == "rejected" else None,
         "verification_reminders_dismissed": agency.verification_reminders_dismissed,
         "logo_asset_id": agency.logo_asset_id,
     }
@@ -98,6 +99,7 @@ def agency_profile_route(user: User = Depends(get_current_user), db: Session = D
         "facebook_url": agency.facebook_url,
         "instagram_url": agency.instagram_url,
         "verification_status": agency.verification_status,
+        "review_note": verification_status(db, user)["review_note"] if agency.verification_status == "rejected" else None,
         "verification_reminders_dismissed": agency.verification_reminders_dismissed,
         "logo_asset_id": agency.logo_asset_id,
     }

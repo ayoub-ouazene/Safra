@@ -1,15 +1,15 @@
 [CmdletBinding()]
 param(
-    [string]$OutputDirectory = 'build/shorebird-android/android-build-5'
+    [string]$OutputDirectory = 'build/shorebird-android/android-build-6'
 )
 
 $ErrorActionPreference = 'Stop'
 $mobileRoot = Split-Path -Parent $PSScriptRoot
 $releaseCertificate = 'd46702d2401cd3f4cc67ba8150783d0eeb314c3ff9b674e00786dea0f51410c0'
 $targets = @(
-    @{ Abi = 'armeabi-v7a'; Platform = 'android-arm'; BuildNumber = 4005 }
-    @{ Abi = 'arm64-v8a'; Platform = 'android-arm64'; BuildNumber = 4006 }
-    @{ Abi = 'x86_64'; Platform = 'android-x64'; BuildNumber = 4007 }
+    @{ Abi = 'armeabi-v7a'; Platform = 'android-arm'; BuildNumber = 4008 }
+    @{ Abi = 'arm64-v8a'; Platform = 'android-arm64'; BuildNumber = 4009 }
+    @{ Abi = 'x86_64'; Platform = 'android-x64'; BuildNumber = 4010 }
 )
 
 Push-Location -LiteralPath $mobileRoot
@@ -18,7 +18,7 @@ try {
         throw 'Run shorebird login and shorebird init --display-name Safra from mobile first.'
     }
 
-    $shorebird = Get-Command shorebird -ErrorAction Stop
+    Get-Command shorebird -ErrorAction Stop | Out-Null
     $sdk = $env:ANDROID_HOME
     if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
     if (-not $sdk) { $sdk = Join-Path $env:LOCALAPPDATA 'Android/sdk' }
@@ -47,9 +47,7 @@ try {
         $abi = $target.Abi
         $buildNumber = $target.BuildNumber
         $exportPath = Join-Path $outputPath $abi
-        & $shorebird release android --no-upload --artifact apk --flutter-version 3.50.4 `
-            --target-platform $target.Platform --build-name 0.1.0 --build-number $buildNumber `
-            --export-dir $exportPath
+        & python tool/ota/android.py release $abi --export $outputPath
         if ($LASTEXITCODE -ne 0) { throw "Shorebird build failed for $abi." }
         if (-not (Test-Path -LiteralPath (Join-Path $exportPath 'release-android.json') -PathType Leaf)) {
             throw "Shorebird did not export an Android release manifest for $abi."

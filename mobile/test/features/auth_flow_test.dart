@@ -1,3 +1,5 @@
+import '../support/auth_animation.dart';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -33,12 +35,13 @@ void main() {
         child: const SafraApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
+    await tester.ensureVisible(find.text('Create an account'));
     await tester.tap(find.text('Create an account'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Choose an account type'), findsOneWidget);
     await tester.tap(find.text('Traveler'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.byType(GoogleAuthButton), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.text('Create an account with email'), findsOneWidget);
@@ -58,14 +61,14 @@ void main() {
         child: const SafraApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     await tester.ensureVisible(find.text('Sign in'));
     await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Sign in with email'), findsOneWidget);
     await tester.tap(find.text('Sign in with email'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign in'));
     await tester.pump();
     expect(find.text('Enter a valid email address'), findsOneWidget);
@@ -81,19 +84,20 @@ void main() {
         child: const SafraApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
+    await tester.ensureVisible(find.text('Create an account'));
     await tester.tap(find.text('Create an account'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Choose an account type'), findsOneWidget);
     await tester.tap(find.text('Traveler'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Create an account with email'), findsOneWidget);
     expect(find.text('Sign in with email'), findsNothing);
 
     final switchToSignIn = find.text('Already have an account? Sign in');
     await tester.ensureVisible(switchToSignIn);
     await tester.tap(switchToSignIn);
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Sign in with email'), findsOneWidget);
     expect(find.text('Create an account with email'), findsNothing);
   });
@@ -107,16 +111,16 @@ void main() {
         child: const SafraApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     await tester.ensureVisible(find.text('Create an account'));
     await tester.tap(find.text('Create an account'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Choose an account type'), findsOneWidget);
     await tester.tap(find.text('Traveler'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Create your Safra account'), findsOneWidget);
     await tester.tap(find.text('Create an account with email'));
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     expect(find.text('Traveler details'), findsOneWidget);
     expect(find.byType(RegistrationIdScanPanel), findsNothing);
     expect(

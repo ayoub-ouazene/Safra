@@ -167,6 +167,7 @@ def agency_detail(agency_id: UUID, db: Session = Depends(get_db)) -> dict:
 
 
 class ReviewRequest(BaseModel):
+    submission_id: UUID
     decision: str
     note: str = Field(default="", max_length=2000)
 
@@ -188,6 +189,8 @@ def review_agency(agency_id: UUID, request: ReviewRequest, db: Session = Depends
     if agency.verification_status != "under_review" or latest is None or latest.status != "under_review":
         raise AppError("REVIEW_NOT_PENDING", "This agency has no pending review.", status_code=409)
     now = datetime.now(UTC)
+    if latest.id != request.submission_id:
+        raise AppError("SUBMISSION_CHANGED", "Reload and inspect the latest submission.", status_code=409)
     latest.status = "verified" if request.decision == "verify" else "rejected"
     latest.reviewed_at = now
     latest.review_note = request.note.strip() or None

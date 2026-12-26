@@ -1,5 +1,7 @@
 # Issue #57 — Shorebird integration
 
+**Build 5 is a historical release.** Its original script is available at the `android-build-5` tag. The current script prepares Build 6. The first staging attempt exposed incompatible native and font changes. [Incident findings and Build 6 procedure](android-ota-build-6-review.md)
+
 Safra Android Build 5 uses three Shorebird APKs under one Safra app ID and one GitHub release. The local build script prepares signed APKs and separate Shorebird upload exports. It uses the existing Android signing configuration, `com.safra.app`, and the production API default `https://safra-woad.vercel.app/api/v1`. Android already declares `INTERNET`. The Shorebird engine checks for updates at startup, downloads a patch in the background, and runs it on a subsequent launch. This requires the user to install Build 5 once. [Issue #57](https://github.com/ayoub-ouazene/Safra/issues/57) · [Shorebird Android release guide](https://docs.shorebird.dev/code-push/release/)
 
 ## Modified files

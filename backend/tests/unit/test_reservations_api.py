@@ -866,3 +866,73 @@ def test_revised_form_preserves_history_and_protects_documents(client, monkeypat
     assert archived["form"]["fields"][0]["label"] == "Travel document"
     assert archived["answers"] == detail["answers"]
     assert client.get(access, headers=agency).status_code == 200
+
+
+def test_dashboard_totals_include_older_trips_and_companions(client):
+    owner, traveler = agency_token(client), traveler_token(client)
+    for i in range(11):
+        trip_id, form = publish_trip_with_form(client, owner, allow_companions=True, max_participants_per_reservation=2)
+        payload = reservation_payload(form, participants=[{"full_name": "Booker"}, {"full_name": "Companion"}])
+        booking = client.post(f"/api/v1/trips/{trip_id}/reservations", headers=traveler, json=payload)
+        assert booking.status_code == 201, booking.text
+        if i == 0:
+            result = client.post(f"/api/v1/agency/reservations/{booking.json()['id']}/decision",
+                                 headers=owner, json={"decision": "confirm"})
+            assert result.status_code == 200
+    activity = client.get("/api/v1/agency/me/reservation-activity", headers=owner)
+    assert activity.status_code == 200, activity.text
+    assert activity.json()["pending"] == 10
+    assert activity.json()["confirmed_seats"] == 2
+    assert len(activity.json()["recent"]) == 5
+    assert all("booker_user_id" not in item for item in activity.json()["recent"])
+
+
+def test_finished_published_trip_rejects_reservation_writes_at_boundary(client, monkeypatch):
+    owner, traveler = agency_token(client), traveler_token(client)
+    trip_id, form = publish_trip_with_form(client, owner)
+    payload = reservation_payload(form)
+    booking = client.post(f"/api/v1/trips/{trip_id}/reservations", headers=traveler, json=payload)
+    rid = booking.json()["id"]
+    with app.state.test_session_factory() as db:
+        end = db.get(Trip, UUID(trip_id)).ends_at.replace(tzinfo=timezone.utc)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant
+
+    monkeypatch.setattr("app.modules.reservations.service.datetime", Clock)
+    instant = end - timedelta(microseconds=1)
+    assert client.patch(f"/api/v1/reservations/{rid}", headers=traveler, json=payload).status_code == 200
+    for instant in [end, end + timedelta(seconds=1)]:
+        assert client.patch(f"/api/v1/reservations/{rid}", headers=traveler, json=payload).status_code == 409
+        assert client.post(f"/api/v1/reservations/{rid}/withdraw", headers=traveler, json={}).status_code == 409
+        for decision in ["confirm", "waitlist", "reject", "approve_cancellation"]:
+            result = client.post(f"/api/v1/agency/reservations/{rid}/decision", headers=owner, json={"decision": decision})
+            assert result.status_code == 409, result.text
+    assert client.get(f"/api/v1/reservations/{rid}", headers=traveler).json()["status"] == "pending_review"
+
+def test_paid_checkout_reloads_stale_checkout_and_agency(client):
+    from app.modules.billing import service as billing
+
+    agency_token(client)
+    factory = app.state.test_session_factory
+    with factory() as writer, factory() as reader:
+        agency = writer.scalars(select(AgencyProfile)).one()
+        attempts = [AgencyPlanCheckout(id=uuid4(), agency_id=agency.id, amount_dzd=1000, period="monthly",
+                                       chargily_checkout_id=str(uuid4()), status="pending") for _ in range(2)]
+        writer.add_all(attempts)
+        writer.commit()
+        stale_agency = reader.get(AgencyProfile, agency.id)
+        stale_attempts = [reader.get(AgencyPlanCheckout, item.id) for item in attempts]
+        payments = [{"id": item.chargily_checkout_id, "livemode": False, "amount": 1000, "currency": "dzd",
+                     "status": "paid", "metadata": {"attempt_id": str(item.id)}} for item in attempts]
+        assert billing._apply_checkout(writer, attempts[0], payments[0])
+        writer.commit()
+        first_expiry = agency.plan_expires_at
+        assert stale_attempts[0].status == "pending" and stale_agency.plan_tier == "simple"
+        assert billing._apply_checkout(reader, stale_attempts[0], payments[0])
+        assert billing._apply_checkout(reader, stale_attempts[1], payments[1])
+        reader.commit()
+        writer.refresh(agency)
+        assert billing._utc(agency.plan_expires_at) == billing._add_period(billing._utc(first_expiry), "monthly")

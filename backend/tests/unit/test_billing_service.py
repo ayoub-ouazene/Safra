@@ -67,7 +67,8 @@ def test_paid_checkout_grants_one_month_once_and_rejects_wrong_amount():
             self.commits = 0
 
         def scalar(self, query):
-            return agency
+            assert query.get_execution_options()["populate_existing"]
+            return attempt if query.column_descriptions[0]["entity"] is AgencyPlanCheckout else agency
 
         def commit(self):
             self.commits += 1
@@ -86,7 +87,7 @@ def test_paid_checkout_grants_one_month_once_and_rejects_wrong_amount():
     expiry = agency.plan_expires_at
     assert service._apply_checkout(db, attempt, checkout) is True
     assert agency.plan_expires_at == expiry
-    assert db.commits == 1
+    assert attempt.status == "paid"
 
 
 def test_new_tap_creates_fresh_checkout_instead_of_reusing_pending(monkeypatch):
@@ -116,7 +117,7 @@ def test_expired_provider_checkout_closes_local_pending_attempt():
         id=uuid4(), agency_id=uuid4(), chargily_checkout_id="checkout_expired",
         amount_dzd=2500, period="monthly", status="pending",
     )
-    db = SimpleNamespace(commit=lambda: None)
+    db = SimpleNamespace(commit=lambda: None, scalar=lambda _: attempt)
     checkout = {
         "id": "checkout_expired", "status": "expired", "livemode": False,
         "amount": 2500, "currency": "dzd", "metadata": {"attempt_id": str(attempt.id)},

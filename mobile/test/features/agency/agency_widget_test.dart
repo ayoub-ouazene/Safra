@@ -19,47 +19,54 @@ import 'package:mobile/features/agency/presentation/agency_widgets.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('compact trip card keeps full price on one line and opens details', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(320, 700));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final trip = AgencyTrip.fromJson({
-      'id': 'trip-1',
-      'title': 'Desert journey',
-      'description': 'A desert trip',
-      'category_code': 'sahara',
-      'departure_wilaya_code': '16',
-      'departure_city': 'Algiers',
-      'departure_location': 'Station',
-      'destination_wilaya_code': '01',
-      'destination_city': 'Adrar',
-      'destination_location': 'Center',
-      'starts_at': '2027-01-01T08:00:00Z',
-      'ends_at': '2027-01-03T18:00:00Z',
-      'duration_days': 3,
-      'capacity': 5,
-      'allow_companions': false,
-      'max_participants_per_reservation': 1,
-      'included_services': <String>[],
-      'excluded_services': <String>[],
-      'status': 'published',
-      'price_per_person_dzd': '60.00',
-    });
-    var opened = false;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: AgencyTripCard(trip: trip, onTap: () => opened = true),
-      )),
-    ));
-    await tester.pumpAndSettle();
-    final price = find.text('60.00 DZD / traveler');
-    expect(price, findsOneWidget);
-    expect(tester.widget<Text>(price).maxLines, 1);
-    expect(find.text('Trip Details'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Trip Details'));
-    expect(opened, isTrue);
-  });
+  testWidgets(
+    'compact trip card keeps full price on one line and opens details',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final trip = AgencyTrip.fromJson({
+        'id': 'trip-1',
+        'title': 'Desert journey',
+        'description': 'A desert trip',
+        'category_code': 'sahara',
+        'departure_wilaya_code': '16',
+        'departure_city': 'Algiers',
+        'departure_location': 'Station',
+        'destination_wilaya_code': '01',
+        'destination_city': 'Adrar',
+        'destination_location': 'Center',
+        'starts_at': '2027-01-01T08:00:00Z',
+        'ends_at': '2027-01-03T18:00:00Z',
+        'duration_days': 3,
+        'capacity': 5,
+        'allow_companions': false,
+        'max_participants_per_reservation': 1,
+        'included_services': <String>[],
+        'excluded_services': <String>[],
+        'status': 'published',
+        'price_per_person_dzd': '60.00',
+      });
+      var opened = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: AgencyTripCard(trip: trip, onTap: () => opened = true),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final price = find.text('60.00 DZD / traveler');
+      expect(price, findsOneWidget);
+      expect(tester.widget<Text>(price).maxLines, 1);
+      expect(find.text('Trip Details'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Trip Details'));
+      expect(opened, isTrue);
+    },
+  );
 
   testWidgets('agency dashboard keeps its profile visible during refresh', (
     tester,
@@ -72,31 +79,43 @@ void main() {
     );
     final pending = Completer<AgencyProfile>();
     var calls = 0;
-    final container = ProviderContainer(overrides: [
-      agencyProfileProvider.overrideWith((ref) {
-        calls++;
-        return calls == 1 ? Future.value(profile) : pending.future;
-      }),
-      agencyTripsProvider.overrideWith((ref) async => const []),
-      agencyRecentReservationsProvider.overrideWith((ref) async => const []),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        agencyProfileProvider.overrideWith((ref) {
+          calls++;
+          return calls == 1 ? Future.value(profile) : pending.future;
+        }),
+        agencyTripsProvider.overrideWith((ref) async => const []),
+        agencyRecentReservationsProvider.overrideWith(
+          (ref) async => (
+            pending: 0,
+            confirmedSeats: 0,
+            recent: const <AgencyReservation>[],
+          ),
+        ),
+      ],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: AgencyDashboardPage()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: AgencyDashboardPage()),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
     container.invalidate(agencyProfileProvider);
     await tester.pump();
     expect(find.text('Good morning, Nomad Algeria'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    pending.complete(AgencyProfile(
-      id: 'agency-1',
-      name: 'Nomad Updated',
-      phone: '+213550000000',
-      verificationStatus: 'unverified',
-    ));
+    pending.complete(
+      AgencyProfile(
+        id: 'agency-1',
+        name: 'Nomad Updated',
+        phone: '+213550000000',
+        verificationStatus: 'unverified',
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Good morning, Nomad Updated'), findsOneWidget);
   });
@@ -131,7 +150,11 @@ void main() {
           agencyProfileProvider.overrideWith((ref) async => profile),
           agencyTripsProvider.overrideWith((ref) async => const []),
           agencyRecentReservationsProvider.overrideWith(
-            (ref) async => const [],
+            (ref) async => (
+              pending: 0,
+              confirmedSeats: 0,
+              recent: const <AgencyReservation>[],
+            ),
           ),
         ],
         child: const MaterialApp(home: AgencyDashboardPage()),
@@ -200,7 +223,8 @@ void main() {
             agencyProfileProvider.overrideWith((ref) async => profile),
             agencyTripsProvider.overrideWith((ref) async => [trip]),
             agencyRecentReservationsProvider.overrideWith(
-              (ref) async => [reservation()],
+              (ref) async =>
+                  (pending: 1, confirmedSeats: 0, recent: [reservation()]),
             ),
           ],
           child: const MaterialApp(home: AgencyDashboardPage()),
@@ -348,64 +372,69 @@ void main() {
     },
   );
 
-  testWidgets('French form editor localizes actions and keeps saved question text', (
-    tester,
-  ) async {
-    final form = AgencyForm.fromJson({
-      'id': 'v1',
-      'trip_id': 't',
-      'version_number': 1,
-      'title': 'Documents',
-      'version_status': 'published',
-      'is_current': true,
-      'fields': [
-        {
-          'id': 'f1',
-          'field_key': 'proof',
-          'label': 'Evidence',
-          'field_type': 'text',
-          'answer_scope': 'booking',
-          'is_required': true,
-          'sort_order': 0,
-          'is_active': true,
-        },
-      ],
-    });
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [agencyFormProvider('t').overrideWith((ref) async => form)],
-        child: const MaterialApp(
-          locale: Locale('fr'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+  testWidgets(
+    'French form editor localizes actions and keeps saved question text',
+    (tester) async {
+      final form = AgencyForm.fromJson({
+        'id': 'v1',
+        'trip_id': 't',
+        'version_number': 1,
+        'title': 'Documents',
+        'version_status': 'published',
+        'is_current': true,
+        'fields': [
+          {
+            'id': 'f1',
+            'field_key': 'proof',
+            'label': 'Evidence',
+            'field_type': 'text',
+            'answer_scope': 'booking',
+            'is_required': true,
+            'sort_order': 0,
+            'is_active': true,
+          },
+        ],
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            agencyFormProvider('t').overrideWith((ref) async => form),
           ],
-          home: AgencyFormBuilderPage(tripId: 't'),
+          child: const MaterialApp(
+            locale: Locale('fr'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: AgencyFormBuilderPage(tripId: 't'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Questions d\'inscription'), findsOneWidget);
-    expect(
-      find.text('Publiez les modifications pour mettre à jour les questions des nouvelles réservations.'),
-      findsOneWidget,
-    );
-    await tester.scrollUntilVisible(
-      find.text('Evidence'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Evidence'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Enregistrer le brouillon'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Enregistrer le brouillon'), findsOneWidget);
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Questions d\'inscription'), findsOneWidget);
+      expect(
+        find.text(
+          'Publiez les modifications pour mettre à jour les questions des nouvelles réservations.',
+        ),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Evidence'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Evidence'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Enregistrer le brouillon'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Enregistrer le brouillon'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'agency sees the historical label and submitted file on a reservation',
@@ -417,6 +446,14 @@ void main() {
         'seat_count': 1,
         'submitted_at': '2026-12-01T12:00:00Z',
         'trip': {'id': 't', 'title': 'Expedition'},
+        'participants': [
+          {
+            'id': 'p',
+            'participant_order': 1,
+            'full_name': 'Sample Traveler',
+            'is_primary': true,
+          },
+        ],
         'form': {
           'fields': [
             {'id': 'q', 'label': 'Original document question'},

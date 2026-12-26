@@ -289,7 +289,7 @@ GoRouter buildAppRouter(
           child: AuthMethodPage(
             isRegistration: state.uri.queryParameters['mode'] == 'register',
             registrationRole: state.uri.queryParameters['role'],
-            returnPath: state.uri.queryParameters['from'],
+            returnPath: _safeReturnPath(state.uri.queryParameters['from']),
           ),
         ),
       ),
@@ -329,7 +329,10 @@ GoRouter buildAppRouter(
         path: '/register',
         pageBuilder: (context, state) => _pageTransition(
           key: state.pageKey,
-          child: AccountTypePage(google: state.extra as GoogleSelection?),
+          child: AccountTypePage(
+            google: state.extra as GoogleSelection?,
+            returnPath: _safeReturnPath(state.uri.queryParameters['from']),
+          ),
         ),
       ),
       GoRoute(

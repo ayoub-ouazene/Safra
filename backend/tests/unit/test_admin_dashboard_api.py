@@ -44,15 +44,19 @@ def test_dashboard_auth_statistics_and_review(client, monkeypatch):
     detail = client.get(f'/api/v1/admin/agencies/{agency_id}', headers=headers)
     assert detail.status_code == 200, detail.text
     assert detail.json()['submissions'][0]['status'] == 'under_review'
+    submission_id = detail.json()['submissions'][0]['id']
+    stale = client.post(f'/api/v1/admin/agencies/{agency_id}/review', headers=headers,
+                        json={'submission_id': str(uuid4()), 'decision': 'verify'})
+    assert stale.status_code == 409
     rejected = client.post(f'/api/v1/admin/agencies/{agency_id}/review', headers=headers,
-                           json={'decision': 'reject', 'note': ''})
+                           json={'submission_id': submission_id, 'decision': 'reject', 'note': ''})
     assert rejected.status_code == 422
     approved = client.post(f'/api/v1/admin/agencies/{agency_id}/review', headers=headers,
-                           json={'decision': 'verify', 'note': 'Documents checked'})
+                           json={'submission_id': submission_id, 'decision': 'verify', 'note': 'Documents checked'})
     assert approved.status_code == 200, approved.text
     assert approved.json()['status'] == 'verified'
     assert client.post(f'/api/v1/admin/agencies/{agency_id}/review', headers=headers,
-                       json={'decision': 'verify'}).status_code == 409
+                       json={'submission_id': submission_id, 'decision': 'verify'}).status_code == 409
 
 
 def test_dashboard_moderation_keeps_records_and_revokes_access(client, monkeypatch):

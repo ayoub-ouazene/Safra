@@ -75,7 +75,7 @@ def _api(method: str, path: str, *, payload: dict | None = None) -> dict:
 
 def _agency(db: Session, owner_user_id: UUID, *, lock: bool = False) -> AgencyProfile:
     query = select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id)
-    agency = db.scalar(query.with_for_update() if lock else query)
+    agency = db.scalar(query.with_for_update().execution_options(populate_existing=True) if lock else query)
     if agency is None:
         raise AppError("PROFILE_NOT_FOUND", "Agency profile was not found.", status_code=404)
     return agency
@@ -107,7 +107,11 @@ def expire_agency_plans(db: Session) -> int:
 
 
 def ensure_current_plan(db: Session, agency: AgencyProfile) -> AgencyProfile:
-    if _expire(db, agency, _now()):
+    now = _now()
+    if agency.plan_tier != "pro" or agency.plan_expires_at is None or _utc(agency.plan_expires_at) > now:
+        return agency
+    db.refresh(agency, with_for_update=True)
+    if _expire(db, agency, now):
         db.commit()
     return agency
 
@@ -172,7 +176,10 @@ def create_checkout(db: Session, owner_user_id: UUID, period: str, locale: str) 
 
 
 def _apply_checkout(db: Session, attempt: AgencyPlanCheckout, checkout: dict) -> bool:
-    if checkout.get("id") != attempt.chargily_checkout_id:
+    attempt = db.scalar(select(AgencyPlanCheckout).where(
+        AgencyPlanCheckout.id == attempt.id,
+    ).with_for_update().execution_options(populate_existing=True))
+    if attempt is None or checkout.get("id") != attempt.chargily_checkout_id:
         return False
     metadata = checkout.get("metadata")
     if not isinstance(metadata, dict) or metadata.get("attempt_id") != str(attempt.id):
@@ -183,7 +190,7 @@ def _apply_checkout(db: Session, attempt: AgencyPlanCheckout, checkout: dict) ->
     if state == "paid":
         if attempt.status == "paid":
             return True
-        agency = db.scalar(select(AgencyProfile).where(AgencyProfile.id == attempt.agency_id).with_for_update())
+        agency = db.scalar(select(AgencyProfile).where(AgencyProfile.id == attempt.agency_id).with_for_update().execution_options(populate_existing=True))
         if agency is None:
             return False
         now = _now()
@@ -193,11 +200,9 @@ def _apply_checkout(db: Session, attempt: AgencyPlanCheckout, checkout: dict) ->
         agency.updated_at = now
         attempt.status = "paid"
         attempt.paid_at = now
-        db.commit()
         return True
     if state in {"failed", "canceled", "cancelled", "expired"} and attempt.status == "pending":
         attempt.status = "failed"
-        db.commit()
     return False
 
 
@@ -210,6 +215,7 @@ def reconcile(db: Session, owner_user_id: UUID) -> dict:
     for attempt in pending:
         checkout = _api("GET", f"/checkouts/{attempt.chargily_checkout_id}")
         _apply_checkout(db, attempt, checkout)
+        db.commit()
     return status(db, owner_user_id)
 
 
@@ -231,10 +237,11 @@ def receive_webhook(db: Session, raw: bytes, signature: str | None) -> None:
         return
     attempt = db.scalar(select(AgencyPlanCheckout).where(
         AgencyPlanCheckout.chargily_checkout_id == checkout["id"],
-    ).with_for_update())
+    ))
     if attempt is None:
         return
     # Webhook payloads may omit currency and checkout-level livemode. Retrieve
     # the complete provider record before granting a paid entitlement.
     verified_checkout = _api("GET", f"/checkouts/{attempt.chargily_checkout_id}")
     _apply_checkout(db, attempt, verified_checkout)
+    db.commit()

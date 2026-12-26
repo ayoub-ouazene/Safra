@@ -78,6 +78,24 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('editing capacity preserves the paying traveler count', (
+    tester,
+  ) async {
+    await mount(tester, (_) async => result());
+    final capacity = find.byKey(const Key('pricing-capacity'));
+    final travelers = find.byKey(const Key('pricing-travelers'));
+    await reveal(tester, travelers);
+    await tester.enterText(travelers, '30');
+    await reveal(tester, capacity);
+    for (final value in ['5', '50', '20']) {
+      await tester.enterText(capacity, value);
+      await tester.pump();
+      expect(tester.widget<TextFormField>(travelers).controller!.text, '30');
+    }
+    expect(find.textContaining('≤'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   test('money and count inputs respect locale and reject malformed values', () {
     expect(pricingAmount('2,500.75', 'en'), '2500.75');
     expect(pricingAmount('2 500,75', 'fr'), '2500.75');
@@ -116,7 +134,7 @@ void main() {
     });
   }
 
-  testWidgets('capacity clamps attendance and changes are debounced', (
+  testWidgets('valid capacity changes are debounced and keep attendance', (
     tester,
   ) async {
     final requests = <Map<String, dynamic>>[];
@@ -127,14 +145,14 @@ void main() {
     expect(requests.length, 1);
     final field = find.byKey(const Key('pricing-capacity'));
     await reveal(tester, field);
-    await tester.enterText(field, '25');
+    await tester.enterText(field, '45');
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.enterText(field, '20');
+    await tester.enterText(field, '50');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(requests.length, 2);
-    expect(requests.last['travelers'], 20);
-    expect(requests.last['capacity'], 20);
+    expect(requests.last['travelers'], 30);
+    expect(requests.last['capacity'], 50);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -169,6 +187,10 @@ void main() {
         return result();
       });
       final field = find.byKey(const Key('pricing-capacity'));
+      await reveal(tester, field);
+      final travelers = find.byKey(const Key('pricing-travelers'));
+      await reveal(tester, travelers);
+      await tester.enterText(travelers, '1');
       await reveal(tester, field);
       await tester.enterText(field, '1');
       await tester.pump(const Duration(milliseconds: 500));

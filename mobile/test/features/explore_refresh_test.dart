@@ -38,59 +38,13 @@ void main() {
             Response(
               requestOptions: request,
               statusCode: 200,
-              data: {
-                'items': [
-                  {
-                    'trip': {
-                      'id': 'trip',
-                      'title': 'Sahara escape',
-                      'description': 'A short trip',
-                      'category_code': 'sahara',
-                      'departure_wilaya_code': '16',
-                      'departure_city': 'Algiers',
-                      'departure_location': 'Station',
-                      'destination_wilaya_code': '01',
-                      'destination_city': 'Adrar',
-                      'destination_location': 'Centre',
-                      'starts_at': '2030-01-01T08:00:00Z',
-                      'ends_at': '2030-01-02T08:00:00Z',
-                      'duration_days': 2,
-                      'price_per_person_dzd': '12000',
-                      'capacity': 10,
-                      'allow_companions': false,
-                      'max_participants_per_reservation': 1,
-                      'status': 'published',
-                    },
-                    'confirmed_seats': 3,
-                    'available_seats': 7,
-                    'agency_name': 'Atlas Travel',
-                    'agency_verification_status': 'unverified',
-                  },
-                ],
-                'total': 1,
-                'limit': 20,
-                'offset': 0,
-                'has_more': false,
-              },
+              data: _page(0),
             ),
           );
         },
       ),
     );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...offlineTestOverrides(),
-          tripsRepositoryProvider.overrideWithValue(TripsRepository(dio)),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ExplorePage()),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _openExplore(tester, dio);
     expect(find.text('Sahara escape'), findsOneWidget);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ExplorePage)),
@@ -116,4 +70,82 @@ void main() {
     expect(calls, 3);
     expect(find.text('Sahara escape'), findsOneWidget);
   });
+  testWidgets('page two retries at its original offset', (tester) async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://safra.example/api/v1'));
+    addTearDown(dio.close);
+    final offsets = <int>[];
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
+      final offset = request.queryParameters['offset'] as int;
+      offsets.add(offset);
+      if (offsets.length == 2) {
+        handler.reject(DioException(requestOptions: request));
+      } else {
+        handler.resolve(Response(requestOptions: request, statusCode: 200,
+            data: _page(offset, hasMore: offset == 0)));
+      }
+    }));
+    await _openExplore(tester, dio);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1000));
+    await tester.pumpAndSettle();
+    final retry = find.widgetWithText(OutlinedButton, 'Retry');
+    await Scrollable.ensureVisible(tester.element(retry), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(offsets, [0, 1, 1]);
+    expect(find.text('Sahara escape'), findsOneWidget);
+    expect(find.text('Coastal walk'), findsOneWidget);
+  });
 }
+
+Future<void> _openExplore(WidgetTester tester, Dio dio) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(),
+          tripsRepositoryProvider.overrideWithValue(TripsRepository(dio)),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ExplorePage()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+}
+
+Map<String, dynamic> _page(int offset, {bool hasMore = false}) => {
+                'items': [
+                  {
+                    'trip': {
+                      'id': 'trip-$offset',
+                      'title': offset == 0 ? 'Sahara escape' : 'Coastal walk',
+                      'description': 'A short trip',
+                      'category_code': 'sahara',
+                      'departure_wilaya_code': '16',
+                      'departure_city': 'Algiers',
+                      'departure_location': 'Station',
+                      'destination_wilaya_code': '01',
+                      'destination_city': 'Adrar',
+                      'destination_location': 'Centre',
+                      'starts_at': '2030-01-01T08:00:00Z',
+                      'ends_at': '2030-01-02T08:00:00Z',
+                      'duration_days': 2,
+                      'price_per_person_dzd': '12000',
+                      'capacity': 10,
+                      'allow_companions': false,
+                      'max_participants_per_reservation': 1,
+                      'status': 'published',
+                    },
+                    'confirmed_seats': 3,
+                    'available_seats': 7,
+                    'agency_name': 'Atlas Travel',
+                    'agency_verification_status': 'unverified',
+                  },
+                ],
+                'total': hasMore || offset > 0 ? 2 : 1,
+                'limit': 20,
+                'offset': offset,
+                'has_more': hasMore,
+              };

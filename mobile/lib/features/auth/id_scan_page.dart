@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
@@ -15,7 +16,10 @@ class IdScanPage extends StatefulWidget {
   State<IdScanPage> createState() => _IdScanPageState();
 }
 
-class _IdScanPageState extends State<IdScanPage> {
+class _IdScanPageState extends State<IdScanPage> with WidgetsBindingObserver {
+  Future<void> _cameraWork = Future.value();
+  Future<void>? _captureWork;
+  int _generation = 0;
   final _reader = IdScanService();
   CameraController? _camera;
   String? _frontPath;
@@ -30,10 +34,32 @@ class _IdScanPageState extends State<IdScanPage> {
   @override
   void initState() {
     super.initState();
-    _initialize();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleCamera(true);
   }
 
-  Future<void> _initialize() async {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _scheduleCamera(state == AppLifecycleState.resumed);
+  }
+
+  void _scheduleCamera(bool active) {
+    final generation = ++_generation;
+    final previous = _camera;
+    _camera = null;
+    _lightOn = false;
+    _initializing = active;
+    if (mounted) setState(() {});
+    _cameraWork = _cameraWork.then((_) async {
+      await previous?.dispose();
+      if (active && mounted && generation == _generation) {
+        await _initialize(generation);
+      }
+    });
+  }
+
+  Future<void> _initialize(int generation) async {
+    CameraController? pending;
     try {
       final cameras = await availableCameras();
       final description = cameras
@@ -48,21 +74,31 @@ class _IdScanPageState extends State<IdScanPage> {
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
+      pending = controller;
       await controller.initialize();
-      if (!mounted) {
-        await controller.dispose();
+      if (!mounted || generation != _generation) {
         return;
       }
       setState(() {
         _camera = controller;
+        pending = null;
         _initializing = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _initializing = false);
+      if (mounted && generation == _generation)
+        setState(() => _initializing = false);
+    } finally {
+      await pending?.dispose();
     }
   }
 
-  Future<void> _capture() async {
+  Future<void> _capture() {
+    return _captureWork ??= _captureOnce().whenComplete(() {
+      _captureWork = null;
+    });
+  }
+
+  Future<void> _captureOnce() async {
     final camera = _camera;
     if (_busy ||
         _changingLight ||
@@ -77,7 +113,7 @@ class _IdScanPageState extends State<IdScanPage> {
     String? backPath;
     try {
       final photo = await camera.takePicture();
-      if (!mounted) {
+      if (!mounted || camera != _camera) {
         await _delete(photo.path);
         return;
       }
@@ -149,10 +185,23 @@ class _IdScanPageState extends State<IdScanPage> {
 
   @override
   void dispose() {
-    _camera?.dispose();
-    _reader.dispose();
-    _delete(_frontPath);
+    WidgetsBinding.instance.removeObserver(this);
+    ++_generation;
+    final camera = _camera;
+    _camera = null;
+    unawaited(_cameraWork.then((_) => camera?.dispose()));
+    unawaited(_releaseReader());
+
     super.dispose();
+  }
+
+  Future<void> _releaseReader() async {
+    await _captureWork;
+    try {
+      await _reader.dispose();
+    } finally {
+      await _delete(_frontPath);
+    }
   }
 
   String _failureText(BuildContext context) => switch (_failure) {

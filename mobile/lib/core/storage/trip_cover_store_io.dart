@@ -13,14 +13,11 @@ TripCoverStore createTripCoverStore() => TripCoverDiskStore(() async {
 class TripCoverDiskStore implements TripCoverStore {
   TripCoverDiskStore(
     this._directory, {
-    int maxBytes = 48 * 1024 * 1024,
-    int maxEntries = 200,
-    Duration maxIdle = const Duration(days: 30),
+    this._maxBytes = 48 * 1024 * 1024,
+    this._maxEntries = 200,
+    this._maxIdle = const Duration(days: 30),
     DateTime Function()? now,
-  }) : _maxBytes = maxBytes,
-       _maxEntries = maxEntries,
-       _maxIdle = maxIdle,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   final Future<Directory> Function() _directory;
   final int _maxBytes;

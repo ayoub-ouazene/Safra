@@ -141,6 +141,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
       if (!opened) {
         _error = failure.issue;
         _fieldErrors.addAll(failure.fieldErrors);
+        if (_fieldErrors.isNotEmpty) _step = 0;
       }
     });
     if (opened) {
@@ -188,6 +189,7 @@ class _RegisterAgencyPageState extends ConsumerState<RegisterAgencyPage> {
         setState(() {
           _googleError = error;
           _fieldErrors.addAll(registrationFieldErrors(error));
+          if (_fieldErrors.isNotEmpty) _step = 0;
         });
       }
     } catch (_) {
