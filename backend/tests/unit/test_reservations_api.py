@@ -17,6 +17,7 @@ from app.core.dependencies import get_db
 from app.db.models import AgencyPlanCheckout, AgencyProfile, Base, Notification, TravelerProfile, User, UserSession
 from app.db.models_files import FileAsset
 from app.db.models_reservations import (
+    TripLocationShare,
     Reservation,
     ReservationAnswer,
     ReservationAnswerFile,
@@ -74,7 +75,7 @@ def client(monkeypatch):
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, AgencyPlanCheckout.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripMemories.__table__, TripFormVersion.__table__, TripFormField.__table__,
         Reservation.__table__, AgencyReview.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
-        ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, OfflineCheckinReceipt.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
+        ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, TripLocationShare.__table__, CheckinEvent.__table__, OfflineCheckinReceipt.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
     for table in tables:
         if "id" in table.c:
@@ -210,6 +211,121 @@ def reservation_payload(form, *, participants=None, key=None):
         "booking_answers": [],
         "idempotency_key": key,
     }
+
+
+def test_trip_locations_require_pro_consent_active_trip_and_checkin(client):
+    owner, traveler = agency_token(client), traveler_token(client)
+    trip_id, _ = publish_trip_with_form(client, owner, allow_companions=True, max_participants_per_reservation=2)
+    base = f"/api/v1/agency/trips/{trip_id}"
+    form_path = base + "/registration-form"
+    loc = {"field_key": "safra_location_opt_in", "field_type": "single_choice", "answer_scope": "booking",
+           "label": "Share", "options_json": ["yes"], "sort_order": 1}
+    draft = {"title": "Details", "fields": [{"field_key": "name", "field_type": "text", "label": "Name"}, loc]}
+    assert client.put(form_path + "/draft", headers=owner, json=draft).status_code == 403
+    assert client.get(base + "/locations", headers=owner).status_code == 403
+    now = datetime.now(timezone.utc)
+    with app.state.test_session_factory() as db:
+        agency = db.scalar(select(AgencyProfile))
+        agency.plan_tier, agency.plan_expires_at = "pro", now + timedelta(days=10)
+        db.commit()
+    loc["is_required"] = True
+    assert client.put(form_path + "/draft", headers=owner, json=draft).status_code == 422
+    loc["is_required"] = False
+    assert client.put(form_path + "/draft", headers=owner, json=draft).status_code == 200
+    form = client.post(form_path + "/publish", headers=owner).json()
+    registrations = []
+    for consent, account in [(True, traveler), (False, traveler_token(client))]:
+        data = reservation_payload(form, participants=[{"full_name": "Primary"}, {"full_name": "Guest"}])
+        if consent:
+            data["booking_answers"] = [{"field_id": form["fields"][1]["id"], "value": "yes"}]
+        booked = client.post(f"/api/v1/trips/{trip_id}/reservations", headers=account, json=data)
+        assert booked.status_code == 201, booked.text
+        rid = booked.json()["id"]
+        assert client.post(f"/api/v1/agency/reservations/{rid}/decision", headers=owner,
+                           json={"decision": "confirm"}).status_code == 200
+        registrations.append(f"/api/v1/reservations/{rid}")
+    start = registrations[0] + "/location"
+    assert client.post(start, headers=traveler).status_code == 403
+    client.post(base + "/check-in/start", headers=owner)
+    with app.state.test_session_factory() as db:
+        db.get(Trip, UUID(trip_id)).starts_at = now - timedelta(minutes=2)
+        db.commit()
+    assert client.post(start, headers=traveler).status_code == 403
+    for path, headers in zip(registrations, [traveler, account]):
+        for ticket in client.get(path + "/passes", headers=headers).json()["participants"]:
+            assert client.post(base + "/check-in/scan", headers=owner, json={"code": ticket["code"]}).status_code == 200
+    assert client.post(registrations[1] + "/location", headers=account).status_code == 403
+    assert client.post(start, headers=account).status_code == 403
+    passes = client.get(registrations[0] + "/passes", headers=traveler).json()
+    assert passes["can_share_location"]
+    channel = "/api/v1/trip-location"
+    def grant():
+        response = client.post(start, headers=traveler)
+        assert response.status_code == 200, response.text
+        return {"X-Location-Key": response.json()["key"]}
+    key = grant()
+    fix = {"latitude": 35, "longitude": 3, "accuracy": 12, "age_seconds": 2}
+    def upload():
+        return client.put(channel, headers=key, json=fix).status_code
+    assert upload() == 204
+    def pins():
+        response = client.get(base + "/locations", headers=owner)
+        assert "no-store" in response.headers["cache-control"]
+        assert len(response.json()["items"]) == 4
+        return [item["fix"] for item in response.json()["items"] if item["fix"]]
+    assert len(pins()) == 1 and pins()[0]["latitude"] == 35
+    assert client.get(base + "/locations", headers=traveler).status_code == 403
+    other = agency_token(client)
+    with app.state.test_session_factory() as db:
+        other_profile = db.scalar(select(AgencyProfile).where(AgencyProfile.id != db.get(Trip, UUID(trip_id)).agency_id))
+        other_profile.plan_tier = "pro"
+        other_profile.plan_expires_at = now + timedelta(days=10)
+        db.commit()
+    assert client.get(base + "/locations", headers=other).status_code == 403
+    assert client.put(channel, headers=key, json={**fix, "latitude": 95}).status_code == 422
+    assert client.put(channel, headers=key, json={**fix, "age_seconds": 90}).status_code == 422
+    fix["age_seconds"] = 89
+    assert upload() == 204
+    with app.state.test_session_factory() as db:
+        db.scalar(select(TripLocationShare)).updated_at = now - timedelta(minutes=2)
+        db.commit()
+    assert not pins()
+    assert client.delete(channel, headers=key).status_code == 204
+    assert upload() == 403
+    first_key = key
+    key = grant()
+    # The old service may finish its DELETE after the new service starts.
+    assert client.delete(channel, headers=first_key).status_code == 204
+    waiting = client.get(base + "/locations", headers=owner).json()["items"]
+    assert sum(p["awaiting_fix"] for p in waiting) == 1
+    assert not pins()
+    fix["age_seconds"] = 0
+    assert upload() == 204
+    assert len(pins()) == 1
+    assert not any(p["awaiting_fix"] for p in client.get(base + "/locations", headers=owner).json()["items"])
+    pid = passes["participants"][0]["participant_id"]
+    assert client.post(base + f"/check-in/participants/{pid}/undo", headers=owner, json={}).status_code == 200
+    assert upload() == 403
+    assert client.post(base + "/check-in/scan", headers=owner, json={"code": passes["participants"][0]["code"]}).status_code == 200
+    assert upload() == 403
+    key = grant()
+    with app.state.test_session_factory() as db:
+        db.get(AgencyProfile, db.get(Trip, UUID(trip_id)).agency_id).plan_expires_at = now - timedelta(seconds=1)
+        db.commit()
+    assert upload() == 403
+    assert client.get(base + "/locations", headers=owner).status_code == 403
+    with app.state.test_session_factory() as db:
+        trip = db.get(Trip, UUID(trip_id))
+        db.get(AgencyProfile, trip.agency_id).plan_expires_at = now + timedelta(days=10)
+        db.commit()
+    key = grant()
+    with app.state.test_session_factory() as db:
+        trip = db.get(Trip, UUID(trip_id))
+        trip.ends_at = now - timedelta(seconds=1)
+        db.commit()
+    assert upload() == 403
+    assert client.post(start, headers=traveler).status_code == 403
+    assert client.get(base + "/locations", headers=owner).status_code == 403
 
 
 def test_agency_checkin_scan_duplicate_undo_and_manual(client):

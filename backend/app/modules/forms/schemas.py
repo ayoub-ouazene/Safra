@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+LOCATION_KEY = "safra_location_opt_in"
 FIELD_TYPES = {"text", "textarea", "number", "phone", "email", "date", "single_choice", "multiple_choice", "file"}
 ANSWER_SCOPES = {"booking", "participant"}
 SUPPORTED_UPLOAD_MIME_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
@@ -27,6 +28,12 @@ class FormFieldInput(BaseModel):
 
     @model_validator(mode="after")
     def validate_field(self):
+        if self.field_key == LOCATION_KEY:
+            if (self.field_type != "single_choice" or self.answer_scope != "booking"
+                    or self.is_required or self.options_json != ["yes"] or self.validation_json):
+                raise ValueError("Location sharing must be an optional booking opt-in")
+            self.label = "Allow location sharing during the trip"
+            self.help_text = self.placeholder = None
         if self.field_type not in FIELD_TYPES:
             raise ValueError("Unsupported registration field type")
         if self.answer_scope not in ANSWER_SCOPES:

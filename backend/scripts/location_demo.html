@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin">
+<title>Safra · Location test</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f1f6f4;color:#1b3531;margin:0;font:16px/1.45 system-ui,sans-serif}
+main{max-width:780px;margin:7vh auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;color:#187766;font-weight:600}
+strong{font-size:1.55rem;letter-spacing:-.04em}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.04em;margin:26px 0 10px}
+p{color:#516761}
+input,button{padding:12px 18px;border-radius:12px;font:inherit;min-width:0}
+input{border:1px solid #b6c9c3;flex:1}
+button{background:#147865;color:white;border:0;cursor:pointer;font-weight:600}
+form{display:flex;gap:8px;flex-wrap:wrap;max-width:490px}
+[hidden]{display:none!important}
+#map{height:360px;position:relative;overflow:hidden;border-radius:20px;background:#d4e9e2}
+img{position:absolute}
+#map:after{content:"";position:absolute;top:50%;left:50%;width:20px;height:20px;border:4px solid white;box-shadow:0 0 0 14px #14786540,0 4px 8px #0005;transform:translate(-50%,-50%);border-radius:50%;background:#147865}
+a{position:absolute;bottom:0;right:0;padding:3px 8px;background:white;font-size:12px;color:#125f53}
+</style>
+<main>
+<header><strong>Safra</strong><span>Agency · Local test</span></header>
+<h1>Traveler map</h1>
+<form><input id="pin" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="Pairing code" aria-label="Pairing code" autocomplete="off" type="password"><button>View map</button></form>
+<p id="info" role="status">Enter the same code as on the phone. Map tiles come from OpenStreetMap.</p>
+<div id="map" hidden><div id="tiles"></div><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const map = $('#map'), tiles = $('#tiles'), info = $('#info');
+function clearMap(message) {
+  map.hidden = true;
+  tiles.replaceChildren();
+  info.textContent = message;
+}
+function render(fix) {
+  map.hidden = false;
+  const zoom = 15, n = 2 ** zoom;
+  const x = (fix.longitude + 180) / 360 * n;
+  const lat = Math.min(85, Math.max(-85, fix.latitude)) * Math.PI / 180;
+  const y = (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2 * n;
+  const keep = new Set();
+  for (let i = Math.floor(x)-2; i <= Math.floor(x)+2; i++) {
+    for (let j = Math.floor(y)-1; j <= Math.floor(y)+1; j++) {
+      const id = 't'+i+'_'+j;
+      keep.add(id);
+      let img = document.getElementById(id);
+      if (!img) {
+        img = new Image(256,256);
+        img.id = id;
+        img.alt = '';
+        img.src = 'https://tile.openstreetmap.org/'+zoom+'/'+((i+n)%n)+'/'+j+'.png';
+        tiles.append(img);
+      }
+      img.style.left = (map.clientWidth/2 + Math.round(256*(i-x)))+'px';
+      img.style.top = (map.clientHeight/2 + Math.round(256*(j-y)))+'px';
+    }
+  }
+  for (const child of [...tiles.children]) if (!keep.has(child.id)) child.remove();
+  info.textContent = 'My phone · Last GPS fix '+new Date(fix.updated_at).toLocaleTimeString()+' · ±'+Math.ceil(fix.accuracy)+' m';
+}
+async function refresh(session) {
+  try {
+    const r = await fetch('/api/v1/agency/trips/'+session.trip+'/locations', {
+      cache:'no-store',headers:{Authorization:'Bearer '+session.agency},signal:AbortSignal.timeout(5000)
+    });
+    if (r.status === 401 || r.status === 403) {
+      clearMap('Session expired. Pair again with the current test code.');
+      $('form').hidden = false;
+      return;
+    }
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    const fix = data.items.find(p=>p.fix)?.fix;
+    if (fix) render(fix);
+    else if (data.items.some(p=>p.awaiting_fix)) clearMap('Waiting for a fresh position from the phone…');
+    else clearMap('No recent position. On the phone, tap Share my location and wait for a GPS fix.');
+    setTimeout(()=>refresh(session), fix ? 5000 : 2500);
+  } catch {
+    clearMap('Connection interrupted. Retrying…');
+    setTimeout(()=>refresh(session),5000);
+  }
+}
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  $('form').hidden = true;
+  try {
+    const response = await fetch('/pair',{method:'POST',headers:{'X-Demo-Pin':$('#pin').value}});
+    if (!response.ok) throw Error();
+    $('#pin').value = '';
+    await refresh(await response.json());
+  } catch {
+    clearMap('Check your pairing code and the local server.');
+    $('form').hidden = false;
+  }
+};
+</script>
+</html>

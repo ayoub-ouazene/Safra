@@ -19,11 +19,14 @@ from app.db.models_reservations import (
     ReservationAnswerFile,
     ReservationParticipant,
     ReservationStatusHistory,
+    TripLocationShare,
     TripFormField,
     TripFormVersion,
 )
 from app.db.models_trips import Trip, TripMedia
 from app.modules.trips.service import TripService
+from app.modules.billing.access import has_active_pro
+from app.modules.forms.schemas import LOCATION_KEY
 from app.modules.reservations.passes import issue_passes
 from app.modules.notifications.enqueue import add_notification
 from app.modules.reservations.schemas import (
@@ -32,7 +35,7 @@ from app.modules.reservations.schemas import (
     ReservationCreateRequest,
 )
 from psycopg.errors import UniqueViolation
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -312,6 +315,10 @@ class ReservationService:
             notification_type = "reservation_cancelled_by_traveler"
             title = "Reservation cancelled"
 
+        if reservation.status == "confirmed":
+            self.db.execute(delete(TripLocationShare).where(TripLocationShare.participant_id.in_(
+                select(ReservationParticipant.id).where(ReservationParticipant.reservation_id == reservation.id)
+            )))
         old_status = reservation.status
         reservation.status = new_status
         reservation.cancellation_reason = reason
@@ -790,6 +797,10 @@ class ReservationService:
             })
         orders = {p.id: p.participant_order for p in participants}
         agency = self.db.get(AgencyProfile, trip.agency_id)
+        if any(f.field_key == LOCATION_KEY for f in fields) and (for_agency or not agency or not has_active_pro(agency)):
+            hidden = {f.id for f in fields if f.field_key == LOCATION_KEY}
+            fields = [f for f in fields if f.id not in hidden]
+            answers = [a for a in answers if a.form_field_id not in hidden]
         cover_asset = self.db.scalar(
             select(FileAsset)
             .join(TripMedia, TripMedia.file_asset_id == FileAsset.id)
@@ -806,7 +817,7 @@ class ReservationService:
             "form": {
                 "id": str(form.id), "trip_id": str(trip.id), "title": form.title, "instructions": form.instructions,
                 "fields": [{"id": str(f.id), "form_version_id": str(f.form_version_id), "label": f.label,
-                            "field_type": f.field_type, "answer_scope": f.answer_scope, "is_required": f.is_required,
+                            "field_key": f.field_key, "field_type": f.field_type, "answer_scope": f.answer_scope, "is_required": f.is_required,
                             "is_active": f.is_active, "options_json": f.options_json, "validation_json": f.validation_json,
                             "allowed_mime_types": f.allowed_mime_types, "max_file_count": f.max_file_count,
                             "help_text": f.help_text, "placeholder": f.placeholder,

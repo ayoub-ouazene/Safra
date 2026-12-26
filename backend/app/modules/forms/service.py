@@ -8,7 +8,8 @@ from app.core.errors import AppError
 from app.db.models import AgencyProfile, User
 from app.db.models_reservations import TripFormField, TripFormVersion
 from app.db.models_trips import Trip
-from app.modules.forms.schemas import FormDraftUpdate
+from app.modules.forms.schemas import FormDraftUpdate, LOCATION_KEY
+from app.modules.billing.access import has_active_pro
 
 
 class RegistrationFormService:
@@ -28,8 +29,11 @@ class RegistrationFormService:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
         return trip
 
+    def _pro(self, trip: Trip) -> bool:
+        return has_active_pro(self.db.get(AgencyProfile, trip.agency_id))
+
     def get_agency_form(self, owner_user_id: UUID, trip_id: UUID) -> dict[str, object]:
-        self._owned_trip(owner_user_id, trip_id)
+        trip = self._owned_trip(owner_user_id, trip_id)
         current = self._current_published_version(trip_id)
         draft = self.db.scalar(
             select(TripFormVersion).where(
@@ -43,6 +47,8 @@ class RegistrationFormService:
         fields = list(self.db.scalars(
             select(TripFormField).where(TripFormField.form_version_id == version.id).order_by(TripFormField.sort_order, TripFormField.id)
         ))
+        if any(f.field_key == LOCATION_KEY for f in fields) and not self._pro(trip):
+            fields = [f for f in fields if f.field_key != LOCATION_KEY]
         return {"revision": self._revision(version), "id": version.id, "trip_id": trip_id, "version_number": version.version_number,
                 "title": version.title, "instructions": version.instructions, "version_status": version.version_status,
                 "is_current": version.is_current, "published_at": version.published_at, "fields": fields,
@@ -55,7 +61,7 @@ class RegistrationFormService:
             TripFormVersion.version_status == "published",
         ))
 
-    def _require_editable_trip(self, owner_user_id: UUID, trip_id: UUID) -> None:
+    def _require_editable_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
         trip = self._owned_trip(owner_user_id, trip_id, lock=True)
         if trip.status not in {"draft", "published"}:
             raise AppError(
@@ -63,6 +69,8 @@ class RegistrationFormService:
                 "Registration forms can only be changed for draft or published trips.",
                 status_code=409,
             )
+
+        return trip
 
     @staticmethod
     def _revision(version: TripFormVersion) -> str:
@@ -82,7 +90,9 @@ class RegistrationFormService:
             )
 
     def save_draft(self, owner_user_id: UUID, trip_id: UUID, payload: FormDraftUpdate) -> dict[str, object]:
-        self._require_editable_trip(owner_user_id, trip_id)
+        trip = self._require_editable_trip(owner_user_id, trip_id)
+        if any(f.field_key == LOCATION_KEY for f in payload.fields) and not self._pro(trip):
+            raise AppError("PRO_REQUIRED", "An active Pro plan is required.", status_code=403)
         self._check_revision(owner_user_id, trip_id, payload.expected_revision)
         now = datetime.now(timezone.utc)
         version = self.db.scalar(
@@ -137,7 +147,7 @@ class RegistrationFormService:
         return result
 
     def publish_draft(self, owner_user_id: UUID, trip_id: UUID, expected_revision: str | None = None) -> dict[str, object]:
-        self._require_editable_trip(owner_user_id, trip_id)
+        trip = self._require_editable_trip(owner_user_id, trip_id)
         self._check_revision(owner_user_id, trip_id, expected_revision)
         version = self.db.scalar(
             select(TripFormVersion).where(
@@ -147,6 +157,10 @@ class RegistrationFormService:
         )
         if version is None:
             raise AppError("FORM_DRAFT_NOT_FOUND", "A registration-form draft must be saved before publishing.", status_code=404)
+        if self.db.scalar(select(TripFormField.id).where(
+            TripFormField.form_version_id == version.id, TripFormField.field_key == LOCATION_KEY
+        )) and not self._pro(trip):
+            raise AppError("PRO_REQUIRED", "An active Pro plan is required.", status_code=403)
         if not self.db.scalar(select(func.count()).select_from(TripFormField).where(
             TripFormField.form_version_id == version.id, TripFormField.is_active.is_(True)
         )):
@@ -188,6 +202,8 @@ class RegistrationFormService:
             TripFormField.form_version_id == version.id,
             TripFormField.is_active.is_(True),
         ).order_by(TripFormField.sort_order, TripFormField.id)))
+        if any(f.field_key == LOCATION_KEY for f in fields) and not self._pro(trip):
+            fields = [f for f in fields if f.field_key != LOCATION_KEY]
         return {"id": version.id, "trip_id": trip_id, "version_number": version.version_number,
                 "title": version.title, "instructions": version.instructions, "version_status": version.version_status,
                 "is_current": version.is_current, "published_at": version.published_at, "fields": fields}

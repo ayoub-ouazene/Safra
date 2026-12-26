@@ -74,6 +74,16 @@ def dispatch_push_queue(request: Request, db: Session = Depends(get_db)) -> dict
         raise HTTPException(status_code=401, detail="Unauthorized")
     from app.modules.billing.service import expire_agency_plans
     expire_agency_plans(db)
+    # Sweep abandoned shares even if the phone was powered off or disconnected.
+    from datetime import datetime, timezone
+    from sqlalchemy import delete
+    from app.db.models_reservations import TripLocationShare
+    try:
+        db.execute(delete(TripLocationShare).where(TripLocationShare.expires_at <= datetime.now(timezone.utc)))
+        db.commit()
+    except Exception:
+        db.rollback()
+        logging.getLogger(__name__).warning("location_cleanup_failed")
     from app.modules.reminders.service import enqueue_scheduled_reminders
     try:
         enqueue_scheduled_reminders(db)
