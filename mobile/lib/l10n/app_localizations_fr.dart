@@ -10,6 +10,92 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get liveAcquiring => 'Recherche de votre position actuelle…';
+
+  @override
+  String get livePending => 'En attente de position';
+
+  @override
+  String get liveMap => 'Carte des voyageurs';
+
+  @override
+  String get liveMapHint =>
+      'Voir les voyageurs présents qui partagent leur position';
+
+  @override
+  String get liveOffer => 'Proposer le partage de position';
+
+  @override
+  String get liveOfferHint =>
+      'Facultatif. Disponible uniquement pendant le voyage après le pointage.';
+
+  @override
+  String get liveConsent => 'Autoriser le partage de ma position avec l’agence';
+
+  @override
+  String get liveConsentHint =>
+      'Facultatif. Activez le partage depuis votre billet après le pointage, pendant le voyage. Seul votre téléphone partage sa position. Arrêtez à tout moment.';
+
+  @override
+  String get liveStart => 'Partager ma position';
+
+  @override
+  String get liveExplain =>
+      'L’agence voit votre position même si vous verrouillez votre téléphone ou retirez Safra des applications récentes. Arrêtez le partage ici ou depuis la notification. Il prend fin avec le voyage.';
+
+  @override
+  String get liveActive => 'Partage de position activé';
+
+  @override
+  String get liveNotification => 'Partage de votre position avec l’agence';
+
+  @override
+  String get liveStop => 'Arrêter le partage';
+
+  @override
+  String get livePermission =>
+      'Autorisez la localisation et les notifications pour pouvoir arrêter le partage à tout moment.';
+
+  @override
+  String get liveDisabled => 'Activez la localisation du téléphone.';
+
+  @override
+  String get liveSettings => 'Paramètres';
+
+  @override
+  String get liveBusy => 'Arrêtez d’abord le partage pour votre autre voyage.';
+
+  @override
+  String get liveError =>
+      'Partage impossible. Actualisez votre billet et réessayez.';
+
+  @override
+  String get liveSharing => 'Partage actif';
+
+  @override
+  String get liveOff => 'Sans partage';
+
+  @override
+  String get liveEmpty => 'Aucune position récente partagée.';
+
+  @override
+  String get liveRosterError =>
+      'Impossible d’actualiser les positions. Vérifiez votre connexion.';
+
+  @override
+  String get liveUnavailable =>
+      'La carte nécessite un voyage en cours et un forfait Pro actif.';
+
+  @override
+  String get liveRecenter => 'Voir tout le groupe';
+
+  @override
+  String get liveAsOf => 'Dernière mise à jour';
+
+  @override
+  String get liveMeters => 'm';
+
+  @override
   String get tripUseTemplate => 'Utiliser comme modèle';
 
   @override

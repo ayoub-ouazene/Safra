@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../features/trip_location/location_sharing.dart';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -168,6 +170,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
   }
 
   Future<void> _clearPreviousAccount(String accountId) async {
+    unawaited(stopTripSharing());
     try {
       await _cache?.clearAccount(accountId);
     } catch (_) {

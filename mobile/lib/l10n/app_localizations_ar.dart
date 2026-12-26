@@ -10,6 +10,90 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get liveAcquiring => 'جارٍ تحديد موقعك الحالي…';
+
+  @override
+  String get livePending => 'بانتظار تحديد الموقع';
+
+  @override
+  String get liveMap => 'خريطة المسافرين';
+
+  @override
+  String get liveMapHint =>
+      'اعرض مواقع المسافرين الحاضرين الذين يشاركون موقعهم';
+
+  @override
+  String get liveOffer => 'إتاحة مشاركة الموقع';
+
+  @override
+  String get liveOfferHint =>
+      'اختياري للمسافر، ويتاح بعد تسجيل الحضور وأثناء الرحلة فقط.';
+
+  @override
+  String get liveConsent => 'السماح بمشاركة موقعي مع الوكالة';
+
+  @override
+  String get liveConsentHint =>
+      'اختياري. يمكنك بدء المشاركة من تذكرتك بعد تسجيل الحضور أثناء الرحلة. يقتصر ذلك على هاتفك ولا يشمل مرافقيك. يمكنك الإيقاف في أي وقت.';
+
+  @override
+  String get liveStart => 'مشاركة موقعي';
+
+  @override
+  String get liveExplain =>
+      'تستطيع الوكالة رؤية موقعك حتى إذا قفلت هاتفك أو أزلت سفرة من التطبيقات الأخيرة. يمكنك إيقاف المشاركة هنا أو من الإشعار. تنتهي المشاركة بانتهاء الرحلة.';
+
+  @override
+  String get liveActive => 'مشاركة الموقع مفعّلة';
+
+  @override
+  String get liveNotification => 'تشارك موقعك مع الوكالة المنظمة للرحلة';
+
+  @override
+  String get liveStop => 'إيقاف المشاركة';
+
+  @override
+  String get livePermission =>
+      'اسمح بالوصول إلى الموقع والإشعارات حتى يظهر زر إيقاف المشاركة.';
+
+  @override
+  String get liveDisabled => 'فعّل خدمة تحديد الموقع على هاتفك.';
+
+  @override
+  String get liveSettings => 'الإعدادات';
+
+  @override
+  String get liveBusy => 'أوقف مشاركة موقعك في الرحلة الأخرى أولًا.';
+
+  @override
+  String get liveError => 'تعذّر بدء المشاركة. حدّث تذكرتك وحاول مجددًا.';
+
+  @override
+  String get liveSharing => 'يشاركون موقعهم';
+
+  @override
+  String get liveOff => 'لا يشاركون موقعهم';
+
+  @override
+  String get liveEmpty => 'لا توجد مواقع حديثة مشتركة حاليًا.';
+
+  @override
+  String get liveRosterError => 'تعذّر تحديث المواقع. تحقق من اتصالك.';
+
+  @override
+  String get liveUnavailable =>
+      'تتطلب الخريطة رحلة جارية واشتراكًا فعّالًا في باقة Pro.';
+
+  @override
+  String get liveRecenter => 'عرض الجميع';
+
+  @override
+  String get liveAsOf => 'آخر تحديث';
+
+  @override
+  String get liveMeters => 'م';
+
+  @override
   String get tripUseTemplate => 'استخدام كقالب';
 
   @override

@@ -20,6 +20,7 @@ import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_widgets.dart';
 import '../../trip_details/trip_sharing.dart';
+import '../../trip_location/traveler_map.dart';
 
 class AgencyTripManagementPage extends ConsumerStatefulWidget {
   const AgencyTripManagementPage({required this.tripId, super.key});
@@ -272,6 +273,21 @@ class _AgencyTripManagementPageState
             subtitle: l10n.checkinScan,
             onTap: () => context.push('$_path/check-in'),
           ),
+          if (published &&
+              ref.watch(agencyProfileProvider).valueOrNull?.hasActivePro ==
+                  true &&
+              trip.startsAt?.isAfter(DateTime.now()) == false &&
+              trip.endsAt?.isAfter(DateTime.now()) == true)
+            AgencyActionRow(
+              icon: Icons.map_outlined,
+              title: l10n.liveMap,
+              subtitle: l10n.liveMapHint,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TravelerMap(tripId: widget.tripId),
+                ),
+              ),
+            ),
         ]),
         const SizedBox(height: SafraSpacing.section),
       ],

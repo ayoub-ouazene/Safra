@@ -174,6 +174,7 @@ class ReservationParticipant {
 
 class ReservationPasses {
   const ReservationPasses({
+    this.canShareLocation = false,
     required this.state,
     required this.tripTitle,
     required this.startsAt,
@@ -185,10 +186,12 @@ class ReservationPasses {
   final String tripTitle;
   final DateTime startsAt;
   final DateTime endsAt;
+  final bool canShareLocation;
   final List<ReservationPassParticipant> participants;
 
   factory ReservationPasses.fromJson(Map<String, dynamic> json) =>
       ReservationPasses(
+        canShareLocation: json['can_share_location'] == true,
         state: json['state'] as String,
         tripTitle: json['trip_title'] as String,
         startsAt: DateTime.parse(json['trip_starts_at'] as String),

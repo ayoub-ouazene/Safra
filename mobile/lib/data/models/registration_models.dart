@@ -1,5 +1,8 @@
+const locationOptInKey = 'safra_location_opt_in';
+
 class RegistrationFormField {
   const RegistrationFormField({
+    this.fieldKey,
     required this.id,
     required this.formVersionId,
     required this.label,
@@ -15,6 +18,7 @@ class RegistrationFormField {
     this.validationJson = const {},
   });
 
+  final String? fieldKey;
   final String id;
   final String formVersionId;
   final String label;
@@ -46,6 +50,7 @@ class RegistrationFormField {
 
   factory RegistrationFormField.fromJson(Map<String, dynamic> json) =>
       RegistrationFormField(
+        fieldKey: json['field_key'] as String?,
         id: json['id'] as String,
         formVersionId: json['form_version_id'] as String,
         label: json['label'] as String,

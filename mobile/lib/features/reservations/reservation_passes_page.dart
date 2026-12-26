@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -19,6 +20,7 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/feedback/async_state_widgets.dart';
 import '../../data/models/reservation_models.dart';
+import '../../data/models/registration_models.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/formatters.dart';
 import '../../providers/reservation_providers.dart';
@@ -28,6 +30,7 @@ import '../announcements/trip_announcements_page.dart';
 import '../memories/trip_memories_page.dart';
 import '../reminders/reminder_service.dart';
 import 'reservation_details_page.dart';
+import '../trip_location/location_sharing.dart';
 import 'withdraw_reservation_dialog.dart';
 
 class ReservationPassesPage extends ConsumerStatefulWidget {
@@ -43,6 +46,50 @@ class ReservationPassesPage extends ConsumerStatefulWidget {
 class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
   final Map<String, GlobalKey> _captureKeys = {};
   String? _busyId;
+  Timer? _checkinRefresh;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!Platform.isAndroid) return;
+    // A traveler often keeps the QR open while the agency scans it.
+    _checkinRefresh = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final provider = reservationPassesProvider(widget.reservationId);
+      final state = ref.read(provider);
+      final passes = state.valueOrNull;
+      if (state.isLoading || passes == null || passes.state != 'active') return;
+      final now = DateTime.now();
+      if (now.isBefore(passes.startsAt)) return;
+      if (!now.isBefore(passes.endsAt)) {
+        _checkinRefresh?.cancel();
+        ref.invalidate(provider);
+        return;
+      }
+      if (passes.canShareLocation) return;
+      final booking = ref
+          .read(reservationDetailsProvider(widget.reservationId))
+          .valueOrNull;
+      final question = booking?.form?.fields
+          .where((f) => f.fieldKey == locationOptInKey)
+          .firstOrNull;
+      if (question != null &&
+          booking!.answers.any(
+            (a) => a.fieldId == question.id && a.value == 'yes',
+          )) {
+        ref.invalidate(provider);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _checkinRefresh?.cancel();
+    super.dispose();
+  }
 
   void _showDetails() {
     Navigator.of(context).push(
@@ -86,6 +133,8 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
       await ref
           .read(reservationsRepositoryProvider)
           .withdraw(widget.reservationId);
+      if (!mounted) return;
+      await stopTripSharing(widget.reservationId);
       if (!mounted) return;
       ref.invalidate(reservationDetailsProvider(widget.reservationId));
       ref.invalidate(reservationPassesProvider(widget.reservationId));
@@ -275,6 +324,8 @@ class _ReservationPassesPageState extends ConsumerState<ReservationPassesPage> {
                         localizedDateTime(context, passes.startsAt),
                         style: SafraTypography.secondary,
                       ),
+                      if (passes.canShareLocation && Platform.isAndroid)
+                        LocationSharing(reservationId: widget.reservationId),
                       if (passes.state != 'active') ...[
                         const SizedBox(height: 20),
                         _StatusNotice(
