@@ -61,72 +61,77 @@ class _AgencyReviewsCardState extends ConsumerState<AgencyReviewsCard> {
   Widget build(BuildContext context) {
     final provider = _reviews((widget.agencyId, offset));
     final page = ref.watch(provider);
+    if (page.valueOrNull?.total == 0 ||
+        (offset == 0 && page.isLoading && !page.hasValue)) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.l10n;
-    return SafraSurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.reviewsTitle, style: SafraTypography.cardTitle),
-          const SizedBox(height: 8),
-          page.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (_, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.reviewError),
-                TextButton(
-                  onPressed: () => ref.invalidate(provider),
-                  child: Text(l10n.uiRetry),
-                ),
-              ],
-            ),
-            data: (data) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (data.average case final average?)
-                  Text(
-                    l10n.reviewSummary(
-                      localizedNumber(context, (average * 10).round() / 10),
-                      localizedNumber(context, data.total),
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: SafraSurfaceCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.reviewsTitle, style: SafraTypography.cardTitle),
+            const SizedBox(height: 8),
+            page.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (_, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.reviewError),
+                  TextButton(
+                    onPressed: () => ref.invalidate(provider),
+                    child: Text(l10n.uiRetry),
+                  ),
+                ],
+              ),
+              data: (data) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (data.average case final average?)
+                    Text(
+                      l10n.reviewSummary(
+                        localizedNumber(context, (average * 10).round() / 10),
+                        localizedNumber(context, data.total),
+                      ),
                     ),
-                  )
-                else
-                  Text(l10n.reviewsEmpty),
-                for (final review in data.items) ...[
-                  const Divider(),
-                  Semantics(
-                    label: l10n.reviewStars(
-                      localizedNumber(context, review.rating),
-                    ),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        '★' * review.rating + '☆' * (5 - review.rating),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
+                  for (final review in data.items) ...[
+                    const Divider(),
+                    Semantics(
+                      label: l10n.reviewStars(
+                        localizedNumber(context, review.rating),
+                      ),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '★' * review.rating + '☆' * (5 - review.rating),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (review.comment case final comment?) Text(comment),
-                ],
-                Wrap(
-                  children: [
-                    if (offset > 0)
-                      TextButton(
-                        onPressed: () => setState(() => offset -= _pageSize),
-                        child: Text(l10n.reviewPrevious),
-                      ),
-                    if (offset + _pageSize < data.total)
-                      TextButton(
-                        onPressed: () => setState(() => offset += _pageSize),
-                        child: Text(l10n.reviewNext),
-                      ),
+                    if (review.comment case final comment?) Text(comment),
                   ],
-                ),
-              ],
+                  Wrap(
+                    children: [
+                      if (offset > 0)
+                        TextButton(
+                          onPressed: () => setState(() => offset -= _pageSize),
+                          child: Text(l10n.reviewPrevious),
+                        ),
+                      if (offset + _pageSize < data.total)
+                        TextButton(
+                          onPressed: () => setState(() => offset += _pageSize),
+                          child: Text(l10n.reviewNext),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -92,8 +92,23 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                         ('cancelled_by_traveler', 'Cancelled'),
                       ])
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
+                            showCheckmark: false,
+                            shape: const StadiumBorder(),
+                            selectedColor: SafraColors.primary,
+                            side: BorderSide(
+                              color: status == choice.$1
+                                  ? SafraColors.primary
+                                  : SafraColors.line,
+                            ),
+                            labelStyle: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                              color: status == choice.$1
+                                  ? Colors.white
+                                  : SafraColors.muted,
+                            ),
                             label: LocalizedText(
                               '${translateUi(context, choice.$2)}${choice.$1 == null ? ' (${items.length})' : ' (${items.where((item) => item.status == choice.$1).length})'}',
                               translate: false,
@@ -162,21 +177,31 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                         children: [
                           Row(
                             children: [
-                              const Icon(
-                                Icons.confirmation_number_outlined,
-                                color: SafraColors.muted,
+                              CircleAvatar(
+                                radius: 20,
+                                backgroundColor:
+                                    reservation.status == 'confirmed'
+                                    ? SafraColors.sage
+                                    : SafraColors.neutralSurface,
+                                child: Icon(
+                                  reservation.status == 'confirmed'
+                                      ? Icons.qr_code_rounded
+                                      : Icons.confirmation_number_outlined,
+                                  size: 21,
+                                  color: reservation.status == 'confirmed'
+                                      ? SafraColors.primary
+                                      : SafraColors.muted,
+                                ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: LocalizedText(
                                   reservation.tripTitle ??
                                       'Reservation request',
-                                  style: SafraTypography.cardTitle,
+                                  style: SafraTypography.cardTitle.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              const Icon(
-                                Icons.chevron_right,
-                                color: SafraColors.muted,
                               ),
                             ],
                           ),
@@ -203,18 +228,31 @@ class _MyReservationsState extends ConsumerState<MyReservationsPage> {
                           ),
                           const SizedBox(height: 12),
                           Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              const {
-                                    'confirmed',
-                                    'cancellation_requested',
-                                  }.contains(reservation.status)
-                                  ? context.l10n.qrPassOpen
-                                  : context.l10n.uiSeeReservationDetails,
-                              style: TextStyle(
-                                color: SafraColors.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    const {
+                                          'confirmed',
+                                          'cancellation_requested',
+                                        }.contains(reservation.status)
+                                        ? context.l10n.qrPassOpen
+                                        : context.l10n.uiSeeReservationDetails,
+                                    style: const TextStyle(
+                                      color: SafraColors.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.arrow_forward,
+                                  size: 18,
+                                  color: SafraColors.primary,
+                                ),
+                              ],
                             ),
                           ),
                         ],

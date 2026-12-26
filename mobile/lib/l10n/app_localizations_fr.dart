@@ -1571,6 +1571,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pushNotifications => 'Notifications push';
 
   @override
+  String get pushReminderTitle => 'Gardez le fil avec Safra';
+
+  @override
+  String get pushReminderAction => 'Activer les notifications';
+
+  @override
+  String get pushReminderTraveler =>
+      'Recevez une alerte dès que l’agence répond à votre demande ou partage des nouvelles du voyage.';
+
+  @override
+  String get pushReminderAgency =>
+      'Recevez une alerte pour chaque nouvelle demande de réservation ou d’annulation.';
+
+  @override
   String get pushNotificationsDescription =>
       'Recevez les mises à jour des réservations et des voyages sur cet appareil.';
 

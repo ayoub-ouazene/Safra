@@ -138,7 +138,14 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
           ),
           const SizedBox(height: 16),
         ],
-        ElevatedButton.icon(
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
           onPressed: _submitting
               ? null
               : () => context.push(
@@ -151,6 +158,7 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
             widget.isRegistration
                 ? 'Create an account with email'
                 : 'Sign in with email',
+            textAlign: TextAlign.center,
           ),
         ),
       ],
@@ -165,6 +173,7 @@ class _AuthMethodPageState extends ConsumerState<AuthMethodPage> {
         widget.isRegistration
             ? 'Already have an account? Sign in'
             : 'New to Safra? Create an account',
+        textAlign: TextAlign.center,
       ),
     ),
   );

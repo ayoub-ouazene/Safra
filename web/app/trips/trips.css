@@ -12,6 +12,7 @@
   overflow: clip;
 }
 
+.journeys-site .site-header { color: var(--light); }
 .journeys-site main a { text-decoration: none; }
 .journeys-site[dir="rtl"] h1, .journeys-site[dir="rtl"] h2, .journeys-site[dir="rtl"] h3, .journeys-site[dir="rtl"] .journeys-feature-caption strong { letter-spacing: 0; line-height: 1.25; }
 .journeys-site :focus-visible { outline: 2px solid #b0e7a2; outline-offset: 4px; }
@@ -19,32 +20,62 @@
 .journeys-skip { position: fixed; z-index: 20; inset: -5rem auto auto 1rem; padding: .7rem 1rem; background: white; color: var(--journeys-ink); }
 .journeys-skip:focus { inset-block-start: 1rem; }
 
-.journeys-hero { min-height: 36rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: clamp(2rem, 7vw, 8rem); align-items: center; position: relative; isolation: isolate; color: white; padding-block: 3rem; }
-.journeys-hero::before { content: ""; position: absolute; z-index: -2; inset-block: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: radial-gradient(circle at 4% 20%, rgb(56 122 92 / 23%), transparent 36%), linear-gradient(145deg, #14221e 25%, #213b30 100%); }
-.journeys-hero::after { content: ""; position: absolute; z-index: -1; inset-block: 0; left: 50%; width: 100vw; transform: translateX(-50%); opacity: .05; background: repeating-linear-gradient(90deg, transparent 0, transparent 117px, rgb(255 255 255 / 22%) 118px, transparent 119px); pointer-events: none; }
-.journeys-hero-copy { padding-block: 1rem; position: relative; z-index: 1; }
-.journeys-kicker { display: inline-flex; align-items: center; gap: .7rem; color: var(--journeys-mint); font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-.journeys-kicker-line { width: 2.3rem; height: 1px; background: currentColor; }
-.journeys-hero h1 { max-width: 12ch; margin-top: 1.65rem; font-size: clamp(3.6rem, 6.3vw, 6.9rem); font-weight: 610; letter-spacing: -.055em; line-height: 1.02; text-wrap: balance; }
-.journeys-hero-copy > p { max-width: 29rem; margin-top: 1.5rem; color: #d2ded5; font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.75; }
-.journeys-hero-anchor { display: inline-flex; align-items: center; justify-content: space-between; gap: 2rem; min-width: 11.5rem; margin-top: 2rem; padding-block: .8rem; border-bottom: 1px solid var(--journeys-mint); color: var(--journeys-mint); font-size: .89rem; font-weight: 680; transition: gap .3s ease; }
-.journeys-hero-anchor:hover { gap: 2.7rem; }
-.journeys-hero-number { display: flex; align-items: baseline; gap: .9rem; margin-top: clamp(2.5rem, 5vw, 5rem); padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 19%); color: #a9c4b4; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
-.journeys-hero-number strong { color: white; font-size: 1.8rem; font-weight: 520; letter-spacing: -.045em; }
-.journeys-hero-art { position: relative; height: 29rem; min-height: 0; border: 1px solid rgb(255 255 255 / 18%); border-radius: 1.4rem; overflow: hidden; transform: rotate(2deg); box-shadow: 0 2rem 6rem rgb(0 0 0 / 22%); }
-.journeys-hero-photo-link { display: block; height: 100%; color: white; }
-.journeys-hero-photo-link > img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-.journeys-hero-photo-link:hover > img { transform: scale(1.04); }
-.journeys-hero-photo-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block-start: 1rem; margin-block-start: 1rem; border-block-start: 1px solid rgb(255 255 255 / 30%); }
-.journeys-hero-photo-foot b { font-size: .95rem; font-weight: 650; }
-.journeys-hero-photo-foot b small { font-size: .75rem; font-weight: 400; }
-.journeys-hero-photo-foot > span { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border: 1px solid rgb(255 255 255 / 40%); border-radius: 50%; }
-.journeys-hero-art-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(16 32 27 / 12%), transparent 35%, rgb(15 29 25 / 77%) 100%); }
-.journeys-art-stamp { position: absolute; inset: 1.5rem 1.5rem auto; display: flex; justify-content: space-between; color: white; font-size: .68rem; font-weight: 750; letter-spacing: .23em; }
-.journeys-feature-caption { position: absolute; inset: auto 1.6rem 1.6rem; display: grid; gap: .4rem; color: white; }
-.journeys-feature-caption span { color: var(--journeys-mint); font-size: .7rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
-.journeys-feature-caption strong { font-size: clamp(1.9rem, 2.8vw, 3.1rem); font-weight: 620; letter-spacing: -.04em; line-height: 1.12; overflow-wrap: anywhere; }
-.journeys-feature-caption small { color: #e8ede6; font-size: .85rem; }
+.journeys-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, .72fr);
+  align-items: end;
+  gap: 3rem;
+  min-height: clamp(36rem, 47vw, 46rem);
+  padding-block: calc(var(--header-height) + 4rem) clamp(3rem, 5vw, 5rem);
+  color: white;
+}
+.journeys-hero::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(6, 23, 35, .65), transparent 33%, rgba(3, 23, 36, .36)),
+    linear-gradient(90deg, rgba(4, 22, 36, .83), rgba(9, 32, 46, .52) 34%, transparent 70%),
+    #193447 url("/assets/trips-winter.webp") center 45% / cover no-repeat;
+}
+.journeys-site[dir="rtl"] .journeys-hero::before { transform: translateX(-50%) scaleX(-1); }
+.journeys-kicker { display: inline-flex; align-items: center; gap: .9rem; color: #ffe5bc; font-size: .72rem; font-weight: 700; letter-spacing: .18em; }
+.journeys-kicker-line { width: 2.5rem; height: 1px; background: currentColor; }
+.journeys-hero h1 { max-width: 13ch; margin-top: 1.4rem; font-size: clamp(3.6rem, 6.25vw, 6.4rem); font-weight: 610; letter-spacing: -.055em; line-height: 1.01; text-wrap: balance; }
+.journeys-hero-copy > p { max-width: 28rem; margin-top: 1.4rem; color: #f1f6fa; font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.6; text-wrap: pretty; }
+.journeys-hero-anchor { display: inline-flex; align-items: center; gap: 1.4rem; margin-top: 1.8rem; padding: .85rem 1.2rem; border-radius: 3rem; background: var(--accent); color: var(--journeys-night); font-size: .92rem; font-weight: 680; }
+.journeys-hero-anchor span { font-size: 1.25rem; line-height: 1; }
+.journeys-hero-anchor:hover { background: white; }
+.journeys-hero-photo-link {
+  display: grid;
+  grid-template-columns: clamp(4rem, 6vw, 5.8rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .95rem;
+  justify-self: end;
+  width: min(100%, 26rem);
+  padding: .85rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 1.2rem;
+  color: white;
+  background: rgb(8 30 42 / 73%);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 .8rem 2.4rem rgb(0 18 31 / 18%);
+}
+.journeys-hero-photo-link:hover { background: rgb(8 30 42 / 90%); }
+.journeys-hero-photo-link > img { width: 100%; height: 100%; min-height: 5rem; max-height: 8rem; border-radius: .75rem; object-fit: cover; }
+.journeys-feature-caption { display: grid; min-width: 0; gap: .23rem; overflow-wrap: anywhere; }
+.journeys-feature-caption > span { color: var(--journeys-mint); font-size: .7rem; font-weight: 640; }
+.journeys-feature-caption strong { font-size: 1.16rem; line-height: 1.25; font-weight: 650; }
+.journeys-feature-caption strong, .journeys-feature-caption small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.journeys-feature-caption small { color: #edf4f7; font-size: .8rem; }
+.journeys-feature-arrow { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 48%); }
+.journeys-site[lang="ar"] .journeys-kicker { letter-spacing: normal; font-size: .9rem; }
 
 .journeys-content { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4rem, 6vw, 6rem); }
 .journeys-content-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
@@ -119,12 +150,12 @@
 }
 @media (max-width: 48rem) {
   .journeys-shell { width: min(100% - 2rem, 36rem); }
-  .journeys-hero { min-height: 0; grid-template-columns: 1fr; gap: 2rem; padding-block: 2.5rem; }
+  .journeys-hero { min-height: 34rem; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: calc(var(--header-height) + 5rem) 2rem; }
   .journeys-hero-copy { padding-block: 0; }
-  .journeys-hero h1 { max-width: 15ch; font-size: clamp(3.3rem, 11vw, 5rem); }
+  .journeys-hero h1 { max-width: 15ch; font-size: clamp(2.6rem, 11vw, 4.5rem); }
   .journeys-hero-copy > p { margin-top: 1.6rem; }
-  .journeys-hero-number { margin-top: 2.2rem; }
-  .journeys-hero-art { height: 24rem; transform: none; }
+  .journeys-hero::before { background-position: center, center, 56% center; background-image: linear-gradient(180deg, rgb(3 19 31 / 65%), rgb(3 19 31 / 13%) 23%, rgb(4 23 36 / 70%) 67%, rgb(4 23 36 / 38%)), linear-gradient(90deg, rgb(5 26 42 / 48%), transparent), url("/assets/trips-winter.webp"); }
+  .journeys-hero-photo-link { justify-self: start; gap: .7rem; padding: .7rem; }
   .journeys-content { padding-block: 2.5rem 4rem; }
   .journeys-filters { grid-template-columns: 1fr; padding: .6rem; }
   .journeys-filters .journeys-sort { border-inline-start: 0; border-top: 1px solid #dce3db; padding-top: .7rem; }
@@ -143,11 +174,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .journeys-hero-copy { animation: journeys-enter .7s both; }
-  .journeys-hero-art { animation: journeys-enter .9s .1s both; }
+  .journeys-hero-photo-link { animation: journeys-enter .9s .1s both; }
   .journeys-card { animation: journeys-enter .6s both; animation-delay: calc(var(--card-index) * 55ms); }
   @keyframes journeys-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .journeys-hero-photo-link > img, .journeys-filters button, .journeys-card, .journeys-card-photo img { transition: none; }
-  .journeys-hero-photo-link:hover > img, .journeys-filters button:hover, .journeys-card:hover, .journeys-card:hover .journeys-card-photo img { transform: none; }
+  .journeys-filters button, .journeys-card, .journeys-card-photo img { transition: none; }
+  .journeys-filters button:hover, .journeys-card:hover, .journeys-card:hover .journeys-card-photo img { transform: none; }
 }

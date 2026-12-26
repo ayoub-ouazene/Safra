@@ -218,8 +218,8 @@ void main() {
       await _capture(tester, boundary, 'builder-$locale');
 
       final l10n = AppLocalizations.of(tester.element(section))!;
-      await tester.tap(find.text(l10n.uiPreview));
-      await tester.pumpAndSettle();
+      expect(find.text(l10n.uiPreview), findsNothing);
+      await _openPreviewFixture(tester);
       expect(find.text(l10n.uiPrimaryParticipantFullName), findsOneWidget);
       final phoneInputs = find.descendant(
         of: find.widgetWithText(TextFormField, l10n.uiPhoneNumber),
@@ -253,7 +253,7 @@ void main() {
       form: _formJson([_meal, _meeting, _document, _inactive]),
       size: const Size(430, 1040),
     );
-    await _tapText(tester, 'Preview');
+    await _openPreviewFixture(tester);
     expect(find.text('Traveler information'), findsOneWidget);
     expect(find.text('Tell the agency about your group.'), findsOneWidget);
     final name = find.widgetWithText(
@@ -340,7 +340,7 @@ void main() {
         backend: backend,
         trip: _trip(allowCompanions: true, limit: 1),
       );
-      await _tapText(tester, 'Preview');
+      await _openPreviewFixture(tester);
       expect(find.text('Primary participant full name *'), findsOneWidget);
       expect(find.text('Phone number'), findsOneWidget);
       expect(find.text('Companion step'), findsNothing);
@@ -448,6 +448,23 @@ void main() {
       expect(response['version_status'], 'published');
     },
   );
+}
+
+// Exercise the standalone preview without adding a launcher to the builder.
+Future<void> _openPreviewFixture(WidgetTester tester) async {
+  final context = tester.element(find.byType(AgencyFormBuilderPage));
+  final form = ProviderScope.containerOf(context, listen: false)
+      .read(agencyFormProvider(_tripId))
+      .requireValue;
+  context.push<void>(
+    '$_builderPath/preview',
+    extra: AgencyFormPreviewData(
+      title: form.title,
+      instructions: form.instructions ?? '',
+      fields: form.fields.map(AgencyFormFieldDraft.fromModel).toList(),
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 Future<GlobalKey> _mount(

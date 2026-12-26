@@ -23,6 +23,11 @@ final reminderNavigationObserverProvider = Provider(
 class ReminderService {
   ReminderService(this.api);
   final ApiClient api;
+  Future<bool> tipsEnabled() async {
+    final response = await api.get('/me/reminders/preferences');
+    return response.data['tips_enabled'] == true;
+  }
+
   Future<Map<String, dynamic>> claim(
     String locale, {
     bool previewOnly = false,

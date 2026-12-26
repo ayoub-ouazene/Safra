@@ -102,44 +102,21 @@ class AgencyDashboardPage extends ConsumerWidget {
             profile.when(
               skipLoadingOnRefresh: true,
               skipLoadingOnReload: true,
-              loading: () => LocalizedText(
-                'Good morning',
-                style: SafraTypography.pageTitle.copyWith(fontSize: 22),
+              loading: () => const SizedBox(
+                height: 96,
+                child: Center(child: LinearProgressIndicator()),
               ),
-              error: (_, _) => LocalizedText(
-                'Good morning',
-                style: SafraTypography.pageTitle.copyWith(fontSize: 22),
+              error: (error, _) => SafraErrorCard(
+                message: _message(error),
+                onRetry: () => ref.invalidate(agencyProfileProvider),
               ),
-              data: (value) => LocalizedText(
-                'Good morning, ${value.name}',
-                style: SafraTypography.pageTitle.copyWith(fontSize: 22),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(height: 4),
-            LocalizedText(
-              'Here is what is happening with your expeditions.',
-              style: SafraTypography.secondary.copyWith(
-                color: AgencyDesign.muted,
-              ),
+              data: (value) => _ProfileSummary(profile: value),
             ),
             const LastSyncedLabel(
               scope: CacheScopeKey(
                 'agency_trips',
                 AgencyRepository.tripListScope,
               ),
-            ),
-            const SizedBox(height: SafraSpacing.lg),
-            profile.when(
-              skipLoadingOnRefresh: true,
-              skipLoadingOnReload: true,
-              loading: () => const LinearProgressIndicator(),
-              error: (error, _) => SafraErrorCard(
-                message: _message(error),
-                onRetry: () => ref.invalidate(agencyProfileProvider),
-              ),
-              data: (value) => _ProfileSummary(profile: value),
             ),
             const SizedBox(height: SafraSpacing.section),
             _DashboardMetrics(
@@ -164,29 +141,7 @@ class AgencyDashboardPage extends ConsumerWidget {
               ),
               data: (items) => _DashboardTrips(trips: items),
             ),
-            const SizedBox(height: SafraSpacing.section),
-            AgencyCard(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    color: SafraColors.infoText,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: LocalizedText(
-                      'Keep your expedition information and registration forms up to date before publishing.',
-                      style: SafraTypography.secondary.copyWith(
-                        color: AgencyDesign.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: SafraSpacing.section),
+            const SizedBox(height: SafraSpacing.md),
             recentReservations.when(
               skipLoadingOnRefresh: true,
               skipLoadingOnReload: true,
@@ -295,17 +250,21 @@ class _AgencyTripsPageState extends ConsumerState<AgencyTripsPage> {
                             filter == 'all' ? 'All' : _titleCase(filter),
                           ),
                           selected: _filter == filter,
-                          selectedColor: SafraColors.sage,
+                          showCheckmark: false,
+                          shape: const StadiumBorder(),
+                          selectedColor: SafraColors.primary,
                           backgroundColor: SafraColors.surface,
-                          side: const BorderSide(color: SafraColors.line),
+                          side: BorderSide(
+                            color: _filter == filter
+                                ? SafraColors.primary
+                                : SafraColors.line,
+                          ),
                           labelStyle: TextStyle(
                             color: _filter == filter
-                                ? SafraColors.successText
+                                ? SafraColors.surface
                                 : SafraColors.muted,
-                            fontSize: 12,
-                            fontWeight: _filter == filter
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) => setState(() => _filter = filter),
                         ),
@@ -1897,25 +1856,7 @@ class _AgencyFormBuilderPageState extends ConsumerState<AgencyFormBuilderPage> {
       _fields.addAll(savedForm.fields.map(AgencyFormFieldDraft.fromModel));
     }
     final page = Scaffold(
-      appBar: AgencyTopBar(
-        title: 'Form Builder',
-        onBack: _back,
-        actions: [
-          TextButton(
-            onPressed: savedForm == null || _saving
-                ? null
-                : () => context.push(
-                    '/agency/trips/${widget.tripId}/form/preview',
-                    extra: AgencyFormPreviewData(
-                      title: _title.text,
-                      instructions: _instructions.text,
-                      fields: List.unmodifiable(_fields),
-                    ),
-                  ),
-            child: const LocalizedText('Preview'),
-          ),
-        ],
-      ),
+      appBar: AgencyTopBar(title: 'Form Builder', onBack: _back),
       bottomNavigationBar: AgencyBottomBar(
         currentIndex: 1,
         canNavigate: _canLeave,
@@ -2698,35 +2639,114 @@ class AgencyAlertsPage extends StatelessWidget {
 class _ProfileSummary extends StatelessWidget {
   const _ProfileSummary({required this.profile});
   final AgencyProfile profile;
+
   @override
-  Widget build(BuildContext context) => Card(
-    elevation: 0,
-    shape: const RoundedRectangleBorder(
-      borderRadius: SafraShapes.cardRadius,
-      side: SafraShapes.border,
-    ),
-    child: ListTile(
-      onTap: () => context.push('/agency/profile'),
-      leading: CircleAvatar(
-        backgroundColor: SafraColors.sage,
-        foregroundColor: SafraColors.primary,
-        child: LocalizedText(
-          profile.name.isEmpty ? 'A' : profile.name[0].toUpperCase(),
-          translate: false,
+  Widget build(BuildContext context) {
+    final city = profile.city?.trim();
+    final verified = profile.verificationStatus == 'verified';
+    return Material(
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [Color(0xff0b504a), SafraColors.primary],
+          ),
+        ),
+        child: InkWell(
+          onTap: () => context.push('/agency/profile'),
+          child: Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [
+              for (final diameter in [104.0, 140.0, 176.0])
+                PositionedDirectional(
+                  end: -diameter / 2,
+                  top: -diameter / 2,
+                  child: Container(
+                    width: diameter,
+                    height: diameter,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0x30ffffff)),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                child: Row(
+                  children: [
+                    ProfileAvatar(
+                      radius: 24,
+                      assetId: profile.logoAssetId,
+                      fallback: const Icon(Icons.business_outlined),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LocalizedText(
+                            'Good morning, ${profile.name}',
+                            style: SafraTypography.sectionHeading.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            city == null || city.isEmpty
+                                ? translateUi(context, 'Algeria')
+                                : city,
+                            style: SafraTypography.secondary.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Icon(
+                                verified
+                                    ? Icons.verified_rounded
+                                    : Icons.shield_outlined,
+                                color: verified
+                                    ? SafraColors.goldenYellow
+                                    : SafraColors.sage,
+                                size: 15,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  localizedStatus(
+                                    context,
+                                    profile.verificationStatus,
+                                  ),
+                                  style: SafraTypography.caption.copyWith(
+                                    color: SafraColors.sage,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: Colors.white),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      title: LocalizedText(
-        profile.name,
-        translate: false,
-        style: SafraTypography.cardTitle,
-      ),
-      subtitle: LocalizedText(
-        '${profile.city ?? translateUi(context, 'Algeria')} · ${localizedStatus(context, profile.verificationStatus)}',
-        translate: false,
-      ),
-      trailing: const Icon(Icons.chevron_right),
-    ),
-  );
+    );
+  }
 }
 
 class _DashboardMetrics extends StatelessWidget {
@@ -2803,30 +2823,6 @@ class _DashboardTrips extends StatelessWidget {
                 onTap: () => context.push('/agency/trips/${trip.id}'),
               ),
             ),
-      const SizedBox(height: SafraSpacing.section),
-      AgencyCard(
-        color: SafraColors.warmSand,
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(
-              Icons.campaign_outlined,
-              color: SafraColors.noticeText,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: LocalizedText(
-                'Keep travelers informed with a clear trip announcement.',
-                style: SafraTypography.secondary.copyWith(
-                  color: AgencyDesign.text,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     ],
   );
 }

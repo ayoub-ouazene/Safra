@@ -68,7 +68,7 @@ To test shared trip links, use a signed release build that includes the Android 
 
 ## Hero artwork
 
-The built-in ImageGen tool produced the landscape. The desktop and mobile crops are in `public/assets/sahara.webp` and `public/assets/sahara-small.webp`.
+The landing hero uses two separately generated ImageGen landscapes. Desktop uses `public/assets/sahara-hero.webp` (1774 × 887) and mobile uses `public/assets/sahara-small.webp` (941 × 1672). The Sahara story section retains the original `public/assets/sahara.webp` image.
 
 > Photorealistic natural travel editorial photograph for the full-bleed background of the Safra mobile app website. A wide cinematic panorama inspired by the Algerian Sahara near Djanet, especially the Erg Admer dunes at late golden hour. Layered wind-carved amber dunes, fine foreground ripples and a few distant dark Tassili sandstone mesas on the horizon. The most visually rich dunes sweep diagonally from lower center toward upper right, with the lit dune ridges and warm dusty backlight concentrated on the right. Darker quiet sandstone shadows on the left half for overlaying web typography. A narrow hazy sky above the low horizon, soft natural color and believable film texture. Extremely wide landscape composition. The scene is a landscape only: no phone, no people, no vehicles, no lettering, no marks, no UI, no graphics.
 

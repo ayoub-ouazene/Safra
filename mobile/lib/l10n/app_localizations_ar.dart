@@ -1532,6 +1532,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pushNotifications => 'الإشعارات الفورية';
 
   @override
+  String get pushReminderTitle => 'تابع آخر المستجدات مع سفرة';
+
+  @override
+  String get pushReminderAction => 'تفعيل الإشعارات';
+
+  @override
+  String get pushReminderTraveler =>
+      'سنُعلمك فور ردّ الوكالة على طلب الحجز أو نشر أيّ تحديث يخصّ رحلتك.';
+
+  @override
+  String get pushReminderAgency =>
+      'تلقَّ إشعارًا عند وصول طلب حجز جديد أو طلب إلغاء من أحد المسافرين.';
+
+  @override
   String get pushNotificationsDescription =>
       'استقبل تحديثات الحجوزات والرحلات على هذا الجهاز.';
 

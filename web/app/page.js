@@ -3,6 +3,7 @@ import ApkDownload from "../components/apk-download";
 import ExploreScreen from "../components/explore-screen";
 import SiteMotion from "../components/site-motion";
 import sahara from "../public/assets/sahara.webp";
+import saharaHero from "../public/assets/sahara-hero.webp";
 import saharaMobile from "../public/assets/sahara-small.webp";
 import SiteHeader from "../components/site-header";
 import SiteFooter from "../components/site-footer";
@@ -42,7 +43,7 @@ export default async function Home() {
           <div className="hero-scenery" aria-hidden="true">
             <picture>
               <source media="(max-width: 48rem)" srcSet={saharaMobile.src} />
-              <img className="hero-image" src={sahara.src} width={sahara.width} height={sahara.height} alt="" fetchPriority="high" />
+              <img className="hero-image" src={saharaHero.src} width={saharaHero.width} height={saharaHero.height} alt="" fetchPriority="high" />
             </picture>
             <div className="hero-shade" />
           </div>

@@ -401,7 +401,6 @@ class _PublicAgencyProfilePageState
                   ],
                 ),
               ],
-              const SizedBox(height: 16),
               AgencyReviewsCard(agencyId: widget.agencyId),
               if (currentTrips.isNotEmpty) ...[
                 const SizedBox(height: 24),

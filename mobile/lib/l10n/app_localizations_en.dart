@@ -1547,6 +1547,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushNotifications => 'Push notifications';
 
   @override
+  String get pushReminderTitle => 'Stay up to date with Safra';
+
+  @override
+  String get pushReminderAction => 'Enable notifications';
+
+  @override
+  String get pushReminderTraveler =>
+      'Get notified when an agency responds to your booking or shares a trip update.';
+
+  @override
+  String get pushReminderAgency =>
+      'Get notified when travelers request a place or ask to cancel a booking.';
+
+  @override
   String get pushNotificationsDescription =>
       'Receive reservation and trip updates on this device.';
 

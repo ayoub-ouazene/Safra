@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import 'reminder_message.dart';
 
 IconData reminderIcon(String key) => switch (key) {
+  'push_opt_in' => Icons.notifications_active_outlined,
   'agency_checkin' => Icons.qr_code_scanner_rounded,
   'traveler_ticket' => Icons.confirmation_number_outlined,
   'agency_memories' || 'traveler_memories' => Icons.photo_library_outlined,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/data/models/trip_models.dart';
 import 'package:mobile/data/models/reservation_models.dart';
 import 'package:mobile/features/trip_details/trip_details_page.dart';
+import 'package:mobile/features/reviews/agency_reviews.dart';
 import 'package:mobile/core/widgets/safra_page_header.dart';
 import 'package:mobile/providers/trip_providers.dart';
 import 'package:mobile/providers/reservation_providers.dart';
@@ -26,6 +27,8 @@ void main() {
   ) async {
     final trip = Trip.fromJson({
       'id': 'trip-id',
+      'agency_id': 'agency-id',
+      'agency_name': 'Tassili',
       'title': 'Agency trip',
       'description': 'Details',
       'category_code': 'sahara',
@@ -68,6 +71,8 @@ void main() {
     expect(find.text('Get directions'), findsOneWidget);
     final headerTop = tester.getTopLeft(find.byType(SafraPageAppBar)).dy;
     await tester.scrollUntilVisible(find.text('Retry reservation check'), 300);
+    expect(find.text('Tassili'), findsOneWidget);
+    expect(find.byType(AgencyReviewsCard), findsNothing);
     expect(tester.getTopLeft(find.byType(SafraPageAppBar)).dy, headerTop);
     expect(find.text('Sign in'), findsNothing);
     expect(

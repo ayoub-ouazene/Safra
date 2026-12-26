@@ -461,109 +461,145 @@ class _TravelerTripMemoriesPageState
               )
             : RefreshIndicator(
                 onRefresh: _load,
-                child: ListView(
+                child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(SafraSpacing.screen),
-                  children: [
-                    _MemoriesHeading(
-                      subtitle: context.l10n.memoriesTravelerSubtitle,
-                    ),
-                    if (_memories != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        _memories!.tripTitle,
-                        style: SafraTypography.cardTitle,
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    if (_memories == null)
-                      SafraSurfaceCard(
-                        child: Text(
-                          context.l10n.memoriesUnavailable,
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    else ...[
-                      if (_memories!.message?.isNotEmpty == true) ...[
-                        SafraSurfaceCard(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.all(SafraSpacing.screen),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverList.list(
                             children: [
-                              const Icon(
-                                Icons.auto_awesome_outlined,
-                                color: SafraColors.primary,
+                              _MemoriesHeading(
+                                subtitle: context.l10n.memoriesTravelerSubtitle,
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  _memories!.message!,
-                                  style: SafraTypography.body,
+                              if (_memories != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  _memories!.tripTitle,
+                                  style: SafraTypography.cardTitle,
                                 ),
-                              ),
+                              ],
+                              const SizedBox(height: 14),
+                              if (_memories == null)
+                                SafraSurfaceCard(
+                                  child: Text(
+                                    context.l10n.memoriesUnavailable,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                )
+                              else ...[
+                                if (_memories!.message?.isNotEmpty == true) ...[
+                                  SafraSurfaceCard(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(
+                                          Icons.auto_awesome_outlined,
+                                          color: SafraColors.primary,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            _memories!.message!,
+                                            style: SafraTypography.body,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                ],
+                                if (_memories!.accessStatus != 'public') ...[
+                                  _AccessNotice(
+                                    status: _memories!.accessStatus,
+                                  ),
+                                  const SizedBox(height: 14),
+                                ],
+                                FilledButton.icon(
+                                  onPressed: () =>
+                                      _openDrive(context, _memories!.folderUrl),
+                                  icon: const Icon(Icons.open_in_new),
+                                  label: Text(context.l10n.memoriesOpenDrive),
+                                ),
+                                const SizedBox(height: 24),
+                                if (_photos.isNotEmpty) ...[
+                                  Text(
+                                    context.l10n.memoriesViewPhotos,
+                                    style: SafraTypography.sectionHeading,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ] else if (!_photoLoading && !_photoFailed)
+                                  Text(
+                                    _galleryAvailable
+                                        ? context.l10n.memoriesNoPhotos
+                                        : context
+                                              .l10n
+                                              .memoriesGalleryUnavailable,
+                                    style: SafraTypography.body,
+                                  ),
+                              ],
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-                      if (_memories!.accessStatus != 'public') ...[
-                        _AccessNotice(status: _memories!.accessStatus),
-                        const SizedBox(height: 14),
-                      ],
-                      FilledButton.icon(
-                        onPressed: () =>
-                            _openDrive(context, _memories!.folderUrl),
-                        icon: const Icon(Icons.open_in_new),
-                        label: Text(context.l10n.memoriesOpenDrive),
-                      ),
-                      const SizedBox(height: 24),
-                      if (_photos.isNotEmpty) ...[
-                        Text(
-                          context.l10n.memoriesViewPhotos,
-                          style: SafraTypography.sectionHeading,
-                        ),
-                        const SizedBox(height: 12),
-                        LayoutBuilder(
-                          builder: (context, constraints) => GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: _photos.length,
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: constraints.maxWidth > 600
-                                      ? 4
-                                      : 2,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10,
-                                ),
-                            itemBuilder: (context, index) => _PhotoTile(
-                              photo: _photos[index],
-                              tripId: widget.tripId,
+                          if (_photos.isNotEmpty)
+                            SliverLayoutBuilder(
+                              builder: (context, constraints) {
+                                final columns =
+                                    constraints.crossAxisExtent > 600 ? 4 : 2;
+                                const gap = 10.0;
+                                final tileWidth =
+                                    (constraints.crossAxisExtent -
+                                        (columns - 1) * gap) /
+                                    columns;
+                                final pixels =
+                                    (tileWidth *
+                                            MediaQuery.devicePixelRatioOf(
+                                              context,
+                                            ))
+                                        .ceil()
+                                        .clamp(1, 800);
+                                return SliverGrid.builder(
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: columns,
+                                        crossAxisSpacing: gap,
+                                        mainAxisSpacing: gap,
+                                      ),
+                                  itemCount: _photos.length,
+                                  itemBuilder: (context, index) => _PhotoTile(
+                                    photo: _photos[index],
+                                    tripId: widget.tripId,
+                                    cacheWidth: pixels,
+                                  ),
+                                );
+                              },
                             ),
-                          ),
-                        ),
-                      ] else if (!_photoLoading && !_photoFailed)
-                        Text(
-                          _galleryAvailable
-                              ? context.l10n.memoriesNoPhotos
-                              : context.l10n.memoriesGalleryUnavailable,
-                          style: SafraTypography.body,
-                        ),
-                      if (_photoFailed)
-                        Text(
-                          context.l10n.memoriesPhotoError,
-                          style: SafraTypography.body,
-                        ),
-                      if (_photoLoading)
-                        const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                      if (!_photoLoading && _nextPageToken != null)
-                        TextButton(
-                          onPressed: _loadPhotos,
-                          child: Text(context.l10n.memoriesMore),
-                        ),
-                    ],
+                          if (_memories != null)
+                            SliverList.list(
+                              children: [
+                                if (_photoFailed)
+                                  Text(
+                                    context.l10n.memoriesPhotoError,
+                                    style: SafraTypography.body,
+                                  ),
+                                if (_photoLoading)
+                                  const Padding(
+                                    padding: EdgeInsets.all(24),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  ),
+                                if (!_photoLoading && _nextPageToken != null)
+                                  TextButton(
+                                    onPressed: _loadPhotos,
+                                    child: Text(context.l10n.memoriesMore),
+                                  ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -642,7 +678,12 @@ class _AccessNotice extends StatelessWidget {
 }
 
 class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({required this.photo, required this.tripId});
+  const _PhotoTile({
+    required this.photo,
+    required this.tripId,
+    required this.cacheWidth,
+  });
+  final int cacheWidth;
   final MemoryPhoto photo;
   final String tripId;
 
@@ -665,6 +706,7 @@ class _PhotoTile extends StatelessWidget {
               )
             : Image.network(
                 photo.thumbnailUrl!,
+                cacheWidth: cacheWidth,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) =>
                     const Icon(Icons.broken_image_outlined),

@@ -54,7 +54,7 @@ void main() {
     },
   );
 
-  testWidgets('public empty state is localized in RTL', (tester) async {
+  testWidgets('empty reviews take no space on the RTL profile', (tester) async {
     final api = SessionBackend((request) {
       expect(request.path, '/agencies/agency/reviews');
       return (200, {'total': 0, 'average': null, 'items': []});
@@ -71,8 +71,41 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final empty = find.text('لا توجد تقييمات بعد');
-    expect(empty, findsOneWidget);
-    expect(Directionality.of(tester.element(empty)), TextDirection.rtl);
+    final card = find.byType(AgencyReviewsCard);
+    final l10n = AppLocalizations.of(tester.element(card))!;
+    expect(find.text(l10n.reviewsEmpty), findsNothing);
+    expect(find.text(l10n.reviewsTitle), findsNothing);
+    expect(tester.getSize(card).height, 0);
+  });
+
+  testWidgets('the public profile shows reviews when available', (
+    tester,
+  ) async {
+    final api = SessionBackend(
+      (_) => (
+        200,
+        {
+          'total': 1,
+          'average': 5,
+          'items': [
+            {'rating': 5, 'comment': 'Great organizers'},
+          ],
+        },
+      ),
+    );
+    addTearDown(api.client.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [apiClientProvider.overrideWithValue(api.client)],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: AgencyReviewsCard(agencyId: 'agency')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Agency reviews'), findsOneWidget);
+    expect(find.text('Great organizers'), findsOneWidget);
   });
 }

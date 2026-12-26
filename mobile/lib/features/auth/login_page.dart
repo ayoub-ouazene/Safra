@@ -157,7 +157,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: translateUi(context, 'Email address'),
-              prefixIcon: Icon(Icons.mail_outline),
+              prefixIcon: const Icon(
+                Icons.mail_outline,
+                size: 21,
+                color: SafraColors.primary,
+              ),
               hintText: translateUi(context, 'you@example.com'),
             ),
             validator: (value) =>
@@ -175,7 +179,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             onFieldSubmitted: (_) => _submit(),
             decoration: InputDecoration(
               labelText: translateUi(context, 'Password'),
-              prefixIcon: const Icon(Icons.lock_outline),
+              prefixIcon: const Icon(
+                Icons.lock_outline,
+                size: 21,
+                color: SafraColors.primary,
+              ),
               suffixIcon: IconButton(
                 tooltip: translateUi(
                   context,
@@ -228,7 +236,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     ),
     footer: TextButton(
       onPressed: () => context.go('/register'),
-      child: const LocalizedText('New to Safra? Create an account'),
+      child: const LocalizedText(
+        'New to Safra? Create an account',
+        textAlign: TextAlign.center,
+      ),
     ),
   );
 }
