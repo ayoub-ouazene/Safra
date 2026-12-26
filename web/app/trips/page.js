@@ -81,7 +81,7 @@ export default async function TripsPage({ searchParams }) {
 
   return <div className="journeys-site" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
     <a className="journeys-skip" href="#journeys-list">{t.tripsLabel}</a>
-    <SiteHeader locale={locale} solid />
+    <SiteHeader locale={locale} activeTrips />
     <main id="top">
 
     <section className="journeys-hero journeys-shell">
@@ -91,15 +91,17 @@ export default async function TripsPage({ searchParams }) {
         <p>{t.intro}</p>
         <a className="journeys-hero-anchor" href="#journeys-list">{t.tripsLabel}<span aria-hidden="true">↓</span></a>
       </div>
-      <div className="journeys-hero-art">
-        <Link className="journeys-hero-photo-link" href={featured ? `/trips/${featured.trip.id}` : '#journeys-list'} aria-label={featured ? `${t.viewTrip}: ${featured.trip.title}` : t.tripsLabel}>
+      {featured && <Link className="journeys-hero-photo-link" href={`/trips/${featured.trip.id}`} aria-label={`${t.viewTrip}: ${featured.trip.title}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={featured?.cover_image_url || "/assets/preview-mountain-cover.webp"} alt="" fetchPriority="high" />
-        <div className="journeys-hero-art-shade" />
-        <div className="journeys-art-stamp"><span>SAFRA</span><span>ALGERIA</span></div>
-        {featured && <div className="journeys-feature-caption"><span>{t.featured} · {format.date(featured.trip.starts_at)}</span><strong>{featured.trip.title}</strong><small>{featured.trip.departure_city} → {featured.trip.destination_city}</small><div className="journeys-hero-photo-foot"><b>{format.money(featured.trip.price_per_person_dzd)} DZD <small>/ {t.perTraveler}</small></b><span aria-hidden="true">↗</span></div></div>}
-        </Link>
-      </div>
+        <img src={featured.cover_image_url || "/assets/preview-mountain-cover.webp"} alt="" />
+        <div className="journeys-feature-caption">
+          <span>{t.featured} · {format.date(featured.trip.starts_at)}</span>
+          <strong dir="auto">{featured.trip.title}</strong>
+          <small><bdi>{featured.trip.departure_city}</bdi> <span aria-hidden="true">{locale === "ar" ? "←" : "→"}</span> <bdi>{featured.trip.destination_city}</bdi></small>
+          <small>{format.money(featured.trip.price_per_person_dzd)} DZD / {t.perTraveler}</small>
+        </div>
+        <span className="journeys-feature-arrow" aria-hidden="true">{locale === "ar" ? "↖" : "↗"}</span>
+      </Link>}
     </section>
 
     <section className="journeys-content" id="journeys-list">

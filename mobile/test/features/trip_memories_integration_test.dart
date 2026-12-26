@@ -14,6 +14,71 @@ import 'package:mobile/providers/api_providers.dart';
 import '../support/offline_test_overrides.dart';
 
 void main() {
+  testWidgets('Drive gallery builds only nearby rows as the traveler scrolls', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 760);
+    addTearDown(tester.view.reset);
+    final dio = Dio();
+    addTearDown(dio.close);
+    var photoRequests = 0;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          final gallery = request.path.endsWith('/photos');
+          if (gallery) photoRequests++;
+          handler.resolve(
+            Response(
+              requestOptions: request,
+              data: gallery
+                  ? {
+                      'photos': List.generate(
+                        60,
+                        (i) => {
+                          'id': 'photo-$i',
+                          'name': 'Photo $i',
+                          'open_url': 'https://drive.google.com/file/d/$i/view',
+                        },
+                      ),
+                    }
+                  : {
+                      'trip_id': 't',
+                      'trip_title': 'Tikjda',
+                      'folder_url':
+                          'https://drive.google.com/drive/folders/test',
+                      'access_status': 'public',
+                      'published_at': '2026-12-22T08:00:00Z',
+                    },
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(),
+          memoriesRepositoryProvider.overrideWithValue(MemoriesRepository(dio)),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TravelerTripMemoriesPage(tripId: 't'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tiles = find.byIcon(Icons.image_outlined, skipOffstage: false);
+    expect(tiles.evaluate().length, inInclusiveRange(1, 20));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    scroll.position.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(tiles.evaluate().length, inInclusiveRange(1, 20));
+    expect(photoRequests, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final language in ['en', 'fr', 'ar']) {
     testWidgets('$language memories notification opens the finished trip', (
       tester,
@@ -36,8 +101,9 @@ void main() {
           onRequest: (request, handler) {
             final key = (request.method, request.path);
             requests.add(key);
-            if (key == ('PATCH', '/me/notifications/memory-notice/read'))
+            if (key == ('PATCH', '/me/notifications/memory-notice/read')) {
               read = true;
+            }
             final Object data = switch (key) {
               ('GET', '/me/notifications') => [notification()],
               ('PATCH', '/me/notifications/memory-notice/read') =>

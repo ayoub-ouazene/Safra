@@ -30,56 +30,70 @@ class WelcomePage extends StatelessWidget {
                   SafraSpacing.screen,
                   32,
                 ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 52,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
-                          duration: Duration(
-                            milliseconds: reduceMotion ? 0 : 520,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 460,
+                      minHeight: (constraints.maxHeight - 52).clamp(
+                        0.0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+                            duration: Duration(
+                              milliseconds: reduceMotion ? 0 : 520,
+                            ),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, progress, child) => Opacity(
+                              opacity: progress,
+                              child: Transform.translate(
+                                offset: Offset(0, 16 * (1 - progress)),
+                                child: child,
+                              ),
+                            ),
+                            child: const _WelcomeHero(),
                           ),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, progress, child) => Opacity(
-                            opacity: progress,
-                            child: Transform.translate(
-                              offset: Offset(0, 16 * (1 - progress)),
-                              child: child,
+                          const Spacer(),
+                          const SizedBox(height: 28),
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.explore_outlined, size: 20),
+                            onPressed: () => context.push('/guest'),
+                            label: Text(
+                              context.l10n.guestExploreTrips,
+                              textAlign: TextAlign.center,
                             ),
                           ),
-                          child: const _WelcomeHero(),
-                        ),
-                        const Spacer(),
-                        const SizedBox(height: 28),
-                        ElevatedButton(
-                          onPressed: () => context.push('/guest'),
-                          child: Text(context.l10n.guestExploreTrips),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton(
-                          onPressed: () => context.push('/register'),
-                          child: const LocalizedText('Create an account'),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton(
-                          onPressed: () =>
-                              context.push('/auth-method?mode=signin'),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: SafraColors.surface,
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () => context.push('/register'),
+                            child: const LocalizedText('Create an account'),
                           ),
-                          child: const LocalizedText('Sign in'),
-                        ),
-                        if (kDebugMode)
-                          TextButton.icon(
-                            onPressed: () => context.push('/reminder-preview'),
-                            icon: const Icon(Icons.science_outlined, size: 17),
-                            label: Text(context.l10n.reminderPreviewTitle),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: () =>
+                                context.push('/auth-method?mode=signin'),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                            ),
+                            child: const LocalizedText('Sign in'),
                           ),
-                      ],
+                          if (kDebugMode)
+                            TextButton.icon(
+                              onPressed: () =>
+                                  context.push('/reminder-preview'),
+                              icon: const Icon(
+                                Icons.science_outlined,
+                                size: 17,
+                              ),
+                              label: Text(context.l10n.reminderPreviewTitle),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -166,7 +180,12 @@ class _WelcomeHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 44, 8, 0),
+    padding: EdgeInsets.fromLTRB(
+      8,
+      MediaQuery.sizeOf(context).height < 700 ? 16 : 44,
+      8,
+      0,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

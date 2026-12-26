@@ -124,8 +124,8 @@ button { font: inherit; }
 
 .hero-scenery, .hero-shade, .hero-image { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-scenery { z-index: -2; overflow: clip; }
-.hero-scenery picture { position: absolute; inset: -4%; transform: translate3d(0, var(--scene-offset, 0px), 0); }
-.hero-image { object-fit: cover; object-position: center 57%; transform: scale(1.04); }
+.hero-scenery picture { position: absolute; inset: -4% 0; transform: translate3d(0, var(--scene-offset, 0px), 0); }
+.hero-image { object-fit: cover; object-position: 98% 32%; transform-origin: 92% 30%; }
 .hero-shade { background: linear-gradient(90deg, rgb(16 22 18 / 77%) 0%, rgb(19 24 20 / 56%) 37%, rgb(24 25 22 / 11%) 78%), linear-gradient(180deg, rgb(16 20 18 / 42%) 0%, transparent 35%, rgb(16 21 17 / 12%) 61%, rgb(16 20 18 / 68%) 100%); }
 .hero-atmosphere { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .hero-atmosphere span { position: absolute; display: block; width: clamp(28rem, 48vw, 51rem); aspect-ratio: 1; border: 1px solid rgb(255 247 225 / 13%); border-radius: 50%; transform: translate3d(var(--atmosphere-x, 0px), var(--atmosphere-y, 0px), 0) rotateX(68deg) rotate(-23deg); }
@@ -306,7 +306,7 @@ details p, .preview-step p { max-width: 32rem; padding: 0 .7rem 1.1rem 0; color:
   @keyframes enter { from { opacity: 0; transform: translate3d(0, .72rem, 0); } }
   @keyframes phone-enter { from { opacity: 0; transform: translate3d(0, 1.2rem, 0) rotate(-8deg); } }
   @keyframes image-resolve { from { opacity: .35; } }
-  @keyframes scene-drift { to { transform: translate3d(-2%, 1%, 0) scale(1.16); } }
+  @keyframes scene-drift { to { transform: scale(1.04); } }
   @keyframes orbit-drift { to { transform: translate3d(.55rem, -.65rem, 0) rotate(-15deg); } }
   @keyframes atmosphere-drift { to { transform: translate3d(calc(var(--atmosphere-x, 0px) + 1.5rem), calc(var(--atmosphere-y, 0px) - 1rem), 0) rotateX(68deg) rotate(-14deg); opacity: .55; } }
   @keyframes card-float { to { transform: translate3d(.45rem, calc(var(--route-offset, 0px) - .7rem), 7rem) rotate(10deg); } }
@@ -333,8 +333,8 @@ details p, .preview-step p { max-width: 32rem; padding: 0 .7rem 1.1rem 0; color:
   .brand-symbol { width: 2.15rem; }
   .hero { min-height: 48rem; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: .7rem; min-height: 48rem; padding-block: calc(var(--header-height) + 2.2rem) 5.1rem; align-content: start; }
-  .hero-scenery picture { inset: -3%; }
-  .hero-image { object-position: 59% center; }
+  .hero-scenery picture { inset: -3% 0; }
+  .hero-image { object-position: 59% center; transform-origin: 76% 30%; }
   .hero-shade { background: linear-gradient(180deg, rgb(17 20 16 / 72%) 0%, rgb(18 23 18 / 43%) 37%, rgb(18 23 18 / 15%) 55%, rgb(16 20 18 / 75%) 100%); }
   .hero-copy { padding-bottom: .25rem; }
   .hero-kicker { margin-bottom: 1.05rem; font-size: .61rem; }

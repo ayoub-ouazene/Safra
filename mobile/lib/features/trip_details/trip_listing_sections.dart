@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../reviews/agency_reviews.dart';
-
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/safra_colors.dart';
@@ -87,7 +85,7 @@ List<Widget> tripListingSections(
     ],
   ),
   const SizedBox(height: 12),
-  if (trip.agencyName != null)
+  if (trip.agencyName != null) ...[
     _AgencyCard(
       id: trip.agencyId,
       sourceTripId: trip.id,
@@ -95,9 +93,6 @@ List<Widget> tripListingSections(
       logoUrl: trip.agencyLogoUrl,
       phone: showAgencyContact ? trip.agencyContactPhone : null,
     ),
-  const SizedBox(height: 12),
-  if (trip.agencyId case final id?) ...[
-    AgencyReviewsCard(agencyId: id),
     const SizedBox(height: 12),
   ],
   if (trip.includedServices.isNotEmpty)

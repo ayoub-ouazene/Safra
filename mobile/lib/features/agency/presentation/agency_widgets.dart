@@ -64,139 +64,149 @@ class AgencyTripCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: SafraSpacing.md),
       decoration: BoxDecoration(
         color: SafraColors.surface,
-        borderRadius: SafraShapes.cardRadius,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: SafraColors.line),
-        boxShadow: const [],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x090E453B),
+            blurRadius: 16,
+            offset: Offset(0, 5),
+          ),
+        ],
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: SafraShapes.cardRadius,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (trip.status == 'published' && trip.coverImageUrl != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SafraSpacing.sm),
-                  child: ClipRRect(
-                    borderRadius: SafraShapes.cardRadius,
-                    child: PublicTripCover(
-                      tripId: trip.id,
-                      url: trip.coverImageUrl,
-                      height: 108,
-                      width: double.infinity,
-                      placeholder: const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
-              Row(
-                children: [
-                  Expanded(
-                    child: LocalizedText(
-                      trip.title,
-                      translate: false,
-                      style: SafraTypography.cardTitle,
-                    ),
-                  ),
-                  AgencyStatusBadge(status: trip.status),
-                ],
-              ),
-              const SizedBox(height: SafraSpacing.sm),
-              const SizedBox(height: SafraSpacing.xs),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 16,
-                    color: SafraColors.muted,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: LocalizedText(
-                      '${trip.departureCity} → ${trip.destinationCity}',
-                      style: SafraTypography.body,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: SafraSpacing.xs),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.calendar_today_outlined,
-                    size: 15,
-                    color: SafraColors.muted,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: LocalizedText(
-                      dateText,
-                      style: SafraTypography.secondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: SafraSpacing.md),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.people_outline,
-                    size: 18,
-                    color: SafraColors.muted,
-                  ),
-                  const SizedBox(width: SafraSpacing.xs),
-                  Text(
-                    context.l10n.spotCount(trip.capacity),
-                    maxLines: 1,
-                    style: SafraTypography.secondary.copyWith(
-                      color: SafraColors.ink,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: SafraSpacing.xs),
-              SizedBox(
-                width: double.infinity,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    context.l10n.pricePerTraveler(trip.price),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: SafraTypography.body.copyWith(
-                      color: SafraColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: SafraSpacing.sm),
-              const Divider(height: 1, color: SafraColors.line),
-              const SizedBox(height: SafraSpacing.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.uiTripDetails,
-                      style: SafraTypography.secondary.copyWith(
-                        color: SafraColors.primary,
-                        fontWeight: FontWeight.w600,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (trip.status == 'published' && trip.coverImageUrl != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: SafraSpacing.sm),
+                    child: ClipRRect(
+                      borderRadius: SafraShapes.cardRadius,
+                      child: PublicTripCover(
+                        tripId: trip.id,
+                        url: trip.coverImageUrl,
+                        height: 146,
+                        width: double.infinity,
+                        placeholder: const SizedBox.shrink(),
                       ),
                     ),
                   ),
-                  Icon(
-                    Directionality.of(context) == TextDirection.rtl
-                        ? Icons.arrow_back_ios_new_rounded
-                        : Icons.arrow_forward_ios_rounded,
-                    size: 15,
-                    color: SafraColors.primary,
-                  ),
-                ],
-              ),
-            ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: LocalizedText(
+                        trip.title,
+                        translate: false,
+                        style: SafraTypography.sectionHeading.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    AgencyStatusBadge(status: trip.status),
+                  ],
+                ),
+                const SizedBox(height: SafraSpacing.sm),
+                const SizedBox(height: SafraSpacing.xs),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: SafraColors.muted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: LocalizedText(
+                        '${trip.departureCity} → ${trip.destinationCity}',
+                        style: SafraTypography.body,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SafraSpacing.xs),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 15,
+                      color: SafraColors.muted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: LocalizedText(
+                        dateText,
+                        style: SafraTypography.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SafraSpacing.sm),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.people_outline,
+                          size: 17,
+                          color: SafraColors.muted,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            context.l10n.spotCount(trip.capacity),
+                            style: SafraTypography.secondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        context.l10n.pricePerTraveler(trip.price),
+                        maxLines: 1,
+                        style: SafraTypography.body.copyWith(
+                          color: SafraColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SafraSpacing.md),
+                const Divider(height: 1, color: SafraColors.line),
+                const SizedBox(height: SafraSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.uiTripDetails,
+                        style: SafraTypography.secondary.copyWith(
+                          color: SafraColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 18,
+                      color: SafraColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -172,7 +172,9 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         '/agency/trips/draft',
       );
-      expect(find.textContaining('Gate 4'), findsOneWidget);
+      expect(find.textContaining('Gate 4'), findsNothing);
+      expect(find.text('Participant management'), findsOneWidget);
+      expect(api.trip!['departure_location'], 'Gate 4');
       expect(api.publishedPatches, hasLength(1));
       expect(api.count('PATCH', '/agency/trips/draft'), 0);
     },
@@ -641,6 +643,11 @@ void main() {
       expect(find.text('Use as template'), findsNothing);
       expect(find.text('3 of 8 seats confirmed'), findsOneWidget);
       expect(find.text('Occupancy 38%'), findsOneWidget);
+      expect(find.text('Desert circuit'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('3 of 8 seats confirmed')).dy,
+        lessThan(tester.getTopLeft(find.text('Participant management')).dy),
+      );
       expect(find.text('Cancel trip'), findsOneWidget);
     },
   );

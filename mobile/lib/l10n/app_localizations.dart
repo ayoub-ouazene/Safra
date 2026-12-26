@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2904,6 +2907,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Push notifications'**
   String get pushNotifications;
+
+  /// No description provided for @pushReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay up to date with Safra'**
+  String get pushReminderTitle;
+
+  /// No description provided for @pushReminderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get pushReminderAction;
+
+  /// No description provided for @pushReminderTraveler.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when an agency responds to your booking or shares a trip update.'**
+  String get pushReminderTraveler;
+
+  /// No description provided for @pushReminderAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when travelers request a place or ask to cancel a booking.'**
+  String get pushReminderAgency;
 
   /// No description provided for @pushNotificationsDescription.
   ///

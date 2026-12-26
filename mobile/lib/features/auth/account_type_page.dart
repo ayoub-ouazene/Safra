@@ -12,6 +12,7 @@ import '../../core/theme/safra_typography.dart';
 import '../../core/widgets/safra_logo.dart';
 import 'google_auth_service.dart';
 import 'auth_atmosphere.dart';
+import 'auth_layout.dart' show authHeadingGap;
 
 class AccountTypePage extends StatelessWidget {
   const AccountTypePage({super.key, this.google});
@@ -65,14 +66,14 @@ class AccountTypePage extends StatelessWidget {
                   ],
                 ),
                 SizedBox(
-                  height: (MediaQuery.sizeOf(context).height * .11).clamp(
-                    52.0,
-                    96.0,
-                  ),
+                  height: authHeadingGap(MediaQuery.sizeOf(context).height),
                 ),
                 LocalizedText(
                   context.l10n.registrationAccountTypeTitle,
-                  style: SafraTypography.pageTitle,
+                  style: SafraTypography.pageTitle.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 if (google != null) ...[
@@ -101,7 +102,8 @@ class AccountTypePage extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),
                     child: _AccountTypeCard(
-                      icon: Icons.business_outlined,
+                      icon: Icons.storefront_outlined,
+                      agency: true,
                       title: 'Travel agency',
                       description: 'Create and publish expeditions, review reservations, and manage travelers.',
                       onTap: () => choose('agency'),
@@ -128,6 +130,7 @@ class AccountTypePage extends StatelessWidget {
 
 class _AccountTypeCard extends StatelessWidget {
   const _AccountTypeCard({
+    this.agency = false,
     required this.icon,
     required this.title,
     required this.description,
@@ -135,6 +138,7 @@ class _AccountTypeCard extends StatelessWidget {
   });
 
   final IconData icon;
+  final bool agency;
   final String title;
   final String description;
   final VoidCallback onTap;
@@ -153,7 +157,7 @@ class _AccountTypeCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: const BorderRadius.all(Radius.circular(20)),
           child: Container(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             decoration: BoxDecoration(
               border: Border.all(color: SafraColors.line),
               borderRadius: const BorderRadius.all(Radius.circular(20)),
@@ -164,17 +168,24 @@ class _AccountTypeCard extends StatelessWidget {
                 Container(
                   width: 48,
                   height: 48,
-                  decoration: const BoxDecoration(
-                    color: SafraColors.sage,
+                  decoration: BoxDecoration(
+                    color: agency ? SafraColors.softGold : SafraColors.sage,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, color: SafraColors.primary),
+                  child: Icon(
+                    icon,
+                    color: agency
+                        ? SafraColors.noticeText
+                        : SafraColors.primary,
+                  ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
                 LocalizedText(
                   title,
                   textAlign: TextAlign.center,
-                  style: SafraTypography.cardTitle,
+                  style: SafraTypography.cardTitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 LocalizedText(

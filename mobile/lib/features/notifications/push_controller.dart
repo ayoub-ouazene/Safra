@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../reminders/reminder_notifications.dart';
+import '../reminders/push_reminder_history.dart';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -166,6 +167,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   bool _permissionGranted = false;
   bool _permissionKnown = false;
   bool _permissionRequested = false;
+  int? _enableAfterSettings;
   bool _recoveringConflict = false;
   Timer? _registrationRetry;
   int _registrationFailures = 0;
@@ -186,6 +188,8 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
       !_permissionGranted;
   bool get busy => _busy;
   bool get available => _messaging != null;
+  bool canPromptFor(String userId) =>
+      available && !busy && _userId == userId && !enabled;
 
   void markUnavailable() {
     _clearRegistrationRetry();
@@ -343,6 +347,10 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
             : PushToggleResult.pending;
       }
       await _preferences?.setBool('safra.push.$userId', false);
+      _enableAfterSettings = null;
+      if (_preferences case final prefs?) {
+        await PushReminderHistory(prefs, userId).defer(DateTime.now());
+      }
       _clearRegistrationRetry();
       await _tokenOperation;
       if (_userId == userId) await _revokeAndUnregister();
@@ -382,6 +390,19 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> openNotificationSettings() async {
     await _local.openAppNotificationSettings();
+  }
+
+  Future<void> enableThroughSettings(String userId) async {
+    if (!canPromptFor(userId)) return;
+    _enableAfterSettings = _accountGeneration;
+    try {
+      if (await _local.openAppNotificationSettings() == false) {
+        _enableAfterSettings = null;
+      }
+    } catch (_) {
+      _enableAfterSettings = null;
+      rethrow;
+    }
   }
 
   Future<void> _register() async {
@@ -425,6 +446,16 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
       await _retryPendingRevoke();
     } catch (_) {
       // Resume and token refresh provide later retry opportunities.
+    }
+  }
+
+  Future<void> _resumeAfterSettings(int generation) async {
+    await refreshPermission();
+    if (_disposed || _accountGeneration != generation) return;
+    if (_permissionGranted && !_wantsPush) {
+      await setEnabled(true);
+    } else {
+      await synchronizeAfterReconnect();
     }
   }
 
@@ -812,7 +843,13 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _userId != null) {
-      unawaited(synchronizeAfterReconnect());
+      final pending = _enableAfterSettings;
+      _enableAfterSettings = null;
+      if (pending != null && pending == _accountGeneration) {
+        unawaited(_resumeAfterSettings(pending));
+      } else {
+        unawaited(synchronizeAfterReconnect());
+      }
     }
   }
 

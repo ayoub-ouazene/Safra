@@ -38,6 +38,7 @@ class AuthLayout extends StatelessWidget {
         SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.symmetric(
                 horizontal: SafraSpacing.screen,
                 vertical: 24,
@@ -75,9 +76,7 @@ class AuthLayout extends StatelessWidget {
                           const SizedBox(width: 48),
                         ],
                       ),
-                      SizedBox(
-                        height: (constraints.maxHeight * .11).clamp(52.0, 96.0),
-                      ),
+                      SizedBox(height: authHeadingGap(constraints.maxHeight)),
                       if (eyebrow != null) ...[
                         Align(
                           alignment: Alignment.center,
@@ -113,7 +112,7 @@ class AuthLayout extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                       ] else if (headingIcon != null) ...[
                         Align(
                           alignment: Alignment.center,
@@ -156,7 +155,9 @@ class AuthLayout extends StatelessWidget {
                         shadowColor: SafraColors.ink.withValues(alpha: .08),
                         borderRadius: BorderRadius.circular(22),
                         child: Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: EdgeInsets.all(
+                            constraints.maxWidth < 370 ? 16 : 20,
+                          ),
                           decoration: BoxDecoration(
                             border: Border.all(color: SafraColors.line),
                             borderRadius: BorderRadius.circular(22),
@@ -179,3 +180,5 @@ class AuthLayout extends StatelessWidget {
     ),
   );
 }
+
+double authHeadingGap(double height) => (height * .24 - 120).clamp(18.0, 88.0);

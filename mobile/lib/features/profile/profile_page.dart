@@ -92,38 +92,75 @@ class ProfilePage extends ConsumerWidget {
                           ],
                         )
                 else ...[
-                  SafraSurfaceCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProfilePhotoEditor(
-                          agency: false,
-                          assetId: person.avatarAssetId,
-                          fallback: const Icon(
-                            Icons.person_outline,
-                            color: SafraColors.primary,
-                          ),
+                  Material(
+                    borderRadius: BorderRadius.circular(20),
+                    clipBehavior: Clip.antiAlias,
+                    child: Ink(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.topStart,
+                          end: AlignmentDirectional.bottomEnd,
+                          colors: [Color(0xff0b504a), SafraColors.primary],
                         ),
-                        const SizedBox(height: 16),
-                        LocalizedText(
-                          person.fullName,
-                          translate: false,
-                          style: SafraTypography.pageTitle,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 6),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                ProfilePhotoEditor(
+                                  agency: false,
+                                  radius: 32,
+                                  assetId: person.avatarAssetId,
+                                  fallback: const Icon(
+                                    Icons.person_outline,
+                                    color: SafraColors.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      LocalizedText(
+                                        person.fullName,
+                                        translate: false,
+                                        style: SafraTypography.sectionHeading
+                                            .copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      SelectableText(
+                                        identity.value!.email,
+                                        textDirection: TextDirection.ltr,
+                                        style: SafraTypography.secondary
+                                            .copyWith(color: SafraColors.sage),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            const Divider(color: Color(0x40ffffff)),
+                            TextButton.icon(
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size.fromHeight(48),
+                              ),
+                              onPressed: () =>
+                                  context.push('/traveler/profile/edit'),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              label: const LocalizedText(_Copy.edit),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        SelectableText(
-                          identity.value!.email,
-                          style: SafraTypography.secondary,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: () => context.push('/traveler/profile/edit'),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: const LocalizedText(_Copy.edit),
                   ),
                   const SizedBox(height: 16),
                   SafraSurfaceCard(
@@ -163,9 +200,14 @@ class ProfilePage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (label, value) in [
-                          ('Phone number', displayAlgerianPhone(person.phone)),
+                        for (final (icon, label, value) in [
                           (
+                            Icons.phone_outlined,
+                            'Phone number',
+                            displayAlgerianPhone(person.phone),
+                          ),
+                          (
+                            Icons.cake_outlined,
                             'Date of birth',
                             person.birthDate == null
                                 ? null
@@ -173,6 +215,7 @@ class ProfilePage extends ConsumerWidget {
                                       .formatMediumDate(person.birthDate!),
                           ),
                           (
+                            Icons.place_outlined,
                             'Wilaya of residence',
                             wilayas
                                     ?.where(
@@ -182,19 +225,47 @@ class ProfilePage extends ConsumerWidget {
                                     ?.label ??
                                 person.homeWilayaCode,
                           ),
-                          ('Home city', person.homeCity),
+                          (
+                            Icons.location_city_outlined,
+                            'Home city',
+                            person.homeCity,
+                          ),
                         ])
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: LocalizedText(
-                              label,
-                              style: SafraTypography.caption,
-                            ),
-                            subtitle: SelectableText(
-                              value?.isNotEmpty == true
-                                  ? value!
-                                  : translateUi(context, 'Not provided'),
-                              style: SafraTypography.body,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  icon,
+                                  color: SafraColors.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      LocalizedText(
+                                        label,
+                                        style: SafraTypography.caption,
+                                      ),
+                                      const SizedBox(height: 3),
+                                      SelectableText(
+                                        value?.isNotEmpty == true
+                                            ? value!
+                                            : translateUi(
+                                                context,
+                                                'Not provided',
+                                              ),
+                                        style: SafraTypography.body.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                       ],

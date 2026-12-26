@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/locale_controller.dart';
 import '../../app/session_gate.dart';
 import '../../core/network/connectivity_service.dart';
+import '../../l10n/l10n.dart';
+import '../notifications/push_controller.dart';
+import 'push_reminder_history.dart';
 import 'reminder_service.dart';
 import 'reminder_sheet.dart';
 
@@ -33,7 +37,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
   DateTime? _previewUntil;
   String _identity = '';
   String _locale = '';
-  bool _automaticShown = false;
+  DateTime? _automaticAt;
+  bool get _automaticShown =>
+      _automaticAt != null &&
+      DateTime.now().difference(_automaticAt!) < PushReminderHistory.interval;
+  bool _tipsDisabled = false;
   bool _working = false;
   bool _foreground = true;
   Map<String, dynamic>? _guestCatalog;
@@ -73,7 +81,8 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
     final identity = '${_gate.state}:${_gate.userId}';
     if (_identity != identity) {
       _identity = identity;
-      _automaticShown = false;
+      _automaticAt = null;
+      _tipsDisabled = false;
       _previewUntil = null;
       _previewPoll?.cancel();
       if (_navigation.topName == '/reminder-overlay') {
@@ -145,6 +154,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
     _working = true;
     try {
       ReminderMessage? message;
+      PushReminderHistory? pushHistory;
       if (_gate.state == SessionState.guest) {
         if (_automaticShown) return;
         if (_guestCatalog == null ||
@@ -170,13 +180,43 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
           locale,
           previewOnly: _automaticShown,
         );
-        if (identity != _identity) return;
+        if (!mounted || identity != _identity) return;
         _previewUntil = DateTime.tryParse(
           response['preview_until'] as String? ?? '',
         );
         _setPreviewPolling();
         if (response['message'] case final Map raw) {
           message = ReminderMessage.fromJson(Map<String, dynamic>.from(raw));
+        } else if (!_automaticShown &&
+            !_tipsDisabled &&
+            _previewUntil?.isAfter(DateTime.now()) != true) {
+          // Device-specific prompts never compete with a claimed trip reminder.
+          final prefs = ref.read(sharedPreferencesProvider);
+          final userId = _gate.userId;
+          if (prefs == null || userId == null) return;
+          final history = PushReminderHistory(prefs, userId);
+          if (!history.due(DateTime.now()) ||
+              !ref.read(pushControllerProvider).canPromptFor(userId)) {
+            return;
+          }
+          final allowed = await service.tipsEnabled();
+          if (!mounted || identity != _identity) return;
+          _tipsDisabled = !allowed;
+          if (!allowed ||
+              !ref.read(pushControllerProvider).canPromptFor(userId)) {
+            return;
+          }
+          pushHistory = history;
+          final l10n = context.l10n;
+          message = ReminderMessage(
+            campaignId: 'push_opt_in',
+            title: l10n.pushReminderTitle,
+            body: _gate.state == SessionState.agency
+                ? l10n.pushReminderAgency
+                : l10n.pushReminderTraveler,
+            actionLabel: l10n.pushReminderAction,
+            actionPath: '',
+          );
         }
       }
       if (message == null) return;
@@ -200,10 +240,19 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
             if (identity != _identity || !_foreground) return false;
             if (target.id != null) {
               await service.event(target.id!, 'shown');
+            } else if (pushHistory != null) {
+              if (!ref
+                      .read(pushControllerProvider)
+                      .canPromptFor(pushHistory.userId) ||
+                  !await pushHistory.defer(DateTime.now())) {
+                return false;
+              }
             } else {
               await ref.read(guestReminderHistoryProvider).shown();
             }
-            if (!target.isTest) _automaticShown = true;
+            if (!target.isTest && identity == _identity) {
+              _automaticAt = DateTime.now();
+            }
             return identity == _identity;
           } catch (_) {
             return false;
@@ -212,6 +261,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
       );
       if (!mounted || identity != _identity) return;
       final event = choice ?? 'snoozed';
+      if (pushHistory != null) {
+        if (event == 'never_again') await pushHistory.disable();
+        if (event == 'clicked') await _enablePush(pushHistory.userId);
+        return;
+      }
       if (target.id != null) {
         try {
           await service.event(target.id!, event);
@@ -241,6 +295,41 @@ class _ReminderHostState extends ConsumerState<ReminderHost>
       // Guidance is optional; failed requests never interrupt the current task.
     } finally {
       _working = false;
+    }
+  }
+
+  Future<void> _enablePush(String userId) async {
+    final controller = ref.read(pushControllerProvider);
+    if (!controller.canPromptFor(userId)) return;
+    final result = await controller.setEnabled(true);
+    if (!mounted || _gate.userId != userId) return;
+    final context = ref.read(reminderNavigatorKeyProvider).currentContext;
+    if (context == null || !context.mounted) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (result == PushToggleResult.permissionDenied) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.pushPermissionBlocked),
+          action: SnackBarAction(
+            label: l10n.settings,
+            onPressed: () async {
+              if (!mounted || _gate.userId != userId) return;
+              try {
+                await controller.enableThroughSettings(userId);
+              } catch (_) {
+                if (messenger.mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(l10n.pushSettingsError)),
+                  );
+                }
+              }
+            },
+          ),
+        ),
+      );
+    } else if (result == PushToggleResult.failed) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pushSettingsError)));
     }
   }
 

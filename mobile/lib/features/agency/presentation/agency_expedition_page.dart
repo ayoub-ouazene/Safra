@@ -11,7 +11,6 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_theme.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/feedback/async_state_widgets.dart';
-import '../../../core/widgets/public_trip_cover.dart';
 import '../../../l10n/formatters.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/localized_text.dart';
@@ -89,11 +88,7 @@ class _AgencyTripManagementPageState
             )
           : ListView(
               padding: const EdgeInsets.all(SafraSpacing.screen),
-              children: [
-                _ExpeditionSummary(trip: trip),
-                const SizedBox(height: SafraSpacing.section),
-                if (isDraft) ..._preparation(trip) else ..._management(trip),
-              ],
+              children: isDraft ? _preparation(trip) : _management(trip),
             ),
     );
   }
@@ -125,6 +120,8 @@ class _AgencyTripManagementPageState
         !trip.endsAt!.isBefore(trip.startsAt!);
 
     return [
+      _DraftSummary(trip: trip),
+      const SizedBox(height: SafraSpacing.section),
       AgencySectionHeading(title: l10n.expeditionPreparationProgress),
       const SizedBox(height: SafraSpacing.sm),
       AgencyCard(
@@ -232,12 +229,15 @@ class _AgencyTripManagementPageState
 
   List<Widget> _management(AgencyTrip trip) {
     final published = trip.status == 'published';
-    final shareable = published && trip.startsAt!.isAfter(DateTime.now());
+    final shareable =
+        published && trip.startsAt?.isAfter(DateTime.now()) == true;
     final l10n = context.l10n;
     final offline =
         ref.watch(connectionStatusProvider) == SafraConnection.offline;
     return [
       if (published || trip.publishedAt != null) ...[
+        AgencyCard(child: _Occupancy(trip: trip)),
+        const SizedBox(height: SafraSpacing.section),
         AgencySectionHeading(title: l10n.expeditionParticipantManagement),
         const SizedBox(height: SafraSpacing.sm),
         _actions([
@@ -523,8 +523,8 @@ class _ProgressRow extends StatelessWidget {
   );
 }
 
-class _ExpeditionSummary extends StatelessWidget {
-  const _ExpeditionSummary({required this.trip});
+class _DraftSummary extends StatelessWidget {
+  const _DraftSummary({required this.trip});
 
   final AgencyTrip trip;
 
@@ -539,7 +539,12 @@ class _ExpeditionSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(trip.title, style: SafraTypography.cardTitle),
+                child: Text(
+                  trip.title,
+                  style: SafraTypography.sectionHeading.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(width: SafraSpacing.sm),
               AgencyStatusBadge(status: trip.status),
@@ -547,6 +552,7 @@ class _ExpeditionSummary extends StatelessWidget {
           ),
           const SizedBox(height: SafraSpacing.sm),
           Text(l10n.expeditionRoute(trip.departureCity, trip.destinationCity)),
+          const SizedBox(height: 4),
           Text(
             trip.startsAt == null || trip.endsAt == null
                 ? l10n.tripDatesPending
@@ -557,43 +563,15 @@ class _ExpeditionSummary extends StatelessWidget {
                   ),
             style: SafraTypography.secondary,
           ),
-          if (trip.status == 'published') ...[
-            if (trip.coverImageUrl != null) ...[
-              const SizedBox(height: SafraSpacing.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: PublicTripCover(
-                  tripId: trip.id,
-                  url: trip.coverImageUrl,
-                  height: 140,
-                  width: double.infinity,
-                  placeholder: const SizedBox.shrink(),
-                ),
-              ),
-            ],
-            const SizedBox(height: SafraSpacing.sm),
-            Text(
-              '${l10n.publishedTripDeparture}\n${localizedDateTime(context, trip.startsAt!)}',
-            ),
-            Text(
-              '${l10n.publishedTripReturn}\n${localizedDateTime(context, trip.endsAt!)}',
-            ),
-            Text(
-              '${l10n.publishedTripMeetingPoint}\n${trip.departureLocation}',
-            ),
-          ],
           const SizedBox(height: SafraSpacing.sm),
-          if (trip.status == 'published')
-            _Occupancy(trip: trip)
-          else
-            Wrap(
-              spacing: SafraSpacing.lg,
-              runSpacing: SafraSpacing.xs,
-              children: [
-                Text(l10n.expeditionCapacity(trip.capacity)),
-                Text(localizedDzd(context, trip.price)),
-              ],
-            ),
+          Wrap(
+            spacing: SafraSpacing.lg,
+            runSpacing: SafraSpacing.xs,
+            children: [
+              Text(l10n.expeditionCapacity(trip.capacity)),
+              Text(localizedDzd(context, trip.price)),
+            ],
+          ),
         ],
       ),
     );
@@ -621,15 +599,35 @@ class _Occupancy extends ConsumerWidget {
           ),
           data: (reservations) {
             final seats = reservations.occupiedSeats;
-            return Wrap(
-              spacing: SafraSpacing.lg,
-              runSpacing: SafraSpacing.xs,
+            final ratio = trip.capacity > 0 ? seats / trip.capacity : 0.0;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.expeditionConfirmedSeats(seats, trip.capacity)),
-                Text(
-                  l10n.expeditionOccupancy(
-                    (100 * seats / trip.capacity).round(),
-                  ),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      l10n.expeditionConfirmedSeats(seats, trip.capacity),
+                      style: SafraTypography.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      l10n.expeditionOccupancy((100 * ratio).round()),
+                      style: SafraTypography.secondary.copyWith(
+                        color: SafraColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: ratio.clamp(0.0, 1.0),
+                  minHeight: 7,
+                  borderRadius: BorderRadius.circular(8),
+                  backgroundColor: SafraColors.sage,
                 ),
               ],
             );
