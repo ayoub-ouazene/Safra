@@ -1,7 +1,7 @@
 name: mobile
 description: "A new Flutter project."
 publish_to: "none"
-version: 0.1.0+5
+version: 0.1.0+4005
 
 environment:
   sdk: ^3.13.2
@@ -72,6 +72,7 @@ flutter:
     - assets/data/wilayas.json
     - assets/data/trip_categories.json
     - assets/data/catalog_version.template.json
+    - shorebird.yaml
   fonts:
     - family: Inter
       fonts:
