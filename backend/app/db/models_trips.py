@@ -12,6 +12,9 @@ from app.db.models import AgencyProfile, Base
 class Trip(Base):
     __tablename__ = "trips"
     __table_args__ = (
+        CheckConstraint("(starts_at IS NOT NULL AND ends_at IS NOT NULL) OR "
+                        "(status IN ('draft', 'cancelled') AND starts_at IS NULL AND ends_at IS NULL)",
+                        name="trips_schedule_required"),
         CheckConstraint("duration_days > 0", name="trips_duration_positive"),
         CheckConstraint("price_per_person_dzd >= 0", name="trips_price_nonnegative"),
         CheckConstraint("capacity > 0", name="trips_capacity_positive"),
@@ -48,8 +51,8 @@ class Trip(Base):
     destination_location: Mapped[str] = mapped_column(Text, nullable=False)
     destination_latitude: Mapped[float | None] = mapped_column(Double)
     destination_longitude: Mapped[float | None] = mapped_column(Double)
-    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     duration_days: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     price_per_person_dzd: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     capacity: Mapped[int] = mapped_column(Integer, nullable=False)

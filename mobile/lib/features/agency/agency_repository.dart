@@ -54,19 +54,35 @@ class AgencyRepository {
     await cache?.invalidateCollections(['agency_profile']);
   }
 
+  static const tripListScope = 'including_undated';
+
   Future<List<AgencyTrip>> fetchTrips() async {
-    Future<dynamic> remote() async => (await _client.get('/agency/trips')).data;
+    Future<dynamic> remote() async => (await _client.get(
+      '/agency/trips',
+      queryParameters: {'include_undated': true},
+    )).data;
     final payload = cache == null
         ? await remote()
         : await cache!.readThrough(
             collection: 'agency_trips',
-            scopeKey: 'all',
+            scopeKey: tripListScope,
+            fallbackScopeKey: 'all',
             remote: remote,
             validate: (value) => validateCacheSnapshot('agency_trips', value),
           );
     return (payload as List<dynamic>)
         .map((item) => AgencyTrip.fromJson(item as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<AgencyTrip> useTemplate(String tripId, String requestId) async {
+    cache?.guardMutation();
+    final response = await _client.post(
+      '/agency/trips/$tripId/template',
+      options: Options(headers: {'Idempotency-Key': requestId}),
+    );
+    await cache?.invalidateCollections(['agency_trips']);
+    return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<AgencyTrip> createTrip(Map<String, dynamic> payload) async {

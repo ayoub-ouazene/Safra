@@ -98,6 +98,7 @@ class OfflineCacheService {
     required String collection,
     required String scopeKey,
     required JsonLoader remote,
+    String? fallbackScopeKey,
     bool isPublic = false,
     Object? Function(Object?)? sanitize,
     void Function(Object?)? validate,
@@ -166,6 +167,15 @@ class OfflineCacheService {
         collection: collection,
         scopeKey: scopeKey,
       );
+      if (!cached.hasCache && fallbackScopeKey != null) {
+        cached = await database.readScope(
+          environment: ApiConfig.baseUrl,
+          accountId: account.userId,
+          role: account.role,
+          collection: collection,
+          scopeKey: fallbackScopeKey,
+        );
+      }
     } catch (_) {
       cached = const CacheRead([], null, false);
     }

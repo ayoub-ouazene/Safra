@@ -10,6 +10,58 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get tripUseTemplate => 'Use as template';
+
+  @override
+  String get tripTemplateError => 'Could not create the draft.';
+
+  @override
+  String get tripDatesPending => 'Dates not set';
+
+  @override
+  String get tripMapUseCenter => 'Place pin at map center';
+
+  @override
+  String get tripMapAdjusted => 'Pin moved';
+
+  @override
+  String get reviewsTitle => 'Agency reviews';
+
+  @override
+  String get reviewsEmpty => 'No reviews yet';
+
+  @override
+  String get reviewAction => 'Rate this agency';
+
+  @override
+  String get reviewEdit => 'Edit your review';
+
+  @override
+  String get reviewComment => 'Public comment (optional)';
+
+  @override
+  String get reviewError => 'Could not load reviews.';
+
+  @override
+  String get reviewSaveError => 'Could not save your review.';
+
+  @override
+  String get reviewNext => 'Next reviews';
+
+  @override
+  String get reviewPrevious => 'Previous reviews';
+
+  @override
+  String reviewSummary(String average, String count) {
+    return '$average/5 · Reviews: $count';
+  }
+
+  @override
+  String reviewStars(String count) {
+    return '$count out of 5 stars';
+  }
+
+  @override
   String get tripMapDeparture => 'Precise departure location';
 
   @override
@@ -44,14 +96,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripMapUnavailable =>
-      'Map tiles are unavailable. Saved coordinates and descriptions are still available.';
+      'Map tiles are unavailable. Your saved location is preserved.';
 
   @override
   String get tripMapTapHint => 'Tap the map to place or move the pin.';
 
   @override
-  String get tripMapLaunchFailed =>
-      'Could not open the link. You can copy the coordinates from the map.';
+  String get tripMapLaunchFailed => 'Could not open the link.';
 
   @override
   String get checkinOfflineAvailable => 'Offline check-in available';

@@ -11,6 +11,7 @@ import '../../core/widgets/public_trip_cover.dart';
 import '../../core/widgets/safra_page_header.dart';
 import '../../core/widgets/safra_surface_card.dart';
 import '../../data/models/trip_history_models.dart';
+import '../reviews/agency_reviews.dart';
 import '../../l10n/formatters.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/api_providers.dart';
@@ -296,6 +297,18 @@ class _HistoryCard extends StatelessWidget {
                     color: SafraColors.primary,
                   ),
                 ),
+                if (item.canReview && item.agencyId != null)
+                  TextButton.icon(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => AgencyReviewEditor(
+                        reservationId: item.reservationId,
+                        agencyId: item.agencyId!,
+                      ),
+                    ),
+                    icon: const Icon(Icons.star_outline),
+                    label: Text(context.l10n.reviewAction),
+                  ),
                 if (item.hasMemories) ...[
                   const SizedBox(height: 10),
                   Align(

@@ -156,8 +156,8 @@ class TripResponse(TripCoordinates):
     destination_wilaya_code: str
     destination_city: str
     destination_location: str
-    starts_at: datetime
-    ends_at: datetime
+    starts_at: datetime | None
+    ends_at: datetime | None
     duration_days: int
     price_per_person_dzd: Decimal
     capacity: int

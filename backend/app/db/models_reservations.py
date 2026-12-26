@@ -61,6 +61,16 @@ class Reservation(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
+class AgencyReview(Base):
+    __tablename__ = "agency_reviews"
+    __table_args__ = (CheckConstraint("rating BETWEEN 1 AND 5", name="agency_reviews_rating_range"),)
+
+    reservation_id: Mapped[UUID] = mapped_column(ForeignKey("reservations.id", ondelete="CASCADE"), primary_key=True)
+    rating: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    comment: Mapped[str | None] = mapped_column(String(1500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class TripFormVersion(Base):
     __tablename__ = "trip_form_versions"
     __table_args__ = (

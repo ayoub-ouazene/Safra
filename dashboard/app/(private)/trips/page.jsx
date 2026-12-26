@@ -26,7 +26,7 @@ export default async function Trips({ searchParams }) {
         return <tr key={row.id} className={href ? 'trip-link-row' : ''}>
           <TripCell href={href} label={row.title}><span><strong>{row.title}</strong><small>{row.id.slice(0, 8)} · {href ? 'Open on Safra ↗' : 'Not public'}</small></span></TripCell>
           <TripCell href={href} label={row.title}>{row.agency}</TripCell>
-          <TripCell href={href} label={row.title}>{new Date(row.starts_at).toLocaleDateString('en', { dateStyle: 'medium' })}</TripCell>
+          <TripCell href={href} label={row.title}>{row.starts_at ? new Date(row.starts_at).toLocaleDateString('en', { dateStyle: 'medium' }) : 'Dates pending'}</TripCell>
           <TripCell href={href} label={row.title}>{row.capacity}</TripCell>
           <TripCell href={href} label={row.title}>{Number(row.price).toLocaleString('en')} DZD</TripCell>
           <TripCell href={href} label={row.title}><span className={`status status-${row.status}`}>{row.status}</span></TripCell>

@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ApkDownload from "../../../components/apk-download";
-import { getPublicTrip, tripImage } from "../../../lib/public-trip";
+import { getAgencyReviewPreview, getPublicTrip, tripImage } from "../../../lib/public-trip";
 import { androidTripIntentUrl } from "../../../lib/app-link";
 import { getSiteLocale } from "../../../lib/site-locale";
 import { translate } from "../../../lib/site-i18n";
@@ -29,6 +30,22 @@ export async function generateMetadata({ params }) {
     openGraph: { title, description, url: `${origin}/trips/${tripId}`, type: "website", siteName: "Safra", images },
     twitter: { card: "summary_large_image", title, description, images },
   };
+}
+
+async function AgencyReviewPreview({ agencyId, locale }) {
+  const reviews = await getAgencyReviewPreview(agencyId);
+  const t = (source) => translate(locale, source);
+  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  return <section aria-label={t("Agency reviews")}>
+    <h3>{t("Agency reviews")}</h3>
+    {!reviews ? <p>{t("Reviews are unavailable.")}</p> : reviews.total === 0 ? <p>{t("No reviews yet")}</p> : <>
+      <p>{numbers.format(reviews.average)} / {numbers.format(5)} · {t("Review count")} {numbers.format(reviews.total)}</p>
+      <ul>{reviews.items.map((review, index) => <li key={index}>
+        <span aria-label={`${numbers.format(review.rating)} / ${numbers.format(5)}`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
+        {review.comment && <p dir="auto">{review.comment}</p>}
+      </li>)}</ul>
+    </>}
+  </section>;
 }
 
 export default async function TripPage({ params }) {
@@ -82,6 +99,9 @@ export default async function TripPage({ params }) {
           </div>
           {trip.schedule_description && <><h3>{t("The plan")}</h3><p>{trip.schedule_description}</p></>}
           {trip.included_services?.length > 0 && <><h3>{t("Included in your trip")}</h3><ul>{trip.included_services.map((item, i) => <li key={`${item}-${i}`}>{item}</li>)}</ul></>}
+          {data.agency?.id && <Suspense fallback={null}>
+            <AgencyReviewPreview agencyId={data.agency.id} locale={locale} />
+          </Suspense>}
         </section>
         <aside className="trip-aside" aria-label={t("Trip at a glance")}>
           <span className="trip-kicker">{t("AT A GLANCE")}</span>

@@ -123,37 +123,45 @@ class AgencyTrip {
     this.coverImageUrl,
   });
 
-  factory AgencyTrip.fromJson(Map<String, dynamic> json) => AgencyTrip(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    description: json['description'] as String,
-    categoryCode: json['category_code'] as String,
-    departureWilayaCode: json['departure_wilaya_code'] as String,
-    departureCity: json['departure_city'] as String,
-    departureLocation: json['departure_location'] as String,
-    destinationWilayaCode: json['destination_wilaya_code'] as String,
-    destinationCity: json['destination_city'] as String,
-    destinationLocation: json['destination_location'] as String,
-    departureCoordinates: readTripCoordinates(json, 'departure'),
-    destinationCoordinates: readTripCoordinates(json, 'destination'),
-    startsAt: DateTime.parse(json['starts_at'] as String),
-    endsAt: DateTime.parse(json['ends_at'] as String),
-    durationDays: json['duration_days'] as int,
-    capacity: json['capacity'] as int,
-    allowCompanions: json['allow_companions'] as bool,
-    maxParticipantsPerReservation:
-        json['max_participants_per_reservation'] as int,
-    includedServices: _stringList(json['included_services']),
-    excludedServices: _stringList(json['excluded_services']),
-    status: json['status'] as String,
-    price: json['price_per_person_dzd'].toString(),
-    scheduleDescription: json['schedule_description'] as String?,
-    requirementsDescription: json['requirements_description'] as String?,
-    publishedAt: json['published_at'] == null
-        ? null
-        : DateTime.parse(json['published_at'] as String),
-    coverImageUrl: json['cover_image_url'] as String?,
-  );
+  factory AgencyTrip.fromJson(Map<String, dynamic> json) {
+    final unscheduled =
+        json['starts_at'] == null &&
+        json['ends_at'] == null &&
+        const {'draft', 'cancelled'}.contains(json['status']);
+    return AgencyTrip(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      description: json['description'] as String,
+      categoryCode: json['category_code'] as String,
+      departureWilayaCode: json['departure_wilaya_code'] as String,
+      departureCity: json['departure_city'] as String,
+      departureLocation: json['departure_location'] as String,
+      destinationWilayaCode: json['destination_wilaya_code'] as String,
+      destinationCity: json['destination_city'] as String,
+      destinationLocation: json['destination_location'] as String,
+      departureCoordinates: readTripCoordinates(json, 'departure'),
+      destinationCoordinates: readTripCoordinates(json, 'destination'),
+      startsAt: unscheduled
+          ? null
+          : DateTime.parse(json['starts_at'] as String),
+      endsAt: unscheduled ? null : DateTime.parse(json['ends_at'] as String),
+      durationDays: json['duration_days'] as int,
+      capacity: json['capacity'] as int,
+      allowCompanions: json['allow_companions'] as bool,
+      maxParticipantsPerReservation:
+          json['max_participants_per_reservation'] as int,
+      includedServices: _stringList(json['included_services']),
+      excludedServices: _stringList(json['excluded_services']),
+      status: json['status'] as String,
+      price: json['price_per_person_dzd'].toString(),
+      scheduleDescription: json['schedule_description'] as String?,
+      requirementsDescription: json['requirements_description'] as String?,
+      publishedAt: json['published_at'] == null
+          ? null
+          : DateTime.parse(json['published_at'] as String),
+      coverImageUrl: json['cover_image_url'] as String?,
+    );
+  }
 
   final String id;
   final String title;
@@ -167,8 +175,8 @@ class AgencyTrip {
   final String destinationLocation;
   final TripCoordinates? departureCoordinates;
   final TripCoordinates? destinationCoordinates;
-  final DateTime startsAt;
-  final DateTime endsAt;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
   final int durationDays;
   final int capacity;
   final bool allowCompanions;

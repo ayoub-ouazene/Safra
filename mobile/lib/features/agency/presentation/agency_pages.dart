@@ -44,6 +44,7 @@ import '../../../data/models/reservation_models.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_provider.dart';
+import '../agency_repository.dart';
 import '../pricing/pricing_entry.dart';
 import '../pricing/pricing_models.dart';
 import 'agency_design.dart';
@@ -123,7 +124,12 @@ class AgencyDashboardPage extends ConsumerWidget {
                 color: AgencyDesign.muted,
               ),
             ),
-            const LastSyncedLabel(scope: CacheScopeKey('agency_trips', 'all')),
+            const LastSyncedLabel(
+              scope: CacheScopeKey(
+                'agency_trips',
+                AgencyRepository.tripListScope,
+              ),
+            ),
             const SizedBox(height: SafraSpacing.lg),
             profile.when(
               skipLoadingOnRefresh: true,

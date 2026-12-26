@@ -20,6 +20,7 @@ from app.db.models_reservations import (
     Reservation,
     ReservationAnswer,
     ReservationAnswerFile,
+    AgencyReview,
     ReservationParticipant,
     ReservationPass,
     TripCheckinSession,
@@ -72,7 +73,7 @@ def client(monkeypatch):
     tables = [
         User.__table__, TravelerProfile.__table__, AgencyProfile.__table__, AgencyPlanCheckout.__table__, UserSession.__table__,
         FileAsset.__table__, Trip.__table__, TripMedia.__table__, TripMemories.__table__, TripFormVersion.__table__, TripFormField.__table__,
-        Reservation.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
+        Reservation.__table__, AgencyReview.__table__, ReservationParticipant.__table__, ReservationPass.__table__, ReservationAnswer.__table__, ReservationAnswerFile.__table__,
         ReservationStatusHistory.__table__, TripCheckinSession.__table__, ParticipantCheckin.__table__, CheckinEvent.__table__, OfflineCheckinReceipt.__table__, Notification.__table__, TripAnnouncement.__table__, PushDevice.__table__, PushDelivery.__table__,
     ]
     for table in tables:

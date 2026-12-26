@@ -7,8 +7,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/models/trip_coordinates.dart';
 import 'package:mobile/features/trip_details/trip_location_map.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/features/agency/agency_catalogs.dart';
+import 'package:mobile/features/trip_details/wilaya_map_centers.dart';
 
 void main() {
+  test('city centering requires a matching localized wilaya seat', () {
+    const algiers = AgencyCatalogOption(
+      code: '16',
+      label: 'Alger',
+      labelAr: 'الجزائر',
+    );
+    for (final name in ['Alger', ' ALGIERS ', 'الجزائر']) {
+      expect(matchesWilayaSeat(name, algiers), isTrue);
+    }
+    expect(matchesWilayaSeat('Bab Ezzouar', algiers), isFalse);
+    expect(wilayaRegionalZoom('16'), lessThan(11));
+    expect(wilayaRegionalZoom('11'), lessThan(wilayaRegionalZoom('16')));
+  });
+
+  testWidgets('unknown region fits Algeria without setting a pin', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const TripLocationMap(title: 'Location', point: null, editing: true),
+      ),
+    );
+    final options = tester.widget<FlutterMap>(find.byType(FlutterMap)).options;
+    expect(options.initialCameraFit, isA<CameraFit>());
+    expect(find.byIcon(Icons.location_pin), findsNothing);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   test('cached JSON keeps zero and rejects incomplete or invalid pairs', () {
     final cached = jsonDecode(
       jsonEncode({
@@ -66,6 +100,7 @@ void main() {
       tester.widget<FlutterMap>(map).options.initialCenter.latitude,
       36.75,
     );
+    expect(tester.widget<FlutterMap>(map).options.initialZoom, 8);
     final confirm = find.widgetWithText(FilledButton, 'Confirm pin');
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
     expect(find.text('Tap the map to place or move the pin.'), findsOneWidget);
@@ -97,7 +132,12 @@ void main() {
       final title = find.text('موقع الوصول الدقيق');
       expect(Directionality.of(tester.element(title)), TextDirection.rtl);
       expect(find.textContaining('طبقات الخريطة غير متاحة'), findsOneWidget);
-      expect(find.text('0.000000, 12.250000'), findsOneWidget);
+      final camera = tester.widget<FlutterMap>(find.byType(FlutterMap)).options;
+      expect(camera.initialZoom, 13);
+      expect(camera.initialCenter.longitude, 12.25);
+      expect(camera.initialCenter.latitude, 0);
+      expect(find.text('0.000000, 12.250000'), findsNothing);
+      expect(find.text('تم تحديد موقع دقيق'), findsOneWidget);
       expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     },
   );

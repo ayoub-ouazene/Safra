@@ -22,7 +22,7 @@ from app.modules.trips.schemas import (
     TripUpdate,
 )
 from app.modules.trips.service import TripService
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, Query, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
@@ -85,13 +85,19 @@ def get_public_trip(trip_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/agency/trips", response_model=list[AgencyTripResponse])
-def list_agency_trips(user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
-    return TripService(db).list_agency_trips(user.id)
+def list_agency_trips(include_undated: bool = False, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
+    return TripService(db).list_agency_trips(user.id, include_undated=include_undated)
 
 
 @router.post("/agency/trips", response_model=TripResponse, status_code=201)
 def create_trip(payload: TripCreate, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
     return TripService(db).create_draft(user.id, payload)
+
+
+@router.post("/agency/trips/{trip_id}/template", response_model=TripResponse, status_code=201)
+def use_as_template(trip_id: UUID, user: User = Depends(require_account_type("agency_owner")),
+                    db: Session = Depends(get_db), idempotency_key: UUID | None = Header(default=None)):
+    return TripService(db).from_template(user.id, trip_id, idempotency_key)
 
 
 @router.patch("/agency/trips/{trip_id}", response_model=TripResponse)

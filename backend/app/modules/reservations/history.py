@@ -31,6 +31,7 @@ class TravelerTripHistoryItem(BaseModel):
     agency_id: UUID | None
     agency_name: str
     agency_logo_url: str | None
+    can_review: bool
     has_memories: bool
 
 
@@ -55,7 +56,7 @@ def traveler_trip_history(db: Session, user_id: UUID, limit: int, offset: int) -
         .join(Trip, Trip.id == Reservation.trip_id).where(*filters)
     ) or 0
     rows = db.execute(
-        select(Reservation.id, Trip, AgencyProfile, User, TripMemories.trip_id)
+        select(Reservation.id, Reservation.status, Trip, AgencyProfile, User, TripMemories.trip_id)
         .join(Trip, Trip.id == Reservation.trip_id)
         .join(AgencyProfile, AgencyProfile.id == Trip.agency_id)
         .join(User, User.id == AgencyProfile.owner_user_id)
@@ -70,7 +71,7 @@ def traveler_trip_history(db: Session, user_id: UUID, limit: int, offset: int) -
             select(TripMedia.trip_id, FileAsset)
             .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
             .where(
-                TripMedia.trip_id.in_([row[1].id for row in rows]),
+                TripMedia.trip_id.in_([row[2].id for row in rows]),
                 TripMedia.is_cover.is_(True),
                 FileAsset.purpose == "trip_image",
                 FileAsset.visibility == "public",
@@ -80,7 +81,7 @@ def traveler_trip_history(db: Session, user_id: UUID, limit: int, offset: int) -
         covers = {trip_id: TripService._public_asset_url(asset) for trip_id, asset in assets}
     logos = {}
     items = []
-    for reservation_id, trip, agency, owner, memories_id in rows:
+    for reservation_id, status, trip, agency, owner, memories_id in rows:
         public_agency = agency.removed_at is None and owner.deleted_at is None and owner.account_status == "active"
         if agency.id not in logos:
             logos[agency.id] = agency_logo_url(db, agency) if public_agency else None
@@ -100,6 +101,7 @@ def traveler_trip_history(db: Session, user_id: UUID, limit: int, offset: int) -
             "agency_id": agency.id if public_agency else None,
             "agency_name": agency.agency_name,
             "agency_logo_url": logos[agency.id],
+            "can_review": public_agency and status == "confirmed",
             "has_memories": memories_id is not None,
         })
     return {"items": items, "total": total, "has_more": offset + len(items) < total, "limit": limit, "offset": offset}

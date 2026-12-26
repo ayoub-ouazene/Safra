@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/models/trip_coordinates.dart';
 import '../../trip_details/trip_location_map.dart';
+import '../../trip_details/wilaya_map_centers.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -162,8 +163,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
     _original = {
       _TripField.title: _trip.title,
       _TripField.description: _trip.description,
-      _TripField.departure: _trip.startsAt.toUtc().toIso8601String(),
-      _TripField.returning: _trip.endsAt.toUtc().toIso8601String(),
+      _TripField.departure: _trip.startsAt!.toUtc().toIso8601String(),
+      _TripField.returning: _trip.endsAt!.toUtc().toIso8601String(),
       _TripField.departureWilaya: _trip.departureWilayaCode,
       _TripField.departureCity: _trip.departureCity,
       _TripField.meetingPoint: _trip.departureLocation,
@@ -227,6 +228,14 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                     key: const ValueKey('departure-pin'),
                     title: l10n.tripMapDeparture,
                     wilayaCode: _values[_TripField.departureWilaya],
+                    isWilayaSeat: () => widget.wilayas.any(
+                      (w) =>
+                          w.code == _values[_TripField.departureWilaya] &&
+                          matchesWilayaSeat(
+                            _values[_TripField.departureCity] ?? '',
+                            w,
+                          ),
+                    ),
                     point: _departurePoint,
                     onChanged: _enabled(_TripField.meetingPoint)
                         ? (point) => setState(() => _departurePoint = point)
@@ -241,6 +250,14 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                     key: const ValueKey('destination-pin'),
                     title: l10n.tripMapDestination,
                     wilayaCode: _values[_TripField.destinationWilaya],
+                    isWilayaSeat: () => widget.wilayas.any(
+                      (w) =>
+                          w.code == _values[_TripField.destinationWilaya] &&
+                          matchesWilayaSeat(
+                            _values[_TripField.destinationCity] ?? '',
+                            w,
+                          ),
+                    ),
                     point: _destinationPoint,
                     onChanged: _enabled(_TripField.destinationLocation)
                         ? (point) => setState(() => _destinationPoint = point)
@@ -638,8 +655,8 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                   padding: const EdgeInsets.only(top: SafraSpacing.md),
                   child: Text(
                     '$label\n'
-                    '${l10n.publishedTripPrevious(previous == null ? l10n.tripMapNoPin : tripPointLabel(previous))}\n'
-                    '${l10n.publishedTripUpdatedValue(updated == null ? l10n.tripMapNoPin : tripPointLabel(updated))}',
+                    '${l10n.publishedTripPrevious(previous == null ? l10n.tripMapNoPin : l10n.tripMapProvided)}\n'
+                    '${l10n.publishedTripUpdatedValue(updated == null ? l10n.tripMapNoPin : (previous == null ? l10n.tripMapProvided : l10n.tripMapAdjusted))}',
                   ),
                 ),
             ],

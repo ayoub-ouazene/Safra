@@ -164,6 +164,8 @@ class CheckinService:
 
     def summary(self, owner_id: UUID, trip_id: UUID, *, query: str | None = None, status: str | None = None, limit: int = 50, offset: int = 0) -> dict:
         trip = self._owned_trip(owner_id, trip_id)
+        if trip.ends_at is None:
+            raise AppError("CHECKIN_UNAVAILABLE", "Choose trip dates before check-in.", status_code=409)
         session = self.db.get(TripCheckinSession, trip_id)
         eligible = (
             select(ReservationParticipant, Reservation, ParticipantCheckin)

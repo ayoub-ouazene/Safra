@@ -1,4 +1,5 @@
 import '../../data/models/trip_coordinates.dart';
+import '../agency/agency_catalogs.dart';
 
 const algeriaMapCenter = (latitude: 31.5, longitude: 3.0);
 
@@ -69,3 +70,37 @@ TripCoordinates? wilayaMapCenter(String? code) {
   final seat = _seats[code];
   return seat == null ? null : (latitude: seat.$1, longitude: seat.$2);
 }
+
+/// The bundled coordinates identify administrative seats, not arbitrary towns.
+bool matchesWilayaSeat(String city, AgencyCatalogOption wilaya) {
+  final name = city.trim().toLowerCase();
+  if (name.isEmpty) return false;
+  return [
+    wilaya.label,
+    wilaya.labelAr,
+    wilaya.labelFr,
+    if (wilaya.code == '16') 'Algiers',
+  ].any((alias) => alias?.toLowerCase() == name);
+}
+
+double wilayaRegionalZoom(String code) =>
+    const {
+      '01',
+      '03',
+      '08',
+      '11',
+      '30',
+      '32',
+      '33',
+      '37',
+      '45',
+      '49',
+      '50',
+      '52',
+      '53',
+      '54',
+      '56',
+      '58',
+    }.contains(code)
+    ? 6
+    : 8;

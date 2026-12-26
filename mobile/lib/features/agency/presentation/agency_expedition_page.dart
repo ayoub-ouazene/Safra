@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../app/startup_splash.dart';
 import '../../../core/network/api_client.dart';
@@ -36,6 +37,7 @@ class _AgencyTripManagementPageState
   AgencyTrip? _confirmedTrip;
   bool _busy = false;
   bool _previewReviewed = false;
+  String? _templateRequest;
   String? _publicationError;
 
   String get _path => '/agency/trips/${widget.tripId}';
@@ -118,7 +120,9 @@ class _AgencyTripManagementPageState
         trip.departureCity.trim().isNotEmpty &&
         trip.destinationCity.trim().isNotEmpty &&
         trip.capacity > 0 &&
-        !trip.endsAt.isBefore(trip.startsAt);
+        trip.startsAt != null &&
+        trip.endsAt != null &&
+        !trip.endsAt!.isBefore(trip.startsAt!);
 
     return [
       AgencySectionHeading(title: l10n.expeditionPreparationProgress),
@@ -194,7 +198,9 @@ class _AgencyTripManagementPageState
           ),
         ),
       FilledButton.icon(
-        onPressed: ready && !_busy ? () => _publish(trip) : null,
+        onPressed: informationSaved && ready && !_busy
+            ? () => _publish(trip)
+            : null,
         icon: _busy
             ? const SizedBox.square(
                 dimension: 18,
@@ -226,7 +232,7 @@ class _AgencyTripManagementPageState
 
   List<Widget> _management(AgencyTrip trip) {
     final published = trip.status == 'published';
-    final shareable = published && trip.startsAt.isAfter(DateTime.now());
+    final shareable = published && trip.startsAt!.isAfter(DateTime.now());
     final l10n = context.l10n;
     final offline =
         ref.watch(connectionStatusProvider) == SafraConnection.offline;
@@ -271,6 +277,13 @@ class _AgencyTripManagementPageState
       ],
       AgencySectionHeading(title: l10n.expeditionManagement),
       const SizedBox(height: SafraSpacing.sm),
+      if (trip.endsAt?.isBefore(DateTime.now()) == true &&
+          const {'published', 'completed', 'archived'}.contains(trip.status))
+        OutlinedButton.icon(
+          onPressed: offline || _busy ? null : () => _useTemplate(trip),
+          icon: const Icon(Icons.copy_outlined),
+          label: Text(l10n.tripUseTemplate),
+        ),
       if (shareable) ...[
         OutlinedButton.icon(
           onPressed: _busy || offline
@@ -283,7 +296,7 @@ class _AgencyTripManagementPageState
         const SizedBox(height: SafraSpacing.sm),
       ],
       _actions([
-        if (trip.endsAt.isBefore(DateTime.now()) &&
+        if (trip.endsAt?.isBefore(DateTime.now()) == true &&
             const {'published', 'completed'}.contains(trip.status))
           AgencyActionRow(
             icon: Icons.collections_outlined,
@@ -321,6 +334,29 @@ class _AgencyTripManagementPageState
         ),
       ],
     ];
+  }
+
+  Future<void> _useTemplate(AgencyTrip trip) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final requestId = _templateRequest ??= const Uuid().v4();
+      final draft = await ref
+          .read(agencyRepositoryProvider)
+          .useTemplate(trip.id, requestId);
+      if (!mounted) return;
+      ref.invalidate(agencyTripsProvider);
+      _templateRequest = null;
+      context.push('/agency/trips/${draft.id}');
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.tripTemplateError)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Widget _actions(List<Widget> children) => AgencyCard(
@@ -512,11 +548,13 @@ class _ExpeditionSummary extends StatelessWidget {
           const SizedBox(height: SafraSpacing.sm),
           Text(l10n.expeditionRoute(trip.departureCity, trip.destinationCity)),
           Text(
-            l10n.expeditionDateRange(
-              localizedShortDate(context, trip.startsAt),
-              localizedShortDate(context, trip.endsAt),
-              l10n.dayCount(trip.durationDays),
-            ),
+            trip.startsAt == null || trip.endsAt == null
+                ? l10n.tripDatesPending
+                : l10n.expeditionDateRange(
+                    localizedShortDate(context, trip.startsAt!),
+                    localizedShortDate(context, trip.endsAt!),
+                    l10n.dayCount(trip.durationDays),
+                  ),
             style: SafraTypography.secondary,
           ),
           if (trip.status == 'published') ...[
@@ -535,10 +573,10 @@ class _ExpeditionSummary extends StatelessWidget {
             ],
             const SizedBox(height: SafraSpacing.sm),
             Text(
-              '${l10n.publishedTripDeparture}\n${localizedDateTime(context, trip.startsAt)}',
+              '${l10n.publishedTripDeparture}\n${localizedDateTime(context, trip.startsAt!)}',
             ),
             Text(
-              '${l10n.publishedTripReturn}\n${localizedDateTime(context, trip.endsAt)}',
+              '${l10n.publishedTripReturn}\n${localizedDateTime(context, trip.endsAt!)}',
             ),
             Text(
               '${l10n.publishedTripMeetingPoint}\n${trip.departureLocation}',

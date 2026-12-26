@@ -19,9 +19,6 @@ const _tileUrl = String.fromEnvironment(
 const _attribution = String.fromEnvironment('SAFRA_MAP_ATTRIBUTION');
 const _copyrightUrl = String.fromEnvironment('SAFRA_MAP_ATTRIBUTION_URL');
 
-String tripPointLabel(TripCoordinates point) =>
-    '${point.latitude.toStringAsFixed(6)}, ${point.longitude.toStringAsFixed(6)}';
-
 Future<void> openTripLocationLink(BuildContext context, Uri uri) async {
   try {
     if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
@@ -45,12 +42,14 @@ class TripLocationPinField extends StatelessWidget {
     required this.wilayaCode,
     required this.point,
     required this.onChanged,
+    this.isWilayaSeat,
     super.key,
   });
 
   final String title;
   final String? wilayaCode;
   final TripCoordinates? point;
+  final bool Function()? isWilayaSeat;
   final ValueChanged<TripCoordinates?>? onChanged;
 
   @override
@@ -61,11 +60,7 @@ class TripLocationPinField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (saved != null)
-          SelectableText(
-            tripPointLabel(saved),
-            textDirection: TextDirection.ltr,
-          ),
+        Text(saved == null ? l10n.tripMapNoPin : l10n.tripMapProvided),
         Wrap(
           spacing: 8,
           children: [
@@ -78,6 +73,7 @@ class TripLocationPinField extends StatelessWidget {
                   ? null
                   : () async {
                       FocusScope.of(context).unfocus();
+                      final cityMatched = isWilayaSeat?.call() ?? false;
                       final result = await Navigator.of(context)
                           .push<TripCoordinates>(
                             MaterialPageRoute(
@@ -85,6 +81,7 @@ class TripLocationPinField extends StatelessWidget {
                                 title: title,
                                 point: saved,
                                 wilayaCode: wilayaCode,
+                                cityMatched: cityMatched,
                                 editing: true,
                               ),
                             ),
@@ -110,6 +107,7 @@ class TripLocationMap extends StatefulWidget {
     required this.point,
     this.wilayaCode,
     this.editing = false,
+    this.cityMatched = false,
     this.tileProvider,
     super.key,
   });
@@ -118,6 +116,7 @@ class TripLocationMap extends StatefulWidget {
   final TripCoordinates? point;
   final String? wilayaCode;
   final bool editing;
+  final bool cityMatched;
   final TileProvider? tileProvider;
 
   @override
@@ -125,6 +124,7 @@ class TripLocationMap extends StatefulWidget {
 }
 
 class _TripLocationMapState extends State<TripLocationMap> {
+  final _controller = MapController();
   late TripCoordinates? _point = widget.point;
   bool _loaded = false;
   bool _failed = false;
@@ -145,6 +145,7 @@ class _TripLocationMapState extends State<TripLocationMap> {
   @override
   void dispose() {
     _loadTimeout?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -189,12 +190,26 @@ class _TripLocationMapState extends State<TripLocationMap> {
             children: [
               Expanded(
                 child: FlutterMap(
+                  mapController: _controller,
                   options: MapOptions(
                     initialCenter: _mapPoint(center),
                     initialZoom: widget.point != null
-                        ? 15
-                        : (wilaya != null ? 11 : 5),
-                    minZoom: 3,
+                        ? 13
+                        : widget.cityMatched
+                        ? 11
+                        : wilaya == null
+                        ? 4
+                        : wilayaRegionalZoom(widget.wilayaCode!),
+                    initialCameraFit: widget.point == null && wilaya == null
+                        ? CameraFit.bounds(
+                            bounds: LatLngBounds(
+                              const LatLng(18.9, -8.7),
+                              const LatLng(37.2, 12.1),
+                            ),
+                            padding: const EdgeInsets.all(12),
+                          )
+                        : null,
+                    minZoom: 2,
                     maxZoom: 19,
                     interactionOptions: const InteractionOptions(
                       flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
@@ -229,6 +244,18 @@ class _TripLocationMapState extends State<TripLocationMap> {
                           }
                           return tile;
                         },
+                      ),
+                    if (widget.editing && _loaded)
+                      const Center(
+                        child: IgnorePointer(
+                          child: Icon(
+                            Icons.add,
+                            size: 20,
+                            shadows: [
+                              Shadow(color: Colors.white, blurRadius: 3),
+                            ],
+                          ),
+                        ),
                       ),
                     if (point != null)
                       MarkerLayer(
@@ -270,11 +297,17 @@ class _TripLocationMapState extends State<TripLocationMap> {
                       ],
                       if (widget.editing && _loaded)
                         Text(l10n.tripMapTapHint, textAlign: TextAlign.center),
-                      if (point != null)
-                        SelectableText(
-                          tripPointLabel(point),
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.ltr,
+                      Text(
+                        point == null
+                            ? l10n.tripMapNoPin
+                            : l10n.tripMapProvided,
+                        textAlign: TextAlign.center,
+                      ),
+                      if (widget.editing && _loaded)
+                        TextButton.icon(
+                          onPressed: () => _select(_controller.camera.center),
+                          icon: const Icon(Icons.center_focus_strong),
+                          label: Text(l10n.tripMapUseCenter),
                         ),
                       Wrap(
                         alignment: WrapAlignment.center,

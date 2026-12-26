@@ -13,6 +13,7 @@ class TripHistoryItem {
     required this.pricePerPersonDzd,
     required this.agencyName,
     required this.hasMemories,
+    this.canReview = false,
     this.coverUrl,
     this.agencyId,
     this.agencyLogoUrl,
@@ -33,6 +34,7 @@ class TripHistoryItem {
         pricePerPersonDzd: json['price_per_person_dzd'].toString(),
         agencyName: json['agency_name'] as String,
         hasMemories: json['has_memories'] as bool,
+        canReview: json['can_review'] == true,
         coverUrl: json['cover_image_url'] as String?,
         agencyId: json['agency_id'] as String?,
         agencyLogoUrl: json['agency_logo_url'] as String?,
@@ -51,6 +53,7 @@ class TripHistoryItem {
   final String pricePerPersonDzd;
   final String agencyName;
   final bool hasMemories;
+  final bool canReview;
   final String? coverUrl;
   final String? agencyId;
   final String? agencyLogoUrl;

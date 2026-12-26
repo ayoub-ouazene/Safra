@@ -1,4 +1,37 @@
 {
+  "tripUseTemplate": "Use as template",
+  "tripTemplateError": "Could not create the draft.",
+  "tripDatesPending": "Dates not set",
+  "tripMapUseCenter": "Place pin at map center",
+  "tripMapAdjusted": "Pin moved",
+  "reviewsTitle": "Agency reviews",
+  "reviewsEmpty": "No reviews yet",
+  "reviewAction": "Rate this agency",
+  "reviewEdit": "Edit your review",
+  "reviewComment": "Public comment (optional)",
+  "reviewError": "Could not load reviews.",
+  "reviewSaveError": "Could not save your review.",
+  "reviewNext": "Next reviews",
+  "reviewPrevious": "Previous reviews",
+  "reviewSummary": "{average}/5 · Reviews: {count}",
+  "reviewStars": "{count} out of 5 stars",
+  "@reviewSummary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@reviewStars": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "tripMapDeparture": "Precise departure location",
   "tripMapDestination": "Precise destination location",
   "tripMapSelect": "Select pin on map",
@@ -10,9 +43,9 @@
   "tripMapProvided": "Precise location provided",
   "tripMapNoPin": "No pin",
   "tripMapLoading": "Loading map…",
-  "tripMapUnavailable": "Map tiles are unavailable. Saved coordinates and descriptions are still available.",
+  "tripMapUnavailable": "Map tiles are unavailable. Your saved location is preserved.",
   "tripMapTapHint": "Tap the map to place or move the pin.",
-  "tripMapLaunchFailed": "Could not open the link. You can copy the coordinates from the map.",
+  "tripMapLaunchFailed": "Could not open the link.",
   "checkinOfflineAvailable": "Offline check-in available",
   "checkinOfflineNotPrepared": "Not prepared for offline check-in",
   "checkinOfflineExpired": "The saved roster is no longer usable. Reconnect to refresh it.",

@@ -8,6 +8,10 @@ export function normalizeSiteLocale(value) {
 
 const translations = {
   fr: {
+    "Agency reviews": "Avis sur l’agence",
+    "Reviews are unavailable.": "Avis indisponibles.",
+    "No reviews yet": "Aucun avis pour le moment",
+    "Review count": "Nombre d’avis",
     "Safra | Organized trips across Algeria": "Safra | Voyages organisés en Algérie",
     "Discover organized trips across Algeria with Safra. Explore the traveler and agency app and get Safra for Android.": "Découvrez les voyages organisés en Algérie avec Safra. Explorez l’application et téléchargez Safra pour Android.",
     "Reset your password in Safra": "Réinitialisez votre mot de passe dans Safra",
@@ -145,6 +149,10 @@ const translations = {
     "to request a fresh link.": "pour demander un nouveau lien.",
   },
   ar: {
+    "Agency reviews": "تقييمات الوكالة",
+    "Reviews are unavailable.": "التقييمات غير متاحة.",
+    "No reviews yet": "لا توجد تقييمات بعد",
+    "Review count": "عدد التقييمات",
     "Safra | Organized trips across Algeria": "سفرة | رحلات منظمة في الجزائر",
     "Discover organized trips across Algeria with Safra. Explore the traveler and agency app and get Safra for Android.": "اكتشف الرحلات المنظمة في الجزائر مع سفرة. تعرّف على التطبيق وحمّله للأندرويد.",
     "Reset your password in Safra": "أعد تعيين كلمة المرور في سفرة",
