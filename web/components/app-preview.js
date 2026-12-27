@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import ExploreScreen from "./explore-screen";
-import agencyForms from "../public/assets/agency-forms.webp";
-import agencyPublish from "../public/assets/agency-publish.webp";
-import agencyReview from "../public/assets/agency-review.webp";
-import travelerFollow from "../public/assets/traveler-follow.webp";
-import travelerReserve from "../public/assets/traveler-reserve.webp";
+import agencyForms from "../public/assets/agency-forms.png";
+import agencyPublish from "../public/assets/agency-publish.png";
+import agencyReview from "../public/assets/agency-review.png";
+import travelerFollow from "../public/assets/traveler-follow.png";
+import travelerReserve from "../public/assets/traveler-reserve.png";
 import { translate } from "../lib/site-i18n";
 
 const roles = [
@@ -121,21 +121,23 @@ export default function AppPreview({ locale = "en" }) {
               </div>
               <figure className={id === "agencies" ? "preview-stage agency-stage" : "preview-stage"}>
                 <div className="stage-orbit" aria-hidden="true" />
-                {selected.image ? (
-                  <div className="stage-detail" key={selected.id}>
+                <div className="device stage-device">
+                  {selected.image ? (
                     <img
+                      className="stage-screen"
+                      key={selected.id}
                       src={selected.image.src}
                       width={selected.image.width}
                       height={selected.image.height}
-                      alt={`Safra ${t(selected.caption)} ${t("screen detail")}`}
+                      alt={`Safra · ${t(selected.caption)}`}
                       loading="lazy"
                       decoding="async"
                     />
-                  </div>
-                ) : (
-                  <div className="device stage-device"><ExploreScreen locale={locale} /></div>
-                )}
-                <figcaption><span aria-live="polite">{t(selected.caption)}</span>{selected.image ? t("Screen detail") : t("Interactive preview")}</figcaption>
+                  ) : (
+                    <ExploreScreen locale={locale} />
+                  )}
+                </div>
+                <figcaption><span aria-live="polite">{t(selected.caption)}</span>{selected.image ? t("App preview") : t("Interactive preview")}</figcaption>
               </figure>
             </div>
           );

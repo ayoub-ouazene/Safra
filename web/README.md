@@ -1,6 +1,6 @@
 # Safra web showcase
 
-This standalone site presents Safra, the Flutter app for organized travel within Algeria. An interactive phone concept lets visitors open sample trips and switch between Explore, Bookings, Alerts, and Profile. The traveler and agency walkthroughs also include excerpts from the mobile app designs. The hero landscape is an AI-generated illustration of the Algerian Sahara.
+This standalone site presents Safra, the Flutter app for organized travel within Algeria. An interactive phone concept lets visitors open sample trips and switch between Explore, Bookings, Alerts, and Profile. The walkthroughs pair this interactive screen with full-height captures of the [Flutter app](../mobile/lib/features/) rendered with sample data. The hero landscape is an AI-generated illustration of the Algerian Sahara.
 
 ## Preview
 
