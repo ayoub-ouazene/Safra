@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/widgets/safra_bottom_bar.dart';
+import 'package:mobile/core/widgets/safra_logo.dart';
+import 'package:mobile/core/widgets/safra_page_header.dart';
 import 'package:mobile/core/widgets/traveler_bottom_bar.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
 
@@ -89,4 +91,49 @@ void main() {
       }
     },
   );
+
+  testWidgets('the Safra logo returns to Explore without stacking pages', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/traveler',
+      routes: [
+        GoRoute(
+          path: '/traveler',
+          builder: (_, _) => Scaffold(
+            appBar: const SafraPageAppBar(title: 'Explore', showBack: false),
+            body: const Text('Explore page'),
+          ),
+          routes: [
+            GoRoute(
+              path: 'details',
+              builder: (_, _) => const Scaffold(
+                appBar: SafraPageAppBar(title: 'Trip details'),
+                body: Text('Trip details page'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(SafraLogo));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/traveler');
+    expect(router.canPop(), isFalse);
+
+    await tester.tap(find.byType(SafraLogo));
+    await tester.pumpAndSettle();
+    expect(router.canPop(), isFalse);
+
+    router.push('/traveler/details');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SafraLogo));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/traveler');
+    expect(router.canPop(), isFalse);
+  });
 }

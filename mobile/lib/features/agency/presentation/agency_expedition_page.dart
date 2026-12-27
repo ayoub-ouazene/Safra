@@ -250,6 +250,14 @@ class _AgencyTripManagementPageState
               subtitle: 'View the FIFO waiting queue',
               onTap: () => context.push('$_path/waiting-list'),
             ),
+          if (published)
+            AgencyActionRow(
+              icon: Icons.payments_outlined,
+              title: 'Payment settings',
+              subtitle: 'Set payment methods and deadlines for this trip',
+              onTap: () =>
+                  context.push('/agency/trips/${trip.id}/payment-settings'),
+            ),
         ]),
         const SizedBox(height: SafraSpacing.section),
       ],

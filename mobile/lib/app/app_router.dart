@@ -20,6 +20,7 @@ import '../features/announcements/trip_announcements_page.dart';
 import '../features/reservations/reservation_details_page.dart';
 import '../features/shell/traveler_shell.dart';
 import '../features/profile/profile_page.dart';
+import '../features/payment/payment_pages.dart';
 import '../features/trip_details/trip_details_page.dart';
 import '../features/welcome/welcome_page.dart';
 import 'session_gate.dart';
@@ -290,6 +291,36 @@ GoRouter buildAppRouter(
         },
         routes: [
           GoRoute(
+            path: 'payment/method',
+            builder: (context, state) =>
+                PaymentMethodPage(data: PaymentFlowData.fromUri(state.uri)),
+          ),
+          GoRoute(
+            path: 'payment/awaiting',
+            builder: (context, state) =>
+                PaymentAwaitingPage(data: PaymentFlowData.fromUri(state.uri)),
+          ),
+          GoRoute(
+            path: 'payment/processing',
+            builder: (context, state) =>
+                PaymentProcessingPage(data: PaymentFlowData.fromUri(state.uri)),
+          ),
+          GoRoute(
+            path: 'payment/success',
+            builder: (context, state) =>
+                PaymentSuccessPage(data: PaymentFlowData.fromUri(state.uri)),
+          ),
+          GoRoute(
+            path: 'payment/failure',
+            builder: (context, state) =>
+                PaymentFailurePage(data: PaymentFlowData.fromUri(state.uri)),
+          ),
+          GoRoute(
+            path: 'payment/expired',
+            builder: (context, state) =>
+                PaymentExpiredPage(data: PaymentFlowData.fromUri(state.uri)),
+          ),
+          GoRoute(
             path: 'reservations/:reservationId',
             builder: (context, state) => ReservationDetailsPage(
               reservationId: state.pathParameters['reservationId']!,
@@ -337,6 +368,19 @@ GoRouter buildAppRouter(
       GoRoute(
         path: '/agency/trips',
         builder: (context, state) => const AgencyTripsPage(),
+      ),
+      GoRoute(
+        path: '/agency/payment/overview',
+        builder: (context, state) => const AgencyPaymentOverviewPage(),
+      ),
+      GoRoute(
+        path: '/agency/payment/chargily',
+        builder: (context, state) => const AgencyPaymentConnectionPage(),
+      ),
+      GoRoute(
+        path: '/agency/trips/:tripId/payment-settings',
+        builder: (context, state) =>
+            AgencyPaymentSettingsPage(tripId: state.pathParameters['tripId']!),
       ),
       GoRoute(
         path: '/agency/trips/new',

@@ -4,6 +4,7 @@ import '../../l10n/ui_translation.dart';
 import '../../l10n/translation_lookup.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_client.dart';
 
@@ -27,6 +28,7 @@ import '../../core/network/connectivity_service.dart';
 import '../../core/storage/offline_cache_service.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/last_synced_label.dart';
+import '../payment/payment_pages.dart';
 import '../../app/startup_splash.dart';
 import '../announcements/trip_announcements_page.dart';
 import 'withdraw_reservation_dialog.dart';
@@ -123,6 +125,9 @@ class _ReservationContent extends ConsumerWidget {
     ref.watch(connectionStatusProvider);
     final tripState = ref.watch(tripDetailsProvider(details.trip.id));
     final trip = tripState.valueOrNull;
+    final pricePerTraveler = double.tryParse(
+      details.trip.pricePerPersonDzd ?? '',
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -447,6 +452,26 @@ class _ReservationContent extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 20),
+        if (details.status == 'confirmed' && pricePerTraveler != null) ...[
+          FilledButton.icon(
+            icon: const Icon(Icons.payments_outlined),
+            onPressed: () => context.push(
+              PaymentRoutes.location(
+                PaymentRoutes.method,
+                PaymentFlowData(
+                  reservationId: details.id,
+                  tripId: details.trip.id,
+                  tripTitle: details.trip.title,
+                  reference: details.referenceCode,
+                  totalDzd: pricePerTraveler * details.seatCount,
+                  seats: details.seatCount,
+                ),
+              ),
+            ),
+            label: const LocalizedText('Preview payment options'),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (details.status == 'confirmed')
           OutlinedButton.icon(
             icon: const Icon(Icons.campaign_outlined),

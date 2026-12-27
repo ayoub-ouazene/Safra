@@ -133,6 +133,12 @@ class AgencyDashboardPage extends ConsumerWidget {
               icon: const Icon(Icons.add),
               label: const LocalizedText('Create New Expedition'),
             ),
+            const SizedBox(height: SafraSpacing.sm),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/agency/payment/overview'),
+              icon: const Icon(Icons.payments_outlined),
+              label: const LocalizedText('Payment overview'),
+            ),
             const SizedBox(height: SafraSpacing.section),
             trips.when(
               skipLoadingOnRefresh: true,

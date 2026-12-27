@@ -17,11 +17,13 @@ class SafraPageHeader extends StatelessWidget {
     this.showBack = false,
     this.actions = const [],
     this.onBack,
+    this.onLogoTap,
   });
 
   static const double height = 56;
   final List<Widget> actions;
   final VoidCallback? onBack;
+  final VoidCallback? onLogoTap;
 
   final String? title;
   final bool showBack;
@@ -68,9 +70,9 @@ class SafraPageHeader extends StatelessWidget {
           ...actions,
           SizedBox(
             width: showBack ? (isRtl ? 82 : 72) : 58,
-            child: const Align(
+            child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: SafraLogo(size: 58),
+              child: SafraLogo(size: 58, onTap: onLogoTap),
             ),
           ),
         ],
@@ -100,31 +102,43 @@ class SafraPageAppBar extends StatelessWidget implements PreferredSizeWidget {
       const Size.fromHeight(SafraSpacing.md + SafraPageHeader.height);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    bottom: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SafraSpacing.screen,
-        SafraSpacing.md,
-        SafraSpacing.screen,
-        0,
+  Widget build(BuildContext context) {
+    final path = GoRouter.maybeOf(context)
+        ?.routeInformationProvider
+        .value
+        .uri
+        .path;
+    final onLogoTap =
+        path != null && (path == '/traveler' || path.startsWith('/traveler/'))
+        ? () => context.go('/traveler?tab=0')
+        : null;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SafraSpacing.screen,
+          SafraSpacing.md,
+          SafraSpacing.screen,
+          0,
+        ),
+        child: SafraPageHeader(
+          title: title,
+          showBack: showBack,
+          actions: actions,
+          onLogoTap: onLogoTap,
+          onBack:
+              onBack ??
+              (() {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else if (context.canPop()) {
+                  context.pop();
+                } else if (fallbackPath != null) {
+                  context.go(fallbackPath!);
+                }
+              }),
+        ),
       ),
-      child: SafraPageHeader(
-        title: title,
-        showBack: showBack,
-        actions: actions,
-        onBack:
-            onBack ??
-            (() {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else if (context.canPop()) {
-                context.pop();
-              } else if (fallbackPath != null) {
-                context.go(fallbackPath!);
-              }
-            }),
-      ),
-    ),
-  );
+    );
+  }
 }
