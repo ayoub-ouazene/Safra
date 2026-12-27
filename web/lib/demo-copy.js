@@ -1,0 +1,62 @@
+export const demoCopy = {
+  en: {
+    title: "Safra in action",
+    watch: "Watch demo",
+    play: "Play", pause: "Pause", seek: "Video position", expand: "Full screen",
+    previous: "Previous step", next: "Next step", retry: "Reload demo",
+    sample: "Android recording · Sample data",
+    travelers: [
+      ["Choose a trip", "Scroll from the snowy trails of Chréa to five days in Djanet."],
+      ["Check the details", "See where you’ll depart, what’s planned and the price per person."],
+      ["Request a seat", "Fill in the agency’s form for everyone traveling with you. The agency reviews your request."],
+      ["Open your ticket", "After confirmation, go to Bookings and show your QR ticket at check-in."],
+    ],
+    agencies: [
+      ["Set up a trip", "Choose the route and dates, then set the price per person and seat limit."],
+      ["Customize registration", "Add your own questions, such as each participant’s age."],
+      ["Review requests", "Confirm a seat and see how many places are left."],
+      ["Send an update", "Tell confirmed travelers when the departure time changes."],
+      ["Check everyone in", "Scan each traveler’s ticket and follow the attendance count."],
+    ],
+  },
+  fr: {
+    title: "Safra en action",
+    watch: "Voir la démo",
+    play: "Lire", pause: "Pause", seek: "Position dans la vidéo", expand: "Plein écran",
+    previous: "Étape précédente", next: "Étape suivante", retry: "Recharger la démo",
+    sample: "Capture Android · Données fictives",
+    travelers: [
+      ["Choisir un voyage", "Passez des sentiers enneigés de Chréa à un séjour de cinq jours à Djanet."],
+      ["Vérifier les détails", "Consultez le lieu de départ, le programme et le prix par personne."],
+      ["Demander une place", "Remplissez le formulaire pour chaque participant. L’agence examinera votre demande."],
+      ["Retrouver son billet", "Après confirmation, ouvrez vos réservations et présentez le QR code du billet au départ."],
+    ],
+    agencies: [
+      ["Créer un voyage", "Indiquez le trajet, les dates, le prix par personne et le nombre de places."],
+      ["Adapter le formulaire", "Ajoutez vos questions, par exemple l’âge de chaque participant."],
+      ["Examiner les demandes", "Confirmez une place et vérifiez les disponibilités restantes."],
+      ["Informer le groupe", "Prévenez les voyageurs confirmés si l’heure de départ change."],
+      ["Contrôler les présences", "Scannez chaque billet et suivez le nombre de voyageurs présents."],
+    ],
+  },
+  ar: {
+    title: "جولة في سفرة",
+    watch: "شاهد العرض",
+    play: "تشغيل", pause: "إيقاف مؤقت", seek: "موضع الفيديو", expand: "ملء الشاشة",
+    previous: "الخطوة السابقة", next: "الخطوة التالية", retry: "إعادة تحميل العرض",
+    sample: "تسجيل من أندرويد · بيانات تجريبية",
+    travelers: [
+      ["اختر رحلتك", "تصفّح الرحلات من ثلوج الشريعة إلى خمسة أيام في جانت."],
+      ["راجع التفاصيل", "تعرّف على نقطة الانطلاق والبرنامج وسعر الرحلة لكل مسافر."],
+      ["اطلب مقعدك", "املأ استمارة الوكالة لك ولمرافقيك، ثم انتظر ردّ الوكالة على طلبك."],
+      ["افتح تذكرتك", "بعد التأكيد، افتح حجوزاتك وأظهر رمز التذكرة لتسجيل حضورك يوم الرحلة."],
+    ],
+    agencies: [
+      ["أنشئ رحلة", "حدّد المسار والتواريخ وسعر الرحلة لكل مسافر وعدد المقاعد."],
+      ["خصّص استمارة التسجيل", "أضف الأسئلة التي تحتاجها، مثل عمر كل مشارك."],
+      ["راجع الطلبات", "أكّد الحجز وتابع عدد المقاعد المتبقية."],
+      ["أبلغ المسافرين", "أرسل إعلانًا للمسافرين المؤكّدين عند تغيير وقت الانطلاق."],
+      ["سجّل الحضور", "امسح رمز تذكرة كل مسافر وتابع عدد الحاضرين."],
+    ],
+  },
+};

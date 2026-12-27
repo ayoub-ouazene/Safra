@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سفرة | فيديوهات</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#092c30;color:#fff9eb;font-family:Tahoma,Arial,sans-serif}main{margin:auto;max-width:1100px;padding:22px;display:grid;gap:4vw;grid-template-columns:1fr 1.1fr}aside{position:sticky;top:20px;align-self:start;text-align:center}
+video{display:block;height:min(76vh,826px);max-width:100%;aspect-ratio:9/16;margin:auto;border-radius:22px;background:#000}
+h1{font-size:26px}button,a{font:inherit;color:inherit;cursor:pointer}button{border:none;background:transparent}span{display:block;font-size:14px;color:#94d5c4}b{font-size:19px;line-height:2}img{width:65px;border-radius:9px}em{font:500 14px Arial;color:#fdcd67;margin-right:auto}nav button{display:flex;gap:18px;align-items:center;width:100%;text-align:right;padding:10px 13px;border-radius:12px;border:1px solid transparent}nav button:hover{background:#154347}nav button.on{background:#145054;border-color:#6fcfb2}#jump{margin:14px 0}#jump button{margin:4px;border-radius:30px;padding:7px 15px;color:#002f34;background:#f6cc74;font-size:14px}
+@media(max-width:720px){main{display:block}aside{position:relative;top:0}video{height:62vh}h1{font-size:22px}}
+</style><main><aside><video id="player" controls playsinline preload="metadata"></video><div id="jump"></div><a id="file">تحميل الفيديو</a>　<a id="subs">الترجمة</a></aside>
+<section><h1>سفرة　·　فيديوهات الحملة</h1><nav></nav></section></main>
+<script>
+const rows=[["10-AgencyStudio", "من الفكرة حتى للحضور", "الوكالة", 37.5, [[0, "الانطلاق"], [8.6, "إنشاء الرحلة"], [15.6, "الاستمارة"], [19.2, "الإشعارات"], [27.4, "الإعلان"], [31.2, "الحضور"]]], ["09-Ticket", "وين راه التيكي؟", "المسافر", 20.1, [[4.3, "الملف"], [7.5, "الحجوزات"], [10.6, "التذكرة"], [16.2, "الإعلانات"]]], ["11-Constantine", "نهار في مدينة الجسور", "قسنطينة", 17.7, []], ["02-Weekend", "شارك الخرجة مع صحابك", "بجاية", 17.4, [[8.4, "الرحلة"], [11.2, "المشاركة"]]], ["05-From", "الخرجة تبدا من ولايتك", "تلمسان", 19.8, [[7.2, "ولاية المغادرة"], [14.2, "التفاصيل"]]], ["06-Price", "ثلاثة في طلب واحد", "غرداية", 20.6, [[3.1, "السعر"], [7.4, "عدد المسافرين"], [13, "التأكيد"]]], ["04-Agency", "طلب واحد، شحال من بلاصة؟", "الوكالة", 23.2, []], ["07-TravelerGuide", "من اختيار الرحلة للتذكرة", "جانت", 36.2, [[6.5, "البحث"], [14, "التفاصيل"], [22.2, "التسجيل"], [26.4, "المتابعة"]]], ["08-AgencyGuide", "كيفاش تحضّر نهار الخرجة؟", "الوكالة", 25.8, [[8.1, "الرحلات"], [12.4, "الطلبات"], [20, "الحضور"]]], ["01-Chrea", "نهار في الغابة", "الشريعة", 19.5, []], ["03-Duel", "الثلج ولا الرملة؟", "الشريعة وجانت", 18.3, []]],nav=document.querySelector('nav'),v=document.querySelector('video');
+function playCurrent(){v.play().catch(err=>{if(err.name!=='AbortError')v.controls=true})}
+function choose(i,play){
+ const [slug,title,place,duration,cues]=rows[i];
+ v.poster='covers/'+slug+'.jpg';v.src=slug+'.mp4';
+ document.getElementById('file').href=v.src;document.getElementById('file').download=slug+'.mp4';
+ document.getElementById('subs').href='subtitles/'+slug+'.srt';document.getElementById('subs').download=slug+'.srt';
+ const jump=document.getElementById('jump');jump.replaceChildren();
+ for(let [at,name] of cues){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{v.currentTime=at;playCurrent()};jump.append(b)}
+ Array.from(nav.children).forEach((b,n)=>b.classList.toggle('on',i===n));
+ if(play){if(innerWidth<721)window.scrollTo(0,0);playCurrent()}
+}
+rows.forEach(([s,t,p,d],i)=>{const b=document.createElement('button');b.innerHTML='<img alt="" src="covers/'+s+'.jpg"><div><span>'+p+'</span><b>'+t+'</b></div><em dir="ltr">'+s.slice(0,2)+' / '+d+' s</em>';b.onclick=()=>choose(i,true);nav.append(b)});choose(0,false);
+</script></html>

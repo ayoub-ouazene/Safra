@@ -1,6 +1,16 @@
 # Safra web showcase
 
-This standalone site presents Safra, the Flutter app for organized travel within Algeria. An interactive phone concept lets visitors open sample trips and switch between Explore, Bookings, Alerts, and Profile. The walkthroughs pair this interactive screen with full-height captures of the [Flutter app](../mobile/lib/features/) rendered with sample data. The hero landscape is an AI-generated illustration of the Algerian Sahara.
+This standalone site presents Safra, the Flutter app for organized travel within Algeria. An interactive phone concept lets visitors open sample trips and switch between Explore, Bookings, Alerts, and Profile. Two silent, chaptered tours show the [Flutter app](../mobile/lib/features/) running on an Android phone. The interface in the recordings is Arabic. The surrounding explanations and controls follow the website language.
+
+## App demos
+
+- `/#travelers` opens the 20-second trip selection, registration and ticket tour.
+- `/#agencies` opens the 25-second trip creation, custom form, seat review, announcement and attendance tour.
+- `/#request` and `/#updates` remain shortcuts to traveler registration and tickets.
+
+The component in `components/app-preview.js` plays a self-hosted H.264 file from `public/demo/`. Each chapter is five seconds. Keep the ordered steps in `lib/demo-copy.js` aligned across English, French and Arabic. The MP4s have no audio track. They use portrait frames at 648 × 1286 and 30 fps, with matching WebP posters. Playback pauses offscreen and defaults to manual for reduced motion and data saving.
+
+The films combine device recordings with sample values, edited form fields, a simulated attendance result and a non-scannable ticket graphic. Check every replacement for visible names, phone numbers, real codes, notifications and account data before publishing. Keep raw recordings outside the website. The gallery and landscapes are generated illustrations.
 
 ## Preview
 
@@ -68,7 +78,7 @@ To test shared trip links, use a signed release build that includes the Android 
 
 ## Hero artwork
 
-The landing hero uses two separately generated ImageGen landscapes. Desktop uses `public/assets/sahara-hero.webp` (1774 × 887) and mobile uses `public/assets/sahara-small.webp` (941 × 1672). The Sahara story section retains the original `public/assets/sahara.webp` image.
+The landing hero uses two separately generated ImageGen landscapes. Desktop uses `public/assets/sahara-hero.webp` (1774 × 887) and mobile uses `public/assets/sahara-small.webp` (941 × 1672). The destination gallery uses the Constantine, Ghardaïa and El Ourit illustrations in `public/demo/`.
 
 > Photorealistic natural travel editorial photograph for the full-bleed background of the Safra mobile app website. A wide cinematic panorama inspired by the Algerian Sahara near Djanet, especially the Erg Admer dunes at late golden hour. Layered wind-carved amber dunes, fine foreground ripples and a few distant dark Tassili sandstone mesas on the horizon. The most visually rich dunes sweep diagonally from lower center toward upper right, with the lit dune ridges and warm dusty backlight concentrated on the right. Darker quiet sandstone shadows on the left half for overlaying web typography. A narrow hazy sky above the low horizon, soft natural color and believable film texture. Extremely wide landscape composition. The scene is a landscape only: no phone, no people, no vehicles, no lettering, no marks, no UI, no graphics.
 

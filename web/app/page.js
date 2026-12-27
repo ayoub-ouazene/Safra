@@ -2,7 +2,8 @@ import AppPreview from "../components/app-preview";
 import ApkDownload from "../components/apk-download";
 import ExploreScreen from "../components/explore-screen";
 import SiteMotion from "../components/site-motion";
-import sahara from "../public/assets/sahara.webp";
+import DestinationGallery from "../components/destination-gallery";
+import { demoCopy } from "../lib/demo-copy";
 import saharaHero from "../public/assets/sahara-hero.webp";
 import saharaMobile from "../public/assets/sahara-small.webp";
 import SiteHeader from "../components/site-header";
@@ -15,6 +16,11 @@ import { translate } from "../lib/site-i18n";
 export default async function Home() {
   const locale = await getSiteLocale();
   const t = (source) => translate(locale, source);
+  const [verb, country, intro, landscape, download] = {
+    en: ["Discover", "Algeria.", "Find organized trips across Algeria, request a seat and keep your ticket close. Running a trip? Manage your group in the same app.", "Three places to inspire your next trip. Select a landscape to take a closer look.", "Get Safra for Android"],
+    fr: ["Explorez", "l’Algérie.", "Trouvez un voyage organisé, demandez une place et gardez votre billet à portée de main. Agences, gérez vos groupes dans la même application.", "Trois idées pour votre prochain voyage. Sélectionnez un paysage pour le découvrir.", "Télécharger Safra"],
+    ar: ["اكتشف", "الجزائر", "تصفّح الرحلات المنظّمة، اطلب مقعدك واحتفظ بتذكرتك. وللوكالات، إدارة الرحلة والمشاركين في التطبيق نفسه.", "ثلاث وجهات لرحلتك القادمة. اختر صورة لاكتشاف المكان عن قرب.", "حمّل سفرة لأندرويد"],
+  }[locale];
   return (
     <>
       <svg className="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,49 +53,37 @@ export default async function Home() {
             </picture>
             <div className="hero-shade" />
           </div>
-          <div className="hero-atmosphere" aria-hidden="true"><span /><span /><span /></div>
           <div className="shell hero-grid">
             <div className="hero-copy">
               <p className="hero-kicker"><span className="hero-kicker-line" /> {t("A different way to discover Algeria")}</p>
-              <h1 id="hero-title"><span>{t("Go beyond")}</span>{" "}<span className="hero-title-accent">{t("the familiar.")}</span></h1>
-              <p className="hero-description">{t("From the quiet scale of the Sahara to the next place on your map, Safra brings organized trips into one clear journey.")}</p>
+              <h1 id="hero-title"><span>{verb}</span>{" "}<span className="hero-title-accent">{country}</span></h1>
+              <p className="hero-description">{intro}</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="#download" data-magnetic>{t("Get Safra for Android")} <svg className="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
-                <a className="hero-link" href="#travelers">{t("App preview")} <svg className="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+                <a className="button button-primary" href="#download" data-magnetic>{download} <svg className="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+                <a className="hero-link" href="#travelers"><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15L20 12Z"/></svg>{demoCopy[locale].watch}</a>
               </div>
-              <div className="hero-copy-foot"><span className="hero-foot-mark">01 / 03</span><span>Discover · request · go</span></div>
             </div>
             <figure className="hero-visual">
               <div className="hero-orbit" aria-hidden="true"><i /><i /></div>
               <div className="pointer-light" aria-hidden="true"></div>
-              <div className="hero-route-card" aria-hidden="true"><span className="hero-card-label">{t("A world to explore")}</span><span className="hero-route-icon"><svg className="icon"><use href="#icon-compass" /></svg></span><strong>{t("Find a trip that fits")}</strong><span className="hero-card-line"><i /> {t("Explore trips")}</span></div>
               <div className="device hero-device">
                 <ExploreScreen priority locale={locale} />
               </div>
-              <div className="hero-status-card" aria-hidden="true"><span className="hero-status-pulse" /><span><strong>{t("Your journey, in view")}</strong><small>{t("Trips · requests · updates")}</small></span></div>
               <figcaption className="hero-screen-caption">{t("Interactive app preview")} <svg className="icon" aria-hidden="true"><use href="#icon-arrow" /></svg></figcaption>
             </figure>
           </div>
-          <div className="shell hero-bottom"><span className="hero-location"><svg className="icon" aria-hidden="true"><use href="#icon-pin"/></svg> {t("Algerian Sahara")}</span><span className="hero-bottom-note">{t("Made for the places that stay with you.")}</span><a href="#sahara" aria-label={t("Scroll to the Sahara story")}>{t("Scroll to explore")} <span aria-hidden="true">↓</span></a></div>
-        </section>
-
-        <section className="sahara-story" id="sahara" aria-labelledby="sahara-title">
-          <div className="shell sahara-heading" data-reveal>
-            <div><span className="section-index">01 / {t("The feeling")}</span><h2 id="sahara-title">{t("The journey starts")}<br /><em>{t("with a place.")}</em></h2></div>
-            <p>{t("The Sahara changes your sense of distance. Light moves across the dunes, horizons seem endless, and every stop becomes part of the story. Safra is built for discovering the journeys that take you there—and for keeping the plans clear along the way.")}</p>
-          </div>
-          <div className="shell sahara-editorial" data-reveal>
-            <div className="sahara-photo"><img src={sahara.src} width={sahara.width} height={sahara.height} alt={t("Golden dunes in the Algerian Sahara")} loading="lazy" /><span className="sahara-photo-label">{t("Algerian Sahara")} <span>↗</span></span><span className="sahara-photo-orbit" aria-hidden="true" /></div>
-            <div className="sahara-notes">
-              <span className="sahara-note-heading">{t("The experience / Beyond the postcard")}</span>
-              <div><span>01</span><h3>{t("Open horizons")}</h3><p>{t("Space to slow down, look farther, and discover a different side of Algeria.")}</p></div>
-              <div><span>02</span><h3>{t("Details that matter")}</h3><p>{t("Compare dates, departure points, prices, and available places before you request a seat.")}</p></div>
-              <div><span>03</span><h3>{t("Stay connected")}</h3><p>{t("Follow your request and see agency announcements as your departure gets closer.")}</p></div>
-            </div>
-          </div>
+          <div className="shell hero-bottom"><span className="hero-location"><svg className="icon" aria-hidden="true"><use href="#icon-pin"/></svg> {t("Algerian Sahara")}</span><span className="hero-bottom-note">{t("Made for the places that stay with you.")}</span><a href="#travelers">{t("Scroll to explore")} <span aria-hidden="true">↓</span></a></div>
         </section>
 
         <AppPreview locale={locale} />
+
+        <section className="sahara-story" id="sahara" aria-labelledby="sahara-title">
+          <div className="shell sahara-heading" data-reveal>
+            <div><span className="section-index">02 / {t("The feeling")}</span><h2 id="sahara-title">{t("The journey starts")}<br /><em>{t("with a place.")}</em></h2></div>
+            <p>{landscape}</p>
+          </div>
+          <div className="shell"><DestinationGallery locale={locale} /></div>
+        </section>
         <Suspense fallback={<HomeTripPreviewFallback />}><HomeTripPreview locale={locale} /></Suspense>
 
         <section className="feature-chapter" aria-labelledby="features-title">

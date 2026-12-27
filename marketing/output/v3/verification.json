@@ -1,0 +1,112 @@
+[
+  {
+    "name": "01-Chrea.mp4",
+    "duration": 19.5,
+    "frames": 585,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.21,
+    "peak": -1.96,
+    "sha256": "641ff3b74b61f49188f27a78f198635a4572244162bedb04fc437c9a5a445fbd"
+  },
+  {
+    "name": "02-Weekend.mp4",
+    "duration": 17.4,
+    "frames": 522,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.82,
+    "peak": -2.0,
+    "sha256": "dd35373cb59647f64574d6ea399eb540b16bbc4af20de4c65d806e219db2be7d"
+  },
+  {
+    "name": "03-Duel.mp4",
+    "duration": 18.3,
+    "frames": 549,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.37,
+    "peak": -2.01,
+    "sha256": "dcaa3964d3912fd2ff17df10c24d53cbe0c0c40ca2db14342f30e3bd580332df"
+  },
+  {
+    "name": "04-Agency.mp4",
+    "duration": 23.2,
+    "frames": 696,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.28,
+    "peak": -2.0,
+    "sha256": "abd22e001a5cf1f986c2759fdc9d34bb8faeb4f81bb4635167bc443c8de0b39f"
+  },
+  {
+    "name": "05-From.mp4",
+    "duration": 19.8,
+    "frames": 594,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.26,
+    "peak": -2.0,
+    "sha256": "153f2213bc8c8ba592ad823cb32024900446ef13c458e401b8068893d6ca0baf"
+  },
+  {
+    "name": "06-Price.mp4",
+    "duration": 20.6,
+    "frames": 618,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.16,
+    "peak": -1.96,
+    "sha256": "865f05cdf30754be1828d94d8ae341bfc2e6f6a2a788aa1eee45a27cfb0ae288"
+  },
+  {
+    "name": "07-TravelerGuide.mp4",
+    "duration": 36.2,
+    "frames": 1086,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.99,
+    "peak": -2.0,
+    "sha256": "b9975eb1acbe3ddfb93bda5041580424a38ddeab4c97c9af2b6a3ff91e28d45b"
+  },
+  {
+    "name": "08-AgencyGuide.mp4",
+    "duration": 25.8,
+    "frames": 774,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.5,
+    "peak": -1.98,
+    "sha256": "66c14a17d73d312bacfc6a299a57d2f24e07b39f93e5ed72a51cb4fc0a80776f"
+  },
+  {
+    "name": "09-Ticket.mp4",
+    "duration": 20.1,
+    "frames": 603,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.56,
+    "peak": -1.99,
+    "sha256": "41323ee42d1ff03e1eb0b97f6aef026f3713cb8b4d3c564a41cf808b2d3ec326"
+  },
+  {
+    "name": "10-AgencyStudio.mp4",
+    "duration": 37.5,
+    "frames": 1125,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.52,
+    "peak": -2.0,
+    "sha256": "819150961bdb0f88c890446d23209109e8f9694fb6e34a9083e611b5db033214"
+  },
+  {
+    "name": "11-Constantine.mp4",
+    "duration": 17.7,
+    "frames": 531,
+    "format": "H264 1080x1920 30p",
+    "audio": "AAC 48k",
+    "lufs": -16.2,
+    "peak": -1.9,
+    "sha256": "22438449088957126ab946f33956886bdd89f48f4f9e900e57f765b364ebba17"
+  }
+]
