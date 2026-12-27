@@ -10,6 +10,7 @@ export default function SiteMotion() {
     const header = document.querySelector(".site-header");
     const art = hero.querySelector(".hero-visual");
     const scenery = hero.querySelector(".hero-scenery");
+    const storyPhoto = document.querySelector(".sahara-photo");
     const meter = document.querySelector(".scroll-meter");
     const events = new AbortController();
 
@@ -51,6 +52,15 @@ export default function SiteMotion() {
       if (motion.matches && scroll <= hero.offsetHeight) {
         hero.style.setProperty("--scene-offset", `${Math.min(scroll * .13, 46)}px`);
         hero.style.setProperty("--device-offset", `${Math.min(scroll * .055, 26)}px`);
+        hero.style.setProperty("--route-offset", `${Math.min(scroll * -.09, 0)}px`);
+        hero.style.setProperty("--status-offset", `${Math.min(scroll * .07, 35)}px`);
+        hero.style.setProperty("--atmosphere-y", `${Math.min(scroll * -.06, 0)}px`);
+      }
+      if (motion.matches) {
+        if (storyPhoto) {
+          const distance = storyPhoto.getBoundingClientRect().top - window.innerHeight / 2;
+          if (Math.abs(distance) < window.innerHeight * 1.5) storyPhoto.style.setProperty("--sahara-photo-y", `${Math.max(-24, Math.min(24, distance * -.035))}px`);
+        }
       }
       lastScroll = scroll;
     }
@@ -65,6 +75,10 @@ export default function SiteMotion() {
     listen(motion, "change", () => {
       hero.style.removeProperty("--scene-offset");
       hero.style.removeProperty("--device-offset");
+      hero.style.removeProperty("--route-offset");
+      hero.style.removeProperty("--status-offset");
+      hero.style.removeProperty("--atmosphere-y");
+      storyPhoto?.style.removeProperty("--sahara-photo-y");
       resetPointer();
     });
 
@@ -107,6 +121,7 @@ export default function SiteMotion() {
       art.style.setProperty("--tilt-y", `${x * 12}deg`);
       art.style.setProperty("--light-x", `${x * 250}px`);
       art.style.setProperty("--light-y", `${y * 230}px`);
+      hero.style.setProperty("--atmosphere-x", `${x * 32}px`);
       pointerFrame = moving ? window.requestAnimationFrame(updatePointer) : 0;
     }
 

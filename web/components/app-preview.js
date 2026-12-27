@@ -80,6 +80,15 @@ export default function AppPreview({ locale = "en" }) {
       manual.current = null;
       update();
     }
+    // Let the browser buffer the selected film shortly before the player scrolls into view.
+    const warmup = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      if (!motion.matches && !navigator.connection?.saveData && !document.hidden && manual.current !== false) {
+        film.preload = "auto";
+      }
+      warmup.disconnect();
+    }, { rootMargin: "96px 0px" });
+    warmup.observe(film);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.35;
       update();
@@ -95,6 +104,7 @@ export default function AppPreview({ locale = "en" }) {
     setPlaying(false);
     setTime(film.currentTime);
     return () => {
+      warmup.disconnect();
       observer.disconnect();
       document.removeEventListener("fullscreenchange", fullscreen);
       motion.removeEventListener("change", onMotionChange);
@@ -155,7 +165,7 @@ export default function AppPreview({ locale = "en" }) {
             ))}
           </div>
           <div className="tour-stage">
-            <img key={role} className="tour-land" loading="lazy" alt=""
+            <img key={role} className="tour-land" loading="lazy" fetchPriority="low" alt=""
               src={role === "travelers" ? "/demo/kabylie.webp" : "/demo/hoggar.webp"} />
             <div className="tour-device">
               <video key={role} ref={video} data-role={role} width="648" height="1286" muted playsInline loop

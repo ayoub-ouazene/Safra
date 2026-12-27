@@ -2,10 +2,11 @@
   position: relative;
   background: var(--paper);
   color: var(--ink);
-  padding-block: clamp(2rem, 4.5svh, 5rem);
+  --tour-space: clamp(5rem, 8vw, 8.5rem);
+  padding-block: var(--tour-space);
   --leaf: #116657;
 }
-.tour-anchor { position: absolute; top: calc(var(--header-height) + 1rem); }
+.tour-anchor { position: absolute; top: calc(var(--header-height) + 1rem + var(--tour-space) - 2rem); }
 .tour-grid {
   display: grid;
   grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
@@ -81,6 +82,7 @@
 .tour-steps button:is([aria-current],:hover) { color: var(--leaf); }
 .tour-steps button[aria-current] .tour-num { background: var(--leaf); color: white; border-color: var(--leaf); }
 .tour-steps button[aria-current] { border-color: var(--leaf); }
+.tour-steps button[aria-current] .tour-stamp { font-weight: 680; color: var(--leaf); }
 .tour-sample { grid-column: 1; align-self: start; font-size: .81rem; color: var(--muted); }
 .tour-stage {
   --focus: var(--accent);
@@ -166,7 +168,7 @@
   .tour-tabs button { font-size: .85rem; padding-inline: .7rem; }
 }
 @media (max-width: 48rem) {
-  .tour { padding-block: 1.6rem 2.8rem; }
+  .tour { --tour-space: 4rem; }
   .tour-grid { display: block; text-align: center; max-width: 32rem; }
   .tour h2 { font-size: clamp(2.25rem, 9vw, 3rem); margin: .25rem 0 1rem; }
   .tour-intro .section-index { display: none; }

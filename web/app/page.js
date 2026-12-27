@@ -53,6 +53,7 @@ export default async function Home() {
             </picture>
             <div className="hero-shade" />
           </div>
+          <div className="hero-atmosphere" aria-hidden="true"><span /><span /><span /></div>
           <div className="shell hero-grid">
             <div className="hero-copy">
               <p className="hero-kicker"><span className="hero-kicker-line" /> {t("A different way to discover Algeria")}</p>
@@ -66,9 +67,11 @@ export default async function Home() {
             <figure className="hero-visual">
               <div className="hero-orbit" aria-hidden="true"><i /><i /></div>
               <div className="pointer-light" aria-hidden="true"></div>
+              <div className="hero-route-card" aria-hidden="true"><span className="hero-card-label">{t("A world to explore")}</span><span className="hero-route-icon"><svg className="icon"><use href="#icon-compass" /></svg></span><strong>{t("Find a trip that fits")}</strong><span className="hero-card-line"><i /> {t("Explore trips")}</span></div>
               <div className="device hero-device">
                 <ExploreScreen priority locale={locale} />
               </div>
+              <div className="hero-status-card" aria-hidden="true"><span className="hero-status-pulse" /><span><strong>{t("Your journey, in view")}</strong><small>{t("Trips · requests · updates")}</small></span></div>
               <figcaption className="hero-screen-caption">{t("Interactive app preview")} <svg className="icon" aria-hidden="true"><use href="#icon-arrow" /></svg></figcaption>
             </figure>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const places = ["constantine", "ghardaia", "ourit"];
 const stories = {
@@ -23,10 +23,24 @@ const stories = {
 
 export default function DestinationGallery({ locale }) {
   const [current, setCurrent] = useState(0);
-  return <div className="destinations">
+  const gallery = useRef(null);
+  const [nearby, setNearby] = useState(false);
+
+  useEffect(() => {
+    // Native lazy loading requests all three photos while the demo is still starting.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNearby(true);
+      observer.disconnect();
+    }, { rootMargin: "160px 0px" });
+    observer.observe(gallery.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div className="destinations" ref={gallery}>
     {stories[locale].map(([place, line], i) =>
       <button type="button" key={place} aria-expanded={current === i} onClick={() => setCurrent(i)}>
-        <img src={"/demo/" + places[i] + ".webp"} alt="" loading="lazy" />
+        {nearby && <img src={"/demo/" + places[i] + ".webp"} alt="" fetchPriority="low" />}
         <span className="place-index" dir="ltr">0{i + 1}</span>
         <span className="place-name">{place}</span>
         <span className="place-story" hidden={current !== i}>{line}</span>

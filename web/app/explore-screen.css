@@ -60,6 +60,7 @@
 .explore-categories span:first-child { color: var(--screen-white); background: var(--screen-accent); border-color: var(--screen-accent); }
 
 .explore-feature {
+  padding: 0; text-align: start; cursor: pointer;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
@@ -81,7 +82,7 @@
 
 .explore-upcoming-title { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
 .explore-upcoming-title strong { font-size: 5.05cqw; letter-spacing: -.035em; }
-.explore-upcoming-title span { display: flex; align-items: center; gap: 1cqw; color: var(--screen-accent); font-weight: 600; }
+.explore-upcoming-title a { text-decoration: none; display: flex; align-items: center; gap: 1cqw; color: var(--screen-accent); font-weight: 600; }
 .explore-upcoming { display: grid; gap: 1.65cqw; }
 .explore-trip { display: grid; grid-template-columns: 16cqw minmax(0, 1fr) auto; align-items: center; gap: 2.7cqw; width: 100%; padding: 1.3cqw 2.2cqw 1.3cqw 1.3cqw; border: 1px solid var(--screen-line); border-radius: 3.25cqw; background: var(--screen-white); text-align: start; cursor: pointer; }
 .explore-trip:hover { background: var(--screen-soft); }
@@ -110,3 +111,56 @@
 .explore-nav button:hover, .explore-nav button[aria-pressed="true"] { color: var(--screen-accent); background: var(--screen-soft); }
 .explore-nav button:focus-visible { outline: 1px solid var(--screen-accent); outline-offset: -1px; }
 .explore-nav .icon { width: 5.3cqw; height: 5.3cqw; }
+
+.explore-feature:focus-visible, .phone-tour button:focus-visible { outline: 2px solid var(--screen-accent); outline-offset: -2px; }
+.phone-tour { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.phone-actions { display: flex; gap: 2cqw; padding: 1.8cqw 3cqw; }
+.phone-tour button { min-height: max(13cqw, 30px); border: 0; border-radius: 2.3cqw; padding: 1cqw 4cqw; margin: 0; cursor: pointer; }
+.phone-tour button:last-child {
+  display: flex; align-items: center; justify-content: center; flex: 1; gap: 1cqw;
+  background: var(--screen-accent); color: white; font-size: 4cqw; font-weight: 600;
+}
+.phone-tour button:last-child:focus-visible { outline-color: var(--screen-tag); }
+[dir=rtl] .phone-tour .icon { transform: scaleX(-1); }
+[dir=rtl] .phone-tour .phone-back .icon { transform: none; }
+
+.phone-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 3.6cqw;
+  padding: 4cqw 5cqw 3cqw;
+  font-size: 4.6cqw;
+  line-height: 1.38;
+}
+.phone-sheet-title { font-size: 7.2cqw; line-height: 1.12; letter-spacing: -.04em; }
+.phone-sheet .explore-feature-photo { flex: 1; border-radius: 4cqw; }
+.phone-sheet p { color: var(--screen-muted); }
+.phone-pair { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; }
+.phone-pair strong { color: var(--screen-accent); font-size: 5cqw; }
+.phone-field, .phone-itinerary, .phone-pass {
+  background: white;
+  border-radius: 3cqw;
+  padding: 3cqw;
+  border: 1px solid var(--screen-line);
+}
+.phone-field { color: var(--screen-muted); }
+.phone-itinerary { display: grid; gap: 3cqw; }
+.phone-itinerary span { display: flex; align-items: center; gap: 2.4cqw; }
+.phone-itinerary span::before {
+  content: "";
+  width: 2.8cqw;
+  height: 2.8cqw;
+  border-radius: 50%;
+  background: var(--screen-accent);
+  flex: none;
+}
+.phone-itinerary span:last-child::before { background: #dd9e28; }
+.phone-pass { flex: 1; display: grid; text-align: center; place-items: center; }
+.phone-pass strong { font-size: 6.4cqw; }
+.phone-ticket-mark { width: 60cqw; color: var(--screen-accent); }
+[dir=rtl] .explore-screen { font-family: "IBM Plex Sans Arabic", sans-serif; }
+[dir=rtl] .explore-screen strong { letter-spacing: normal; }
+[dir=rtl] .explore-feature-label { left: auto; right: 3.2cqw; }
+[dir=rtl] .explore-upcoming-title .icon, [dir=rtl] .explore-trip .icon { transform: scaleX(-1); }
+[dir=rtl] .explore-screen .phone-back .icon { transform: none; }

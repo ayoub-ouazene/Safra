@@ -8,7 +8,9 @@ This standalone site presents Safra, the Flutter app for organized travel within
 - `/#agencies` opens the 25-second trip creation, custom form, seat review, announcement and attendance tour.
 - `/#request` and `/#updates` remain shortcuts to traveler registration and tickets.
 
-The component in `components/app-preview.js` plays a self-hosted H.264 file from `public/demo/`. Each chapter is five seconds. Keep the ordered steps in `lib/demo-copy.js` aligned across English, French and Arabic. The MP4s have no audio track. They use portrait frames at 648 × 1286 and 30 fps, with matching WebP posters. Playback pauses offscreen and defaults to manual for reduced motion and data saving.
+The component in `components/app-preview.js` plays a self-hosted H.264 file from `public/demo/`. Each chapter is five seconds. Keep the ordered steps in `lib/demo-copy.js` aligned across English, French and Arabic. The MP4s have no audio track. They use portrait frames at 648 × 1286 and 30 fps, with matching WebP posters. The selected video can start buffering within 96 pixels of the viewport. Playback pauses offscreen and defaults to manual for reduced motion and data saving. For replacements, encode with FFmpeg `-movflags +faststart` so the MP4 index precedes the frames. Demo assets have a one-day browser cache and a seven-day shared cache. Use a new filename for changes that must appear immediately.
+
+The hero uses a local Playfair Display italic font for the country name in English and French. The interactive phone uses localizable text and a decorative, non-scannable ticket illustration. Djanet and Bookings are sample screens based on the traveler demo. The separate videos retain the original Android interface.
 
 The films combine device recordings with sample values, edited form fields, a simulated attendance result and a non-scannable ticket graphic. Check every replacement for visible names, phone numbers, real codes, notifications and account data before publishing. Keep raw recordings outside the website. The gallery and landscapes are generated illustrations.
 
