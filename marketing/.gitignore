@@ -1,0 +1,16 @@
+# Raw phone captures, production workspace, dependencies and archives stay local.
+/*
+!/.gitignore
+!/output/
+/output/*
+!/output/v3/
+/output/v3/*
+!/output/v3/[0-9][0-9]-*.mp4
+!/output/v3/index.html
+!/output/v3/verification.json
+!/output/v3/covers/
+!/output/v3/subtitles/
+/output/v3/covers/*
+!/output/v3/covers/[0-9][0-9]-*.jpg
+/output/v3/subtitles/*
+!/output/v3/subtitles/[0-9][0-9]-*.srt
