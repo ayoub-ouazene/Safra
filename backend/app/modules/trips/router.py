@@ -85,8 +85,8 @@ def get_public_trip(trip_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/agency/trips", response_model=list[AgencyTripResponse])
-def list_agency_trips(include_undated: bool = False, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
-    return TripService(db).list_agency_trips(user.id, include_undated=include_undated)
+def list_agency_trips(include_undated: bool = False, include_deletion: bool = False, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
+    return TripService(db).list_agency_trips(user.id, include_undated=include_undated, include_deletion=include_deletion)
 
 
 @router.post("/agency/trips", response_model=TripResponse, status_code=201)
@@ -166,6 +166,11 @@ async def update_published_details_with_cover(
     if notify:
         background_tasks.add_task(dispatch_pending_notifications)
     return updates.details(trip, locked)
+
+
+@router.delete("/agency/trips/{trip_id}", status_code=204)
+def delete_trip(trip_id: UUID, user: User = Depends(require_account_type("agency_owner")), db: Session = Depends(get_db)):
+    TripService(db).delete_trip(user.id, trip_id)
 
 
 @router.post("/agency/trips/{trip_id}/cancel", response_model=TripResponse)

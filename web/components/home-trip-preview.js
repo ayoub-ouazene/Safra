@@ -10,7 +10,7 @@ export function HomeTripPreviewFallback() {
 export default async function HomeTripPreview({ locale }) {
   const t = siteMessages[locale].trips;
   const data = await getPublicTrips({ limit: 3 });
-  const date = (value) => new Intl.DateTimeFormat(`${locale}-DZ`, { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value));
+  const date = (value) => new Intl.DateTimeFormat(`${locale}-DZ`, { numberingSystem: "latn", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value));
   return <section className="home-journeys" aria-labelledby="home-journeys-title">
     <div className="shell">
       <div className="home-journeys-heading" data-reveal><div><span className="home-journeys-kicker">{t.eyebrow}</span><h2 id="home-journeys-title">{t.title}</h2></div><p>{t.intro}</p></div>

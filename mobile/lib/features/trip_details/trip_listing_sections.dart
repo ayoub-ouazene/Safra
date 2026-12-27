@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../profile/profile_avatar.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -297,14 +298,11 @@ class _AgencyCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  CircleAvatar(
+                  ListingLogo(
                     radius: 20,
                     backgroundColor: SafraColors.sage,
-                    foregroundImage: logoUrl == null
-                        ? null
-                        : NetworkImage(logoUrl!),
-                    onForegroundImageError: logoUrl == null ? null : (_, _) {},
-                    child: Text(
+                    url: logoUrl,
+                      child: Text(
                       name.isEmpty ? 'S' : name.substring(0, 1).toUpperCase(),
                       style: SafraTypography.cardTitle.copyWith(
                         color: SafraColors.primary,

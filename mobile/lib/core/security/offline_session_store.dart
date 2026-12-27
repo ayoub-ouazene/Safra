@@ -16,6 +16,7 @@ class OfflineSessionStore {
       'user_id': session.userId,
       'account_type': session.accountType,
       'account_status': session.accountStatus,
+      'google_uid': session.googleUid,
     }),
   );
 

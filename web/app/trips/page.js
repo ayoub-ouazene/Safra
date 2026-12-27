@@ -35,9 +35,9 @@ function makeHref(page, query, sort) {
 function tripFormat(locale) {
   const code = `${locale}-DZ`;
   return {
-    date: (value) => new Intl.DateTimeFormat(code, { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value)),
+    date: (value) => new Intl.DateTimeFormat(code, { numberingSystem: "latn", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value)),
     money: (value) => formatTripPrice(value, code),
-    number: (value) => new Intl.NumberFormat(code).format(value),
+    number: (value) => new Intl.NumberFormat(code, { numberingSystem: "latn" }).format(value),
   };
 }
 

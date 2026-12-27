@@ -21,6 +21,11 @@ export default async function Home() {
     fr: ["Explorez", "l’Algérie.", "Trouvez un voyage organisé, demandez une place et gardez votre billet à portée de main. Agences, gérez vos groupes dans la même application.", "Trois idées pour votre prochain voyage. Sélectionnez un paysage pour le découvrir.", "Télécharger Safra"],
     ar: ["اكتشف", "الجزائر", "تصفّح الرحلات المنظّمة، اطلب مقعدك واحتفظ بتذكرتك. وللوكالات، إدارة الرحلة والمشاركين في التطبيق نفسه.", "ثلاث وجهات لرحلتك القادمة. اختر صورة لاكتشاف المكان عن قرب.", "حمّل سفرة لأندرويد"],
   }[locale];
+  const agencyRegistration = {
+    en: "Get Safra to register your agency",
+    fr: "Télécharger Safra pour inscrire mon agence",
+    ar: "حمّل سفرة لتسجيل وكالتك",
+  }[locale];
   return (
     <>
       <svg className="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -95,7 +100,7 @@ export default async function Home() {
             <article className="feature-card feature-card-wide" data-reveal><span className="feature-number">01 / {t("Discover")}</span><svg className="icon" aria-hidden="true"><use href="#icon-search" /></svg><h3>{t("Find the trip that feels right.")}</h3><p>{t("Browse organized trips and narrow the list by departure, destination, date, category, and budget.")}</p><span className="feature-graphic feature-graphic-search" aria-hidden="true"><i /><i /><i /></span></article>
             <article className="feature-card" data-reveal><span className="feature-number">02 / {t("Request")}</span><svg className="icon" aria-hidden="true"><use href="#icon-ticket" /></svg><h3>{t("Your place, requested.")}</h3><p>{t("Send a reservation request, complete the agency’s form, and add companions when the trip allows them.")}</p></article>
             <article className="feature-card" data-reveal><span className="feature-number">03 / {t("Follow")}</span><svg className="icon" aria-hidden="true"><use href="#icon-bell" /></svg><h3>{t("Know what happens next.")}</h3><p>{t("See request decisions, review your reservations, and read updates for confirmed trips.")}</p></article>
-            <article className="feature-card feature-card-wide feature-card-agency" data-reveal><span className="feature-number">04 / {t("For agencies")}</span><svg className="icon" aria-hidden="true"><use href="#icon-compass" /></svg><h3>{t("Everything behind the journey.")}</h3><p>{t("Publish trips, shape registration forms, review requests, manage participants and waiting lists, and share announcements.")}</p><span className="feature-graphic feature-graphic-agency" aria-hidden="true"><i /><i /><i /></span></article>
+            <article className="feature-card feature-card-wide feature-card-agency" data-reveal><span className="feature-number">04 / {t("For agencies")}</span><svg className="icon" aria-hidden="true"><use href="#icon-compass" /></svg><h3>{t("Everything behind the journey.")}</h3><p>{t("Publish trips, shape registration forms, review requests, manage participants and waiting lists, and share announcements.")}</p><a className="button button-primary" href="#download">{agencyRegistration}</a><span className="feature-graphic feature-graphic-agency" aria-hidden="true"><i /><i /><i /></span></article>
           </div>
         </section>
 

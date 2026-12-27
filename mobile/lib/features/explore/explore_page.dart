@@ -19,6 +19,8 @@ import '../../data/models/trip_models.dart';
 import '../../providers/api_providers.dart';
 import '../../providers/reservation_providers.dart';
 import '../../core/widgets/safra_page_header.dart';
+import '../../core/widgets/safra_surface_card.dart';
+import '../../core/widgets/language_setting_tile.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../core/storage/offline_cache_service.dart';
@@ -397,6 +399,26 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               style: SafraTypography.secondary,
             ),
             if (widget.guestMode) ...[
+              const LanguageSettingTile(),
+              SafraSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.uiTravelAgency,
+                      style: SafraTypography.cardTitle,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(context.l10n.guestAgencyFeatures),
+                    TextButton(
+                      onPressed: () => context.push(
+                        '/auth-method?mode=register&role=agency',
+                      ),
+                      child: Text(context.l10n.guestAgencyRegister),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -629,12 +651,12 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   ),
                 ),
             ],
-              if (_items.isNotEmpty && _error != null)
-                OutlinedButton(
-                  onPressed: () =>
-                      _loadTrips(reset: _retryReset, keepVisible: true),
-                  child: const LocalizedText('Retry'),
-                ),
+            if (_items.isNotEmpty && _error != null)
+              OutlinedButton(
+                onPressed: () =>
+                    _loadTrips(reset: _retryReset, keepVisible: true),
+                child: const LocalizedText('Retry'),
+              ),
           ],
         ),
       ),

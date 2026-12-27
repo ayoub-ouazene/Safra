@@ -17,10 +17,10 @@ export const phoneCopy = {
     sample: "Billet fictif", language: "Français", traveler: "Amel B.",
   },
   ar: {
-    city: "جانت", duration: "٥ أيام", fare: "٤٥٬٠٠٠ دج", perPerson: "لكل مسافر",
+    city: "جانت", duration: "5 أيام", fare: "45٬000 دج", perPerson: "لكل مسافر",
     route: "المسار", from: "محطة حافلات سيدي عبد الله", to: "جانت، طاسيلي ناجر",
     itinerary: "البرنامج", activities: "نقوش صخرية ومشي بين الكثبان ومبيت تحت النجوم.",
-    seats: "٢٠ مقعدًا", request: "اطلب مقعدًا", fields: ["الاسم الكامل", "رقم الهاتف", "وثيقة الهوية"],
+    seats: "20 مقعدًا", request: "اطلب مقعدًا", fields: ["الاسم الكامل", "رقم الهاتف", "وثيقة الهوية"],
     participant: "مسافر واحد", ticket: "عرض التذكرة", day: "أظهر هذا الرمز لتسجيل الحضور.",
     sample: "تذكرة تجريبية", language: "العربية", traveler: "أمل ب.",
   },

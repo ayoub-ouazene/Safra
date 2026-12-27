@@ -1,14 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
+
+import 'image_validation.dart';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 
 import '../network/api_config.dart';
 import 'trip_cover_store.dart';
-
-const _maxPixels = 24 * 1000 * 1000;
 
 /// Accepts only unsigned public image deliveries from trip-cover metadata.
 Uri? publicTripCoverUri(String? value) {
@@ -144,7 +143,7 @@ class TripCoverCache {
       return await _store?.read(
         key,
         validate: (bytes) async =>
-            bytes.length <= _maxImageBytes && await _validImage(bytes),
+            bytes.length <= _maxImageBytes && await isDecodableImage(bytes),
       );
     } catch (_) {
       // Storage or decoding failures are misses. Live covers can still load.
@@ -173,7 +172,7 @@ class TripCoverCache {
     } catch (_) {
       return null;
     }
-    if (bytes == null || token.isCancelled || !await _validImage(bytes)) {
+    if (bytes == null || token.isCancelled || !await isDecodableImage(bytes)) {
       return null;
     }
 
@@ -225,30 +224,5 @@ class TripCoverCache {
       data.add(chunk);
     }
     return data.takeBytes();
-  }
-
-  Future<bool> _validImage(Uint8List bytes) async {
-    if (bytes.isEmpty) return false;
-    ui.ImmutableBuffer? buffer;
-    ui.ImageDescriptor? descriptor;
-    ui.Codec? codec;
-    try {
-      buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      descriptor = await ui.ImageDescriptor.encoded(buffer);
-      if (descriptor.width * descriptor.height > _maxPixels) return false;
-      codec = await descriptor.instantiateCodec(
-        targetWidth: 1,
-        targetHeight: 1,
-      );
-      final frame = await codec.getNextFrame();
-      frame.image.dispose();
-      return true;
-    } catch (_) {
-      return false;
-    } finally {
-      codec?.dispose();
-      descriptor?.dispose();
-      buffer?.dispose();
-    }
   }
 }

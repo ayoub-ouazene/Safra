@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/safra_colors.dart';
@@ -8,6 +7,7 @@ import '../../../core/theme/safra_spacing.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_page_header.dart';
 import '../../../core/widgets/safra_surface_card.dart';
+import '../../../l10n/formatters.dart';
 import '../../../l10n/l10n.dart';
 import '../../../providers/offline_cache_providers.dart';
 import '../agency_provider.dart';
@@ -115,7 +115,7 @@ class _AgencyBillingPageState extends ConsumerState<AgencyBillingPage>
         : status?.yearlyAmount;
     final amountLabel = amount == null
         ? '—'
-        : '${NumberFormat.decimalPattern(Localizations.localeOf(context).languageCode).format(amount)} DZD';
+        : '${localizedNumber(context, amount)} DZD';
     return Scaffold(
       appBar: SafraPageAppBar(
         title: l10n.billingTitle,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../profile/profile_avatar.dart';
+
 import '../reviews/agency_reviews.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,15 +121,25 @@ class PublicAgencyProfile {
 
 final publicAgencyProfileProvider = FutureProvider.autoDispose
     .family<PublicAgencyProfile, (String, String?)>((ref, request) async {
-      final response = await ref
-          .watch(dioProvider)
-          .get<Map<String, dynamic>>(
-            '/agencies/${request.$1}/profile',
-            queryParameters: {
-              if (request.$2 != null) 'source_trip_id': request.$2,
-            },
+      final dio = ref.watch(dioProvider);
+      final account = ref.watch(offlineAccountProvider);
+      ref.watch(cacheCollectionRevisionProvider('public_agency_profile'));
+      final value = await ref
+          .watch(offlineCacheProvider)
+          .readThrough(
+            collection: 'public_agency_profile',
+            scopeKey: '${request.$1}/${request.$2 ?? ''}',
+            isPublic: account == null,
+            remote: () async => (await dio.get<Map<String, dynamic>>(
+              '/agencies/${request.$1}/profile',
+              queryParameters: {
+                if (request.$2 != null) 'source_trip_id': request.$2,
+              },
+            )).data!,
+            validate: (json) =>
+                PublicAgencyProfile.fromJson(json as Map<String, dynamic>),
           );
-      return PublicAgencyProfile.fromJson(response.data!);
+      return PublicAgencyProfile.fromJson(value as Map<String, dynamic>);
     });
 
 class PublicAgencyProfilePage extends ConsumerStatefulWidget {
@@ -286,15 +298,10 @@ class _PublicAgencyProfilePageState
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircleAvatar(
+                    ListingLogo(
                       radius: 28,
                       backgroundColor: SafraColors.surface,
-                      foregroundImage: agency.logoUrl == null
-                          ? null
-                          : NetworkImage(agency.logoUrl!),
-                      onForegroundImageError: agency.logoUrl == null
-                          ? null
-                          : (_, _) {},
+                      url: agency.logoUrl,
                       child: Text(
                         agency.name.isEmpty
                             ? 'S'

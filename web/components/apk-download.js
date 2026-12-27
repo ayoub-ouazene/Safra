@@ -5,7 +5,7 @@ const [recommendedApk, ...otherApks] = androidApks;
 
 export default function ApkDownload({ locale = "en", primaryClassName = "button button-primary" }) {
   const t = (source) => translate(locale, source);
-  const size = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const size = new Intl.NumberFormat(locale, { numberingSystem: "latn", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const formatSize = (bytes) => `${size.format(bytes / 1024 ** 2)} ${t("MiB")}`;
 
   return (

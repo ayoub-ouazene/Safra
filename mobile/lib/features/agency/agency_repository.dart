@@ -59,7 +59,7 @@ class AgencyRepository {
   Future<List<AgencyTrip>> fetchTrips() async {
     Future<dynamic> remote() async => (await _client.get(
       '/agency/trips',
-      queryParameters: {'include_undated': true},
+      queryParameters: {'include_undated': true, 'include_deletion': true},
     )).data;
     final payload = cache == null
         ? await remote()
@@ -188,6 +188,20 @@ class AgencyRepository {
       'public_trip_detail',
     ]);
     return AgencyTrip.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<void> deleteTrip(String tripId) async {
+    cache?.guardMutation();
+    await _client.delete('/agency/trips/$tripId');
+    await cache?.invalidateCollections([
+      'agency_trips',
+      'agency_form',
+      'agency_cover',
+      'public_trips',
+      'public_trip_detail',
+      'public_form',
+      'public_agency_profile',
+    ]);
   }
 
   Future<AgencyTrip> cancelTrip(String tripId) async {

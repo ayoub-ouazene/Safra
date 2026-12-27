@@ -15,6 +15,8 @@ import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import '../../support/session_backend.dart';
 import '../../support/offline_test_overrides.dart';
 import '../../support/registration_responses.dart';
+import '../../support/auth_animation.dart';
+import '../../support/registration_owner_scan.dart';
 
 void main() {
   for (final signup in [true, false]) {
@@ -75,10 +77,10 @@ void main() {
           child: const SafraApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await advanceAuthAnimations(tester);
       final router = container.read(appRouterProvider);
       router.go(signup ? '/register/agency' : '/login?from=%2Fagency%2Ftrips');
-      await tester.pumpAndSettle();
+      await advanceAuthAnimations(tester);
       final fields = find.byType(TextFormField);
       final inputs = [
         if (signup) ...['Atlas', '+213555123456'],
@@ -92,7 +94,7 @@ void main() {
       }
       final submit = find.widgetWithText(
         ElevatedButton,
-        signup ? 'Create agency account' : 'Sign in',
+        signup ? 'Continue to owner details' : 'Sign in',
       );
       if (signup) {
         final city = find.widgetWithText(TextFormField, 'City');
@@ -113,7 +115,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       if (signup) {
-        await tester.pumpAndSettle();
+        await completeTestOwnerScan(tester);
+        final create = find.widgetWithText(ElevatedButton, 'Create agency account');
+        await tester.ensureVisible(create);
+        await tester.tap(create);
+        await advanceAuthAnimations(tester);
         expect(backend.requests.map((r) => r.path), [path]);
         expect(container.read(sessionGateProvider).state, SessionState.guest);
         final otp = find.byKey(const ValueKey('registration-otp'));
@@ -142,7 +148,7 @@ void main() {
           'account_status': 'active',
         },
       ));
-      await tester.pumpAndSettle();
+      await advanceAuthAnimations(tester);
       if (signup) {
         expect(find.text('Good morning, Atlas'), findsOneWidget);
         expect(
@@ -150,7 +156,7 @@ void main() {
           hasLength(1),
         );
         await tester.tap(find.text('Trips'));
-        await tester.pumpAndSettle();
+        await advanceAuthAnimations(tester);
       }
       expect(
         router.routerDelegate.currentConfiguration.uri.path,
@@ -181,7 +187,7 @@ void main() {
         lessThan(tester.getTopLeft(find.byType(SafraBottomBar)).dy),
       );
       await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
+      await advanceAuthAnimations(tester);
       expect(find.byType(AgencyDashboardPage), findsOneWidget);
     });
   }

@@ -4344,4 +4344,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pricingPriceLimit =>
       'This selling price exceeds the calculator’s 1,000,000,000 DZD limit. Reduce costs or try a lower selling price before creating a trip.';
+
+  @override
+  String get guestAgencyFeatures =>
+      'Publish trips, build registration forms, review reservation requests and check in travelers.';
+
+  @override
+  String get guestAgencyRegister => 'Register as an agency';
+
+  @override
+  String get tripDelete => 'Delete trip';
+
+  @override
+  String get tripDeletePrompt =>
+      'Delete this trip from your listings? This action cannot be undone.';
+
+  @override
+  String get tripDeleteError =>
+      'Could not delete this trip. Refresh and try again.';
+
+  @override
+  String get tripDeleteConflict =>
+      'This trip has started or has activity that must be kept. You can still cancel an eligible trip.';
+
+  @override
+  String get tripDeleteOffline => 'Connect to the internet to delete a trip.';
 }

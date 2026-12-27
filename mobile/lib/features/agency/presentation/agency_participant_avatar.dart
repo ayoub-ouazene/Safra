@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/safra_colors.dart';
 import '../../profile/profile_avatar.dart';
+import '../../../providers/offline_cache_providers.dart';
 
 class AgencyParticipantAvatar extends ConsumerWidget {
   const AgencyParticipantAvatar({
@@ -18,9 +19,20 @@ class AgencyParticipantAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final image = assetId == null
+    final user = ref.watch(offlineAccountProvider)?.userId;
+    final image = user == null || assetId == null
         ? null
-        : ref.watch(profilePhotoBytesProvider(assetId!)).valueOrNull;
+        : ref
+              .watch(
+                profilePictureProvider((
+                  user: user,
+                  asset: assetId,
+                  url: null,
+                  own: false,
+                )),
+              )
+              .asData
+              ?.value;
     final parts = name.trim().split(RegExp(r'\s+'));
     final initials = parts.isEmpty || parts.first.isEmpty
         ? '?'
