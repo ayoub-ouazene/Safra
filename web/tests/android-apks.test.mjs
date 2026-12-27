@@ -5,12 +5,12 @@ import { androidApks } from "../lib/android-apks.js";
 import { translate } from "../lib/site-i18n.js";
 import nextConfig from "../next.config.mjs";
 
-test("Android downloads list Build 5 assets and exact sizes with ARM64 first", () => {
-  const release = "https://github.com/ayoub-ouazene/Safra/releases/download/android-build-5";
+test("Android downloads list Build 6 assets and exact sizes with ARM64 first", () => {
+  const release = "https://github.com/ayoub-ouazene/Safra/releases/download/android-build-6";
   assert.deepEqual(androidApks, [
-    { architecture: "ARM64", bytes: 103361864, url: `${release}/app-arm64-v8a-release.apk` },
-    { architecture: "ARM32", bytes: 84010948, url: `${release}/app-armeabi-v7a-release.apk` },
-    { architecture: "x86-64", bytes: 116731188, url: `${release}/app-x86_64-release.apk` },
+    { architecture: "ARM64", bytes: 104240752, url: `${release}/app-arm64-v8a-release.apk` },
+    { architecture: "ARM32", bytes: 84857064, url: `${release}/app-armeabi-v7a-release.apk` },
+    { architecture: "x86-64", bytes: 117544540, url: `${release}/app-x86_64-release.apk` },
   ]);
 });
 
