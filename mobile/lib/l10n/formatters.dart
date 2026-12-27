@@ -13,9 +13,13 @@ String localizedDateTime(BuildContext context, DateTime value) {
   return '${material.formatMediumDate(local)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
 }
 
+String numberLocale(BuildContext context) {
+  final language = Localizations.localeOf(context).languageCode;
+  return language == 'ar' ? 'ar_DZ' : language;
+}
+
 String localizedNumber(BuildContext context, num value) =>
-    NumberFormat.decimalPattern(Localizations.localeOf(context).languageCode)
-        .format(value);
+    NumberFormat.decimalPattern(numberLocale(context)).format(value);
 
 String localizedDzd(BuildContext context, String amount) =>
     '$amount ${Localizations.localeOf(context).languageCode == 'ar' ? 'دج' : 'DZD'}';

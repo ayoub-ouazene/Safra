@@ -1669,5 +1669,12 @@
   "pricingDiscardBody": "This estimate is not saved. Your budget will be cleared.",
   "pricingLeave": "Leave",
   "pricingStay": "Keep editing",
-  "pricingPriceLimit": "This selling price exceeds the calculator’s 1,000,000,000 DZD limit. Reduce costs or try a lower selling price before creating a trip."
+  "pricingPriceLimit": "This selling price exceeds the calculator’s 1,000,000,000 DZD limit. Reduce costs or try a lower selling price before creating a trip.",
+  "guestAgencyFeatures": "Publish trips, build registration forms, review reservation requests and check in travelers.",
+  "guestAgencyRegister": "Register as an agency",
+  "tripDelete": "Delete trip",
+  "tripDeletePrompt": "Delete this trip from your listings? This action cannot be undone.",
+  "tripDeleteError": "Could not delete this trip. Refresh and try again.",
+  "tripDeleteConflict": "This trip has started or has activity that must be kept. You can still cancel an eligible trip.",
+  "tripDeleteOffline": "Connect to the internet to delete a trip."
 }

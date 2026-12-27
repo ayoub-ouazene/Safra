@@ -124,7 +124,7 @@ void main() {
       final online = _Session(root, imageAdapter, url: url);
       await online.mount(
         tester,
-        const ExplorePage(),
+        const ExplorePage(guestMode: true),
         capture: _captureDirectory.isNotEmpty,
       );
       await _until(tester, _paintedCover);
@@ -134,7 +134,7 @@ void main() {
       await _capture(tester, online.boundary, 'explore-online');
       await online.mount(
         tester,
-        const ExplorePage(initialFilters: {'query': 'Djanet'}),
+        const ExplorePage(guestMode: true, initialFilters: {'query': 'Djanet'}),
       );
       await _until(tester, _paintedCover);
       expect(online.paths, ['/trips', '/trips']);
@@ -153,7 +153,7 @@ void main() {
       );
       await offline.mount(
         tester,
-        const ExplorePage(),
+        const ExplorePage(guestMode: true),
         capture: _captureDirectory.isNotEmpty,
       );
       await _until(tester, _paintedCover);
@@ -163,7 +163,7 @@ void main() {
       await _capture(tester, offline.boundary, 'explore-offline-restart');
       await offline.mount(
         tester,
-        const ExplorePage(initialFilters: {'query': 'Djanet'}),
+        const ExplorePage(guestMode: true, initialFilters: {'query': 'Djanet'}),
       );
       await _until(tester, _paintedCover);
       expect(offline.paths, isEmpty);

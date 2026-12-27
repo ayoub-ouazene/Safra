@@ -11,6 +11,7 @@ import '../../core/theme/safra_colors.dart';
 import '../../core/theme/safra_typography.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/api_providers.dart';
+import '../../providers/offline_cache_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../agency/agency_provider.dart';
 import 'profile_avatar.dart';
@@ -166,6 +167,8 @@ class _ProfilePhotoEditorState extends ConsumerState<ProfilePhotoEditor> {
 
   Future<void> _save(Uint8List? bytes) async {
     final files = ref.read(filesRepositoryProvider);
+    final cache = ref.read(offlineCacheProvider);
+    final account = ref.read(offlineAccountProvider);
     final agencyRepository = widget.agency
         ? ref.read(agencyRepositoryProvider)
         : null;
@@ -177,12 +180,22 @@ class _ProfilePhotoEditorState extends ConsumerState<ProfilePhotoEditor> {
       final assetId = bytes == null
           ? null
           : await files.uploadProfileImage(bytes: bytes, agency: widget.agency);
+      if (!mounted ||
+          account == null ||
+          cache.currentAccount()?.userId != account.userId)
+        return;
       if (widget.agency) {
         await agencyRepository!.updateProfile({'logo_asset_id': assetId});
         if (mounted) ref.invalidate(agencyProfileProvider);
       } else {
         await travelerRepository!.updateAvatarAsset(assetId);
         if (mounted) ref.invalidate(travelerProfileProvider);
+      }
+      if (cache.currentAccount()?.userId == account.userId) {
+        await cache.invalidateCollections([
+          'profile_picture',
+          if (widget.agency) 'public_agency_profile',
+        ]);
       }
       if (!mounted) return;
       _message(

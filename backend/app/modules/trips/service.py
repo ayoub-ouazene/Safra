@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.db.models import AgencyProfile, Notification, User
+from app.db.models_announcements import TripAnnouncement
 from app.db.models_files import FileAsset
 from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
 from app.db.models_reservations import Reservation, TripFormField, TripFormVersion
-from app.db.models_trips import Trip, TripMedia
+from app.db.models_reservations import TripCheckinSession, CheckinEvent, ParticipantCheckin, OfflineCheckinReceipt
+from app.db.models_trips import Trip, TripMedia, TripMemories
 from app.modules.trips.schemas import AgencyTripResponse, TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
 from app.modules.notifications.enqueue import add_notification
 
@@ -94,7 +96,7 @@ class TripService:
             )
         )
         if for_update:
-            statement = statement.with_for_update(of=Trip)
+            statement = statement.with_for_update(of=Trip).execution_options(populate_existing=True)
         trip = self.db.scalar(statement)
         if trip is None:
             raise AppError("TRIP_NOT_FOUND", "Trip was not found.", status_code=404)
@@ -183,6 +185,28 @@ class TripService:
         self.db.refresh(trip)
         return trip
 
+    @staticmethod
+    def _deletion_eligible(now: datetime):
+        eligible_status = ((Trip.status == "draft") & Trip.published_at.is_(None)) | (
+            (Trip.status == "published") & (Trip.starts_at > now)
+        )
+        history = (
+            Reservation.trip_id, TripAnnouncement.trip_id, TripCheckinSession.trip_id,
+            TripMemories.trip_id, Notification.related_trip_id, CheckinEvent.trip_id,
+            ParticipantCheckin.trip_id, OfflineCheckinReceipt.trip_id,
+        )
+        return eligible_status & ~or_(*(
+            select(column).where(column == Trip.id).exists() for column in history
+        ))
+
+    def delete_trip(self, owner_user_id: UUID, trip_id: UUID) -> None:
+        trip = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
+        now = datetime.now(timezone.utc)
+        if not self.db.scalar(select(Trip.id).where(Trip.id == trip_id, self._deletion_eligible(now))):
+            raise AppError("TRIP_DELETE_CONFLICT", "This trip must be retained.", status_code=409)
+        trip.removed_at = trip.updated_at = now
+        self.db.commit()
+
     def cancel_trip(self, owner_user_id: UUID, trip_id: UUID) -> Trip:
         trip = self.get_owned_trip(owner_user_id, trip_id, for_update=True)
         if trip.status in {"cancelled", "completed", "archived"}:
@@ -209,7 +233,7 @@ class TripService:
         self.db.refresh(trip)
         return trip
 
-    def list_agency_trips(self, owner_user_id: UUID, *, include_undated: bool = False) -> list[AgencyTripResponse]:
+    def list_agency_trips(self, owner_user_id: UUID, *, include_undated: bool = False, include_deletion: bool = False) -> list[AgencyTripResponse]:
         agency = self.db.scalar(select(AgencyProfile).where(AgencyProfile.owner_user_id == owner_user_id))
         if agency is None or agency.removed_at is not None:
             raise AppError("AGENCY_PROFILE_REQUIRED", "Agency profile was not found.", status_code=404)
@@ -217,6 +241,9 @@ class TripService:
         if not include_undated:
             query = query.where(Trip.starts_at.is_not(None))
         trips = list(self.db.scalars(query.order_by(Trip.starts_at.desc().nulls_first(), Trip.created_at.desc())))
+        deletable = set(self.db.scalars(select(Trip.id).where(
+            Trip.agency_id == agency.id, Trip.removed_at.is_(None), self._deletion_eligible(datetime.now(timezone.utc))
+        ))) if include_deletion else set()
         covers = dict(self.db.execute(
             select(TripMedia.trip_id, FileAsset)
             .join(FileAsset, FileAsset.id == TripMedia.file_asset_id)
@@ -230,7 +257,8 @@ class TripService:
         ).all())
         return [
             AgencyTripResponse.model_validate(trip).model_copy(
-                update={"cover_image_url": self._public_asset_url(covers[trip.id]) if trip.id in covers else None}
+                update={"cover_image_url": self._public_asset_url(covers[trip.id]) if trip.id in covers else None,
+                        "can_delete": trip.id in deletable}
             )
             for trip in trips
         ]

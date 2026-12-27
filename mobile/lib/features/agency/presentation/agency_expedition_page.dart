@@ -16,6 +16,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/localized_text.dart';
 import '../../../providers/trip_providers.dart';
 import '../agency_models.dart';
+import '../public_agency_profile_page.dart';
 import '../agency_provider.dart';
 import 'agency_design.dart';
 import 'agency_widgets.dart';
@@ -224,6 +225,7 @@ class _AgencyTripManagementPageState
         onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
         child: Text(l10n.expeditionSaveAndExit),
       ),
+      if (trip.canDelete) _deleteButton(trip),
     ];
   }
 
@@ -347,6 +349,7 @@ class _AgencyTripManagementPageState
         if (published) _form() else _logistics(trip),
         _preview(),
       ]),
+      if (shareable && trip.canDelete) _deleteButton(trip),
       if (published) ...[
         const SizedBox(height: SafraSpacing.section),
         OutlinedButton.icon(
@@ -473,6 +476,66 @@ class _AgencyTripManagementPageState
     ref.invalidate(agencyTripProvider(trip.id));
     ref.invalidate(exploreTripsProvider);
     ref.invalidate(tripDetailsProvider(trip.id));
+  }
+
+  Widget _deleteButton(AgencyTrip trip) => TextButton(
+    onPressed: _busy ? null : () => _deleteTrip(trip),
+    child: Text(context.l10n.tripDelete),
+  );
+
+  Future<void> _deleteTrip(AgencyTrip trip) async {
+    final l10n = context.l10n;
+    void message(String value) =>
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(value)));
+    if (ref.read(connectionStatusProvider) == SafraConnection.offline) {
+      message(l10n.tripDeleteOffline);
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.tripDelete),
+        content: Text('${trip.title}\n\n${l10n.tripDeletePrompt}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const LocalizedText('Keep trip'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: SafraColors.error),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l10n.tripDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(agencyRepositoryProvider).deleteTrip(trip.id);
+      if (!mounted) return;
+      ref.invalidate(agencyTripsProvider);
+      ref.invalidate(agencyTripProvider(trip.id));
+      ref.invalidate(agencyFormProvider(trip.id));
+      ref.invalidate(agencyCoverProvider(trip.id));
+      ref.invalidate(exploreTripsProvider);
+      ref.invalidate(tripDetailsProvider(trip.id));
+      ref.invalidate(publicAgencyProfileProvider);
+      context.go('/agency/trips');
+    } on ApiException catch (error) {
+      if (mounted && error.code == 'TRIP_DELETE_CONFLICT') {
+        ref.invalidate(agencyTripsProvider);
+      }
+      if (mounted)
+        message(switch (error.code) {
+          'OFFLINE_ACTION' => l10n.tripDeleteOffline,
+          'TRIP_DELETE_CONFLICT' => l10n.tripDeleteConflict,
+          _ => l10n.tripDeleteError,
+        });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _cancel(AgencyTrip trip) async {

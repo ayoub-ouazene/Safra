@@ -99,6 +99,15 @@ void main() {
     );
     expect(find.text('Trip Details'), findsOneWidget);
     expect(preferences.getString(languagePreferenceKey), 'ar');
+    final material = MaterialLocalizations.of(
+      tester.element(find.byType(LanguageSettingTile)),
+    );
+    expect(material.formatFullDate(DateTime(2026, 12, 27)), contains('2026'));
+    expect(
+      material.formatTimeOfDay(const TimeOfDay(hour: 21, minute: 58)),
+      contains('58'),
+    );
+    expect(material.formatDecimal(123), '123');
     final back = tester.getCenter(find.text('رجوع'));
     final title = tester.getCenter(find.text('تفاصيل الرحلة'));
     expect(back.dx, greaterThan(title.dx));
@@ -130,7 +139,7 @@ void main() {
     },
   );
 
-  testWidgets('device language follows the phone until overridden', (
+  testWidgets('device language is used once before a preference is chosen', (
     tester,
   ) async {
     tester.binding.platformDispatcher.localesTestValue = const [Locale('ar')];
@@ -138,6 +147,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
 
+    await initializeLanguage(
+      preferences,
+      tester.binding.platformDispatcher.locales,
+    );
+    await initializeLanguage(preferences, const [Locale('fr')]);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
@@ -167,7 +181,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('ar'), findsOneWidget);
-    expect(preferences.containsKey(languagePreferenceKey), isFalse);
+    expect(preferences.getString(languagePreferenceKey), 'ar');
 
     await tester.tap(find.byType(DropdownButton<String>));
     await tester.pumpAndSettle();
@@ -179,21 +193,25 @@ void main() {
     tester.binding.platformDispatcher.localesTestValue = const [Locale('fr')];
     await tester.pumpAndSettle();
     expect(find.text('en'), findsOneWidget);
+  });
 
-    await tester.tap(find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Device language').last);
-    await tester.pumpAndSettle();
-    expect(find.text('fr'), findsOneWidget);
-    expect(preferences.containsKey(languagePreferenceKey), isFalse);
-
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('ar')];
-    await tester.pumpAndSettle();
-    expect(find.text('ar'), findsOneWidget);
-
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('es')];
-    await tester.pumpAndSettle();
-    expect(find.text('en'), findsOneWidget);
+  test('account choices override guest language and survive restart', () async {
+    SharedPreferences.setMockInitialValues({languagePreferenceKey: 'fr'});
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs)..selectAccount('a');
+    expect(locale.state?.languageCode, 'fr');
+    await locale.setLanguage('en');
+    locale.selectAccount(null);
+    expect(locale.state?.languageCode, 'fr');
+    await locale.setLanguage('ar');
+    expect(
+      (LocaleController(prefs)..selectAccount('a')).state?.languageCode,
+      'en',
+    );
+    expect(
+      (LocaleController(prefs)..selectAccount('b')).state?.languageCode,
+      'ar',
+    );
   });
 
   testWidgets('auth back arrow mirrors in Arabic', (tester) async {

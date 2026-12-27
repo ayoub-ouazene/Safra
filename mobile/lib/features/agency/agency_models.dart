@@ -130,6 +130,7 @@ class AgencyTrip {
     this.requirementsDescription,
     this.publishedAt,
     this.coverImageUrl,
+    this.canDelete = false,
   });
 
   factory AgencyTrip.fromJson(Map<String, dynamic> json) {
@@ -168,6 +169,7 @@ class AgencyTrip {
       publishedAt: json['published_at'] == null
           ? null
           : DateTime.parse(json['published_at'] as String),
+      canDelete: json['can_delete'] == true,
       coverImageUrl: json['cover_image_url'] as String?,
     );
   }
@@ -198,6 +200,7 @@ class AgencyTrip {
   final String? requirementsDescription;
   final DateTime? publishedAt;
   final String? coverImageUrl;
+  final bool canDelete;
 }
 
 class AgencyPublishedTripDetails {

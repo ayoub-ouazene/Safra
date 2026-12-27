@@ -205,6 +205,7 @@ class TripCover(BaseModel):
 
 
 class AgencyTripResponse(TripResponse):
+    can_delete: bool = False
     cover_image_url: str | None = None
 
 

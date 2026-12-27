@@ -7716,6 +7716,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This selling price exceeds the calculator’s 1,000,000,000 DZD limit. Reduce costs or try a lower selling price before creating a trip.'**
   String get pricingPriceLimit;
+
+  /// No description provided for @guestAgencyFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish trips, build registration forms, review reservation requests and check in travelers.'**
+  String get guestAgencyFeatures;
+
+  /// No description provided for @guestAgencyRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as an agency'**
+  String get guestAgencyRegister;
+
+  /// No description provided for @tripDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete trip'**
+  String get tripDelete;
+
+  /// No description provided for @tripDeletePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this trip from your listings? This action cannot be undone.'**
+  String get tripDeletePrompt;
+
+  /// No description provided for @tripDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete this trip. Refresh and try again.'**
+  String get tripDeleteError;
+
+  /// No description provided for @tripDeleteConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has started or has activity that must be kept. You can still cancel an eligible trip.'**
+  String get tripDeleteConflict;
+
+  /// No description provided for @tripDeleteOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to delete a trip.'**
+  String get tripDeleteOffline;
 }
 
 class _AppLocalizationsDelegate

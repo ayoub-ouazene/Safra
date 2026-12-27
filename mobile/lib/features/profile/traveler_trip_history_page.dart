@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../profile/profile_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -220,16 +221,11 @@ class _HistoryCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
-                        CircleAvatar(
+                        ListingLogo(
                           radius: 19,
                           backgroundColor: SafraColors.sage,
-                          foregroundImage: item.agencyLogoUrl == null
-                              ? null
-                              : NetworkImage(item.agencyLogoUrl!),
-                          onForegroundImageError: item.agencyLogoUrl == null
-                              ? null
-                              : (_, _) {},
-                          child: const Icon(
+                          url: item.agencyLogoUrl,
+                      child: const Icon(
                             Icons.business_outlined,
                             size: 19,
                             color: SafraColors.primary,

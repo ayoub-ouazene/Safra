@@ -53,7 +53,8 @@ test("agency review preview distinguishes empty, unavailable, and rated agencies
 test('trip prices preserve fractional dinars in each supported language', async () => {
   const { formatTripPrice } = await import('../lib/trip-price.js');
   for (const locale of ['en-DZ', 'fr-DZ', 'ar-DZ']) {
-    const expected = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+    const expected = new Intl.NumberFormat(locale, { numberingSystem: "latn", maximumFractionDigits: 2 });
+    assert.doesNotMatch(formatTripPrice("2584.80", locale), /[٠-٩۰-۹]/);
     assert.equal(formatTripPrice('2584.80', locale), expected.format(2584.8));
     assert.equal(formatTripPrice('2584.00', locale), expected.format(2584));
   }

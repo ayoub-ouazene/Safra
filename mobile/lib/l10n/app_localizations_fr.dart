@@ -4402,4 +4402,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pricingPriceLimit =>
       'Ce prix de vente dépasse la limite de 1 000 000 000 DZD du calculateur. Réduisez les coûts ou testez un prix inférieur avant de créer un voyage.';
+
+  @override
+  String get guestAgencyFeatures =>
+      'Publiez des voyages, créez des formulaires, examinez les demandes de réservation et enregistrez les présences.';
+
+  @override
+  String get guestAgencyRegister => 'Inscrire mon agence';
+
+  @override
+  String get tripDelete => 'Supprimer le voyage';
+
+  @override
+  String get tripDeletePrompt =>
+      'Supprimer ce voyage de vos offres ? Cette action est définitive.';
+
+  @override
+  String get tripDeleteError =>
+      'Impossible de supprimer ce voyage. Actualisez et réessayez.';
+
+  @override
+  String get tripDeleteConflict =>
+      'Ce voyage a commencé ou possède un historique à conserver. Vous pouvez encore l’annuler si son statut le permet.';
+
+  @override
+  String get tripDeleteOffline =>
+      'Connectez-vous à Internet pour supprimer un voyage.';
 }

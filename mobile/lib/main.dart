@@ -25,6 +25,10 @@ Future<void> main() async {
     // Keep the app available when Firebase cannot initialize.
   }
   final preferences = await SharedPreferences.getInstance();
+  await initializeLanguage(
+    preferences,
+    WidgetsBinding.instance.platformDispatcher.locales,
+  );
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],

@@ -86,6 +86,7 @@ class _SafraAppState extends ConsumerState<SafraApp> {
       _gate = ref.read(sessionGateProvider);
       _seenRefreshRequests = _connection!.refreshRequests;
       _lastUser = _gate!.userId;
+      ref.read(localeControllerProvider.notifier).selectAccount(_lastUser);
       _connection!.addListener(_connectionChanged);
       _gate!.addListener(_sessionChanged);
       _connectionChanged();
@@ -156,6 +157,9 @@ class _SafraAppState extends ConsumerState<SafraApp> {
 
   void _sessionChanged() {
     final gate = _gate!;
+    if (gate.userId != null || gate.state == SessionState.guest) {
+      ref.read(localeControllerProvider.notifier).selectAccount(gate.userId);
+    }
     if (gate.state == SessionState.agency) unawaited(_synchronizeCheckin());
     if (gate.userId != null) {
       if (_lastUser != null && _lastUser != gate.userId) {

@@ -11,7 +11,7 @@ import LanguageSwitcher from "../../../components/language-switcher";
 import "./trip-page.css";
 
 const origin = (process.env.SAFRA_PUBLIC_SITE_URL || "https://safra-travel-dz.vercel.app").replace(/\/$/, "");
-const date = (value, locale) => new Intl.DateTimeFormat(`${locale}-DZ`, { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value));
+const date = (value, locale) => new Intl.DateTimeFormat(`${locale}-DZ`, { numberingSystem: "latn", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Algiers" }).format(new Date(value));
 const price = (value, locale) => formatTripPrice(value, `${locale}-DZ`);
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }) {
 async function AgencyReviewPreview({ agencyId, locale }) {
   const reviews = await getAgencyReviewPreview(agencyId);
   const t = (source) => translate(locale, source);
-  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const numbers = new Intl.NumberFormat(locale, { numberingSystem: "latn", maximumFractionDigits: 1 });
   return <section aria-label={t("Agency reviews")}>
     <h3>{t("Agency reviews")}</h3>
     {!reviews ? <p>{t("Reviews are unavailable.")}</p> : reviews.total === 0 ? <p>{t("No reviews yet")}</p> : <>

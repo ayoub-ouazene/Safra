@@ -102,6 +102,7 @@ class OfflineCacheService {
     bool isPublic = false,
     Object? Function(Object?)? sanitize,
     void Function(Object?)? validate,
+    bool observeForReconnect = true,
   }) async {
     if (_disposed) {
       throw const ApiException(
@@ -144,8 +145,10 @@ class OfflineCacheService {
       notifyData: background,
     );
     _observed.remove(key);
-    _observed[key] = () => refresh(background: true);
-    if (_observed.length > 64) _observed.remove(_observed.keys.first);
+    if (observeForReconnect) {
+      _observed[key] = () => refresh(background: true);
+      if (_observed.length > 64) _observed.remove(_observed.keys.first);
+    }
 
     final live = _live[key];
     if (connection.canUseBackend &&

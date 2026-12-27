@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile/app/locale_controller.dart';
+import 'package:mobile/core/widgets/language_setting_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +17,31 @@ import 'package:mobile/l10n/app_localizations.dart';
 import '../support/offline_test_overrides.dart';
 
 void main() {
+  testWidgets('guest changes language and opens agency registration', (tester) async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://safra.example/api/v1'));
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (r, h) =>
+      h.resolve(Response(requestOptions: r, statusCode: 200, data: _page(0)))));
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, _) => const ExplorePage(guestMode: true)),
+      GoRoute(path: '/auth-method', builder: (_, state) => Text(state.uri.query)),
+    ]);
+    addTearDown(router.dispose);
+    addTearDown(dio.close);
+    await tester.pumpWidget(ProviderScope(overrides: [
+      ...offlineTestOverrides(), tripsRepositoryProvider.overrideWithValue(TripsRepository(dio)),
+    ], child: Consumer(builder: (_, ref, _) => MaterialApp.router(
+      routerConfig: router, locale: ref.watch(localeControllerProvider),
+      supportedLocales: supportedAppLocales, localizationsDelegates: AppLocalizations.localizationsDelegates))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(LanguageSettingTile), matching: find.byType(DropdownButton<String>)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Français').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inscrire mon agence'));
+    await tester.pumpAndSettle();
+    expect(find.text('mode=register&role=agency'), findsOneWidget);
+  });
+
   testWidgets('a failed background refresh keeps already displayed trips', (
     tester,
   ) async {

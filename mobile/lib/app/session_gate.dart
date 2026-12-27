@@ -180,6 +180,7 @@ class SessionGate extends ChangeNotifier {
             ? SessionState.agency
             : SessionState.traveler,
         session.userId,
+        session.googleUid,
       );
       _expiryTimer?.cancel();
       if (expiry != null) {

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import '../../../core/theme/safra_colors.dart';
 import '../../../core/theme/safra_typography.dart';
 import '../../../core/widgets/safra_surface_card.dart';
+import '../../../l10n/formatters.dart';
 import '../../../l10n/l10n.dart';
 import 'pricing_models.dart';
 
@@ -46,11 +47,11 @@ class PricingWorkbenchState extends State<PricingWorkbench> {
 
   String get _language => Localizations.localeOf(context).languageCode;
   String _money(String value) => NumberFormat.currency(
-    locale: _language,
+    locale: numberLocale(context),
     symbol: _language == 'ar' ? 'دج' : 'DZD',
     decimalDigits: 2,
   ).format(num.parse(value));
-  String _number(int n) => NumberFormat.decimalPattern(_language).format(n);
+  String _number(int n) => NumberFormat.decimalPattern(numberLocale(context)).format(n);
   String _input(String value) =>
       _language == 'fr' ? value.replaceFirst('.', ',') : value;
 

@@ -15,6 +15,8 @@ import 'package:mobile/features/auth/login_page.dart';
 import 'package:mobile/features/profile/traveler_contact_fields.dart';
 
 import '../support/offline_test_overrides.dart';
+import '../support/auth_animation.dart';
+import '../support/registration_owner_scan.dart';
 import '../support/session_backend.dart';
 
 class _Google extends GoogleAuthService {
@@ -41,7 +43,7 @@ void main() {
     final button = find.text(label);
     await tester.ensureVisible(button);
     await tester.tap(button);
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
   }
 
   Future<ProviderContainer> start(
@@ -68,7 +70,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const SafraApp()),
     );
-    await tester.pumpAndSettle();
+    await advanceAuthAnimations(tester);
     return container;
   }
 
@@ -88,7 +90,7 @@ void main() {
         ),
       );
       await start(tester, backend, google);
-      await tap(tester, 'Create an account');
+      await tap(tester, 'Sign in');
       await tap(tester, 'Continue with Google');
       expect(backend.requests, isEmpty);
       expect(find.text('Google sign-in could not be completed.'), findsNothing);
@@ -103,7 +105,8 @@ void main() {
       expect(find.text('Traveler'), findsOneWidget);
       expect(find.text('test@example.com'), findsOneWidget);
       expect(find.text('Password'), findsNothing);
-      await tap(tester, 'Choose a different account type');
+      await tester.pageBack();
+      await advanceAuthAnimations(tester);
       await tap(tester, 'Travel agency');
       expect(find.text('test@example.com'), findsOneWidget);
       expect(find.text('Password'), findsNothing);
@@ -159,7 +162,7 @@ void main() {
         final back = find.byTooltip('Back');
         await tester.ensureVisible(back);
         await tester.tap(back);
-        await tester.pumpAndSettle();
+        await advanceAuthAnimations(tester);
         response.complete((
           200,
           {
@@ -169,7 +172,7 @@ void main() {
             'expires_in': 900,
           },
         ));
-        await tester.pumpAndSettle();
+        await advanceAuthAnimations(tester);
         expect(container.read(sessionGateProvider).state, SessionState.guest);
         expect(await backend.client.hasStoredSession(), isFalse);
         expect(backend.requests.last.path, '/auth/logout');
@@ -279,18 +282,23 @@ void main() {
           },
         );
         final container = await start(tester, backend, _Google());
-        await tap(tester, 'Create an account');
+        await tap(tester, 'Sign in');
         await tap(tester, 'Continue with Google');
         await tap(tester, agency ? 'Travel agency' : 'Traveler');
-        final submit = agency
-            ? 'Create agency account'
-            : 'Create traveler account';
+        Future<void> submit() async {
+          if (agency) {
+            await tap(tester, 'Continue to owner details');
+            if (find.text('Create agency account').evaluate().isEmpty) return;
+            await completeTestOwnerScan(tester);
+          }
+          await tap(tester, agency ? 'Create agency account' : 'Create traveler account');
+        }
         final selectedEmail = find.widgetWithText(
           TextField,
           'test@example.com',
         );
         expect(tester.widget<TextField>(selectedEmail).readOnly, isTrue);
-        await tap(tester, submit);
+        await submit();
         expect(
           backend.requests.where((r) => r.path == registrationPath),
           isEmpty,
@@ -317,7 +325,7 @@ void main() {
           await tap(tester, 'Wilaya of residence');
           await tap(tester, '16 - Algiers');
         }
-        await tap(tester, submit);
+        await submit();
         expect(
           find.text(
             agency
@@ -345,10 +353,10 @@ void main() {
           );
           await tester.ensureVisible(dateField);
           await tester.tap(dateField);
-          await tester.pumpAndSettle();
+          await advanceAuthAnimations(tester);
           final dialog = find.byType(DatePickerDialog);
           await tester.tap(find.byTooltip('Switch to input'));
-          await tester.pumpAndSettle();
+          await advanceAuthAnimations(tester);
           await tester.enterText(
             find.descendant(of: dialog, matching: find.byType(TextField)),
             '03/12/1998',
@@ -361,7 +369,7 @@ void main() {
             findsNothing,
           );
         }
-        await tap(tester, submit);
+        await submit();
         expect(
           container.read(sessionGateProvider).state,
           agency ? SessionState.agency : SessionState.traveler,
@@ -437,7 +445,7 @@ void main() {
         );
         final google = _Google();
         final container = await start(tester, backend, google);
-        await tap(tester, agency ? 'Create an account' : 'Sign in');
+        await tap(tester, 'Sign in');
         await tap(tester, 'Continue with Google');
         expect(
           backend.requests
@@ -464,7 +472,7 @@ void main() {
           backend.client.get('/auth/session'),
           throwsA(isA<ApiException>()),
         );
-        await tester.pumpAndSettle();
+        await advanceAuthAnimations(tester);
         await rejected;
         expect(container.read(sessionGateProvider).state, SessionState.guest);
         expect(google.clears, clearsBeforeExpiry + 1);

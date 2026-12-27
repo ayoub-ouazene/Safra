@@ -137,12 +137,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reviewSummary(String average, String count) {
-    return '$average/٥ · عدد التقييمات: $count';
+    return '$average/5 · عدد التقييمات: $count';
   }
 
   @override
   String reviewStars(String count) {
-    return '$count من ٥ نجوم';
+    return '$count من 5 نجوم';
   }
 
   @override
@@ -1758,13 +1758,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripPriceFormat =>
-      'أدخل سعرًا مثل ١٥٠٠٫٥٠، بمنزلتين عشريتين على الأكثر.';
+      'أدخل سعرًا مثل 1500٫50، بمنزلتين عشريتين على الأكثر.';
 
   @override
   String get tripPriceNegative => 'يجب ألا يقل السعر عن صفر.';
 
   @override
-  String get tripPriceTooLarge => 'يجب ألا يتجاوز السعر ٩٬٩٩٩٬٩٩٩٬٩٩٩٫٩٩ دج.';
+  String get tripPriceTooLarge => 'يجب ألا يتجاوز السعر 9٬999٬999٬999٫99 دج.';
 
   @override
   String get uiPricePerPerson => 'السعر للشخص الواحد';
@@ -4334,4 +4334,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pricingPriceLimit =>
       'يتجاوز سعر البيع حد الحاسبة البالغ 1,000,000,000 دج. خفّض التكاليف أو جرّب سعر بيع أقل قبل إنشاء الرحلة.';
+
+  @override
+  String get guestAgencyFeatures =>
+      'انشر الرحلات وأنشئ استمارات التسجيل وراجع طلبات الحجز وسجّل حضور المسافرين.';
+
+  @override
+  String get guestAgencyRegister => 'تسجيل وكالة';
+
+  @override
+  String get tripDelete => 'حذف الرحلة';
+
+  @override
+  String get tripDeletePrompt =>
+      'هل تريد حذف هذه الرحلة من قائمتك؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get tripDeleteError => 'تعذّر حذف الرحلة. حدّث القائمة وحاول مجددًا.';
+
+  @override
+  String get tripDeleteConflict =>
+      'بدأت الرحلة أو لديها سجلات يجب الاحتفاظ بها. يمكنك إلغاء الرحلة إذا كانت حالتها تسمح بذلك.';
+
+  @override
+  String get tripDeleteOffline => 'اتصل بالإنترنت لحذف الرحلة.';
 }

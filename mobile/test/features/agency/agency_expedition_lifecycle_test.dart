@@ -27,6 +27,20 @@ import '../../support/session_backend.dart';
 import '../../support/test_cover_picker.dart';
 
 void main() {
+  testWidgets('deleting a draft requires confirmation and refreshes the list', (tester) async {
+    final api = _ExpeditionApi();
+    final router = await _open(tester, api);
+    await _tap(tester, 'Delete trip');
+    await _tap(tester, 'Keep trip');
+    expect(api.count('DELETE', '/agency/trips/draft'), 0);
+    await _tap(tester, 'Delete trip');
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete trip'));
+    await tester.pumpAndSettle();
+    expect(api.count('DELETE', '/agency/trips/draft'), 1);
+    expect(router.routeInformationProvider.value.uri.path, '/agency/trips');
+    expect(find.text('Desert circuit'), findsNothing);
+  });
+
   testWidgets('past trip opens an independent draft with unset dates', (
     tester,
   ) async {
@@ -289,6 +303,9 @@ void main() {
       findsOneWidget,
     );
     expect(api.count('GET', '/agency/trips/draft/published-details'), 0);
+    await _tap(tester, 'Delete trip');
+    expect(find.text('Connect to the internet to delete a trip.'), findsOneWidget);
+    expect(api.count('DELETE', '/agency/trips/draft'), 0);
   });
 
   for (final language in ['en', 'fr', 'ar']) {
@@ -1221,6 +1238,9 @@ class _ExpeditionApi {
       case ('POST', '/agency/trips'):
         trip = {..._draft, ...data as Map<String, dynamic>};
         return (201, trip);
+      case ('DELETE', '/agency/trips/draft'):
+        trip = null;
+        return (204, null);
       case ('PATCH', '/agency/trips/draft'):
         if (rejectSave) return (422, _error('TEST_FAILURE'));
         trip = {...trip!, ...data as Map<String, dynamic>};
@@ -1308,6 +1328,7 @@ class _ExpeditionApi {
 }
 
 const _draft = {
+  'can_delete': true,
   'id': 'draft',
   'title': 'Desert circuit',
   'description': 'Two days in the desert',

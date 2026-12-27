@@ -8,8 +8,39 @@ from app.db.models_reservations import Reservation
 from app.db.models_trips import Trip, TripMedia
 from app.main import app
 from test_reservations_api import (
-    agency_token, client, publish_trip_with_form, reservation_payload, traveler_token,
+    agency_token, client, create_trip, publish_trip_with_form, reservation_payload, traveler_token,
 )
+
+
+def test_delete_only_unused_owned_trips(client):
+    owner, other, traveler = agency_token(client), agency_token(client), traveler_token(client)
+    base = "/api/v1/agency/trips"
+    draft = create_trip(client, owner).json()["id"]
+    unused, form = publish_trip_with_form(client, owner)
+    eligible = client.get(base, params={"include_deletion": True}, headers=owner).json()
+    assert {t["id"] for t in eligible if t["can_delete"]} == {draft, unused}
+    for trip_id in (draft, unused):
+        url = f"{base}/{trip_id}"
+        assert client.delete(url, headers=other).status_code == 404
+        assert client.delete(url, headers=traveler).status_code == 403
+        assert client.delete(url, headers=owner).status_code == 204
+        assert client.delete(url, headers=owner).status_code == 404
+        assert client.get(f"/api/v1/trips/{trip_id}").status_code == 404
+        assert trip_id not in [t["id"] for t in client.get(base, headers=owner).json()]
+    assert client.post(f"/api/v1/trips/{unused}/reservations", headers=traveler,
+                       json=reservation_payload(form)).status_code == 404
+    booked, form = publish_trip_with_form(client, owner)
+    assert client.post(f"/api/v1/trips/{booked}/reservations", headers=traveler,
+                       json=reservation_payload(form)).status_code == 201
+    assert not client.get(base, params={"include_deletion": True}, headers=owner).json()[0]["can_delete"]
+    assert client.delete(f"{base}/{booked}", headers=owner).status_code == 409
+    assert client.post(f"{base}/{booked}/cancel", headers=owner).status_code == 200
+    assert client.delete(f"{base}/{booked}", headers=owner).status_code == 409
+    with app.state.test_session_factory() as db:
+        assert db.scalar(select(Reservation.id).where(Reservation.trip_id == UUID(booked)))
+    past, _ = publish_trip_with_form(client, owner)
+    finish_trip(past)
+    assert client.delete(f"{base}/{past}", headers=owner).status_code == 409
 
 
 def finish_trip(trip_id):
