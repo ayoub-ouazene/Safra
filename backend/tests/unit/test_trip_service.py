@@ -527,5 +527,38 @@ def test_public_trip_search_query_sort_facets_and_pagination(client):
     assert page["has_more"] is False
 
 
+def test_nearby_orders_departures_before_pagination(client):
+    agency = agency_token(client)
+    starts = datetime.now(timezone.utc) + timedelta(days=30)
+    ids = []
+    for title, lon in [("Missing", None), ("East", 1), ("Near A", 0), ("Near B", 0), ("Filtered", 0)]:
+        created = create_trip(client, agency, title=title, departure_latitude=0 if lon is not None else None,
+                              departure_longitude=lon, destination_latitude=0, destination_longitude=0,
+                              category_code="beach" if title == "Filtered" else "sahara",
+                              starts_at=starts.isoformat(), ends_at=(starts + timedelta(days=2)).isoformat())
+        assert created.status_code == 201, created.text
+        ids.append(created.json()["id"])
+    with app.state.test_session_factory() as session:
+        for identifier in ids:
+            trip = session.get(Trip, UUID(identifier))
+            trip.status = "published"
+            trip.published_at = datetime.now(timezone.utc)
+        session.commit()
 
+    options = dict(reference_latitude=0, reference_longitude=0, category_code="sahara", limit=2)
+    def page(offset):
+        response = client.post("/api/v1/trips/nearby", json={**options, "offset": offset})
+        assert response.status_code == 200, response.text
+        return response.json()
 
+    first, second = page(0), page(2)
+    assert first["total"] == 4 and first["has_more"] and not second["has_more"]
+    assert [item["trip"]["id"] for item in first["items"]] == sorted(ids[2:4])
+    assert [item["distance_km"] for item in first["items"]] == [0, 0]
+    assert [item["trip"]["id"] for item in second["items"]] == [ids[1], ids[0]]
+    assert second["items"][0]["distance_km"] == pytest.approx(111.195, abs=.001)
+    assert second["items"][1]["distance_km"] is None
+    legacy = client.get("/api/v1/trips", params={"sort_by": "starts_soon"}).json()
+    assert legacy["total"] == 5 and "distance_km" not in legacy["items"][0]
+    for invalid in [{"reference_latitude": 91}, {"reference_longitude": -181}, {"reference_longitude": None}]:
+        assert client.post("/api/v1/trips/nearby", json={**options, **invalid}).status_code == 422

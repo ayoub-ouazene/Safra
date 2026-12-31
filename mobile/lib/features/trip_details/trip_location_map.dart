@@ -50,77 +50,11 @@ Uri tripDirectionsUri(TripCoordinates point) => Uri.https(
   {'api': '1', 'destination': '${point.latitude},${point.longitude}'},
 );
 
-class TripLocationPinField extends StatelessWidget {
-  const TripLocationPinField({
-    required this.title,
-    required this.wilayaCode,
-    required this.point,
-    required this.onChanged,
-    this.isWilayaSeat,
-    super.key,
-  });
-
-  final String title;
-  final String? wilayaCode;
-  final TripCoordinates? point;
-  final bool Function()? isWilayaSeat;
-  final ValueChanged<TripCoordinates?>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final saved = point;
-    final change = onChanged;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(saved == null ? l10n.tripMapNoPin : l10n.tripMapProvided),
-        Wrap(
-          spacing: 8,
-          children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.add_location_alt_outlined),
-              label: Text(
-                saved == null ? l10n.tripMapSelect : l10n.tripMapEdit,
-              ),
-              onPressed: change == null
-                  ? null
-                  : () async {
-                      FocusScope.of(context).unfocus();
-                      final cityMatched = isWilayaSeat?.call() ?? false;
-                      final result = await Navigator.of(context)
-                          .push<TripCoordinates>(
-                            MaterialPageRoute(
-                              builder: (_) => TripLocationMap(
-                                title: title,
-                                point: saved,
-                                wilayaCode: wilayaCode,
-                                cityMatched: cityMatched,
-                                editing: true,
-                              ),
-                            ),
-                          );
-                      if (context.mounted && result != null) change(result);
-                    },
-            ),
-            if (saved != null)
-              TextButton(
-                onPressed: change == null ? null : () => change(null),
-                child: Text(l10n.tripMapRemove),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 class TripLocationMap extends StatefulWidget {
   const TripLocationMap({
     required this.title,
     required this.point,
     this.wilayaCode,
-    this.editing = false,
     this.cityMatched = false,
     this.tileProvider,
     super.key,
@@ -129,7 +63,6 @@ class TripLocationMap extends StatefulWidget {
   final String title;
   final TripCoordinates? point;
   final String? wilayaCode;
-  final bool editing;
   final bool cityMatched;
   final TileProvider? tileProvider;
 
@@ -139,7 +72,6 @@ class TripLocationMap extends StatefulWidget {
 
 class _TripLocationMapState extends State<TripLocationMap> {
   final _controller = MapController();
-  late TripCoordinates? _point = widget.point;
   bool _loaded = false;
   bool _failed = false;
   int _attempt = 0;
@@ -166,19 +98,6 @@ class _TripLocationMapState extends State<TripLocationMap> {
     });
   }
 
-  void _select(LatLng location) {
-    if (!_loaded) return;
-    setState(() {
-      _point = (
-        latitude: location.latitude.clamp(
-          -mercatorLatitudeLimit,
-          mercatorLatitudeLimit,
-        ),
-        longitude: (location.longitude + 180) % 360 - 180,
-      );
-    });
-  }
-
   LatLng _mapPoint(TripCoordinates point) => LatLng(
     point.latitude.clamp(-mercatorLatitudeLimit, mercatorLatitudeLimit),
     point.longitude,
@@ -189,7 +108,7 @@ class _TripLocationMapState extends State<TripLocationMap> {
     final l10n = context.l10n;
     final wilaya = wilayaMapCenter(widget.wilayaCode);
     final center = widget.point ?? wilaya ?? algeriaMapCenter;
-    final point = _point;
+    final point = widget.point;
     final copyright = _tileUrl == _osmTiles ? _osmCopyright : _copyrightUrl;
     final attempt = _attempt;
     return Scaffold(
@@ -224,9 +143,6 @@ class _TripLocationMapState extends State<TripLocationMap> {
                     interactionOptions: const InteractionOptions(
                       flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                     ),
-                    onTap: widget.editing
-                        ? (_, location) => _select(location)
-                        : null,
                   ),
                   children: [
                     if (_configured)
@@ -254,18 +170,6 @@ class _TripLocationMapState extends State<TripLocationMap> {
                           }
                           return tile;
                         },
-                      ),
-                    if (widget.editing && _loaded)
-                      const Center(
-                        child: IgnorePointer(
-                          child: Icon(
-                            Icons.add,
-                            size: 20,
-                            shadows: [
-                              Shadow(color: Colors.white, blurRadius: 3),
-                            ],
-                          ),
-                        ),
                       ),
                     if (point != null)
                       MarkerLayer(
@@ -305,29 +209,16 @@ class _TripLocationMapState extends State<TripLocationMap> {
                         Text(l10n.tripMapLoading, textAlign: TextAlign.center),
                         const LinearProgressIndicator(),
                       ],
-                      if (widget.editing && _loaded)
-                        Text(l10n.tripMapTapHint, textAlign: TextAlign.center),
                       Text(
                         point == null
                             ? l10n.tripMapNoPin
                             : l10n.tripMapProvided,
                         textAlign: TextAlign.center,
                       ),
-                      if (widget.editing && _loaded)
-                        TextButton.icon(
-                          onPressed: () => _select(_controller.camera.center),
-                          icon: const Icon(Icons.center_focus_strong),
-                          label: Text(l10n.tripMapUseCenter),
-                        ),
                       Wrap(
                         alignment: WrapAlignment.center,
                         spacing: 8,
                         children: [
-                          if (widget.editing)
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: Text(l10n.uiCancel),
-                            ),
                           if (_failed && _configured)
                             TextButton(
                               onPressed: () => setState(() {
@@ -337,13 +228,6 @@ class _TripLocationMapState extends State<TripLocationMap> {
                                 _startLoadTimeout();
                               }),
                               child: Text(l10n.uiRetry),
-                            ),
-                          if (widget.editing)
-                            FilledButton(
-                              onPressed: point == null
-                                  ? null
-                                  : () => Navigator.pop(context, point),
-                              child: Text(l10n.tripMapConfirm),
                             ),
                         ],
                       ),

@@ -4428,4 +4428,77 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tripDeleteOffline =>
       'Connectez-vous à Internet pour supprimer un voyage.';
+
+  @override
+  String get mapSearch => 'Rechercher un lieu ou une adresse';
+
+  @override
+  String get mapMove => 'Déplacez la carte pour placer le repère';
+
+  @override
+  String get mapReview => 'Vérifier le lieu';
+
+  @override
+  String get mapConfirm => 'Confirmer le lieu';
+
+  @override
+  String get mapAgency => 'Utiliser l’adresse de l’agence';
+
+  @override
+  String get mapReturn => 'Revenir au lieu initial';
+
+  @override
+  String get mapUnavailable =>
+      'La recherche d’adresse est indisponible. Vous pouvez choisir un point sur la carte.';
+
+  @override
+  String get mapNoResults => 'Aucun lieu trouvé. Essayez un autre nom.';
+
+  @override
+  String get mapManual =>
+      'Vérifiez le repère et complétez les informations manquantes.';
+
+  @override
+  String get mapReconfirm =>
+      'L’adresse a changé. Replacez le repère pour enregistrer un lieu précis.';
+
+  @override
+  String get mapReference => 'Choisir votre point de référence';
+
+  @override
+  String get mapReferenceHint =>
+      'Les distances utilisent le point choisi sur la carte, sans GPS.';
+
+  @override
+  String get mapReferenceClear => 'Effacer le point de référence';
+
+  @override
+  String get mapReferenceChange => 'Modifier le point de référence';
+
+  @override
+  String get mapNearest => 'Départs proches';
+
+  @override
+  String mapDistance(String km) {
+    return 'Départ à environ $km km';
+  }
+
+  @override
+  String get mapOffline =>
+      'Pages enregistrées pour ce point et ces filtres. Certains voyages peuvent manquer.';
+
+  @override
+  String get mapDepartTitle => 'Choisir le lieu de départ';
+
+  @override
+  String get mapDestTitle => 'Choisir la destination';
+
+  @override
+  String get mapSelected => 'Point sélectionné';
+
+  @override
+  String get mapZoomIn => 'Agrandir';
+
+  @override
+  String get mapZoomOut => 'Réduire';
 }

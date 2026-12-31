@@ -16,7 +16,7 @@ import '../../core/widgets/traveler_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
 
 import 'traveler_contact_fields.dart';
-import 'profile_photo_editor.dart';
+import 'profile_identity_card.dart';
 import '../../core/widgets/profile_logout_button.dart';
 import '../../core/widgets/language_setting_tile.dart';
 import '../../core/widgets/push_setting_tile.dart';
@@ -92,75 +92,9 @@ class ProfilePage extends ConsumerWidget {
                           ],
                         )
                 else ...[
-                  Material(
-                    borderRadius: BorderRadius.circular(20),
-                    clipBehavior: Clip.antiAlias,
-                    child: Ink(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: AlignmentDirectional.topStart,
-                          end: AlignmentDirectional.bottomEnd,
-                          colors: [Color(0xff0b504a), SafraColors.primary],
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 6),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                ProfilePhotoEditor(
-                                  agency: false,
-                                  radius: 32,
-                                  assetId: person.avatarAssetId,
-                                  fallback: const Icon(
-                                    Icons.person_outline,
-                                    color: SafraColors.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      LocalizedText(
-                                        person.fullName,
-                                        translate: false,
-                                        style: SafraTypography.sectionHeading
-                                            .copyWith(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      SelectableText(
-                                        identity.value!.email,
-                                        textDirection: TextDirection.ltr,
-                                        style: SafraTypography.secondary
-                                            .copyWith(color: SafraColors.sage),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            const Divider(color: Color(0x40ffffff)),
-                            TextButton.icon(
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                              onPressed: () =>
-                                  context.push('/traveler/profile/edit'),
-                              icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const LocalizedText(_Copy.edit),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  ProfileIdentityCard(
+                    name: person.fullName, email: identity.value!.email,
+                    assetId: person.avatarAssetId, onEdit: () => context.push('/traveler/profile/edit'),
                   ),
                   const SizedBox(height: 16),
                   SafraSurfaceCard(
@@ -500,7 +434,6 @@ abstract final class _Copy {
   static const cancel = 'Cancel';
   static const save = 'Save profile';
   static const saving = 'Saving…';
-  static const edit = 'Change information';
   static const settings = 'Device settings';
   static const saveError =
       'Profile was not saved. Check your connection and try again.';

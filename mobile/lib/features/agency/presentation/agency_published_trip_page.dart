@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models/trip_coordinates.dart';
-import '../../trip_details/trip_location_map.dart';
-import '../../trip_details/wilaya_map_centers.dart';
+import '../../trip_details/location_picker.dart';
+import '../../../data/repositories/geocoding_repository.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -146,6 +146,80 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
   late final Map<_TripField, String> _values;
   late TripCoordinates? _departurePoint = _trip.departureCoordinates;
   late TripCoordinates? _destinationPoint = _trip.destinationCoordinates;
+  final _needsPin = <bool>{};
+  int _routeRevision = 0;
+
+  void _editField(_TripField field, String value) {
+    if (value == _values[field]) return;
+    setState(() {
+      _values[field] = value;
+      if ([
+            _TripField.departureWilaya,
+            _TripField.departureCity,
+            _TripField.meetingPoint,
+          ].contains(field) &&
+          _departurePoint != null) {
+        _departurePoint = null;
+        _needsPin.add(true);
+      }
+      if ([
+            _TripField.destinationWilaya,
+            _TripField.destinationCity,
+            _TripField.destinationLocation,
+          ].contains(field) &&
+          _destinationPoint != null) {
+        _destinationPoint = null;
+        _needsPin.add(false);
+      }
+    });
+  }
+
+  Widget _pin(bool departure) {
+    final region = departure
+        ? _TripField.departureWilaya
+        : _TripField.destinationWilaya;
+    final city = departure
+        ? _TripField.departureCity
+        : _TripField.destinationCity;
+    final address = departure
+        ? _TripField.meetingPoint
+        : _TripField.destinationLocation;
+    return TripLocationPinField(
+      key: ValueKey(departure ? 'departure-pin' : 'destination-pin'),
+      title: departure
+          ? context.l10n.mapDepartTitle
+          : context.l10n.mapDestTitle,
+      hint: LocationHint(
+        code: _values[region],
+        city: _values[city]!,
+        address: _values[address]!,
+      ),
+      agency: departure ? ref.watch(agencyProfileProvider).valueOrNull : null,
+      wilayas: widget.wilayas,
+      point: departure ? _departurePoint : _destinationPoint,
+      needsReview: _needsPin.contains(departure),
+      onChanged: !_enabled(address)
+          ? null
+          : (MapPlace? place) {
+              if (!_enabled(address)) return;
+              setState(() {
+                _needsPin.remove(departure);
+                if (departure) {
+                  _departurePoint = place?.point;
+                } else {
+                  _destinationPoint = place?.point;
+                }
+                if (place != null) {
+                  _values[region] = place.wilayaCode!;
+                  _values[city] = place.city;
+                  _values[address] = place.label;
+                  _routeRevision++;
+                }
+              });
+            },
+    );
+  }
+
   bool _busy = false;
   bool _saving = false;
   bool _reloadRequired = false;
@@ -219,51 +293,22 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
                   [_input(_TripField.title), _input(_TripField.description)],
                 ),
                 const SizedBox(height: SafraSpacing.md),
-                _section(l10n.uiRoute, Icons.route_outlined, [
-                  _subheading(l10n.uiDeparture2),
-                  _input(_TripField.departureWilaya),
-                  _input(_TripField.departureCity),
-                  _input(_TripField.meetingPoint),
-                  TripLocationPinField(
-                    key: const ValueKey('departure-pin'),
-                    title: l10n.tripMapDeparture,
-                    wilayaCode: _values[_TripField.departureWilaya],
-                    isWilayaSeat: () => widget.wilayas.any(
-                      (w) =>
-                          w.code == _values[_TripField.departureWilaya] &&
-                          matchesWilayaSeat(
-                            _values[_TripField.departureCity] ?? '',
-                            w,
-                          ),
-                    ),
-                    point: _departurePoint,
-                    onChanged: _enabled(_TripField.meetingPoint)
-                        ? (point) => setState(() => _departurePoint = point)
-                        : null,
-                  ),
-                  const Divider(height: SafraSpacing.lg),
-                  _subheading(l10n.uiDestination2),
-                  _input(_TripField.destinationWilaya),
-                  _input(_TripField.destinationCity),
-                  _input(_TripField.destinationLocation),
-                  TripLocationPinField(
-                    key: const ValueKey('destination-pin'),
-                    title: l10n.tripMapDestination,
-                    wilayaCode: _values[_TripField.destinationWilaya],
-                    isWilayaSeat: () => widget.wilayas.any(
-                      (w) =>
-                          w.code == _values[_TripField.destinationWilaya] &&
-                          matchesWilayaSeat(
-                            _values[_TripField.destinationCity] ?? '',
-                            w,
-                          ),
-                    ),
-                    point: _destinationPoint,
-                    onChanged: _enabled(_TripField.destinationLocation)
-                        ? (point) => setState(() => _destinationPoint = point)
-                        : null,
-                  ),
-                ]),
+                KeyedSubtree(
+                  key: ValueKey(_routeRevision),
+                  child: _section(l10n.uiRoute, Icons.route_outlined, [
+                    _subheading(l10n.uiDeparture2),
+                    _input(_TripField.departureWilaya),
+                    _input(_TripField.departureCity),
+                    _input(_TripField.meetingPoint),
+                    _pin(true),
+                    const Divider(height: SafraSpacing.lg),
+                    _subheading(l10n.uiDestination2),
+                    _input(_TripField.destinationWilaya),
+                    _input(_TripField.destinationCity),
+                    _input(_TripField.destinationLocation),
+                    _pin(false),
+                  ]),
+                ),
                 const SizedBox(height: SafraSpacing.md),
                 _section(l10n.uiSchedule, Icons.event_outlined, [
                   _input(_TripField.departure),
@@ -508,7 +553,7 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         ],
         onChanged: enabled
             ? (value) {
-                if (value != null) setState(() => _values[field] = value);
+                if (value != null) _editField(field, value);
               }
             : null,
       ),
@@ -527,7 +572,7 @@ class _PublishedTripFormState extends ConsumerState<_PublishedTripForm> {
         validator: (value) => value == null || value.trim().isEmpty
             ? context.l10n.publishedTripRequired
             : null,
-        onChanged: (value) => _values[field] = value,
+        onChanged: (value) => _editField(field, value),
       ),
     };
   }

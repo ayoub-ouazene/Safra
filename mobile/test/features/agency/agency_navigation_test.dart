@@ -138,7 +138,7 @@ void main() {
         await tester.pumpAndSettle();
         await back();
         expect(find.byType(AgencyProfilePage), findsOneWidget);
-        await tester.tap(find.text('Edit profile'));
+        await tester.tap(find.text('Change information'));
         await tester.pumpAndSettle();
         expect(router.canPop(), isTrue);
         await back();
@@ -212,7 +212,10 @@ void main() {
             child: MaterialApp.router(routerConfig: router),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        if (role == 'agency_owner') await tester.pumpAndSettle();
+
         if (role == 'agency_owner') {
           expect(find.byType(AgencyProfilePage), findsOneWidget);
           expect(
@@ -227,23 +230,37 @@ void main() {
             200,
             scrollable: find.byType(Scrollable).first,
           );
+          await Scrollable.ensureVisible(
+            tester.element(find.text('Log Out')),
+            alignment: .5,
+          );
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Log Out'));
           await tester.pumpAndSettle();
           await tester.tap(find.text('Log out'));
-          await tester.pumpAndSettle();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
           expect(
             backend.requests.where((r) => r.path == '/auth/logout').single.data,
             {'refresh_token': 'refresh'},
           );
           expect(await backend.client.hasStoredSession(), isFalse);
           router.go('/agency/trips/new');
-          await tester.pumpAndSettle();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
         } else {
           expect(
             backend.requests.where((r) => r.path.startsWith('/agency')),
             isEmpty,
           );
           expect(await backend.client.hasStoredSession(), role != null);
+        }
+        for (
+          var i = 0;
+          i < 20 && find.byType(WelcomePage).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.pump(const Duration(milliseconds: 100));
         }
         expect(find.byType(WelcomePage), findsOneWidget);
         expect(router.routerDelegate.currentConfiguration.uri.path, '/');
@@ -322,9 +339,15 @@ void main() {
         backend.client.get('/agency/me'),
         throwsA(isA<ApiException>()),
       );
-      await tester.pumpAndSettle();
+      var finished = false;
+      denied.then((_) => finished = true);
+      for (var i = 0; i < 40 && !finished; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(finished, isTrue);
       await denied;
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
       expect(find.byType(WelcomePage), findsOneWidget);
       expect(await backend.client.hasStoredSession(), isFalse);
     },

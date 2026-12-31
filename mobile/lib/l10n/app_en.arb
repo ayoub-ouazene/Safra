@@ -1676,5 +1676,34 @@
   "tripDeletePrompt": "Delete this trip from your listings? This action cannot be undone.",
   "tripDeleteError": "Could not delete this trip. Refresh and try again.",
   "tripDeleteConflict": "This trip has started or has activity that must be kept. You can still cancel an eligible trip.",
-  "tripDeleteOffline": "Connect to the internet to delete a trip."
+  "tripDeleteOffline": "Connect to the internet to delete a trip.",
+  "mapSearch": "Search places or addresses",
+  "mapMove": "Move the map to place the pin",
+  "mapReview": "Review location",
+  "mapConfirm": "Confirm location",
+  "mapAgency": "Use agency address",
+  "mapReturn": "Return to starting location",
+  "mapUnavailable": "Address lookup is unavailable. You can still choose a point on the map.",
+  "mapNoResults": "No places found. Try another name.",
+  "mapManual": "Check the pin and complete the missing address details.",
+  "mapReconfirm": "The address changed. Select the pin again to save an exact location.",
+  "mapReference": "Choose your reference location",
+  "mapReferenceHint": "Distances use the point you choose on the map. GPS is off.",
+  "mapReferenceClear": "Clear reference location",
+  "mapReferenceChange": "Change reference location",
+  "mapNearest": "Nearest departure",
+  "mapDistance": "About {km} km to departure",
+  "mapOffline": "Showing saved pages for this point and these filters. Other trips may be missing.",
+  "mapDepartTitle": "Select departure location",
+  "mapDestTitle": "Select destination",
+  "mapSelected": "Selected point",
+  "mapZoomIn": "Zoom in",
+  "mapZoomOut": "Zoom out",
+  "@mapDistance": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  }
 }

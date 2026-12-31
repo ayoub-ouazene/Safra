@@ -19,7 +19,8 @@ import 'package:mobile/features/agency/agency_repository.dart';
 import 'package:mobile/features/agency/presentation/agency_design.dart';
 import 'package:mobile/features/agency/presentation/agency_pages.dart';
 import 'package:mobile/features/agency/presentation/agency_published_trip_page.dart';
-import 'package:mobile/features/trip_details/trip_location_map.dart';
+import 'package:mobile/features/trip_details/location_picker.dart';
+import 'package:mobile/data/repositories/geocoding_repository.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/providers/notification_providers.dart';
 
@@ -87,9 +88,9 @@ void main() {
     await tester.tap(edit);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    final picker = tester.widget<TripLocationMap>(find.byType(TripLocationMap));
+    final picker = tester.widget<LocationPicker>(find.byType(LocationPicker));
     expect(picker.point!.latitude, 36.75);
-    Navigator.of(tester.element(find.byType(TripLocationMap))).pop();
+    Navigator.of(tester.element(find.byType(LocationPicker))).pop();
     await tester.pumpAndSettle();
     expect(
       tester.widget<TripLocationPinField>(departure).point!.latitude,
@@ -114,6 +115,39 @@ void main() {
         'expected_revision': 'revision-1',
       },
     ]);
+  });
+
+  testWidgets('published route updates remain independent after a manual edit', (tester) async {
+    final api = _ExpeditionApi(status: 'published');
+    api.trip!.addAll({'departure_latitude': 36.75, 'departure_longitude': 3.06,
+      'destination_latitude': 27.87, 'destination_longitude': -.29});
+    await _open(tester, api, initialLocation: '/agency/trips/draft/published-details');
+    final departure = find.byKey(const ValueKey('departure-pin'));
+    final destination = find.byKey(const ValueKey('destination-pin'));
+    final destCity = find.byKey(const ValueKey('destination_city'));
+    await tester.enterText(destCity, 'Reggane');
+    await tester.pump();
+    expect(tester.widget<TripLocationPinField>(destination).needsReview, isTrue);
+    expect(tester.widget<TripLocationPinField>(destination).point, isNull);
+    expect(tester.widget<TripLocationPinField>(departure).point!.longitude, 3.06);
+    final edit = find.descendant(of: departure, matching: find.text('Edit pin'));
+    await tester.ensureVisible(edit);
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(LocationPicker))).pop(
+      const MapPlace((latitude: 35.37, longitude: 1.32), 'Gare de Tiaret', city: 'Tiaret', wilayaCode: '14'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tiaret'), findsWidgets);
+    expect(find.text('Gare de Tiaret'), findsOneWidget);
+    await _tap(tester, 'Review changes');
+    expect(api.publishedPatches, isEmpty);
+    await _tapDialogSave(tester);
+    expect(api.publishedPatches.single, {
+      'departure_latitude': 35.37, 'departure_longitude': 1.32,
+      'departure_wilaya_code':'14', 'departure_city':'Tiaret', 'departure_location':'Gare de Tiaret',
+      'destination_city':'Reggane', 'destination_latitude':null, 'destination_longitude':null,
+      'expected_revision':'revision-1',
+    });
   });
 
   testWidgets(
@@ -414,7 +448,7 @@ void main() {
         await _tap(tester, 'OK');
       }
       for (final (endpoint, latitude, longitude) in [
-        ('departure', 36.75, 3.06),
+        ('departure', 35.37, 1.32),
         ('destination', 27.87, -.29),
       ]) {
         final field = find.byKey(ValueKey('$endpoint-pin'));
@@ -426,17 +460,22 @@ void main() {
         await tester.tap(select);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
-        final map = find.byType(TripLocationMap);
-        expect(tester.widget<TripLocationMap>(map).point, isNull);
+        final map = find.byType(LocationPicker);
+        expect(tester.widget<LocationPicker>(map).point, isNull);
         Navigator.of(tester.element(map))
-            .pop((latitude: latitude, longitude: longitude));
+             .pop(MapPlace((latitude: latitude, longitude: longitude),
+              endpoint == 'departure' ? 'Gare de Tiaret' : 'Centre',
+              city: endpoint == 'departure' ? 'Tiaret' : 'Adrar',
+              wilayaCode: endpoint == 'departure' ? '14' : '01'));
         await tester.pumpAndSettle();
       }
       await _tap(tester, 'Create draft');
       expect(api.count('POST', '/agency/trips'), 1);
-      expect(api.trip!['departure_latitude'], 36.75);
+      expect(api.trip!['departure_latitude'], 35.37);
       expect(api.trip!['destination_longitude'], -.29);
-      expect(api.trip!['departure_location'], 'Station');
+      expect(api.trip!['departure_location'], 'Gare de Tiaret');
+      expect(api.trip!['departure_city'], 'Tiaret');
+      expect(api.trip!['departure_wilaya_code'], '14');
       expect(api.trip!['destination_location'], 'Centre');
       expect(router.canPop(), isTrue);
       expect(find.text('Prepare Expedition'), findsOneWidget);
@@ -1009,7 +1048,7 @@ Future<GoRouter> _open(
   const codec = StringCodec();
   final assets = {
     'assets/data/wilayas.json': codec.encodeMessage(
-      '{"wilayas":[{"code":"16","name":"Algiers"},{"code":"01","name":"Adrar"}]}',
+      '{"wilayas":[{"code":"16","name":"Algiers"},{"code":"01","name":"Adrar"},{"code":"14","name":"Tiaret"}]}',
     ),
     'assets/data/trip_categories.json': codec.encodeMessage(
       '{"categories":[{"code":"sahara"}]}',
@@ -1109,6 +1148,7 @@ Future<GoRouter> _open(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        geocodingRepositoryProvider.overrideWithValue(GeocodingRepository(api.backend.client.dio)),
         connectivityServiceProvider.overrideWithValue(network),
         agencyRepositoryProvider.overrideWithValue(
           AgencyRepository(api.backend.client, cache: cache),
@@ -1204,6 +1244,10 @@ class _ExpeditionApi {
     final method = request.method;
     final data = request.data;
     switch ((method, request.uri.path.replaceFirst('/api/v1', ''))) {
+      case ('POST', '/locations/search'):
+        return (200, []);
+      case ('POST', '/locations/reverse'):
+        return (503, _error('TEMPORARY_UNAVAILABLE'));
       case ('GET', '/agency/trips'):
         final stale = nextTrips;
         nextTrips = null;

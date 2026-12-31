@@ -166,6 +166,18 @@ class RemoteTripCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (result.distanceKm case final distance?)
+                  _TripMeta(
+                    icon: Icons.near_me_outlined,
+                    child: Text(
+                      context.l10n.mapDistance(
+                        distance < 10
+                            ? distance.toStringAsFixed(1)
+                            : distance.round().toString(),
+                      ),
+                      style: SafraTypography.secondary,
+                    ),
+                  ),
                 _TripMeta(
                   icon: Icons.route_outlined,
                   child: LocalizedText(

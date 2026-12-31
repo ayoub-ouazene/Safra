@@ -10,8 +10,8 @@ import '../../../core/widgets/feedback/async_state_widgets.dart';
 
 import '../../../core/theme/safra_spacing.dart';
 import '../../../data/models/trip_coordinates.dart';
-import '../../trip_details/trip_location_map.dart';
-import '../../trip_details/wilaya_map_centers.dart';
+import '../../trip_details/location_picker.dart';
+import '../../../data/repositories/geocoding_repository.dart';
 import '../agency_catalogs.dart';
 import '../agency_models.dart';
 import '../agency_trip_price.dart';
@@ -116,6 +116,7 @@ class AgencyTripFormData {
 class AgencyTripEditorForm extends StatefulWidget {
   const AgencyTripEditorForm({
     this.trip,
+    this.agency,
     this.initialPrice,
     this.initialCapacity,
     required this.onSubmit,
@@ -125,6 +126,7 @@ class AgencyTripEditorForm extends StatefulWidget {
   });
 
   final AgencyTrip? trip;
+  final AgencyProfile? agency;
   final String? initialPrice;
   final int? initialCapacity;
   final Future<void> Function(AgencyTripFormData data) onSubmit;
@@ -156,6 +158,17 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
   String? _destinationWilaya;
   TripCoordinates? _departurePoint;
   TripCoordinates? _destinationPoint;
+  final _needsPin = <String>{};
+  void _invalidatePin(String label) {
+    if (label == 'Departure' && _departurePoint != null) {
+      _departurePoint = null;
+      _needsPin.add(label);
+    } else if (label == 'Destination' && _destinationPoint != null) {
+      _destinationPoint = null;
+      _needsPin.add(label);
+    }
+  }
+
   String? _category;
   DateTime? _startsAt;
   DateTime? _endsAt;
@@ -296,55 +309,9 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
             ),
             const SizedBox(height: SafraSpacing.lg),
           ],
-          _locationSection(
-            'Departure',
-            _departureWilaya,
-            _departureCity,
-            _departureLocation,
-            (value) => setState(() => _departureWilaya = value),
-          ),
-          TripLocationPinField(
-            key: const ValueKey('departure-pin'),
-            title: context.l10n.tripMapDeparture,
-            wilayaCode: _departureWilaya,
-            isWilayaSeat: () => _wilayas.any(
-              (w) =>
-                  w.code == _departureWilaya &&
-                  matchesWilayaSeat(_departureCity.text, w),
-            ),
-            point: _departurePoint,
-            onChanged: _submitting
-                ? null
-                : (point) {
-                    setState(() => _departurePoint = point);
-                    _setDirty(true);
-                  },
-          ),
+          _routeEndpoint(departure: true),
           const SizedBox(height: SafraSpacing.lg),
-          _locationSection(
-            'Destination',
-            _destinationWilaya,
-            _destinationCity,
-            _destinationLocation,
-            (value) => setState(() => _destinationWilaya = value),
-          ),
-          TripLocationPinField(
-            key: const ValueKey('destination-pin'),
-            title: context.l10n.tripMapDestination,
-            wilayaCode: _destinationWilaya,
-            isWilayaSeat: () => _wilayas.any(
-              (w) =>
-                  w.code == _destinationWilaya &&
-                  matchesWilayaSeat(_destinationCity.text, w),
-            ),
-            point: _destinationPoint,
-            onChanged: _submitting
-                ? null
-                : (point) {
-                    setState(() => _destinationPoint = point);
-                    _setDirty(true);
-                  },
-          ),
+          _routeEndpoint(departure: false),
           const SizedBox(height: SafraSpacing.lg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,24 +465,80 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     },
   );
 
-  Widget _locationSection(
-    String label,
-    String? selected,
-    TextEditingController city,
-    TextEditingController location,
-    ValueChanged<String?> onChanged,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      LocalizedText(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-      const SizedBox(height: SafraSpacing.sm),
-      _dropdown('$label Wilaya', selected, _wilayas, onChanged),
-      const SizedBox(height: SafraSpacing.sm),
-      _field(city, '$label city', requiredField: true),
-      const SizedBox(height: SafraSpacing.sm),
-      _field(location, '$label location', requiredField: true),
-    ],
-  );
+  Widget _routeEndpoint({required bool departure}) {
+    final label = departure ? 'Departure' : 'Destination';
+    final selected = departure ? _departureWilaya : _destinationWilaya;
+    final city = departure ? _departureCity : _destinationCity;
+    final location = departure ? _departureLocation : _destinationLocation;
+    void editAddress() => setState(() => _invalidatePin(label));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LocalizedText(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: SafraSpacing.sm),
+        _dropdown(
+          '$label Wilaya',
+          selected,
+          _wilayas,
+          (value) => setState(() {
+            if (value != selected) _invalidatePin(label);
+            if (departure) {
+              _departureWilaya = value;
+            } else {
+              _destinationWilaya = value;
+            }
+          }),
+        ),
+        const SizedBox(height: SafraSpacing.sm),
+        _field(city, '$label city', requiredField: true, onEdit: editAddress),
+        const SizedBox(height: SafraSpacing.sm),
+        _field(
+          location,
+          '$label location',
+          requiredField: true,
+          onEdit: editAddress,
+        ),
+        TripLocationPinField(
+          key: ValueKey(departure ? 'departure-pin' : 'destination-pin'),
+          title: departure
+              ? context.l10n.mapDepartTitle
+              : context.l10n.mapDestTitle,
+          hint: LocationHint(
+            code: selected,
+            city: city.text,
+            address: location.text,
+          ),
+          wilayas: _wilayas,
+          agency: departure ? widget.agency : null,
+          point: departure ? _departurePoint : _destinationPoint,
+          needsReview: _needsPin.contains(label),
+          onChanged: _submitting
+              ? null
+              : (MapPlace? place) {
+                  setState(() {
+                    _needsPin.remove(label);
+                    if (departure) {
+                      _departurePoint = place?.point;
+                      if (place != null) _departureWilaya = place.wilayaCode;
+                    } else {
+                      _destinationPoint = place?.point;
+                      if (place != null) _destinationWilaya = place.wilayaCode;
+                    }
+                    if (place != null) {
+                      city.text = place.city;
+                      location.text = place.label;
+                    }
+                  });
+                  _setDirty(true);
+                },
+        ),
+      ],
+    );
+  }
 
   Widget _dropdown(
     String label,
@@ -553,10 +576,14 @@ class AgencyTripEditorFormState extends State<AgencyTripEditorForm> {
     int maxLines = 1,
     TextInputType? keyboardType,
     String? helperText,
+    VoidCallback? onEdit,
   }) => TextFormField(
     controller: controller,
     enabled: !_submitting,
-    onChanged: (_) => _setDirty(true),
+    onChanged: (_) {
+      onEdit?.call();
+      _setDirty(true);
+    },
     maxLines: maxLines,
     keyboardType: keyboardType,
     decoration: InputDecoration(

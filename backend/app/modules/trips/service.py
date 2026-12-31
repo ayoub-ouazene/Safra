@@ -2,7 +2,9 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4, uuid5
 
-from sqlalchemy import func, or_, select
+from math import cos, radians
+
+from sqlalchemy import case, func, literal, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -13,8 +15,19 @@ from app.db.models_reservations import OCCUPIED_SEAT_STATUSES
 from app.db.models_reservations import Reservation, TripFormField, TripFormVersion
 from app.db.models_reservations import TripCheckinSession, CheckinEvent, ParticipantCheckin, OfflineCheckinReceipt
 from app.db.models_trips import Trip, TripMedia, TripMemories
-from app.modules.trips.schemas import AgencyTripResponse, TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
+from app.modules.trips.schemas import AgencyTripResponse, NearbyTripFilters, TripCreate, TripSearchFilters, TripUpdate, trip_duration_days
 from app.modules.notifications.enqueue import add_notification
+
+
+def departure_distance_km(latitude: float, longitude: float):
+    lat, lon = Trip.departure_latitude, Trip.departure_longitude
+    # Haversine remains stable for close points. Clamp round-off at the antipode.
+    a = (func.power(func.sin(func.radians(lat - latitude) / 2), 2)
+         + cos(radians(latitude)) * func.cos(func.radians(lat))
+         * func.power(func.sin(func.radians(lon - longitude) / 2), 2))
+    angle = func.asin(func.sqrt(case((a >= 1, 1.0), (a < 0, 0.0), else_=a)))
+    valid = lat.between(-90, 90) & lon.between(-180, 180)
+    return case((valid, 12742.0176 * angle))
 
 
 class TripService:
@@ -324,7 +337,11 @@ class TripService:
                 func.count(),
             )
         ).one()
-        if filters.sort_by == "price_low_to_high":
+        distance = literal(None).label("distance_km")
+        if isinstance(filters, NearbyTripFilters):
+            distance = departure_distance_km(filters.reference_latitude, filters.reference_longitude).label("distance_km")
+            statement = statement.order_by(distance.asc().nulls_last(), Trip.starts_at, Trip.id)
+        elif filters.sort_by == "price_low_to_high":
             statement = statement.order_by(Trip.price_per_person_dzd, Trip.id)
         elif filters.sort_by == "price_high_to_low":
             statement = statement.order_by(Trip.price_per_person_dzd.desc(), Trip.id)
@@ -332,9 +349,9 @@ class TripService:
             statement = statement.order_by((Trip.capacity - confirmed).desc(), Trip.starts_at, Trip.id)
         else:
             statement = statement.order_by(Trip.starts_at, Trip.id)
-        statement = statement.limit(filters.limit).offset(filters.offset)
+        statement = statement.add_columns(distance).limit(filters.limit).offset(filters.offset)
         rows = self.db.execute(statement).all()
-        trip_ids = [trip.id for trip, _, _, _ in rows]
+        trip_ids = [row[0].id for row in rows]
         covers: dict[UUID, str] = {}
         if trip_ids:
             cover_rows = self.db.execute(
@@ -349,11 +366,12 @@ class TripService:
             )
             covers = {trip_id: self._public_asset_url(asset) for trip_id, asset in cover_rows}
         results = []
-        for trip, agency_name, verification_status, seats in rows:
+        for trip, agency_name, verification_status, seats, distance_km in rows:
             confirmed_seats = int(seats)
             available_seats = max(0, trip.capacity - confirmed_seats)
             results.append({
                 "trip": trip,
+                "distance_km": distance_km,
                 "cover_image_url": covers.get(trip.id),
                 "agency_name": agency_name,
                 "agency_verification_status": verification_status,

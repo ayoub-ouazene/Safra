@@ -156,10 +156,12 @@ class TripSearchResult {
     required this.agencyName,
     required this.agencyVerificationStatus,
     this.coverImageUrl,
+    this.distanceKm,
   });
 
   final Trip trip;
   final String? coverImageUrl;
+  final double? distanceKm;
   final int confirmedSeats;
   final int availableSeats;
   final String agencyName;
@@ -173,6 +175,7 @@ class TripSearchResult {
         agencyName: json['agency_name'] as String,
         agencyVerificationStatus: json['agency_verification_status'] as String,
         coverImageUrl: json['cover_image_url'] as String?,
+        distanceKm: (json['distance_km'] as num?)?.toDouble(),
       );
 }
 

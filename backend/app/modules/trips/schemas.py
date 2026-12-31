@@ -1,6 +1,6 @@
 ﻿from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -235,6 +235,14 @@ class TripSearchResponse(BaseModel):
     has_more: bool
 
 
+class NearbyTripResult(TripSearchResult):
+    distance_km: float | None
+
+
+class NearbyTripResponse(TripSearchResponse):
+    items: list[NearbyTripResult]
+
+
 class TripSearchFilters(BaseModel):
     query: str | None = Field(default=None, min_length=1, max_length=120)
     sort_by: str = Field(default='starts_soon', pattern='^(starts_soon|price_low_to_high|price_high_to_low|most_available)$')
@@ -272,4 +280,7 @@ class TripSearchFilters(BaseModel):
         return self
 
 
-
+class NearbyTripFilters(TripSearchFilters):
+    sort_by: Literal["nearest"] = "nearest"
+    reference_latitude: Latitude
+    reference_longitude: Longitude

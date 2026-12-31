@@ -12,6 +12,8 @@ from app.modules.notifications.push_delivery import dispatch_pending_notificatio
 from app.modules.trips.published_updates import PublishedTripUpdates
 from app.modules.trips.schemas import (
     AgencyTripResponse,
+    NearbyTripFilters,
+    NearbyTripResponse,
     PublishedTripDetails,
     PublishedTripUpdate,
     TripCover,
@@ -76,6 +78,12 @@ def list_public_trips(
         limit=limit,
         offset=offset,
     )
+    return TripService(db).list_public_trips(filters, traveler_user_id=traveler.id if traveler else None)
+
+
+@router.post("/trips/nearby", response_model=NearbyTripResponse)
+def nearby_trips(filters: NearbyTripFilters, db: Session = Depends(get_db),
+                 traveler: User | None = Depends(explore_traveler)):
     return TripService(db).list_public_trips(filters, traveler_user_id=traveler.id if traveler else None)
 
 
