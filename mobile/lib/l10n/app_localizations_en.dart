@@ -4369,4 +4369,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripDeleteOffline => 'Connect to the internet to delete a trip.';
+
+  @override
+  String get mapSearch => 'Search places or addresses';
+
+  @override
+  String get mapMove => 'Move the map to place the pin';
+
+  @override
+  String get mapReview => 'Review location';
+
+  @override
+  String get mapConfirm => 'Confirm location';
+
+  @override
+  String get mapAgency => 'Use agency address';
+
+  @override
+  String get mapReturn => 'Return to starting location';
+
+  @override
+  String get mapUnavailable =>
+      'Address lookup is unavailable. You can still choose a point on the map.';
+
+  @override
+  String get mapNoResults => 'No places found. Try another name.';
+
+  @override
+  String get mapManual =>
+      'Check the pin and complete the missing address details.';
+
+  @override
+  String get mapReconfirm =>
+      'The address changed. Select the pin again to save an exact location.';
+
+  @override
+  String get mapReference => 'Choose your reference location';
+
+  @override
+  String get mapReferenceHint =>
+      'Distances use the point you choose on the map. GPS is off.';
+
+  @override
+  String get mapReferenceClear => 'Clear reference location';
+
+  @override
+  String get mapReferenceChange => 'Change reference location';
+
+  @override
+  String get mapNearest => 'Nearest departure';
+
+  @override
+  String mapDistance(String km) {
+    return 'About $km km to departure';
+  }
+
+  @override
+  String get mapOffline =>
+      'Showing saved pages for this point and these filters. Other trips may be missing.';
+
+  @override
+  String get mapDepartTitle => 'Select departure location';
+
+  @override
+  String get mapDestTitle => 'Select destination';
+
+  @override
+  String get mapSelected => 'Selected point';
+
+  @override
+  String get mapZoomIn => 'Zoom in';
+
+  @override
+  String get mapZoomOut => 'Zoom out';
 }

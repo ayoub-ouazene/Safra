@@ -12,6 +12,7 @@ from app.modules.notifications.router import router as notifications_router
 from app.modules.profiles.router import router as profiles_router
 from app.modules.reservations.locations import router as locations_router
 from app.modules.reservations.router import router as reservations_router
+from app.modules.trips.geocoding import router as geocoding_router
 from app.modules.trips.router import router as trips_router
 from app.modules.reviews.router import router as reviews_router
 from app.modules.reports.router import router as reports_router
@@ -19,6 +20,8 @@ from app.modules.reminders.router import router as reminders_router
 from app.modules.pricing.router import router as pricing_router
 
 router = APIRouter()
+
+router.include_router(geocoding_router)
 router.include_router(health_router)
 router.include_router(admin_router)
 router.include_router(announcements_router)

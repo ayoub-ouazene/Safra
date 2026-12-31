@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     app_name: str = "Safra API"
     environment: str = "production"
     api_v1_prefix: str = "/api/v1"
+    geocoding_provider: str = "nominatim"
+    geoapify_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    geocoding_base_url: str = ""
     database_url: str
     migration_database_url: str | None = None
     secret_key: str

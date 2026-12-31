@@ -4358,4 +4358,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripDeleteOffline => 'اتصل بالإنترنت لحذف الرحلة.';
+
+  @override
+  String get mapSearch => 'ابحث عن مكان أو عنوان';
+
+  @override
+  String get mapMove => 'حرّك الخريطة لتحديد الموقع';
+
+  @override
+  String get mapReview => 'مراجعة الموقع';
+
+  @override
+  String get mapConfirm => 'تأكيد الموقع';
+
+  @override
+  String get mapAgency => 'استخدام عنوان الوكالة';
+
+  @override
+  String get mapReturn => 'العودة إلى الموقع الأول';
+
+  @override
+  String get mapUnavailable =>
+      'البحث عن عنوان غير متاح. يمكنك تحديد نقطة على الخريطة.';
+
+  @override
+  String get mapNoResults => 'لم يُعثر على أماكن. جرّب اسمًا آخر.';
+
+  @override
+  String get mapManual => 'تحقق من موقع الدبوس وأكمل تفاصيل العنوان الناقصة.';
+
+  @override
+  String get mapReconfirm =>
+      'تغيّر العنوان. حدّد الدبوس مجددًا لحفظ موقع دقيق.';
+
+  @override
+  String get mapReference => 'اختيار موقعك المرجعي';
+
+  @override
+  String get mapReferenceHint =>
+      'تُحسب المسافات من النقطة التي تختارها على الخريطة دون استخدام GPS.';
+
+  @override
+  String get mapReferenceClear => 'مسح الموقع المرجعي';
+
+  @override
+  String get mapReferenceChange => 'تغيير الموقع المرجعي';
+
+  @override
+  String get mapNearest => 'أقرب انطلاق';
+
+  @override
+  String mapDistance(String km) {
+    return 'يبعد الانطلاق حوالي $km كم';
+  }
+
+  @override
+  String get mapOffline =>
+      'تُعرض الصفحات المحفوظة لهذه النقطة وهذه المرشحات. قد تغيب رحلات أخرى.';
+
+  @override
+  String get mapDepartTitle => 'اختيار موقع الانطلاق';
+
+  @override
+  String get mapDestTitle => 'اختيار الوجهة';
+
+  @override
+  String get mapSelected => 'النقطة المحددة';
+
+  @override
+  String get mapZoomIn => 'تكبير';
+
+  @override
+  String get mapZoomOut => 'تصغير';
 }

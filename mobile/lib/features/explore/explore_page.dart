@@ -1,3 +1,6 @@
+import '../trip_details/location_picker.dart';
+import '../agency/agency_catalogs.dart';
+import '../../data/repositories/geocoding_repository.dart';
 import '../../l10n/translation_lookup.dart';
 import '../../l10n/localized_text.dart';
 import '../../l10n/l10n.dart';
@@ -53,6 +56,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   int? _durationDays;
   String? _minPrice;
   String? _maxPrice;
+  MapPlace? _reference;
   String _sortBy = 'starts_soon';
   int _offset = 0;
   final List<TripSearchResult> _items = [];
@@ -102,6 +106,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       _minPrice = widget.initialFilters['min_price_dzd'];
       _maxPrice = widget.initialFilters['max_price_dzd'];
       _sortBy = _safeSort(widget.initialFilters['sort_by']);
+      _reference = null;
       _searchController.text = widget.initialFilters['query'] ?? '';
       _loadTrips(reset: true);
     }
@@ -156,6 +161,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       if (reset) {
         if (!keepVisible) {
           _items.clear();
+          _total = 0;
+          _hasMore = false;
           _offset = 0;
         }
         _loading = true;
@@ -176,6 +183,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             minPriceDzd: _minPrice,
             maxPriceDzd: _maxPrice,
             sortBy: sortBy,
+            reference: _reference?.point,
             availableOnly: false,
             excludeJoined: !widget.guestMode,
             futureOnly: true,
@@ -252,6 +260,34 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     );
   }
 
+  Future<void> _chooseReference() async {
+    final result = await Navigator.of(context).push<MapPlace>(
+      MaterialPageRoute(
+        builder: (context) => LocationPicker(
+          title: context.l10n.mapReference,
+          point: _reference?.point,
+          referenceOnly: true,
+          wilayas: [
+            for (final w in _wilayas)
+              AgencyCatalogOption(
+                code: w['code']!,
+                label: w['name']!,
+                labelFr: w['nameFr'],
+                labelAr: w['nameAr'],
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    _debounce?.cancel();
+    setState(() {
+      _reference = result;
+      _sortBy = 'nearest';
+    });
+    await _loadTrips(reset: true);
+  }
+
   Future<void> _chooseWilaya({required bool departure}) async {
     if (_wilayas.length != 58) {
       setState(
@@ -281,7 +317,14 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(connectionStatusProvider);
+    ref.listen(connectionStatusProvider, (before, after) {
+      if (_sortBy == 'nearest' &&
+          after == SafraConnection.online &&
+          (before == SafraConnection.offline ||
+              before == SafraConnection.backendUnavailable)) {
+        _loadTrips(reset: true);
+      }
+    });
     if (!widget.guestMode) {
       ref.listen(myReservationsProvider, (previous, next) async {
         final before = previous?.valueOrNull
@@ -489,8 +532,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
               builder: (context, _) =>
                   !ref.read(connectivityServiceProvider).showingSavedData
                   ? const SizedBox.shrink()
-                  : const Text(
-                      'Offline results include only previously loaded pages and searches.',
+                  : Text(
+                      _sortBy == 'nearest' ? context.l10n.mapOffline : 'Offline results include only previously loaded pages and searches.',
                       style: SafraTypography.caption,
                     ),
             ),
@@ -570,12 +613,26 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     value: _sortBy,
                     onChanged: (value) {
                       if (value == null || value == _sortBy) return;
+                      if (value == 'nearest') {
+                        _chooseReference();
+                        return;
+                      }
                       _debounce?.cancel();
-                      setState(() => _sortBy = value);
+                      setState(() {
+                        _sortBy = value;
+                        _reference = null;
+                      });
                       _loadTrips(reset: true);
                     },
-                    items: const [
+                    items: [
                       DropdownMenuItem(
+                        value: 'nearest',
+                        child: Text(
+                          context.l10n.mapNearest,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const DropdownMenuItem(
                         value: 'starts_soon',
                         child: LocalizedText('Soonest'),
                       ),
@@ -596,6 +653,34 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                 ),
               ],
             ),
+            if (_sortBy == 'nearest') ...[
+              Text(
+                context.l10n.mapReferenceHint,
+                style: SafraTypography.caption,
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.location_on_outlined),
+                title: Text(
+                  _reference?.label ?? context.l10n.mapSelected,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(context.l10n.mapReferenceChange),
+                onTap: _chooseReference,
+                trailing: IconButton(
+                  tooltip: context.l10n.mapReferenceClear,
+                  icon: const Icon(Icons.close),
+                  onPressed: () {
+                    setState(() {
+                      _reference = null;
+                      _sortBy = 'starts_soon';
+                    });
+                    _loadTrips(reset: true);
+                  },
+                ),
+              ),
+            ],
             if (_minPrice != null && _maxPrice != null)
               LocalizedText(
                 'Published trip prices: $_minPrice to $_maxPrice DZD',

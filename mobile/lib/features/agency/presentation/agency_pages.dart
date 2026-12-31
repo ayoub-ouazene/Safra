@@ -37,7 +37,7 @@ import '../../booking_form/registration_contact_question.dart';
 import '../../booking_form/registration_question_control.dart';
 import '../../notifications/notifications_page.dart';
 import '../../profile/profile_avatar.dart';
-import '../../profile/profile_photo_editor.dart';
+import '../../profile/profile_identity_card.dart';
 import '../../profile/traveler_contact_fields.dart'
     show displayAlgerianPhone, normalizedAlgerianPhone;
 import '../../../data/models/reservation_models.dart';
@@ -444,6 +444,7 @@ class _TripEditorBodyState extends ConsumerState<_TripEditorBody> {
       ),
       body: AgencyTripEditorForm(
         key: _editor,
+        agency: ref.watch(agencyProfileProvider).valueOrNull,
         trip: widget.trip,
         initialPrice: widget.pricingSeed?.price,
         initialCapacity: widget.pricingSeed?.capacity,
@@ -480,14 +481,21 @@ class AgencyProfilePage extends ConsumerWidget {
               ),
             ],
             data: (agency) => [
-              AgencyCard(
-                child: _ProfileIdentity(profile: agency, editablePhoto: true),
+              ProfileIdentityCard(
+                agency: true,
+                name: agency.name,
+                email: agency.email ?? translateUi(context, 'Not provided'),
+                assetId: agency.logoAssetId,
+                onEdit: () => context.push('/agency/profile/edit'),
               ),
-              const SizedBox(height: SafraSpacing.lg),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/agency/profile/edit'),
-                icon: const Icon(Icons.edit_outlined),
-                label: const LocalizedText('Edit profile'),
+              const SizedBox(height: SafraSpacing.sm),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AgencyStatusBadge(status: agency.verificationStatus),
+              ),
+              Text(
+                displayAlgerianPhone(agency.phone),
+                style: SafraTypography.secondary,
               ),
               const SizedBox(height: SafraSpacing.section),
               const LocalizedText(
@@ -3026,9 +3034,8 @@ class _ReservationCard extends StatelessWidget {
 }
 
 class _ProfileIdentity extends StatelessWidget {
-  const _ProfileIdentity({required this.profile, this.editablePhoto = false});
+  const _ProfileIdentity({required this.profile});
   final AgencyProfile profile;
-  final bool editablePhoto;
   @override
   Widget build(BuildContext context) {
     final fallback = LocalizedText(
@@ -3051,21 +3058,6 @@ class _ProfileIdentity extends StatelessWidget {
         ),
       ],
     );
-    if (editablePhoto) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ProfilePhotoEditor(
-            agency: true,
-            assetId: profile.logoAssetId,
-            radius: 30,
-            fallback: fallback,
-          ),
-          const SizedBox(height: SafraSpacing.md),
-          details,
-        ],
-      );
-    }
     return Row(
       children: [
         ProfileAvatar(

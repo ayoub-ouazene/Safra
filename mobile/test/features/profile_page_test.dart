@@ -1,3 +1,4 @@
+import 'package:mobile/features/profile/profile_identity_card.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dart:convert';
@@ -166,6 +167,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(TextFormField), findsNothing);
+    expect(find.byType(ProfileIdentityCard), findsOneWidget);
     await tester.tap(find.text('Change information'));
     await tester.pumpAndSettle();
     expect(find.byType(TravelerEditProfilePage), findsOneWidget);

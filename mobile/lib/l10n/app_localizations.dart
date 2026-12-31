@@ -7758,6 +7758,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect to the internet to delete a trip.'**
   String get tripDeleteOffline;
+
+  /// No description provided for @mapSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search places or addresses'**
+  String get mapSearch;
+
+  /// No description provided for @mapMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to place the pin'**
+  String get mapMove;
+
+  /// No description provided for @mapReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review location'**
+  String get mapReview;
+
+  /// No description provided for @mapConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm location'**
+  String get mapConfirm;
+
+  /// No description provided for @mapAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Use agency address'**
+  String get mapAgency;
+
+  /// No description provided for @mapReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to starting location'**
+  String get mapReturn;
+
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Address lookup is unavailable. You can still choose a point on the map.'**
+  String get mapUnavailable;
+
+  /// No description provided for @mapNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found. Try another name.'**
+  String get mapNoResults;
+
+  /// No description provided for @mapManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the pin and complete the missing address details.'**
+  String get mapManual;
+
+  /// No description provided for @mapReconfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The address changed. Select the pin again to save an exact location.'**
+  String get mapReconfirm;
+
+  /// No description provided for @mapReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your reference location'**
+  String get mapReference;
+
+  /// No description provided for @mapReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Distances use the point you choose on the map. GPS is off.'**
+  String get mapReferenceHint;
+
+  /// No description provided for @mapReferenceClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear reference location'**
+  String get mapReferenceClear;
+
+  /// No description provided for @mapReferenceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reference location'**
+  String get mapReferenceChange;
+
+  /// No description provided for @mapNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest departure'**
+  String get mapNearest;
+
+  /// No description provided for @mapDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km to departure'**
+  String mapDistance(String km);
+
+  /// No description provided for @mapOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved pages for this point and these filters. Other trips may be missing.'**
+  String get mapOffline;
+
+  /// No description provided for @mapDepartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select departure location'**
+  String get mapDepartTitle;
+
+  /// No description provided for @mapDestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select destination'**
+  String get mapDestTitle;
+
+  /// No description provided for @mapSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected point'**
+  String get mapSelected;
+
+  /// No description provided for @mapZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get mapZoomIn;
+
+  /// No description provided for @mapZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get mapZoomOut;
 }
 
 class _AppLocalizationsDelegate

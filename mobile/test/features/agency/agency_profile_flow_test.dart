@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/features/profile/profile_identity_card.dart';
+import 'package:mobile/features/profile/profile_photo_editor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/app.dart';
@@ -82,7 +84,6 @@ void main() {
     expect(find.byType(TextFormField), findsNothing);
     for (final value in [
       'Atlas',
-      'atlas@example.com',
       'Algiers',
       'Guided trips',
       'Station road',
@@ -90,6 +91,27 @@ void main() {
     ]) {
       expect(find.text(value), findsOneWidget);
     }
+    final card = find.byType(ProfileIdentityCard);
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.text('atlas@example.com')),
+      findsOneWidget,
+    );
+    final editor = tester.widget<ProfilePhotoEditor>(
+      find.descendant(of: card, matching: find.byType(ProfilePhotoEditor)),
+    );
+    expect(editor.agency, isTrue);
+    await tester.tap(
+      find.descendant(
+        of: card,
+        matching: find.byIcon(Icons.camera_alt_outlined),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
+    Navigator.of(tester.element(find.byIcon(Icons.photo_library_outlined)))
+        .pop();
+    await tester.pumpAndSettle();
     expect(find.byTooltip('Sign out'), findsNothing);
     offline = true;
     container.invalidate(agencyProfileProvider);
@@ -97,7 +119,7 @@ void main() {
     expect(find.text('Atlas'), findsOneWidget);
     offline = false;
     Future<void> openEditor() async {
-      await tester.tap(find.text('Edit profile'));
+      await tester.tap(find.text('Change information'));
       await tester.pumpAndSettle();
       expect(
         container.read(appRouterProvider).state.uri.path,

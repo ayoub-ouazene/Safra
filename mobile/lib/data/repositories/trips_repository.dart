@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
+import '../models/trip_coordinates.dart';
+
 import 'package:dio/dio.dart';
 
 import '../../core/storage/offline_cache_service.dart';
@@ -15,6 +21,7 @@ class TripsRepository {
     String? categoryCode,
     String? query,
     String sortBy = 'starts_soon',
+    TripCoordinates? reference,
     DateTime? startsAfter,
     DateTime? startsBefore,
     bool futureOnly = false,
@@ -43,14 +50,45 @@ class TripsRepository {
       'limit': limit,
       'offset': offset,
     };
-    Future<dynamic> remote() async => (await _dio.get<Map<String, dynamic>>(
-      '/trips',
-      queryParameters: parameters,
-    )).data!;
+    final nearby = sortBy == 'nearest';
+    if (nearby &&
+        (reference == null ||
+            readTripCoordinates(
+                  tripCoordinateFields('reference', reference),
+                  'reference',
+                ) ==
+                null)) {
+      throw ArgumentError('A valid reference point is required');
+    }
+    Future<dynamic> remote() async {
+      if (!nearby) {
+        return (await _dio.get<Map<String, dynamic>>(
+          '/trips',
+          queryParameters: parameters,
+        )).data!;
+      }
+      final body = Map.of(parameters)
+        ..remove('exclude_joined')
+        ..remove('sort_by');
+      return (await _dio.post<Map<String, dynamic>>(
+        '/trips/nearby',
+        data: {...body, ...tripCoordinateFields('reference', reference)},
+        queryParameters: {if (excludeJoined) 'exclude_joined': true},
+      )).data!;
+    }
+
     // The cutoff changes every request; keep the cache scope stable so saved
     // Explore results remain available offline. Callers filter saved rows again.
     final cacheParameters = Map<String, dynamic>.from(parameters);
     if (futureOnly) cacheParameters['starts_after'] = null;
+    if (nearby) {
+      // Persist only an opaque scope identifier. The selected point lives in the page.
+      cacheParameters['reference'] = sha256
+          .convert(
+            utf8.encode(jsonEncode([reference!.latitude, reference.longitude])),
+          )
+          .toString();
+    }
     final payload = cache == null
         ? await remote()
         : await cache!.readThrough(
@@ -61,6 +99,7 @@ class TripsRepository {
               ),
             ).query,
             isPublic: !excludeJoined,
+            observeForReconnect: !nearby,
             remote: remote,
             validate: (value) =>
                 TripSearchPage.fromJson(value as Map<String, dynamic>),

@@ -1,3 +1,5 @@
+import 'package:mobile/features/trip_details/location_picker.dart';
+import 'package:mobile/data/repositories/geocoding_repository.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -17,6 +19,48 @@ import 'package:mobile/l10n/app_localizations.dart';
 import '../support/offline_test_overrides.dart';
 
 void main() {
+  testWidgets('guest can choose, change and clear a nearby reference', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(600, 1500);
+    addTearDown(tester.view.reset);
+    final requests = <RequestOptions>[];
+    final dio = Dio();
+    addTearDown(dio.close);
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (r,h) {
+      requests.add(r);
+      final page = _page(0);
+      if (r.path == '/trips/nearby') page['items'][0]['distance_km'] = 2.3;
+      h.resolve(Response(requestOptions:r, data:page));
+    }));
+    await tester.pumpWidget(ProviderScope(overrides:[
+      ...offlineTestOverrides(), tripsRepositoryProvider.overrideWithValue(TripsRepository(dio)),
+    ], child: const MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales, home: ExplorePage(guestMode:true))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Soonest'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nearest departure').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(LocationPicker), findsOneWidget);
+    expect(find.textContaining('point you choose'), findsOneWidget);
+    Future<void> pick(double latitude) async {
+      Navigator.of(tester.element(find.byType(LocationPicker))).pop(MapPlace((latitude:latitude, longitude:1.32), 'My point'));
+      await tester.pumpAndSettle();
+      expect(requests.last.path, '/trips/nearby');
+      expect(requests.last.data['reference_latitude'],latitude);
+      expect(find.text('About 2.3 km to departure'), findsOneWidget);
+    }
+    await pick(35);
+    await tester.tap(find.text('Change reference location'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<LocationPicker>(find.byType(LocationPicker)).point!.latitude, 35);
+    await pick(36);
+    await tester.tap(find.byTooltip('Clear reference location'));
+    await tester.pumpAndSettle();
+    expect(requests.last.path, '/trips');
+    expect(find.text('About 2.3 km to departure'), findsNothing);
+  });
+
   testWidgets('guest changes language and opens agency registration', (tester) async {
     final dio = Dio(BaseOptions(baseUrl: 'https://safra.example/api/v1'));
     dio.interceptors.add(InterceptorsWrapper(onRequest: (r, h) =>
